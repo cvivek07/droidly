@@ -295,6 +295,14 @@ body{background:linear-gradient(160deg,#e9f7ef 0%,#e7f1fb 38%,#fff3e4 72%,#fdebf
 .rm-bar{height:9px;border-radius:99px;background:var(--bg3);overflow:hidden;margin:12px 0 8px}
 .rm-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a5))}
 .rm-list{margin-top:6px}
+.qc-card{display:flex;align-items:center;gap:16px;margin:16px 0;border:1px solid rgba(46,96,64,.25);background:linear-gradient(180deg,#f4faf6,#fff)}
+.qc-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e8f2ec;font-size:22px}
+.qc-t{flex:1;min-width:0}.qc-t b{display:block;font-size:16px;margin-bottom:2px}.qc-t span{font-size:14px;color:var(--muted,#5b6472);line-height:1.45}
+.qc-a{flex:none}
+@media(max-width:640px){.qc-card{flex-wrap:wrap}.qc-a{width:100%}.qc-a .btn{width:100%;justify-content:center}}
+.dg-weak{margin:10px 0 0;font-size:15px;line-height:1.55;color:#1f2937}.dg-weak.ok{color:#2e6040}
+.dg-save{margin:22px 0 6px;padding:16px;border-radius:16px;background:#f1f6f3;border:1px solid rgba(46,96,64,.2);display:flex;flex-direction:column;gap:4px}
+.dg-save b{font-size:16px}.dg-save span{font-size:14px;color:var(--muted,#5b6472)}.dg-save .actions{margin-top:10px}
 .rm-locked{filter:blur(3.5px);opacity:.55;pointer-events:none;user-select:none}
 .rm-lockcta{margin:10px 0;padding:16px;border-radius:16px;background:#f1f6f3;border:1px solid rgba(46,96,64,.15);display:flex;flex-direction:column;gap:4px}
 .rm-lockcta b{font-size:15px}.rm-lockcta span{font-size:13.5px;color:var(--muted,#5b6472)}.rm-lockcta .actions{margin-top:10px}
@@ -653,8 +661,8 @@ body{background:var(--hg-bg) !important}
       '<p class="sub">Sign in to keep your plan and skill-check results, unlock all ' + total + ' topics, and pick up where you left off on any device.</p>' + GBTN + '</div>';
   }
   function guestLockPath(pp) {
-    var cl = app.querySelector('.cl-card');
-    if (cl) cl.insertAdjacentHTML('afterend', unlockCard(pp.total));
+    var cl = app.querySelector('.qc-card') || app.querySelector('.cl-card');
+    if (cl && !app.querySelector('.qc-card')) cl.insertAdjacentHTML('afterend', unlockCard(pp.total));
     var rows = app.querySelectorAll('.rm-list .rm-row');
     if (rows.length > GUEST_OPEN) {
       rows[GUEST_OPEN].insertAdjacentHTML('beforebegin', '<div class="rm-lockcta"><b>🔒 ' + (rows.length - GUEST_OPEN) + ' more topics in your plan</b><span>Sign in free to see the full order and track every topic.</span>' + GBTN + '</div>');
@@ -750,7 +758,7 @@ body{background:var(--hg-bg) !important}
       '<div class="ob-sum" id="obSum" aria-live="polite"></div>' +
       '<div class="actions"><button class="btn" id="goalNext" type="button">' + (editing ? 'Rebuild my plan' : 'Start my plan') + '</button>' +
       (editing ? '<button class="link-btn" id="goalCancel" type="button">Cancel</button>' : '') + '</div>' +
-      '<p class="dg-note" style="margin-top:12px">Next: a short skill check (about 10 minutes) so your plan targets your real gaps.</p>' +
+      '<p class="dg-note" style="margin-top:12px">' + (editing ? 'Next: a skill check (about 10 minutes) so your plan targets your real gaps.' : 'Next: your plan, straight away. Then an optional 2-minute check finds your weak topics.') + '</p>' +
       '</div>';
     function paintSum() {
       var el = document.getElementById('obSum'); if (!el) return;
@@ -777,8 +785,9 @@ body{background:var(--hg-bg) !important}
       if (jdDraft && Object.keys(jdDraft.topics).length) { R.setJD(jdDraft); track('roadmap_jd_used', { topics: Object.keys(jdDraft.topics).length, level_hint: jdDraft.level || 'none' }); }
       R.setGoals(draft); R.ensurePlan(index, true); track('roadmap_goal_saved', { level: draft.level, company: draft.company, minutes: draft.minutes, has_date: !!draft.date });
       track('roadmap_plan_built', { from: 'goal_step' });
-      var src = editing ? 'rebuild' : 'setup'; editing = false; draft = {};
-      startDiag(src);
+      var rebuilding = editing; editing = false; draft = {};
+      // A new plan shows straight away; the skill check is offered on it (quick 5 questions or the full one).
+      if (rebuilding) startDiag('rebuild'); else { view = 'dash'; render(); window.scrollTo(0, 0); }
     };
     var cancel = document.getElementById('goalCancel');
     if (cancel) cancel.onclick = function () { editing = false; draft = {}; view = 'dash'; render(); };
@@ -896,6 +905,7 @@ body{background:var(--hg-bg) !important}
       };
     });
     var dgb = document.getElementById('diagStart'); if (dgb) dgb.onclick = function () { startDiag('dashboard'); };
+    app.querySelectorAll('[data-qc]').forEach(function (b) { b.onclick = function () { startDiag(b.closest('.qc-card') ? 'plan_top' : 'plan_side', null, b.dataset.qc === 'quick'); }; });
     var dgr = document.getElementById('diagResults'); if (dgr) dgr.onclick = function () { showLastResults(); };
     var rb = document.getElementById('rebuild');
     if (rb) rb.onclick = function () { track('roadmap_plan_rebuild_click'); editing = true; view = 'onboard'; render(); window.scrollTo(0, 0); };
@@ -914,6 +924,13 @@ body{background:var(--hg-bg) !important}
     if (h.v === 'topic') return renderTopic(pp, h.id);
     if (h.v === 'saved') return renderSaved(pp);
     renderPath(pp);
+    var d = s.diag || {}, cl = app.querySelector('.cl-card');
+    if (!(d.runs && d.runs.length) && cl) {
+      cl.insertAdjacentHTML('afterend', '<div class="card qc-card"><div class="qc-ic" aria-hidden="true">⚡</div><div class="qc-t"><b>Find your weak topics in 2 minutes</b><span>5 questions, one from each key topic for your level. See which topics to study first.</span></div>' +
+        '<div class="qc-a"><button class="btn" data-qc="quick" type="button">Start the 2-minute check</button></div></div>');
+      app.querySelectorAll('.qc-card [data-qc]').forEach(function (b) { b.onclick = function () { startDiag('plan_top', null, true); }; });
+      if (!renderDash.qcSent) { renderDash.qcSent = 1; track('quick_check_offered', { guest: !user }); }
+    }
     if (!user) guestLockPath(pp);
   }
 
@@ -1169,17 +1186,17 @@ body{background:var(--hg-bg) !important}
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals);
     return { s: s, g: g, weights: R.weightsFor(g, g.level), jd: s.jd };   // weights without JD: selectMcq applies the JD itself
   }
-  function startDiag(source, tid) {
+  function startDiag(source, tid, quick) {
     var c = diagCtx();
     view = 'diag';
-    dg = { topic: tid || null, phase: 'loading', runId: 'r' + Date.now(), before: R.readiness(index, c.s).score, level: c.g.level, items: [], i: 0, picked: undefined, answered: false, results: [], written: [], wi: 0, last: null };
-    track(tid ? 'topic_quiz_started' : 'diagnostic_started', { from: source || 'unknown', topic: tid || null, has_jd: !!c.s.jd });
+    dg = { quick: !!quick && !tid, topic: tid || null, phase: 'loading', runId: 'r' + Date.now(), before: R.readiness(index, c.s).score, level: c.g.level, items: [], i: 0, picked: undefined, answered: false, results: [], written: [], wi: 0, last: null };
+    track(tid ? 'topic_quiz_started' : 'diagnostic_started', { from: source || 'unknown', topic: tid || null, has_jd: !!c.s.jd, quick: !!dg.quick });
     render(); window.scrollTo(0, 0);
     loadBank().then(function (all) {
       var runs = (R.get().diag && R.get().diag.runs) ? R.get().diag.runs.length : 0;
       dg.all = all;
-      dg.items = D.selectMcq(all, R.get(), { count: tid ? 5 : 12, perTopic: tid ? 5 : undefined, topics: tid ? [tid] : undefined, level: c.g.level, weights: c.weights, jd: c.jd, seed: runs });
-      dg.phase = dg.items.length ? (tid ? 'q' : 'intro') : 'error'; if (!dg.items.length) dg.err = 'no questions available';
+      dg.items = D.selectMcq(all, R.get(), { count: tid || dg.quick ? 5 : 12, perTopic: tid ? 5 : dg.quick ? 1 : undefined, topics: tid ? [tid] : undefined, level: c.g.level, weights: c.weights, jd: c.jd, seed: runs });
+      dg.phase = dg.items.length ? (tid || dg.quick ? 'q' : 'intro') : 'error'; if (!dg.items.length) dg.err = 'no questions available';
       render();
     }).catch(function (e) { dg.phase = 'error'; dg.err = e.message; render(); });
   }
@@ -1188,8 +1205,8 @@ body{background:var(--hg-bg) !important}
   function diagCardHtml(s) {
     var d = s.diag || {}, runs = d.runs || [], last = runs.length ? runs[runs.length - 1] : null;
     if (!last) {
-      return '<div class="card" style="margin-top:20px"><h2>Find your real gaps</h2><p class="sub" style="font-size:14px;margin-top:4px">12 multiple-choice questions picked for your level' + (s.jd ? ' and job description' : '') + ', plus two optional written answers. About 10 minutes.</p>' +
-        '<p class="dg-note" style="margin-top:12px">Press <b>Rebuild my plan</b> above to take it. Your learning path is then re-ordered from the results.</p></div>';
+      return '<div class="card" style="margin-top:20px"><h2>Find your real gaps</h2><p class="sub" style="font-size:14px;margin-top:4px">5 quick questions, one from each key topic for your level, to see which topics to study first.</p>' +
+        '<div class="actions" style="margin-top:14px"><button class="btn small" data-qc="quick" type="button">2-minute check</button><button class="link-btn" data-qc="full" type="button">Full check (12 questions)</button></div></div>';
     }
     var when = new Date(last.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     return '<div class="card" style="margin-top:20px"><h2>Skill check</h2><p class="sub" style="font-size:14px;margin-top:4px">Last taken ' + esc(when) + ': ' + last.ok + ' of ' + last.n + ' correct' +
@@ -1251,7 +1268,7 @@ body{background:var(--hg-bg) !important}
         (href ? '<p style="margin-top:6px"><a class="skill-go" href="' + esc(href) + '" target="_blank" rel="noopener">Read the full answer</a></p>' : '') + '</div>';
     }
     var report = 'mailto:support@droidly.io?subject=' + encodeURIComponent('Droidly quiz issue: ' + it.id);
-    return '<div class="card" style="max-width:720px;margin:0 auto">' + progressHtml(dg.i + (ans ? 1 : 0), n, 'Question ' + (dg.i + 1) + ' of ' + n + ' · ' + esc(topicName(it.topic))) +
+    return '<div class="card" style="max-width:720px;margin:0 auto">' + progressHtml(dg.i + (ans ? 1 : 0), n, (dg.quick ? '2-minute check · ' : '') + 'Question ' + (dg.i + 1) + ' of ' + n + ' · ' + esc(topicName(it.topic))) +
       '<h2 style="font-size:19px;line-height:1.4">' + esc(it.q) + '</h2><div role="group" aria-label="Answers">' + opts + '</div>' + fb +
       '<div class="actions" style="margin-top:20px">' + (ans ? '<button class="btn" id="dgNext" type="button">' + (dg.i + 1 < n ? 'Next question ›' : 'Continue ›') + '</button>' :
         '<button class="btn" id="dgCheck" type="button" disabled>Check answer</button><button class="link-btn" id="dgDk" type="button">I don\'t know</button>') +
@@ -1279,7 +1296,7 @@ body{background:var(--hg-bg) !important}
     var nx = document.getElementById('dgNext');
     if (nx) nx.onclick = function () {
       dg.i++; dg.picked = undefined; dg.answered = false; dg.last = null;
-      if (dg.i >= dg.items.length) { if (dg.topic) { dg.phase = 'results'; finishDiag(); } else prepareWritten(); }
+      if (dg.i >= dg.items.length) { if (dg.topic || dg.quick) { dg.phase = 'results'; finishDiag(); } else prepareWritten(); }
       render(); window.scrollTo(0, 0);
     };
   }
@@ -1332,7 +1349,7 @@ body{background:var(--hg-bg) !important}
     R.ensurePlan(index, !dg.topic);
     var sum = D.summarize(dg.results);
     dg.after = R.readiness(index, R.get()).score;
-    track(dg.topic ? 'topic_quiz_completed' : 'diagnostic_completed', { topic: dg.topic || null, answered: sum.answered, correct: sum.correct, gap_topics: sum.gaps.length });
+    track(dg.topic ? 'topic_quiz_completed' : 'diagnostic_completed', { topic: dg.topic || null, answered: sum.answered, correct: sum.correct, gap_topics: sum.gaps.length, quick: !!dg.quick, guest: !user });
   }
   function topicQuizResultsHtml() {
     var sum = D.summarize(dg.results), tn = topicName(dg.topic);
@@ -1347,8 +1364,19 @@ body{background:var(--hg-bg) !important}
       '<div class="actions"><button class="btn" id="dgPlan" type="button">Back to ' + esc(tn) + ' ' + CHEV + '</button><button class="btn ghost" id="dgAgain" type="button">Take another quiz</button></div>' +
       '<p class="dg-note">' + syncNote() + '</p></div>';
   }
+  function weakLine(sum) {
+    var weak = sum.topics.filter(function (o) { return o.pct < 60; }).map(function (o) { return topicName(o.topic); });
+    var strong = sum.topics.filter(function (o) { return o.pct >= 60; }).map(function (o) { return topicName(o.topic); });
+    if (!weak.length) return '<p class="dg-weak ok">No weak spots in this check. Nice. ' + (dg.quick ? 'The full check digs deeper.' : '') + '</p>';
+    return '<p class="dg-weak">Your weakest ' + (weak.length > 1 ? 'topics are' : 'topic is') + ' <b>' + weak.slice(0, 3).map(esc).join('</b>, <b>') + '</b>.' +
+      ' Start with ' + (weak.length > 1 ? 'these' : 'it') + '.' + (strong.length ? ' Strong: ' + strong.slice(0, 3).map(esc).join(', ') + '.' : '') + '</p>';
+  }
+  function saveResultsCard() {
+    return '<div class="dg-save"><b>Save your results and your plan. It\'s free.</b><span>Sign in to keep this, practise your weak topics every day and pick up on any device.</span>' + GBTN + '</div>';
+  }
   function diagResultsHtml() {
     if (dg.topic) return topicQuizResultsHtml();
+    if (dg.quick) return quickResultsHtml();
     var sum = D.summarize(dg.results);
     var skills = R.skillsToImprove(index, R.get(), { limit: 3 });
     var change = (dg.before != null && dg.after != null)
@@ -1363,11 +1391,26 @@ body{background:var(--hg-bg) !important}
         return '<div class="dg-row"><span class="nm">' + esc(topicName(o.topic)) + '</span><div class="bar"><i class="' + (o.pct >= 75 ? '' : o.pct >= 50 ? 'needs' : 'weak') + '" style="width:' + o.pct + '%"></i></div><small>' + parts + wr + '' + '</small></div>';
       }).join('') +
       '<div class="q-label" style="margin-top:24px">What to work on first</div>' + skillsHtml(skills) +
-      '<div class="actions"><button class="btn" id="dgPlan" type="button">See my updated plan ›</button>' + '' + '</div>' +
+      (user ? '' : saveResultsCard()) +
+      '<div class="actions"><button class="btn' + (user ? '' : ' ghost') + '" id="dgPlan" type="button">See my updated plan ›</button>' + '' + '</div>' +
       '<p class="dg-note">Written answers measure coverage of expected points only. ' + syncNote() + '</p></div>';
+  }
+  function quickResultsHtml() {
+    var sum = D.summarize(dg.results);
+    return '<div class="card" style="max-width:720px;margin:0 auto"><span class="eyebrow">2-minute check done</span>' +
+      '<div class="dg-big">' + sum.correct + ' of ' + sum.answered + ' correct</div>' + weakLine(sum) +
+      '<div class="q-label" style="margin-top:18px">By topic</div>' +
+      sum.topics.map(function (o) {
+        return '<div class="dg-row"><span class="nm">' + esc(topicName(o.topic)) + '</span><div class="bar"><i class="' + (o.pct >= 75 ? '' : o.pct >= 50 ? 'needs' : 'weak') + '" style="width:' + Math.max(o.pct, 4) + '%"></i></div><small>' + (o.correct ? 'Right' : 'Missed') + '</small></div>';
+      }).join('') +
+      (user ? '' : saveResultsCard()) +
+      '<div class="actions"><button class="btn' + (user ? '' : ' ghost') + '" id="dgPlan" type="button">See my plan ›</button><button class="link-btn" id="dgFull" type="button">Take the full check (12 questions)</button></div>' +
+      '<p class="dg-note">5 questions is a quick read, not a verdict. ' + syncNote() + '</p></div>';
   }
   function bindResults() {
     document.getElementById('dgPlan').onclick = function () { leaveDiag(); };
+    var full = document.getElementById('dgFull'); if (full) full.onclick = function () { startDiag('after_quick'); };
+    if (!user && app.querySelector('.dg-save')) { bindGuest(); track('roadmap_guest_result_signin_shown', { quick: !!dg.quick }); }
     var again = document.getElementById('dgAgain'); if (again) again.onclick = function () { startDiag('retake', dg.topic || undefined); };
     app.querySelectorAll('[data-skill]').forEach(function (a) { a.addEventListener('click', function () { track('roadmap_skill_clicked', { topic: a.dataset.skill, from: 'diagnostic' }); }); });
   }
