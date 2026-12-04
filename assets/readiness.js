@@ -364,7 +364,7 @@
   }
 
   function hrefFor(it, topic) {
-    return it.href ? it.href : '/questions.html?topic=' + topic + '&q=' + it.n + '#' + topic;
+    return it.href ? it.href : '/questions?topic=' + topic + '&q=' + it.n + '#' + topic;
   }
   function taskFrom(it, topic, type) {
     return { id: it.id, type: type, topic: topic, title: it.q, diff: it.d,

@@ -864,7 +864,7 @@ body{background:var(--hg-bg) !important}
     var tid = String(id).split(':')[0], t = index.topics[tid], hit = null;
     if (t) t.items.forEach(function (it) { if (it.id === id) hit = it; });
     if (!hit) return null;
-    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), href: hit.href ? hit.href : ('/questions.html?topic=' + tid + '&q=' + hit.n + '#' + tid) };
+    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), href: hit.href ? hit.href : ('/questions?topic=' + tid + '&q=' + hit.n + '#' + tid) };
   }
 
   function skillsHtml(skills) {
@@ -1010,7 +1010,7 @@ body{background:var(--hg-bg) !important}
     if (topicTab === 'learn') {
       body = learnHtml(id);
     } else if (topicTab === 'practice') {
-      body = '<div class="prac-head"><span><b>' + shown + '</b> of ' + x.total + ' steps done</span><a class="skill-go" style="margin:0" href="/questions.html?topic=' + esc(id) + '#' + esc(id) + '">Browse all ' + topic.items.length + ' questions ' + CHEV + '</a></div>' +
+      body = '<div class="prac-head"><span><b>' + shown + '</b> of ' + x.total + ' steps done</span><a class="skill-go" style="margin:0" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">Browse all ' + topic.items.length + ' questions ' + CHEV + '</a></div>' +
         steps.map(function (t) { return taskHtml(t, s, true); }).join('');
     } else {
       body = quizPanel(x);
@@ -1180,7 +1180,7 @@ body{background:var(--hg-bg) !important}
     var parts = String(ref).split(':'), t = index.topics[parts[0]], hit = null;
     if (t) t.items.forEach(function (it) { if (it.id === ref) hit = it; });
     if (!hit) return null;
-    return hit.href ? hit.href : '/questions.html?topic=' + parts[0] + '&q=' + hit.n + '#' + parts[0];
+    return hit.href ? hit.href : '/questions?topic=' + parts[0] + '&q=' + hit.n + '#' + parts[0];
   }
   function diagCtx() {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals);

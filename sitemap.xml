@@ -2,211 +2,211 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://droidly.io/</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/questions</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-architecture-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-developer-behavioral-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-fundamentals-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-networking-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-performance-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-room-datastore-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-system-design-interview-questions</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/gradle-android-build-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/hilt-dagger-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/jetpack-compose-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/kotlin-coroutines-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/kotlin-flow-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/kotlin-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/senior-android-interview-questions</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/event-bus</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/in-memory-cache-with-ttl</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/lru-cache</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/order-state-machine</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/pagination-manager</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/restaurant-bill-screen</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/retry-with-exponential-backoff</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/shopping-cart-with-discounts</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine-coding/token-bucket-rate-limiter</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/machine_coding</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/practice</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/roadmap</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_android_fundamentals</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_compose</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_coroutines</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_di</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_kotlin</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_mvvm</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_networking</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_recyclerview</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_room</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_workmanager</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_analyticsdk</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_chat_hi_style</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_ecommerce</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_filedownload</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_imageloader</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_instafeed</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_mapslocation</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_networkingsdk</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_offlinenews</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_payment</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_pushnotif</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_ridesharing</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/sysdesign_videostreaming</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/accuracy</loc>
@@ -214,15 +214,15 @@
   </url>
   <url>
     <loc>https://droidly.io/android-interview-questions-for-experienced</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-interview-questions-for-freshers</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/mock_interview</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-21</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/privacy</loc>
@@ -235,5 +235,17 @@
   <url>
     <loc>https://droidly.io/terms</loc>
     <lastmod>2026-10-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/explainer_coroutines</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/explainer_flow</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/explainer_recomposition</loc>
+    <lastmod>2026-12-03</lastmod>
   </url>
 </urlset>

@@ -142,3 +142,5 @@ nav::before{display:none !important}
 .qcode .code-block::before{display:none !important}
 .tip-box{margin-left:0 !important;margin-right:0 !important}
 .content.qf-searching .topic-section{padding-bottom:4px !important}
+/* Speed: the browser skips layout and painting for question cards that are off screen (the text stays in the page for search engines and find-in-page). auto remembers each card's real height once it has been seen. */
+.q-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
