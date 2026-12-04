@@ -154,7 +154,25 @@
     var c = cards[topic + ':' + q]; if (!c) return;
     if (typeof window.switchTopic === 'function') { try { window.switchTopic(topic); } catch (e) { /* paywall may intercept */ } }
     c.card.classList.add('open');
-    setTimeout(function () { c.card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    bringIntoView(c.card);
+  }
+  // Scroll the card's top just below the sticky bars, once its answer has expanded. Cards above it can still
+  // change height while they render (content-visibility), so check again a moment later and correct if needed.
+  function topOffset() {
+    var h = 0;
+    document.querySelectorAll('nav, .tabs-wrapper, .content-toolbar').forEach(function (el) {
+      var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!r.height) return;                                           // hidden on this screen size
+      var bottom = cs.position === 'fixed' && r.top <= 1 ? r.bottom
+        : cs.position === 'sticky' ? (parseFloat(cs.top) || 0) + r.height : 0;   // where it sits once stuck
+      if (bottom > h) h = bottom;
+    });
+    return h + 12;
+  }
+  function bringIntoView(card) {
+    function go(smooth) { window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - topOffset(), behavior: smooth ? 'smooth' : 'auto' }); }
+    setTimeout(function () { go(true); }, 400);
+    setTimeout(function () { var t = card.getBoundingClientRect().top; if (t < 0 || t > window.innerHeight * 0.4) go(false); }, 1400);
   }
 
   function start() {
