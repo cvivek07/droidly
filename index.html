@@ -11,7 +11,7 @@
   <link rel="manifest" href="/site.webmanifest"/>
   <meta name="theme-color" content="#3d7a4f"/>
   <title>Droidly: Android Interview Prep, Questions and Learning Path</title>
-  <meta name="description" content="Know exactly what to study for your Android interview. 600+ real questions with Kotlin answers, a personal topic-by-topic plan and in-depth lessons. Free."/>
+  <meta name="description" content="Adaptive Android interview prep: find your weak topics, practise 600+ realistic questions, improve your answers and track your readiness. Free."/>
   <meta name="keywords" content="Android interview prep, Android developer interview, Kotlin interview questions, Jetpack Compose, MVVM Android, Coroutines Flow, Room database, WorkManager, Hilt dependency injection, RecyclerView, Android system design"/>
   <link rel="canonical" href="https://droidly.io/"/>
 
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://droidly.io/"/>
   <meta property="og:title" content="Droidly — Android Interview Prep"/>
-  <meta property="og:description" content="Know exactly what to study for your Android interview. 600+ real questions with Kotlin answers, a personal topic-by-topic plan and in-depth lessons. Free."/>
+  <meta property="og:description" content="Adaptive Android interview prep: find your weak topics, practise 600+ realistic questions, improve your answers and track your readiness. Free."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
@@ -30,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:site" content="@droidlyio"/>
   <meta name="twitter:title" content="Droidly — Android Interview Prep"/>
-  <meta name="twitter:description" content="Know exactly what to study for your Android interview. 600+ real questions with Kotlin answers, a personal topic-by-topic plan and in-depth lessons. Free."/>
+  <meta name="twitter:description" content="Adaptive Android interview prep: find your weak topics, practise 600+ realistic questions, improve your answers and track your readiness. Free."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
 
   <!-- JSON-LD: Organization (makes Google show logo in search results) -->
@@ -455,6 +455,10 @@ footer{margin:0 var(--frame-pad) var(--frame-pad);border-top:0;border-radius:28p
 .ha .ha-btn-light{background:#fff;color:#1d4a30;font-size:16px}
 .ha .ha-textlink{font-size:16px;font-weight:700;color:#2e6040;text-decoration:underline;text-underline-offset:4px}
 .ha .ha-note{font-size:14px;color:#5b6472}
+.ha .ha-promise{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:10px 28px}
+.ha .ha-promise li{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#0f2a1d}
+.ha .ha-promise svg{flex:none;background:#e8f2ec;border-radius:50%;padding:3px;box-sizing:content-box}
+@media (max-width:420px){.ha .ha-promise{grid-template-columns:1fr}}
 .ha .ha-path{background:#fff;border:1px solid #e3e8e5;border-radius:24px;box-shadow:0 24px 60px rgba(30,60,45,.14);padding:24px;display:flex;flex-direction:column;gap:12px}
 .ha .ha-path-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ha .ha-path-head b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:18px}
@@ -686,8 +690,9 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   <div class="ha-wrap ha-hero-grid">
     <div class="ha-hero-copy">
       <span class="ha-eyebrow">Android interview prep</span>
-      <h1 class="ha-h1">Know exactly what to study for your Android interview.</h1>
-      <p class="ha-lead">Tell us your level and target company. Droidly turns 600+ real Android interview questions into a topic-by-topic path, with Kotlin code and an in-depth lesson for every topic.</p>
+      <h1 class="ha-h1">Be ready for your next big opportunity.</h1>
+      <p class="ha-lead">An adaptive interview preparation platform built exclusively for Android developers.</p>
+      <ul class="ha-promise" aria-label="What Droidly helps you do"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Identify your weaknesses</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Practise realistic questions</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Improve your answers</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e6040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Track your readiness</li></ul>
       <div class="ha-ctas">
         <a href="/roadmap" id="heroPrimaryCta" onclick="gtag('event','hero_cta_roadmap')" class="ha-btn ha-btn-main"><span class="lbl">Start my plan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
         <a href="#try" class="ha-textlink" onclick="gtag('event','hero_try_question')">Try a question first, no sign-up</a>
