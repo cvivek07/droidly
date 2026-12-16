@@ -1,0 +1,93 @@
+/*!
+ * Droidly: Untitled UI styling for every page except the homepage (which uses uui-home.css).
+ * Free Untitled UI kit + MIT tokens: Inter, neutral greys, Droidly green brand scale.
+ * Loaded after each page's own styles; scoped to body.uui-site.
+ */
+body.uui-site{
+  --uui-brand-25:#f6fbf8;--uui-brand-50:#eef6f1;--uui-brand-100:#d9ecdf;--uui-brand-200:#b5d8c1;--uui-brand-300:#86bd9b;
+  --uui-brand-500:#3a7d55;--uui-brand-600:#2e6040;--uui-brand-700:#254f35;--uui-brand-800:#1d3f2a;--uui-brand-950:#0f2a1d;
+  --uui-n50:#fafafa;--uui-n100:#f5f5f5;--uui-n200:#e5e5e5;--uui-n300:#d4d4d4;--uui-n400:#a3a3a3;--uui-n500:#737373;
+  --uui-n600:#525252;--uui-n700:#404040;--uui-n800:#262626;--uui-n900:#171717;
+  --uui-shadow-xs:0 1px 2px rgba(0,0,0,.05);
+  --uui-shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.06);
+  --uui-shadow-lg:0 12px 16px -4px rgba(0,0,0,.08),0 4px 6px -2px rgba(0,0,0,.03),0 2px 2px -1px rgba(0,0,0,.04);
+  --uui-skeu:0 0 0 1px rgba(0,0,0,.18) inset,0 -2px 0 0 rgba(0,0,0,.05) inset;
+  --uui-font:"Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family:var(--uui-font) !important;color:var(--uui-n900);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+/* One typeface everywhere, except code and the hand-drawn diagrams */
+body.uui-site :not(pre):not(code):not(kbd):not(samp):not(pre *):not(code *):not(svg):not(svg *):not(.CodeMirror *):not(.cm-editor *){font-family:var(--uui-font) !important}
+body.uui-site :is(h1,h2,h3,h4){letter-spacing:-.02em}
+body.uui-site::before{display:none !important}
+body.uui-site .scroll-progress{background:var(--uui-brand-600) !important}
+
+/* ---------- Header (same look as the homepage) ---------- */
+body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{
+  background:#fff !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  border:0 !important;border-bottom:1px solid var(--uui-n100) !important;box-shadow:none !important;border-radius:0 !important;
+  padding-left:max(20px,calc((100vw - 1280px)/2 + 32px)) !important;padding-right:max(20px,calc((100vw - 1280px)/2 + 32px)) !important;gap:32px}
+body.uui-site > nav::before{display:none !important}
+body.uui-site nav .logo,body.uui-site nav .tp-logo{font-weight:600 !important;font-size:20px !important;letter-spacing:-.02em !important;color:var(--uui-n900) !important;text-decoration:none}
+body.uui-site nav .logo-mark img,body.uui-site nav .logo img,body.uui-site nav .tp-logo img{height:32px !important;width:auto !important}
+body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:20px !important}
+body.uui-site nav .snav-links a,body.uui-site nav .snav-links button,body.uui-site nav .nav-link,body.uui-site nav .qn-links a,body.uui-site nav .tp-links a{
+  font-size:16px !important;font-weight:600 !important;line-height:24px !important;color:var(--uui-n600) !important;
+  background:none !important;padding:0 !important;border-radius:0 !important}
+body.uui-site nav .snav-links a:hover,body.uui-site nav .snav-links button:hover,body.uui-site nav .nav-link:hover,body.uui-site nav .tp-links a:hover{color:var(--uui-n800) !important}
+body.uui-site nav .snav-links a[aria-current],body.uui-site nav .snav-links a.active,body.uui-site nav .snav-links a.on,body.uui-site nav .snav-links a.snav-on{color:var(--uui-brand-700) !important}
+body.uui-site nav .snav-browse svg{width:20px;height:20px;color:var(--uui-n400)}
+body.uui-site nav .nav-right{margin-left:auto;gap:12px !important}
+body.uui-site nav .tp-cta{margin-left:auto}
+/* Buttons in the header: "Log in" (tertiary) and the green call to action */
+body.uui-site nav .btn-nav{background:none !important;color:var(--uui-n600) !important;box-shadow:none !important;border:0 !important;
+  font-size:16px !important;font-weight:600 !important;padding:10px 14px !important;border-radius:8px !important;transform:none !important}
+body.uui-site nav .btn-nav:hover{background:var(--uui-n50) !important;color:var(--uui-n800) !important}
+body.uui-site .uui-start,body.uui-site nav .tp-cta{display:inline-flex;align-items:center;font-size:16px !important;font-weight:600 !important;line-height:24px;
+  padding:10px 18px !important;border-radius:8px !important;background:var(--uui-brand-600) !important;color:#fff !important;text-decoration:none;
+  box-shadow:var(--uui-skeu),var(--uui-shadow-xs) !important;border:0 !important;white-space:nowrap}
+body.uui-site .uui-start:hover,body.uui-site nav .tp-cta:hover{background:var(--uui-brand-700) !important}
+/* Premium is hidden for now */
+body.uui-site nav #upgrade-cta,body.uui-site nav .nav-pill,body.uui-site nav a[href="/premium"]{display:none !important}
+body.uui-site .nav-avatar{background:var(--uui-brand-50) !important;color:var(--uui-brand-700) !important;box-shadow:0 0 0 1px var(--uui-brand-200) inset !important}
+body.uui-site .nav-user-name{font-weight:600 !important;color:var(--uui-n700) !important}
+body.uui-site .user-dropdown{border-radius:12px !important;border:1px solid var(--uui-n200) !important;box-shadow:var(--uui-shadow-lg) !important}
+body.uui-site .snav-panel{border-radius:12px !important;border:1px solid var(--uui-n200) !important;box-shadow:var(--uui-shadow-lg) !important}
+body.uui-site .snav-panel .snav-h{color:var(--uui-brand-700) !important;letter-spacing:0 !important;text-transform:none !important;font-size:14px !important;font-weight:600 !important}
+
+/* ---------- Shared building blocks ---------- */
+body.uui-site .btn-primary,body.uui-site .tp-btn,body.uui-site .auth-submit{border-radius:8px !important}
+body.uui-site .auth-submit{background:var(--uui-brand-600) !important;box-shadow:var(--uui-skeu),var(--uui-shadow-xs) !important}
+body.uui-site .auth-box{border-radius:16px !important;box-shadow:var(--uui-shadow-lg) !important}
+
+
+/* Buttons across pages: Untitled UI shape (8px corners, semibold, green primary) */
+body.uui-site :is(.btn,.mc-go,.qt-continue,.qa-done,.qa-next,.g-no,.g-yes,.link-btn,.hc-book-btn,.form-submit-btn,.btn-primary,.btn-ghost,.modal-btn,.svp-btn,.cl-go,.tp-btn,.diff-btn){
+  border-radius:8px !important;font-weight:600 !important;letter-spacing:0 !important}
+body.uui-site :is(.mc-go,.qt-continue,.qa-next,.hc-book-btn,.form-submit-btn,.btn-primary,.cl-go):not(.ghost){box-shadow:var(--uui-skeu),var(--uui-shadow-xs) !important}
+body.uui-site .btn:not(.ghost):not(.small){box-shadow:var(--uui-skeu),var(--uui-shadow-xs)}
+/* App pages (questions, roadmap, practice, profile, machine coding): quiet grey canvas */
+body.uui-site.uui-app{background:var(--uui-n50) !important}
+
+/* ---------- Footer (Untitled UI "Footer", Large 01) ---------- */
+body.uui-site footer.uui-footer{display:block !important;margin:0 !important;border:0 !important;border-top:1px solid var(--uui-n100) !important;border-radius:0 !important;
+  background:#fff !important;padding:64px 0 48px !important;max-width:none !important;position:relative;z-index:1}
+body.uui-site .uui-footer .uui-wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+body.uui-site .uui-footer-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px}
+body.uui-site .uui-footer-col h4{font-size:14px;line-height:20px;font-weight:600;color:var(--uui-n500);margin:0 0 16px;letter-spacing:0}
+body.uui-site .uui-footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+body.uui-site .uui-footer-col a{font-size:16px;line-height:24px;font-weight:600;color:var(--uui-n600);text-decoration:none}
+body.uui-site .uui-footer-col a:hover{color:var(--uui-n800)}
+body.uui-site .uui-footer-bottom{margin-top:64px;padding-top:32px;border-top:1px solid var(--uui-n200);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+body.uui-site .uui-footer-bottom .uui-flogo{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--uui-n900);text-decoration:none}
+body.uui-site .uui-footer-bottom .uui-flogo img{height:32px;width:auto}
+body.uui-site .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--uui-n500);margin:0}
+
+@media (max-width:1024px){body.uui-site .uui-footer-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:48px}}
+@media (max-width:900px){
+  body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{padding-left:16px !important;padding-right:16px !important;gap:12px}
+  body.uui-site footer.uui-footer{padding:48px 0 !important}
+  body.uui-site .uui-footer .uui-wrap{padding:0 16px}
+  body.uui-site .uui-footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.uui-site .uui-footer-bottom{margin-top:48px;flex-direction:column;align-items:flex-start}
+}
+@media (max-width:480px){body.uui-site .uui-start{display:none !important}}
