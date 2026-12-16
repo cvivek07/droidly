@@ -23,6 +23,18 @@
     ['android-room-datastore', 'Room and DataStore'], ['android-networking', 'Networking'], ['android-performance', 'Performance'],
     ['gradle-android-build', 'Gradle and build'], ['android-system-design', 'System design'], ['android-developer-behavioral', 'Behavioral']
   ];
+  var CONCEPTS = [
+    ['/concept_kotlin', 'Kotlin'],
+    ['/concept_coroutines', 'Coroutines and Flow'],
+    ['/concept_compose', 'Jetpack Compose'],
+    ['/concept_mvvm', 'MVVM'],
+    ['/concept_di', 'Hilt and DI'],
+    ['/concept_room', 'Room and SQLite'],
+    ['/concept_networking', 'Networking'],
+    ['/concept_recyclerview', 'RecyclerView'],
+    ['/concept_workmanager', 'WorkManager'],
+    ['/concept_android_fundamentals', 'Android fundamentals']
+  ];
   var LEVELS = [
     ['/android-interview-questions-for-freshers', 'Freshers', '0–2 years'],
     ['/android-interview-questions-for-experienced', 'Experienced', '2–5 years'],
@@ -111,6 +123,8 @@
     '<div class="snav-main">' + TOP.map(function (t) { return link(t[0], t[1] === 'Practice' ? 'Daily practice' : t[1], t[2]); }).join('') + '</div>' +
     '<div class="snav-h">Interview questions by topic</div>' +
     '<div class="snav-grid">' + TOPICS.map(function (t) { return link('/' + t[0] + '-interview-questions', t[1]); }).join('') + '</div>' +
+    '<div class="snav-h">Concept lessons</div>' +
+    '<div class="snav-grid">' + CONCEPTS.map(function (c) { return link(c[0], c[1]); }).join('') + '</div>' +
     '<div class="snav-h">By experience</div>' +
     '<div class="snav-grid snav-lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div>' +
     '<div class="snav-foot">' + link('/mock_interview', 'Mock interview') + link('/#how-it-works', 'How Droidly works') + '</div>';
