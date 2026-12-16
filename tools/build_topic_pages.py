@@ -3,7 +3,7 @@
 Usage: python3 tools/build_topic_pages.py            (run from the repo root)
 Reads questions.html (questions, difficulty, "Most asked") and writes one static page per topic plus the
 Android system design hub. Re-run after editing questions.html, then commit the generated pages."""
-import re, html, json, datetime, os
+import re, html, json, datetime, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
@@ -367,3 +367,6 @@ if __name__ == '__main__':
         print(L['slug'], {t: len(v) for t, v in picked.items()})
     for s, t, d in made:
         print(f'{s}.html  [{len(t)}] {t}\n    [{len(d)}] {d}')
+    # Untitled UI site styling (header, footer, Inter): same as every other page
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'apply_site.py'), ROOT] + [s + '.html' for s, _, _ in made], check=True)

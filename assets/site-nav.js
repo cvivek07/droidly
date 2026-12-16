@@ -1,6 +1,7 @@
 /*!
  * Droidly site navigation: the same top links, "Browse" menu and phone menu on every page.
  * Include once per page: <script src="/assets/site-nav.js" defer></script>
+ * Also adds the Untitled UI header buttons ("Log in" + "Start free"); styles live in uui-site.css.
  * Works with each page's own <nav> markup: it fills the page's link row (.nav-center / .qn-links / .tp-links,
  * or adds one) and appends the menu. The homepage has its own hand-built copy of this menu (index.html), so it is skipped.
  * To add or rename a link, change the lists below (and the homepage menu in index.html).
@@ -9,7 +10,8 @@
   'use strict';
   if (document.getElementById('navBrowseBtn')) return;                       // homepage: own menu
   var nav = document.querySelector('nav.tp-nav, nav.top, body > nav');
-  if (!nav || nav.querySelector('.btn-back') || nav.querySelector('.snav-browse')) return;
+  if (!nav || nav.querySelector('.snav-browse')) return;
+  var back = nav.querySelector('.btn-back'); if (back) back.remove();   // legal pages: same header as everywhere else
 
   var TOP = [
     ['/questions', 'Questions', '600+ with answers', /^\/questions/],
@@ -112,6 +114,18 @@
   burger.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>';
   var right = nav.querySelector('.nav-right, .tp-cta');
   if (right && right.parentNode === nav) nav.insertBefore(burger, right); else nav.appendChild(burger);
+
+  // ---- header buttons (Untitled UI): "Log in" + green "Start free" ----
+  var signIn = nav.querySelector('.btn-nav');
+  if (signIn && /sign\s*in/i.test(signIn.textContent)) signIn.textContent = 'Log in';
+  if (signIn && !nav.querySelector('.tp-cta, .uui-start')) {
+    var start = document.createElement('a');
+    start.href = '/roadmap'; start.className = 'uui-start'; start.textContent = 'Start free';
+    start.addEventListener('click', function () { try { gtag('event', 'nav_start_free'); } catch (e) {} });
+    signIn.insertAdjacentElement('afterend', start);
+    var sync = function () { start.style.display = getComputedStyle(signIn).display === 'none' ? 'none' : ''; };
+    sync(); new MutationObserver(sync).observe(signIn, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  }
 
   // ---- menu panel ----
   function link(href, label, sub) {
