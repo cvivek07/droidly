@@ -302,3 +302,7 @@ body.ar .ar-rule{border:0;border-top:1px solid var(--border-secondary);margin:0 
 body.ar.ar-co .content > .ar-rule + h2{margin-top:0}
 body.ar-min .ar-toc-m{margin:var(--sp-8) 0 var(--sp-12)}
 @media (max-width:767px){body.ar .ar-lead{font-size:18px !important;line-height:28px !important}}
+/* System design figures, minimal: no frame, caption underneath */
+body.ar-min figure.diagram-wrap{border:0;border-radius:0;background:none;margin-top:var(--sp-12)}
+body.ar-min figure.diagram-wrap .dg-pad{background:var(--bg-secondary)}
+body.ar-min .diagram-caption{margin-bottom:var(--sp-12)}

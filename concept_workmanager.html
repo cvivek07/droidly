@@ -137,9 +137,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=65ba0e5a"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=a1c31d5e"/>
+<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
 </head>
-<body class="ar ar-co uui-site">
+<body class="ar ar-min ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
@@ -161,12 +161,20 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1><p class="ar-desc">How Android schedules work that must survive process death &mdash; WorkManager&rsquo;s full lifecycle, constraints, chaining, expedited work, Hilt injection, testing, JobScheduler&rsquo;s trigger model, AlarmManager&rsquo;s exact timing, Doze mode survival, App Standby Buckets, and the decision tree for picking the right tool every time.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~55 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
-<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The big picture</span><span>WorkManager architecture</span><span>Chaining work</span><span>Expedited &amp; foreground</span><span>Hilt injection</span><span>Testing Workers</span><span>JobScheduler</span><span>AlarmManager</span></div></div></div>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1><p class="ar-desc">How to run background work that survives process death, and when to use WorkManager, JobScheduler or AlarmManager.</p><div class="ar-badges"><span class="ar-tag brand">~55 min read</span><span class="ar-tag blue">Intermediate → Advanced</span></div></header>
 <div class="page">
 <main class="content">
-<div class="ar-slot"></div>
-<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+  <p class="ar-lead">Android limits background work more with every release. This lesson explains how to run work that must finish, even if the app is killed, and how to pick the right tool for it.</p>
+  <hr class="ar-rule"/>
+
+  <h2 id="introduction">Introduction</h2>
+
+  <p>Interviewers want to know whether you understand the platform’s rules: Doze mode, App Standby Buckets, and why a simple thread or service is not enough.</p>
+
+  <p>We cover WorkManager’s lifecycle, constraints, chaining and expedited work, then JobScheduler and AlarmManager, and end with a way to decide which one to use.</p>
+
+  <details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#introduction">Introduction</a></li>
     <li ><a href="#big-picture">The big picture</a></li>
     <li ><a href="#workmanager">WorkManager architecture</a></li>
     <li class="sub"><a href="#worker-types">Worker types</a></li>
@@ -191,6 +199,7 @@
   </ul></details>
 
 
+
   <!-- ─── THE BIG PICTURE ─── -->
   <h2 id="big-picture">The big picture</h2>
 
@@ -200,52 +209,52 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> Background scheduling APIs &mdash; pick by problem, not by familiarity</div>
-    <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <rect width="820" height="320" fill="#f7f6f1" rx="12"/>
       <rect x="30" y="36" width="234" height="258" rx="12" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="2"/>
-      <text x="147" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="#2e6040" font-family="Plus Jakarta Sans, sans-serif">WorkManager</text>
-      <text x="147" y="88" text-anchor="middle" font-size="12" fill="#3d7a4f">Deferrable + Guaranteed</text>
+      <text x="147" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6040" font-family="Inter, system-ui, sans-serif">WorkManager</text>
+      <text x="147" y="88" text-anchor="middle" font-size="8.5" fill="#3d7a4f">Deferrable + Guaranteed</text>
       <line x1="56" y1="100" x2="238" y2="100" stroke="#3d7a4f" stroke-width="0.5" opacity="0.4"/>
-      <text x="147" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Survives process death</text>
-      <text x="147" y="136" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Survives device reboot</text>
-      <text x="147" y="154" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Network / charging constraints</text>
-      <text x="147" y="172" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Chainable work graphs</text>
-      <text x="147" y="190" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Observable WorkInfo state</text>
-      <text x="147" y="208" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Expedited &amp; foreground workers</text>
-      <text x="147" y="226" text-anchor="middle" font-size="11" fill="#374151">&#x274C; Exact timing</text>
+      <text x="147" y="118" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Survives process death</text>
+      <text x="147" y="136" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Survives device reboot</text>
+      <text x="147" y="154" text-anchor="middle" font-size="8.5" fill="#374151">&#x2705; Network / charging constraints</text>
+      <text x="147" y="172" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Chainable work graphs</text>
+      <text x="147" y="190" text-anchor="middle" font-size="8.5" fill="#374151">&#x2705; Observable WorkInfo state</text>
+      <text x="147" y="208" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Expedited &amp; foreground workers</text>
+      <text x="147" y="226" text-anchor="middle" font-size="9" fill="#374151">&#x274C; Exact timing</text>
       <rect x="56" y="242" width="178" height="28" rx="6" fill="#3d7a4f"/>
-      <text x="145" y="260" text-anchor="middle" font-size="11" fill="white" font-weight="600">Upload, sync, compress, report</text>
-      <text x="147" y="284" text-anchor="middle" font-size="10" fill="#6b7280" font-style="italic">Uses JobScheduler internally (API 23+)</text>
+      <text x="145" y="260" text-anchor="middle" font-size="8" fill="white" font-weight="600">Upload, sync, compress, report</text>
+      <text x="147" y="284" text-anchor="middle" font-size="7" fill="#6b7280" font-style="italic">Uses JobScheduler internally (API 23+)</text>
 
       <rect x="293" y="36" width="234" height="258" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-      <text x="410" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="#1e40af" font-family="Plus Jakarta Sans, sans-serif">JobScheduler</text>
-      <text x="410" y="88" text-anchor="middle" font-size="12" fill="#2563eb">System-managed, no guarantee</text>
+      <text x="410" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e40af" font-family="Inter, system-ui, sans-serif">JobScheduler</text>
+      <text x="410" y="88" text-anchor="middle" font-size="8.5" fill="#2563eb">System-managed, no guarantee</text>
       <line x1="319" y1="100" x2="501" y2="100" stroke="#2563eb" stroke-width="0.5" opacity="0.4"/>
-      <text x="410" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Battery &amp; network aware</text>
-      <text x="410" y="136" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Survives reboot (setPersisted)</text>
-      <text x="410" y="154" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Content URI trigger</text>
-      <text x="410" y="172" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Override deadline</text>
-      <text x="410" y="190" text-anchor="middle" font-size="11" fill="#374151">&#x274C; No chaining</text>
-      <text x="410" y="208" text-anchor="middle" font-size="11" fill="#374151">&#x274C; No guaranteed execution</text>
-      <text x="410" y="226" text-anchor="middle" font-size="11" fill="#374151">&#x274C; Exact timing</text>
+      <text x="410" y="118" text-anchor="middle" font-size="8.5" fill="#374151">&#x2705; Battery &amp; network aware</text>
+      <text x="410" y="136" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Survives reboot (setPersisted)</text>
+      <text x="410" y="154" text-anchor="middle" font-size="8.5" fill="#374151">&#x2705; Content URI trigger</text>
+      <text x="410" y="172" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Override deadline</text>
+      <text x="410" y="190" text-anchor="middle" font-size="8.5" fill="#374151">&#x274C; No chaining</text>
+      <text x="410" y="208" text-anchor="middle" font-size="8" fill="#374151">&#x274C; No guaranteed execution</text>
+      <text x="410" y="226" text-anchor="middle" font-size="9" fill="#374151">&#x274C; Exact timing</text>
       <rect x="319" y="242" width="178" height="28" rx="6" fill="#2563eb"/>
-      <text x="408" y="260" text-anchor="middle" font-size="11" fill="white" font-weight="600">Custom low-level job services</text>
-      <text x="410" y="284" text-anchor="middle" font-size="10" fill="#6b7280" font-style="italic">Direct OS scheduling API (API 21+)</text>
+      <text x="408" y="260" text-anchor="middle" font-size="8" fill="white" font-weight="600">Custom low-level job services</text>
+      <text x="410" y="284" text-anchor="middle" font-size="7.5" fill="#6b7280" font-style="italic">Direct OS scheduling API (API 21+)</text>
 
       <rect x="556" y="36" width="234" height="258" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-      <text x="673" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="#92400e" font-family="Plus Jakarta Sans, sans-serif">AlarmManager</text>
-      <text x="673" y="88" text-anchor="middle" font-size="12" fill="#d97706">Time-based, exact timing</text>
+      <text x="673" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#92400e" font-family="Inter, system-ui, sans-serif">AlarmManager</text>
+      <text x="673" y="88" text-anchor="middle" font-size="8.5" fill="#d97706">Time-based, exact timing</text>
       <line x1="582" y1="100" x2="764" y2="100" stroke="#d97706" stroke-width="0.5" opacity="0.4"/>
-      <text x="673" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Fires at exact wall-clock time</text>
-      <text x="673" y="136" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Can wake device from sleep</text>
-      <text x="673" y="154" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Fires during Doze (exact)</text>
-      <text x="673" y="172" text-anchor="middle" font-size="11" fill="#374151">&#x274C; No constraints</text>
-      <text x="673" y="190" text-anchor="middle" font-size="11" fill="#374151">&#x274C; No chaining</text>
-      <text x="673" y="208" text-anchor="middle" font-size="11" fill="#374151">&#x274C; Must reschedule after reboot</text>
-      <text x="673" y="226" text-anchor="middle" font-size="11" fill="#374151">&#x274C; Needs permission (API 31+)</text>
+      <text x="673" y="118" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Fires at exact wall-clock time</text>
+      <text x="673" y="136" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Can wake device from sleep</text>
+      <text x="673" y="154" text-anchor="middle" font-size="8" fill="#374151">&#x2705; Fires during Doze (exact)</text>
+      <text x="673" y="172" text-anchor="middle" font-size="8.5" fill="#374151">&#x274C; No constraints</text>
+      <text x="673" y="190" text-anchor="middle" font-size="8.5" fill="#374151">&#x274C; No chaining</text>
+      <text x="673" y="208" text-anchor="middle" font-size="8" fill="#374151">&#x274C; Must reschedule after reboot</text>
+      <text x="673" y="226" text-anchor="middle" font-size="8.5" fill="#374151">&#x274C; Needs permission (API 31+)</text>
       <rect x="582" y="242" width="178" height="28" rx="6" fill="#d97706"/>
-      <text x="671" y="260" text-anchor="middle" font-size="11" fill="white" font-weight="600">Reminders, alarms, calendar</text>
-      <text x="673" y="284" text-anchor="middle" font-size="10" fill="#6b7280" font-style="italic">Backed by hardware RTC chip</text>
+      <text x="671" y="260" text-anchor="middle" font-size="8" fill="white" font-weight="600">Reminders, alarms, calendar</text>
+      <text x="673" y="284" text-anchor="middle" font-size="7" fill="#6b7280" font-style="italic">Backed by hardware RTC chip</text>
     </svg>
   </div>
 
@@ -265,50 +274,50 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> WorkManager internal architecture &mdash; from enqueue to execution</div>
-    <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <rect width="820" height="260" fill="#f7f6f1" rx="12"/>
       <!-- Your code -->
       <rect x="20" y="80" width="130" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="85" y="99" text-anchor="middle" font-size="12" fill="#2e6040" font-weight="600">Your App</text>
-      <text x="85" y="115" text-anchor="middle" font-size="11" fill="#6b7280">enqueue(request)</text>
+      <text x="85" y="99" text-anchor="middle" font-size="8.5" fill="#2e6040" font-weight="600">Your App</text>
+      <text x="85" y="115" text-anchor="middle" font-size="8" fill="#6b7280">enqueue(request)</text>
       <!-- Arrow -->
       <line x1="152" y1="102" x2="182" y2="102" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="182,102 175,98 175,106" fill="#6b7280"/>
       <!-- WorkManager -->
       <rect x="184" y="66" width="150" height="72" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-      <text x="259" y="90" text-anchor="middle" font-size="12" fill="#5b21b6" font-weight="600">WorkManager</text>
-      <text x="259" y="107" text-anchor="middle" font-size="11" fill="#7c3aed">validates constraints</text>
-      <text x="259" y="123" text-anchor="middle" font-size="11" fill="#7c3aed">persists to Room DB</text>
+      <text x="259" y="90" text-anchor="middle" font-size="8.5" fill="#5b21b6" font-weight="600">WorkManager</text>
+      <text x="259" y="107" text-anchor="middle" font-size="8" fill="#7c3aed">validates constraints</text>
+      <text x="259" y="123" text-anchor="middle" font-size="8" fill="#7c3aed">persists to Room DB</text>
       <!-- Arrow down to Room -->
       <line x1="259" y1="140" x2="259" y2="165" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,3"/>
       <polygon points="259,165 255,158 263,158" fill="#9ca3af"/>
       <rect x="184" y="167" width="150" height="34" rx="6" fill="#374151" stroke="#111827"/>
-      <text x="259" y="188" text-anchor="middle" font-size="11" fill="#f9e2af">Room DB (work_spec)</text>
+      <text x="259" y="188" text-anchor="middle" font-size="8" fill="#f9e2af">Room DB (work_spec)</text>
       <!-- Arrow right from WM -->
       <line x1="336" y1="102" x2="366" y2="102" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="366,102 359,98 359,106" fill="#6b7280"/>
       <!-- Scheduler selector -->
       <rect x="368" y="66" width="150" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="443" y="90" text-anchor="middle" font-size="12" fill="#1e40af" font-weight="600">Scheduler</text>
-      <text x="443" y="107" text-anchor="middle" font-size="11" fill="#2563eb">API 23+ → JobScheduler</text>
-      <text x="443" y="123" text-anchor="middle" font-size="11" fill="#2563eb">API 14-22 → AlarmMgr</text>
+      <text x="443" y="90" text-anchor="middle" font-size="8.5" fill="#1e40af" font-weight="600">Scheduler</text>
+      <text x="443" y="107" text-anchor="middle" font-size="8" fill="#2563eb">API 23+ → JobScheduler</text>
+      <text x="443" y="123" text-anchor="middle" font-size="9" fill="#2563eb">API 14-22 → AlarmMgr</text>
       <!-- Arrow -->
       <line x1="520" y1="102" x2="550" y2="102" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="550,102 543,98 543,106" fill="#6b7280"/>
       <!-- WorkerFactory -->
       <rect x="552" y="66" width="150" height="72" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
-      <text x="627" y="90" text-anchor="middle" font-size="12" fill="#92400e" font-weight="600">WorkerFactory</text>
-      <text x="627" y="107" text-anchor="middle" font-size="11" fill="#d97706">instantiates Worker</text>
-      <text x="627" y="123" text-anchor="middle" font-size="11" fill="#d97706">injects dependencies</text>
+      <text x="627" y="90" text-anchor="middle" font-size="8.5" fill="#92400e" font-weight="600">WorkerFactory</text>
+      <text x="627" y="107" text-anchor="middle" font-size="8.5" fill="#d97706">instantiates Worker</text>
+      <text x="627" y="123" text-anchor="middle" font-size="8" fill="#d97706">injects dependencies</text>
       <!-- Arrow -->
       <line x1="704" y1="102" x2="734" y2="102" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="734,102 727,98 727,106" fill="#6b7280"/>
       <!-- Worker -->
       <rect x="736" y="80" width="64" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="768" y="99" text-anchor="middle" font-size="12" fill="#2e6040" font-weight="600">Worker</text>
-      <text x="768" y="115" text-anchor="middle" font-size="11" fill="#6b7280">doWork()</text>
+      <text x="768" y="99" text-anchor="middle" font-size="8.5" fill="#2e6040" font-weight="600">Worker</text>
+      <text x="768" y="115" text-anchor="middle" font-size="8" fill="#6b7280">doWork()</text>
       <!-- BOOT label -->
-      <text x="259" y="225" text-anchor="middle" font-size="11" fill="#7c3aed">On reboot: Room DB re-read → reschedule all pending work automatically</text>
+      <text x="259" y="225" text-anchor="middle" font-size="8" fill="#7c3aed">On reboot: Room DB re-read → reschedule all pending work automatically</text>
     </svg>
   </div>
 
@@ -479,34 +488,34 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> Work chain &mdash; sequential steps, parallel fan-out, and merged fan-in</div>
-    <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <rect width="820" height="240" fill="#f7f6f1" rx="12"/>
       <rect x="20" y="98" width="120" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="80" y="117" text-anchor="middle" font-size="12" fill="#2e6040" font-weight="600">FilterWorker</text>
-      <text x="80" y="133" text-anchor="middle" font-size="11" fill="#6b7280">select images</text>
+      <text x="80" y="117" text-anchor="middle" font-size="9" fill="#2e6040" font-weight="600">FilterWorker</text>
+      <text x="80" y="133" text-anchor="middle" font-size="8" fill="#6b7280">select images</text>
       <line x1="142" y1="120" x2="178" y2="98" stroke="#9ca3af" stroke-width="1.5"/>
       <line x1="142" y1="120" x2="178" y2="142" stroke="#9ca3af" stroke-width="1.5"/>
       <rect x="180" y="58" width="130" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="245" y="75" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="600">CompressWorker</text>
-      <text x="245" y="89" text-anchor="middle" font-size="10" fill="#6b7280">parallel</text>
+      <text x="245" y="75" text-anchor="middle" font-size="8" fill="#1e40af" font-weight="600">CompressWorker</text>
+      <text x="245" y="89" text-anchor="middle" font-size="7" fill="#6b7280">parallel</text>
       <rect x="180" y="122" width="130" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="245" y="139" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="600">WatermarkWorker</text>
-      <text x="245" y="153" text-anchor="middle" font-size="10" fill="#6b7280">parallel</text>
+      <text x="245" y="139" text-anchor="middle" font-size="8" fill="#1e40af" font-weight="600">WatermarkWorker</text>
+      <text x="245" y="153" text-anchor="middle" font-size="7" fill="#6b7280">parallel</text>
       <line x1="312" y1="78" x2="348" y2="120" stroke="#9ca3af" stroke-width="1.5"/>
       <line x1="312" y1="142" x2="348" y2="120" stroke="#9ca3af" stroke-width="1.5"/>
       <polygon points="348,120 339,115 339,125" fill="#9ca3af"/>
       <rect x="350" y="98" width="120" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-      <text x="410" y="117" text-anchor="middle" font-size="12" fill="#5b21b6" font-weight="600">UploadWorker</text>
-      <text x="410" y="133" text-anchor="middle" font-size="10" fill="#7c3aed">waits for both</text>
+      <text x="410" y="117" text-anchor="middle" font-size="8.5" fill="#5b21b6" font-weight="600">UploadWorker</text>
+      <text x="410" y="133" text-anchor="middle" font-size="7.5" fill="#7c3aed">waits for both</text>
       <line x1="472" y1="120" x2="502" y2="120" stroke="#9ca3af" stroke-width="1.5"/>
       <polygon points="502,120 495,116 495,124" fill="#9ca3af"/>
       <rect x="504" y="98" width="120" height="44" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
-      <text x="564" y="117" text-anchor="middle" font-size="12" fill="#92400e" font-weight="600">NotifyWorker</text>
-      <text x="564" y="133" text-anchor="middle" font-size="10" fill="#d97706">push notification</text>
-      <text x="80" y="175" text-anchor="middle" font-size="10" fill="#3d7a4f">beginWith(filter)</text>
-      <text x="245" y="38" text-anchor="middle" font-size="10" fill="#2563eb">beginWith([compress, watermark])</text>
-      <text x="410" y="175" text-anchor="middle" font-size="10" fill="#7c3aed">combine() → .then(upload)</text>
-      <text x="564" y="175" text-anchor="middle" font-size="10" fill="#d97706">.then(notify).enqueue()</text>
+      <text x="564" y="117" text-anchor="middle" font-size="8.5" fill="#92400e" font-weight="600">NotifyWorker</text>
+      <text x="564" y="133" text-anchor="middle" font-size="7" fill="#d97706">push notification</text>
+      <text x="80" y="175" text-anchor="middle" font-size="7.5" fill="#3d7a4f">beginWith(filter)</text>
+      <text x="245" y="38" text-anchor="middle" font-size="7.5" fill="#2563eb">beginWith([compress, watermark])</text>
+      <text x="410" y="175" text-anchor="middle" font-size="7.5" fill="#7c3aed">combine() → .then(upload)</text>
+      <text x="564" y="175" text-anchor="middle" font-size="7" fill="#d97706">.then(notify).enqueue()</text>
     </svg>
   </div>
 
@@ -1019,7 +1028,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
 
   <div class="wb-wrap">
     <div class="wb-title"> Full Doze timeline &mdash; restrictions and maintenance windows</div>
-    <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <rect width="820" height="220" fill="#f7f6f1" rx="12"/>
       <!-- Timeline bar -->
       <rect x="30" y="80" width="760" height="14" rx="7" fill="#e5e7eb"/>
@@ -1032,17 +1041,17 @@ scheduler.<span class="fn">cancelAll</span>()</div>
       <rect x="520" y="73" width="18" height="28" rx="3" fill="#22c55e" opacity="0.9"/>
       <rect x="680" y="73" width="18" height="28" rx="3" fill="#22c55e" opacity="0.9"/>
       <!-- Phase labels -->
-      <text x="80" y="66" text-anchor="middle" font-size="12" fill="#2e6040" font-weight="600">Active</text>
-      <text x="170" y="66" text-anchor="middle" font-size="12" fill="#92400e" font-weight="600">Screen off</text>
-      <text x="260" y="66" text-anchor="middle" font-size="12" fill="#c2410c" font-weight="600">Pending</text>
-      <text x="500" y="66" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="600">Doze active</text>
+      <text x="80" y="66" text-anchor="middle" font-size="8.5" fill="#2e6040" font-weight="600">Active</text>
+      <text x="170" y="66" text-anchor="middle" font-size="8.5" fill="#92400e" font-weight="600">Screen off</text>
+      <text x="260" y="66" text-anchor="middle" font-size="8.5" fill="#c2410c" font-weight="600">Pending</text>
+      <text x="500" y="66" text-anchor="middle" font-size="8.5" fill="#991b1b" font-weight="600">Doze active</text>
       <!-- Restrictions label -->
-      <text x="500" y="112" text-anchor="middle" font-size="11" fill="#991b1b">Network blocked · Wakelocks ignored · JobScheduler deferred · set() / setExact() alarms deferred</text>
+      <text x="500" y="112" text-anchor="middle" font-size="8" fill="#991b1b">Network blocked · Wakelocks ignored · JobScheduler deferred · set() / setExact() alarms deferred</text>
       <!-- Maintenance windows label -->
-      <text x="530" y="148" text-anchor="middle" font-size="11" fill="#16a34a">&#x25B2; Maintenance windows (periodic, ~every few hours)</text>
-      <text x="530" y="163" text-anchor="middle" font-size="11" fill="#16a34a">WorkManager deferred jobs, alarms set via set()/setExact() fire here</text>
+      <text x="530" y="148" text-anchor="middle" font-size="8" fill="#16a34a">&#x25B2; Maintenance windows (periodic, ~every few hours)</text>
+      <text x="530" y="163" text-anchor="middle" font-size="8" fill="#16a34a">WorkManager deferred jobs, alarms set via set()/setExact() fire here</text>
       <!-- What fires during Doze label -->
-      <text x="410" y="195" text-anchor="middle" font-size="11" fill="#374151">Always fires in Doze: setExactAndAllowWhileIdle() · setAlarmClock() · High-priority FCM push</text>
+      <text x="410" y="195" text-anchor="middle" font-size="8" fill="#374151">Always fires in Doze: setExactAndAllowWhileIdle() · setAlarmClock() · High-priority FCM push</text>
     </svg>
   </div>
 
@@ -1145,7 +1154,7 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
   </div>
 
 
-<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a><div class="ar-slot"></div></div>
 </main>
 
 <aside class="sidebar">
@@ -1153,6 +1162,7 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
   <div class="rp-track"><div class="rp-fill" id="rpFill"></div></div>
   <div class="toc-label">On this page</div>
   <ul class="toc-list">
+    <li class="toc-item"><a href="#introduction">Introduction</a></li>
     <li class="toc-item"><a href="#big-picture">The big picture</a></li>
     <li class="toc-item"><a href="#workmanager">WorkManager architecture</a></li>
     <li class="toc-item sub"><a href="#worker-types">Worker types</a></li>

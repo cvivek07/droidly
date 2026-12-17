@@ -132,7 +132,7 @@ if __name__ == '__main__':
 # ---------- Minimal variant: the kit's second free blog post frame (node 1639:286198) ----------
 # Centred header with plain tags, no cover, one 720px column, author row at the end with the like/comment
 # buttons where the kit has its share buttons, and diagrams set in Inter.
-MINIMAL = ['concept_compose']
+MINIMAL = [os.path.basename(p)[:-5] for p in sorted(glob.glob(os.path.join(ROOT, 'sysdesign_*.html')) + glob.glob(os.path.join(ROOT, 'concept_*.html')))]
 
 def minimal(path):
     s = open(path, encoding='utf-8').read()
@@ -151,7 +151,7 @@ def minimal(path):
     s = s.replace('\n<div class="ar-slot"></div>\n', '\n', 1)
     s = s.replace('LinkedIn</a></div>\n', 'LinkedIn</a><div class="ar-slot"></div></div>\n', 1)
     # diagrams in Inter
-    s = re.sub(r'font-family="(?:Caveat|\'?Patrick Hand)[^"]*"', 'font-family="Inter, system-ui, sans-serif"', s)
+    s = re.sub(r'font-family="(?:Caveat|\'?Patrick Hand|Plus Jakarta Sans)[^"]*"', 'font-family="Inter, system-ui, sans-serif"', s)
     s = s.replace("font-family: 'Patrick Hand', 'Comic Sans MS', cursive;", 'font-family: Inter, system-ui, sans-serif;')
     # no emoji inside diagram labels either
     s = re.sub(r'(<text[^>]*>)([^<]*)(</text>)', lambda m: m.group(1) + ' '.join(EMOJI.sub('', m.group(2)).split()) + m.group(3), s)
