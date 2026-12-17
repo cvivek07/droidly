@@ -164,7 +164,7 @@
     box.innerHTML = '<label class="qf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input type="search" id="qfSearch" placeholder="Search 600+ questions" aria-label="Search questions" autocomplete="off"><button type="button" class="qf-clear" aria-label="Clear search" hidden>×</button></label>' +
       '<div class="qf-chips" role="toolbar" aria-label="Filter questions">' + FILTERS.map(function (f) {
-        return '<button type="button" class="qf-chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '">' + f[1] + '</button>';
+        return '<button type="button" class="qf-chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '"><span class="qf-l">' + f[1] + '</span><span class="qf-n"></span></button>';
       }).join('') + '</div><div class="qf-status" aria-live="polite"></div>';
     tb.appendChild(box);
     var inp = $('#qfSearch', box), clr = $('.qf-clear', box), t = 0;
@@ -227,10 +227,21 @@
       }
       if (inScope) shown += any;
     });
+    // how many questions each filter would show in the open topic
+    var asec = document.getElementById('topic-' + act);
+    if (asec && act !== 'sysdesign') {
+      var keep = state.f, all = qCards(asec), q = state.q; state.q = '';
+      $$('.qf-chip').forEach(function (b) {
+        state.f = b.dataset.f;
+        var n = all.filter(passes).length, sp = b.querySelector('.qf-n');
+        if (sp) sp.textContent = searching ? '' : n;
+      });
+      state.f = keep; state.q = q;
+    }
     var st = $('.qf-status');
     if (st) {
       if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '" across all topics' : 'No questions match "' + state.q + '". Try another word.';
-      else if (state.f !== 'all') st.textContent = shown ? shown + ' shown' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap ☆ Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
+      else if (state.f !== 'all') st.textContent = shown ? '' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap ☆ Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
       else st.textContent = '';
     }
   }
@@ -262,7 +273,7 @@
       });
     });
     $$('.qm-topic').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.t === activeTopic())); });
-    if (state.f === 'notdone' || state.f === 'saved') apply();
+    apply();
   }
 
   /* ---------- wiring ---------- */
