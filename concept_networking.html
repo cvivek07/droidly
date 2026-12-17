@@ -137,15 +137,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">&#x26A1; Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta"> Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -153,31 +154,29 @@
       <span class="nav-caret">&#x25BE;</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">&#x1F6AA; Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()"> Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">OkHttp &amp; Networking</h1><p class="ar-desc">How Android apps talk to the world &#x2014; OkHttp&#x2019;s interceptor chain, connection pooling, caching, Retrofit integration, token refresh, certificate pinning, WebSockets, and every networking pattern interviewers probe for.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~40 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>OkHttp architecture</span><span>Interceptors</span><span>Retrofit</span><span>Token refresh</span><span>Certificate pinning</span><span>HTTP caching</span><span>Connection pooling</span></div></div></div>
 <div class="page">
 <main class="content">
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">&#x1F310; Core Concept</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">~40 min read</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">Intermediate &#x2192; Advanced</span>
-  </div>
-  <h1 class="article-title">OkHttp &amp; Networking</h1>
-  <p class="article-subtitle">How Android apps talk to the world &#x2014; OkHttp&#x2019;s interceptor chain, connection pooling, caching, Retrofit integration, token refresh, certificate pinning, WebSockets, and every networking pattern interviewers probe for.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">&#x1F517; <strong>OkHttp</strong></div>
-    <div class="meta-item">&#x26A1; <strong>Retrofit</strong></div>
-    <div class="meta-item">&#x1F510; <strong>Interceptors</strong></div>
-    <div class="meta-item">&#x1F504; <strong>Token Refresh</strong></div>
-    <div class="meta-item">&#x1F4BE; <strong>Caching</strong></div>
-  </div>
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#okhttp-architecture">OkHttp architecture</a></li>
+    <li ><a href="#interceptors">Interceptors</a></li>
+    <li class="sub"><a href="#app-vs-network-interceptors">App vs network interceptors</a></li>
+    <li ><a href="#retrofit">Retrofit</a></li>
+    <li ><a href="#token-refresh">Token refresh</a></li>
+    <li ><a href="#cert-pinning">Certificate pinning</a></li>
+    <li ><a href="#caching">HTTP caching</a></li>
+    <li ><a href="#connection-pooling">Connection pooling</a></li>
+  </ul></details>
+
 
   <!-- ─── OkHttp Architecture ─── -->
   <h2 id="okhttp-architecture">OkHttp architecture</h2>
@@ -188,7 +187,7 @@
 
   <!-- DIAGRAM 1: OkHttp interceptor pipeline -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; OkHttp request pipeline &#x2014; interceptor chain in order</div>
+    <div class="wb-title"> OkHttp request pipeline &#x2014; interceptor chain in order</div>
     <svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="ok1" x="-5%" y="-5%" width="110%" height="110%">
@@ -366,7 +365,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
 
   <!-- DIAGRAM 2: Retrofit + OkHttp architecture -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Retrofit architecture &#x2014; how the layers compose</div>
+    <div class="wb-title"> Retrofit architecture &#x2014; how the layers compose</div>
     <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="rf1" x="-5%" y="-5%" width="110%" height="110%">
@@ -488,7 +487,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   <p>The fix is a <strong>Mutex</strong>. Kotlin's <code>Mutex</code> is a coroutine-aware mutual exclusion lock. The first coroutine to reach the refresh logic acquires the lock, calls the refresh endpoint, stores the new token, and releases the lock. Every other coroutine that was also blocked on a 401 waits, then enters the lock — and immediately checks whether the token was already refreshed while it was waiting. If yes, it reuses the new token without calling the refresh endpoint again. At-most-one refresh call, regardless of how many concurrent 401s arrive.</p>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Classic Interview Trap</div>
+    <div class="callout-label">Classic Interview Trap</div>
     <p>Candidates often say "retry the request in the interceptor." That's the right idea but the wrong detail. The critical part is preventing concurrent refreshes — without Mutex, you get a token refresh storm: N simultaneous 401s → N refresh calls → all but one fail → user is logged out. Always explain the race condition before presenting the Mutex fix.</p>
   </div>
 
@@ -546,7 +545,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ Critical Detail: Two OkHttpClients</div>
+    <div class="callout-label">Critical Detail: Two OkHttpClients</div>
     <p>The <code>authApi</code> used for refreshing tokens must be built with a <strong>separate OkHttpClient</strong> — one that has <em>no</em> auth interceptor. If you use the same client, the refresh call itself will get intercepted, get a 401, try to refresh again, recurse infinitely, and blow the stack. In Hilt, name it <code>@Named("unauth")</code>.</p>
   </div>
 
@@ -560,7 +559,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   <p>OkHttp implements pinning by comparing the <strong>SHA-256 hash of the certificate's public key</strong> against a set of pre-configured pins. You can pin the leaf certificate, an intermediate CA, or the root CA. Pinning the root or intermediate is more flexible — leaf certificates rotate more frequently.</p>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Shadow Pin Rotation — the one thing that kills apps</div>
+    <div class="callout-label">Shadow Pin Rotation — the one thing that kills apps</div>
     <p><strong>The #1 mistake with certificate pinning:</strong> pinning a single leaf cert and then rotating it without pre-deploying the new pin. Users on the old app version will get <code>CertificatePinException</code> for every request — the app is effectively bricked until they update. The fix is <strong>shadow pin rotation</strong>: add the new pin to your config <em>before</em> the cert rotation. Both pins are valid simultaneously. After the cert rotates, remove the old pin in a future release. The overlap window is typically 30–90 days.</p>
   </div>
 
@@ -705,10 +704,12 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">ℹ️ HTTP/2 multiplexing</div>
+    <div class="callout-label">ℹ HTTP/2 multiplexing</div>
     <p>HTTP/2 sends multiple requests over a single TCP connection simultaneously using <strong>streams</strong>. With HTTP/1.1, if you have 5 parallel API calls, OkHttp needs up to 5 TCP connections. With HTTP/2, all 5 go over one connection — no connection setup overhead, and the OS has less socket management to do. OkHttp negotiates HTTP/2 automatically via ALPN during TLS handshake. Most modern Android backends support it. Check with: <code>response.protocol</code>.</p>
   </div>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

@@ -99,7 +99,8 @@
   /* ---------- page furniture ---------- */
   var anchor = main.querySelector('.article-meta-row, .article-meta-strip') || main.querySelector('.article-desc, .article-subtitle') || main.querySelector('h1');
   var bar = el('div', 'dz-bar'); bar.setAttribute('aria-label', 'Article actions'); bar.hidden = true;
-  if (anchor) anchor.insertAdjacentElement('afterend', bar);
+  var slot = document.querySelector('.ar-slot');   // article pages: the bar sits at the top of the reading column
+  if (slot) slot.appendChild(bar); else if (anchor) anchor.insertAdjacentElement('afterend', bar);
 
   var dock = el('div', 'dz-dock'); dock.setAttribute('aria-label', 'Article actions'); dock.hidden = true;
   document.body.appendChild(dock);

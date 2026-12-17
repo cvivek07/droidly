@@ -672,8 +672,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <!-- TOP NAV -->
 <nav>
@@ -689,31 +690,54 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
 <!-- PAGE -->
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design a Chat App</h1><p class="ar-desc">An in-depth, interview-ready walkthrough of the WhatsApp-style chat question for Android. It covers scoping, the real-time protocol and the APIs, the client architecture and its flows, and deep dives on the connection, sending without losing messages, sync, local storage, receipts, push, media, presence, ordering and end-to-end encryption.</p><div class="ar-badges"><span class="ar-badge d hard">Hard</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~35 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>SDE 2 / Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-circle"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>The connection</span><span>Reliable sending</span><span>Sync and gaps</span><span>Storage and history</span><span>Receipts</span><span>Push notifications</span><span>Images</span><span>Typing and presence</span></div></div></div>
 <div class="page">
 
   <!-- MAIN CONTENT -->
   <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#protocol">Protocol</a></li>
+    <li class="sub"><a href="#frames">WebSocket frames</a></li>
+    <li class="sub"><a href="#rest">REST endpoints</a></li>
+    <li class="sub"><a href="#data-model">Data models</a></li>
+    <li class="sub"><a href="#ids-order">IDs, time and order</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#architecture">Client architecture</a></li>
+    <li class="sub"><a href="#send-flow">Sending a message</a></li>
+    <li class="sub"><a href="#receive-flow">Receiving a message</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-connection">4.1 The connection</a></li>
+    <li class="sub"><a href="#dd-send">4.2 Reliable sending</a></li>
+    <li class="sub"><a href="#dd-sync">4.3 Sync and gaps</a></li>
+    <li class="sub"><a href="#dd-storage">4.4 Storage and history</a></li>
+    <li class="sub"><a href="#dd-receipts">4.5 Receipts</a></li>
+    <li class="sub"><a href="#dd-push">4.6 Push notifications</a></li>
+    <li class="sub"><a href="#dd-media">4.7 Images</a></li>
+    <li class="sub"><a href="#dd-presence">4.8 Typing and presence</a></li>
+    <li class="sub"><a href="#dd-e2ee">4.9 End-to-end encryption</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-hard">Hard</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design a Chat App</h1>
-  <p class="article-desc">An in-depth, interview-ready walkthrough of the WhatsApp-style chat question for Android. It covers scoping, the real-time protocol and the APIs, the client architecture and its flows, and deep dives on the connection, sending without losing messages, sync, local storage, receipts, push, media, presence, ordering and end-to-end encryption.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~35 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>SDE 2 / Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -858,7 +882,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>A chat app can grow to fill any amount of time: calls, stories, channels, bots. Agree on a small core quickly. Here's how the conversation might go.</p>
 
     <div class="dialog">
@@ -885,7 +909,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>Multi-device and end-to-end encryption each change the design a lot. Ask about both early, even if the answer is "not now". If you design for one phone and the interviewer later adds a tablet, you'll want to have said "one phone per account" out loud at the start.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Messaging.</strong> Users can send and receive text messages in one-to-one and group chats, in real time.</li>
         <li><strong>Conversation list.</strong> Users see their chats, ordered by latest activity, with a preview and an unread count.</li>
@@ -898,7 +922,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Low latency.</strong> When both people are online, a message should appear on the other phone in well under a second.</li>
         <li><strong>Reliability.</strong> A sent message is never lost and never shown twice. Messages appear in the same order for everyone in the chat.</li>
@@ -918,7 +942,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Back-of-the-envelope numbers</div>
+      <h3 class="sec-h2">Back-of-the-envelope numbers</h3>
       <div class="tbl-cap"><strong>Table 1.</strong> Rough numbers for 50 million daily users</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Quantity</th><th>Estimate</th><th>What it tells us</th></tr></thead>
@@ -938,10 +962,10 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
 
     <div id="protocol">
-      <div class="sec-h2">How the client and server talk</div>
+      <h3 class="sec-h2">How the client and server talk</h3>
       <p>Chat traffic flows both ways. The phone sends messages, and the server needs to push new messages, receipts and typing indicators to the phone the moment they happen. That narrows the options.</p>
       <div class="tbl-cap"><strong>Table 2.</strong> Ways to get real-time updates to the phone</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -959,7 +983,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="frames">
-      <div class="sec-h2">WebSocket frames</div>
+      <h3 class="sec-h2">WebSocket frames</h3>
       <p>Every frame is a small JSON object with a <code>type</code>. Defining the types up front keeps the rest of the design concrete.</p>
 <div class="code-block">→ { "type": "send", "clientId": "7f3c…", "conversationId": "c_42", "body": "Are you free?",
     "clientTs": 1764900000000 }
@@ -989,7 +1013,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="rest">
-      <div class="sec-h2">REST endpoints</div>
+      <h3 class="sec-h2">REST endpoints</h3>
 <div class="code-block">GET  /v1/sync?cursor=5812&amp;limit=500
      → { "changes": [ … ], "nextCursor": 6312, "hasMore": true }
 GET  /v1/conversations?cursor=…                  conversation list (first launch, full resync)
@@ -1007,7 +1031,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
 
     <div id="data-model">
-      <div class="sec-h2">Data models</div>
+      <h3 class="sec-h2">Data models</h3>
       <p>The client keeps its own copy of everything in Room. These two entities carry most of the design:</p>
 <div class="code-block"><span class="an">@Entity</span>(tableName = <span class="st">"messages"</span>,
     indices = [<span class="cl">Index</span>(<span class="st">"conversationId"</span>, <span class="st">"seq"</span>), <span class="cl">Index</span>(value = [<span class="st">"serverId"</span>], unique = <span class="kw">true</span>)])
@@ -1037,7 +1061,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
 
     <div id="ids-order">
-      <div class="sec-h2">IDs, time and order</div>
+      <h3 class="sec-h2">IDs, time and order</h3>
       <p>Who creates IDs, and how messages are ordered, are decisions interviewers like to probe.</p>
       <p><strong>Two IDs per message.</strong> The phone creates a random UUID when the user taps Send. That's needed because the message must exist, and be shown, before the server has heard of it, and because the send may be retried. The server then assigns its own ID when it stores the message. Before the ack, only the client ID exists. After it, both do, and everything that refers to the message from then on uses the server ID.</p>
       <div class="tbl-cap"><strong>Table 5.</strong> Ways to order messages in a conversation</div>
@@ -1056,10 +1080,10 @@ POST /v1/devices                                 register or refresh the FCM tok
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try, and why it breaks</div>
+      <h3 class="sec-h2">A first try, and why it breaks</h3>
       <p>The simplest chat client asks the server for new messages every few seconds, and sends with a plain POST. The screen shows whatever the last request returned.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -1130,7 +1154,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
 
     <div id="architecture">
-      <div class="sec-h2">Client architecture</div>
+      <h3 class="sec-h2">Client architecture</h3>
     <figure class="diagram-wrap" id="fig-arch">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 470" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Chat client architecture">
@@ -1313,7 +1337,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
 
     <div id="send-flow">
-      <div class="sec-h2">Flow 1: sending a message</div>
+      <h3 class="sec-h2">Flow 1: sending a message</h3>
     <figure class="diagram-wrap" id="fig-send">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Sending a message">
@@ -1485,7 +1509,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
 
     <div id="receive-flow">
-      <div class="sec-h2">Flow 2: receiving a message</div>
+      <h3 class="sec-h2">Flow 2: receiving a message</h3>
       <p>While the app is open, a <code>message</code> frame arrives on the socket. The ConnectionManager decodes it and hands it to the repository, which, in one transaction, inserts it (ignoring it if that server ID already exists), updates the conversation's preview and unread count, and saves the new sync cursor. Room re-emits, and the bubble appears. The client then reports the message as delivered.</p>
       <p>When the app isn't running, the message comes another way: the server sees no open socket for this user and sends an FCM push instead. That flow is a deep dive of its own.</p>
     </div>
@@ -1495,12 +1519,12 @@ POST /v1/devices                                 register or refresh the FCM tok
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>There's far more here than fits in one interview. The connection, reliable sending and sync are the core, and most interviewers will push on at least two of them. Receipts, push and media come next. Encryption usually comes up as "what would change if…".</p>
 
     <!-- 4.1 -->
     <div id="dd-connection">
-      <div class="sec-h2">4.1 Managing the connection</div>
+      <h3 class="sec-h2">4.1 Managing the connection</h3>
       <p>"Use a WebSocket" is the start of the answer, not the end. On Android, the questions are when to hold the connection open, how to notice it has died, and how to come back without hurting the server.</p>
 
       <div class="sol sol-bad">
@@ -1629,7 +1653,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </figure>
     <div class="diagram-caption"><strong>Figure 5.</strong> The connection over a few minutes: connect, a network drop, reconnect with backoff, and the hand-over to push in the background.</div>
 
-      <div class="sec-h2 sub">Reconnecting without a stampede</div>
+      <h3 class="sec-h2 sub">Reconnecting without a stampede</h3>
       <p>When a chat gateway restarts, every phone connected to it drops at the same moment. If they all reconnect immediately, and again a second later, the new server is flattened. Reconnect with exponential backoff and jitter, and reset the backoff once a connection has stayed up for a while.</p>
 <div class="code-block"><span class="kw">suspend</span> <span class="kw">fun</span> <span class="fn">keepConnected</span>() {
     <span class="kw">var</span> attempt = <span class="nm">0</span>
@@ -1646,7 +1670,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.2 -->
     <div id="dd-send">
-      <div class="sec-h2">4.2 Sending messages without losing or doubling them</div>
+      <h3 class="sec-h2">4.2 Sending messages without losing or doubling them</h3>
       <p>The user tapped Send, the bubble appeared, and then the train went into a tunnel. The message must still arrive, exactly once, in the right order.</p>
 
       <div class="sol sol-bad">
@@ -1690,10 +1714,10 @@ POST /v1/devices                                 register or refresh the FCM tok
         <p>What if the user sends and immediately leaves the app? The socket closes after the grace period, so the outbox enqueues a WorkManager job with a network constraint that sends through <code>POST /v1/messages</code>. Because both paths use the same client ID, it doesn't matter if the socket managed to send it too. If a message still can't be sent after a long time, say 24 hours, or the server rejects it permanently, it moves to FAILED with a "tap to retry".</p>
       </div>
 
-      <div class="sec-h2 sub">Keeping order while sending</div>
+      <h3 class="sec-h2 sub">Keeping order while sending</h3>
       <p>If the user sends "Are you free?" then "for dinner tonight", they must arrive in that order. Since the server assigns sequence numbers in arrival order, the client sends one message per conversation at a time and waits for its ack before sending the next. At human typing speed this costs nothing, and it removes a whole class of ordering bugs. Different conversations still send in parallel.</p>
 
-      <div class="sec-h2 sub">Message status only moves forward</div>
+      <h3 class="sec-h2 sub">Message status only moves forward</h3>
     <figure class="diagram-wrap dg-single" id="fig-status">
       <div class="dg-pad">
 <svg viewBox="0 0 380 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Message status">
@@ -1759,7 +1783,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.3 -->
     <div id="dd-sync">
-      <div class="sec-h2">4.3 Catching up: sync and missed messages</div>
+      <h3 class="sec-h2">4.3 Catching up: sync and missed messages</h3>
       <p>The socket delivers updates while it's connected. But phones disconnect all the time, and frames can be lost when they do. When the app comes back, how does it know exactly what it missed, across all its conversations?</p>
       <div class="tbl-cap"><strong>Table 7.</strong> Ways to catch up after being offline</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1860,7 +1884,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.4 -->
     <div id="dd-storage">
-      <div class="sec-h2">4.4 Local storage and history</div>
+      <h3 class="sec-h2">4.4 Local storage and history</h3>
       <p>Room holds conversations, messages, the outbox and the sync cursor. A few choices make it fast at the scale a real user reaches, tens of thousands of messages across hundreds of chats.</p>
       <ul>
         <li><strong>Indexes that match the queries.</strong> The chat screen asks for messages in one conversation ordered by sequence, so index <code>(conversationId, seq)</code>. The chat list sorts conversations by <code>lastActivityAt</code>, so index that. Put a unique index on <code>serverId</code> so duplicate inserts are ignored by the database itself.</li>
@@ -1868,7 +1892,7 @@ POST /v1/devices                                 register or refresh the FCM tok
         <li><strong>Unread counts</strong> are "messages with seq above my read watermark". Store the watermark per conversation and compute the count when a message arrives or a chat is read.</li>
       </ul>
 
-      <div class="sec-h2 sub">Paging through history</div>
+      <h3 class="sec-h2 sub">Paging through history</h3>
       <p>A chat can have years of messages, and a new install has none of them locally. Paging 3 handles both cases: a <code>PagingSource</code> from Room supplies what's on the device, and a <code>RemoteMediator</code> fetches older pages from the server when the user scrolls past what's stored, writing them into Room.</p>
 <div class="code-block"><span class="an">@OptIn</span>(<span class="cl">ExperimentalPagingApi</span>::<span class="kw">class</span>)
 <span class="kw">fun</span> <span class="fn">messages</span>(conversationId: <span class="cl">String</span>): <span class="cl">Flow</span>&lt;<span class="cl">PagingData</span>&lt;<span class="cl">MessageEntity</span>&gt;&gt; = <span class="cl">Pager</span>(
@@ -1878,7 +1902,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 ).flow</div>
       <p>Because the remote mediator only writes into Room, and the list only reads from Room, there's still a single source of truth. Paging by sequence number keeps pages stable while new messages arrive at the other end of the list.</p>
 
-      <div class="sec-h2 sub">How much to keep</div>
+      <h3 class="sec-h2 sub">How much to keep</h3>
       <div class="tbl-cap"><strong>Table 8.</strong> What to keep on the phone</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Data</th><th>Policy</th><th>Why</th></tr></thead>
@@ -1893,7 +1917,7 @@ POST /v1/devices                                 register or refresh the FCM tok
     </div>
     <!-- 4.5 -->
     <div id="dd-receipts">
-      <div class="sec-h2">4.5 Delivery and read receipts</div>
+      <h3 class="sec-h2">4.5 Delivery and read receipts</h3>
       <p>The ticks look trivial, but they generate more traffic than the messages themselves: every message produces a delivered and a read update, and in a group, one per member.</p>
       <div class="tbl-cap"><strong>Table 9.</strong> Per-message receipts versus watermarks</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1914,7 +1938,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.6 -->
     <div id="dd-push">
-      <div class="sec-h2">4.6 Notifications when the app isn't running</div>
+      <h3 class="sec-h2">4.6 Notifications when the app isn't running</h3>
       <p>Most messages arrive while the app is closed. The server knows whether the user has an open socket. If not, it sends a push through Firebase Cloud Messaging.</p>
     <figure class="diagram-wrap" id="fig-push">
       <div class="dg-pad">
@@ -2072,7 +2096,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.7 -->
     <div id="dd-media">
-      <div class="sec-h2">4.7 Sending and receiving images</div>
+      <h3 class="sec-h2">4.7 Sending and receiving images</h3>
       <p>Images are where data use, storage and perceived speed all collide. A 12-megapixel photo can be several megabytes. Sent as-is to 50 people, it costs everyone time and data.</p>
     <figure class="diagram-wrap" id="fig-media">
       <div class="dg-pad">
@@ -2210,7 +2234,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.8 -->
     <div id="dd-presence">
-      <div class="sec-h2">4.8 Typing indicators and online status</div>
+      <h3 class="sec-h2">4.8 Typing indicators and online status</h3>
       <p>Both are "ephemeral" signals: useful for a few seconds, useless after. That leads to different rules from messages.</p>
       <ul>
         <li><strong>Never stored, never synced, never pushed.</strong> If the receiver is offline, a typing indicator is simply dropped. Waking a phone to say someone was typing is a waste.</li>
@@ -2223,7 +2247,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
     <!-- 4.9 -->
     <div id="dd-e2ee">
-      <div class="sec-h2">4.9 What changes with end-to-end encryption</div>
+      <h3 class="sec-h2">4.9 What changes with end-to-end encryption</h3>
       <p>The interviewer asks: "What if the server must not be able to read messages?" You're not expected to design the cryptography. You are expected to know the shape of it, and what it breaks in the rest of your design.</p>
       <ul>
         <li><strong>Keys live on the phone.</strong> Each install creates an identity key pair and a set of one-time "prekeys", and uploads only the public halves. Private keys stay on the device, protected using the Android Keystore.</li>
@@ -2252,7 +2276,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <p>Finish by summing up the decisions in a minute or two:</p>
     <div class="tbl-cap"><strong>Table 13.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
@@ -2282,7 +2306,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>Produce a clean client architecture with Room as the source of truth, a WebSocket for real-time updates and FCM for the background. Show optimistic sending with a local ID and a status per message. It's fine if the interviewer leads you to idempotency and catch-up, as long as you see why they're needed.</p>
@@ -2301,7 +2325,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These often come up once the main design is in place. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -2406,7 +2430,7 @@ POST /v1/devices                                 register or refresh the FCM tok
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://engineering.fb.com/2011/08/12/android/building-facebook-messenger/" rel="noopener" target="_blank">Building Facebook Messenger</a>, Engineering at Meta (2011)</li>
       <li><a href="https://firebase.google.com/docs/cloud-messaging/android/message-priority" rel="noopener" target="_blank">Set and manage Android message priority</a>, Firebase</li>
@@ -2426,6 +2450,8 @@ POST /v1/devices                                 register or refresh the FCM tok
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
   <!-- SIDEBAR -->

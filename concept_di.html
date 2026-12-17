@@ -154,8 +154,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -163,7 +164,7 @@
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">⚡ Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta">Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -171,32 +172,42 @@
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Dependency Injection &amp; Hilt</h1><p class="ar-desc">Why manually constructing objects destroys testability — and how Hilt's compile-time dependency graph wires your entire app together without a single line of boilerplate you have to write yourself.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~30 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#package"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The problem</span><span>What is DI?</span><span>Manual DI</span><span>Hilt</span><span>Modules</span><span>Component hierarchy</span><span>Scopes</span><span>@Inject constructor</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#the-problem">The problem</a></li>
+    <li ><a href="#what-is-di">What is DI?</a></li>
+    <li ><a href="#manual-di">Manual DI</a></li>
+    <li ><a href="#hilt">Hilt</a></li>
+    <li class="sub"><a href="#setup">Setup</a></li>
+    <li ><a href="#modules">Modules</a></li>
+    <li ><a href="#components">Component hierarchy</a></li>
+    <li ><a href="#scopes">Scopes</a></li>
+    <li ><a href="#inject-constructor">@Inject constructor</a></li>
+    <li ><a href="#qualifiers">Qualifiers</a></li>
+    <li ><a href="#assisted-injection">Assisted Injection</a></li>
+    <li ><a href="#entry-point">@EntryPoint</a></li>
+    <li ><a href="#hilt-worker">@HiltWorker</a></li>
+    <li ><a href="#multi-bindings">Multi-bindings</a></li>
+    <li ><a href="#lazy-provider">Lazy &amp; Provider</a></li>
+    <li ><a href="#testing">Testing with Hilt</a></li>
+    <li ><a href="#common-mistakes">Common mistakes</a></li>
+    <li class="sub"><a href="#mistake-field-injection">Field injection overuse</a></li>
+    <li class="sub"><a href="#mistake-inject-context">Context in Singleton</a></li>
+    <li class="sub"><a href="#mistake-too-many-singletons">Everything @Singleton</a></li>
+    <li ><a href="#system-design">System design connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">💉 Core Concept</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">~30 min read</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">Intermediate → Advanced</span>
-  </div>
-  <h1 class="article-title">Dependency Injection &amp; Hilt</h1>
-  <p class="article-subtitle">Why manually constructing objects destroys testability — and how Hilt's compile-time dependency graph wires your entire app together without a single line of boilerplate you have to write yourself.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">💉 <strong>DI Principles</strong></div>
-    <div class="meta-item">🏗️ <strong>Hilt Components</strong></div>
-    <div class="meta-item">🔭 <strong>Scopes</strong></div>
-    <div class="meta-item">📦 <strong>Modules &amp; Bindings</strong></div>
-    <div class="meta-item">🧪 <strong>Testing</strong></div>
-  </div>
 
   <!-- ─── THE PROBLEM ─── -->
   <h2 id="the-problem">The problem with constructing your own dependencies</h2>
@@ -208,7 +219,7 @@
   <div class="code-wrap">
     <div class="code-label"><span>The "just construct it yourself" anti-pattern</span></div>
     <div class="code-block"><span class="kw">class</span> <span class="cl">ProductViewModel</span> : <span class="cl">ViewModel</span>() {
-    <span class="kw">private val</span> repo = <span class="cl">ProductRepositoryImpl</span>(          <span class="cm">// ❌ constructed here</span>
+    <span class="kw">private val</span> repo = <span class="cl">ProductRepositoryImpl</span>(          <span class="cm">//  constructed here</span>
         api = <span class="cl">Retrofit.Builder</span>()
             .<span class="fn">baseUrl</span>(<span class="st">"https://api.example.com"</span>)
             .<span class="fn">client</span>(<span class="cl">OkHttpClient.Builder</span>()
@@ -227,7 +238,7 @@
   <p>The root problem is that the ViewModel is responsible for <em>obtaining</em> its dependencies rather than simply <em>receiving</em> them. Dependency Injection inverts this: you declare what you need, and something external provides it.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">🔌 Analogy</div>
+    <div class="callout-label">Analogy</div>
     <p>Think of electrical sockets. Your phone charger doesn't generate its own electricity — it just plugs into the wall and receives power. The charger declares its need (a 230V socket), and the infrastructure provides it. Dependency Injection works the same way: your class declares its needs (its dependencies), and the DI container provides them. The class doesn't need to know where the power comes from.</p>
   </div>
 
@@ -238,7 +249,7 @@
 
   <!-- WHITEBOARD DIAGRAM 1: Without DI vs With DI -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Without DI vs With DI — who creates the dependencies?</div>
+    <div class="wb-title">Without DI vs With DI — who creates the dependencies?</div>
     <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
@@ -328,7 +339,7 @@
 
   <div class="code-wrap">
     <div class="code-label"><span>Manual DI — constructor injection, the right way</span></div>
-    <div class="code-block"><span class="cm">// ✅ Each class declares its needs. Nobody constructs their own deps.</span>
+    <div class="code-block"><span class="cm">//  Each class declares its needs. Nobody constructs their own deps.</span>
 
 <span class="kw">class</span> <span class="cl">ProductRepositoryImpl</span>(
     <span class="kw">private val</span> api: <span class="cl">ProductApiService</span>,    <span class="cm">// injected</span>
@@ -474,7 +485,7 @@
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">📌 @Provides vs @Binds</div>
+    <div class="callout-label">@Provides vs @Binds</div>
     <p><strong><code>@Provides</code></strong> — you write the function body that creates the object. Used for third-party types or objects that need configuration.<br/>
     <strong><code>@Binds</code></strong> — tells Hilt "when someone asks for interface X, give them implementation Y." More efficient than <code>@Provides</code> because Hilt generates less code. The function must be abstract. The implementation must have an <code>@Inject</code> constructor.</p>
   </div>
@@ -486,7 +497,7 @@
 
   <!-- WHITEBOARD DIAGRAM 2: Component Hierarchy -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Hilt component hierarchy — lifetime and scope</div>
+    <div class="wb-title">Hilt component hierarchy — lifetime and scope</div>
     <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
@@ -612,7 +623,7 @@
   </table>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Scope Mismatch — a common bug</div>
+    <div class="callout-label">Scope Mismatch — a common bug</div>
     <p>A <code>@Singleton</code> scoped object <strong>cannot</strong> depend on a <code>@ActivityScoped</code> object. The singleton lives longer than the Activity — Hilt will fail at compile time if you try. The rule: a dependency can only be injected into the same scope or a <em>shorter-lived</em> scope. Think of it as: you can't keep a reference to something that might be destroyed before you are.</p>
   </div>
 
@@ -694,7 +705,7 @@
 
   <!-- WHITEBOARD DIAGRAM 3: Test Replacement -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Hilt test replacement — swap the real thing for a fake</div>
+    <div class="wb-title">Hilt test replacement — swap the real thing for a fake</div>
     <svg viewBox="0 0 800 240" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
@@ -799,10 +810,10 @@
 
   <div class="code-wrap">
     <div class="code-label"><span>Context injection — always use the right qualifier</span></div>
-    <div class="code-block"><span class="cm">// ❌ Don't do this — Context could be an Activity (memory leak in a @Singleton)</span>
+    <div class="code-block"><span class="cm">//  Don't do this — Context could be an Activity (memory leak in a @Singleton)</span>
 <span class="kw">class</span> <span class="cl">AppDatabase</span> <span class="an">@Inject</span> <span class="kw">constructor</span>(<span class="kw">private val</span> context: <span class="cl">Context</span>)
 
-<span class="cm">// ✅ Do this — @ApplicationContext is always the Application, safe in @Singleton</span>
+<span class="cm">//  Do this — @ApplicationContext is always the Application, safe in @Singleton</span>
 <span class="kw">class</span> <span class="cl">AppDatabase</span> <span class="an">@Inject</span> <span class="kw">constructor</span>(
     <span class="an">@ApplicationContext</span> <span class="kw">private val</span> context: <span class="cl">Context</span>
 )
@@ -860,7 +871,7 @@
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ Assisted vs SavedStateHandle</div>
+    <div class="callout-label">Assisted vs SavedStateHandle</div>
     <p>If the runtime parameter is a navigation argument (product ID, user ID from deep link), <strong>prefer <code>SavedStateHandle</code></strong> — Hilt fills it automatically in <code>@HiltViewModel</code> constructors and it survives process death. Use <code>@AssistedInject</code> for runtime values that are <em>not</em> navigation arguments and aren't part of saved state — like a live WebSocket token or a config object created at call time.</p>
   </div>
 
@@ -1035,7 +1046,7 @@
   <p>The deeper point is that DI is what makes everything else work. Clean Architecture, MVVM, testable Use Cases — all of these depend on the ability to swap implementations. A Repository interface is meaningless if the ViewModel constructs its own <code>ProductRepositoryImpl</code>. Hilt is the mechanism that turns architectural intentions into architectural reality.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">🎯 Interview Summary</div>
+    <div class="callout-label">Interview Summary</div>
     <p><strong>DI principle</strong> — classes declare dependencies, don't construct them. Enables swapping real implementations for fakes in tests.<br/>
     <strong>@AssistedInject</strong> — mix injected deps with runtime params (e.g. roomId). Use SavedStateHandle instead when it's a nav argument.<br/>
     <strong>@EntryPoint</strong> — access Hilt bindings from classes Hilt doesn't manage (ContentProvider, legacy helpers). Use <code>EntryPointAccessors.fromApplication()</code>.<br/>
@@ -1055,6 +1066,8 @@
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

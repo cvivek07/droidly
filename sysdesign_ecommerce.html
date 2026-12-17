@@ -259,8 +259,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -275,28 +276,48 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design an E-commerce App (Flipkart, Amazon)</h1><p class="ar-desc">An in-depth, interview-ready walkthrough of a shopping app on Android: home, search, listings, product pages and cart. It covers scoping, a server-driven home and the catalogue and cart APIs, the client architecture, and deep dives on server-driven UI, search and filters, fast listings, product pages that open instantly, a cart that syncs across devices, prices and stock, flash sales, performance on budget phones, and experiments.</p><div class="ar-badges"><span class="ar-badge d medium">Medium</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~25 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>SDE 2 / Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#shopping-cart"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>Server-driven home</span><span>Search and filters</span><span>Fast product grids</span><span>Instant product pages</span><span>The cart</span><span>Prices and stock</span><span>Flash sales</span><span>Budget phones</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#layout-api">Server-driven layouts</a></li>
+    <li class="sub"><a href="#catalog-api">Search and products</a></li>
+    <li class="sub"><a href="#cart-api">Cart</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#architecture">Client architecture</a></li>
+    <li class="sub"><a href="#flow">Search to cart</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-sdui">4.1 Server-driven home</a></li>
+    <li class="sub"><a href="#dd-search">4.2 Search and filters</a></li>
+    <li class="sub"><a href="#dd-listing">4.3 Fast product grids</a></li>
+    <li class="sub"><a href="#dd-pdp">4.4 Instant product pages</a></li>
+    <li class="sub"><a href="#dd-cart">4.5 The cart</a></li>
+    <li class="sub"><a href="#dd-prices">4.6 Prices and stock</a></li>
+    <li class="sub"><a href="#dd-sale">4.7 Flash sales</a></li>
+    <li class="sub"><a href="#dd-perf">4.8 Budget phones</a></li>
+    <li class="sub"><a href="#dd-experiments">4.9 Experiments</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-medium">Medium</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design an E-commerce App (Flipkart, Amazon)</h1>
-  <p class="article-desc">An in-depth, interview-ready walkthrough of a shopping app on Android: home, search, listings, product pages and cart. It covers scoping, a server-driven home and the catalogue and cart APIs, the client architecture, and deep dives on server-driven UI, search and filters, fast listings, product pages that open instantly, a cart that syncs across devices, prices and stock, flash sales, performance on budget phones, and experiments.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~25 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>SDE 2 / Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -418,7 +439,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>A shopping app has many screens. Agree on the ones in scope and on what makes them hard for this company.</p>
 
     <div class="dialog">
@@ -439,7 +460,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>"Marketing wants to change it without app releases" is the cue for server-driven UI. But don't make every screen server-driven. Say which ones benefit (home, sale pages) and which don't (cart, checkout), because the trade-off is part of a good answer.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Home.</strong> A layout of banners, carousels and grids defined by the server, personalised and changeable without a release.</li>
         <li><strong>Search.</strong> Suggestions, results with sorting and filters, and paging through large result sets.</li>
@@ -451,7 +472,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Fast.</strong> Home on screen within a second or two of launch; product pages that open instantly from a list.</li>
         <li><strong>Smooth.</strong> Long grids of product images scroll without dropped frames on budget phones.</li>
@@ -462,7 +483,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Rough numbers</div>
+      <h3 class="sec-h2">Rough numbers</h3>
       <div class="tbl-cap"><strong>Table 1.</strong> Numbers that shape a shopping client</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Quantity</th><th>Estimate</th><th>What it tells us</th></tr></thead>
@@ -481,11 +502,11 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
     <p>Three groups of APIs: layouts for server-driven screens, catalogue and search, and the cart. They have very different freshness needs, which is the theme of the whole design.</p>
 
     <div id="layout-api">
-      <div class="sec-h2">Server-driven layouts</div>
+      <h3 class="sec-h2">Server-driven layouts</h3>
 <div class="code-block">GET /v1/layouts/home?components=banner_carousel@2,deal_grid@1,product_row@3
 → { "layoutId": "home_2026_12_04_b", "experiment": "home_v7:b",
     "sections": [
@@ -498,7 +519,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="catalog-api">
-      <div class="sec-h2">Search and products</div>
+      <h3 class="sec-h2">Search and products</h3>
 <div class="code-block">GET /v1/search?q=running+shoes&amp;filters=size:9,price:0-3000&amp;sort=popular&amp;cursor=…
 → { "items": [ { "id": "p_88", "title": "…", "image": "…", "aspect": 1.0,
                   "price": 249900, "mrp": 399900, "rating": 4.3 } , … ],
@@ -510,7 +531,7 @@ GET /v1/products/p_88      → details, variants, offers, delivery estimate (by 
     </div>
 
     <div id="cart-api">
-      <div class="sec-h2">Cart</div>
+      <h3 class="sec-h2">Cart</h3>
 <div class="code-block">PUT    /v1/cart/lines/{variantId}   { "quantity": 2 }        → full cart
 DELETE /v1/cart/lines/{variantId}                            → full cart
 GET    /v1/cart                                              → full cart
@@ -524,10 +545,10 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try</div>
+      <h3 class="sec-h2">A first try</h3>
       <p>The home screen is built in code with fixed sections. Search downloads results and filters them in the app. The cart is a list in local storage, sent to the server at checkout.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -608,7 +629,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
     </div>
 
     <div id="architecture">
-      <div class="sec-h2">Client architecture</div>
+      <h3 class="sec-h2">Client architecture</h3>
     <figure class="diagram-wrap" id="fig-arch">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Shopping client architecture">
@@ -723,7 +744,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
     </div>
 
     <div id="flow">
-      <div class="sec-h2">From search to cart</div>
+      <h3 class="sec-h2">From search to cart</h3>
     <figure class="diagram-wrap" id="fig-flow">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="From search to cart">
@@ -861,12 +882,12 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>Interviewers usually pick server-driven UI and the cart first, then listings performance or flash sales.</p>
 
     <!-- 4.1 -->
     <div id="dd-sdui">
-      <div class="sec-h2">4.1 A server-driven home screen</div>
+      <h3 class="sec-h2">4.1 A server-driven home screen</h3>
 
       <div class="sol sol-bad">
         <span class="sol-tag">Bad solution</span>
@@ -913,7 +934,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.2 -->
     <div id="dd-search">
-      <div class="sec-h2">4.2 Search and filters</div>
+      <h3 class="sec-h2">4.2 Search and filters</h3>
       <ul>
         <li><strong>Suggestions.</strong> Debounce typing, cancel the previous request, show recent searches instantly, and include category suggestions ("in Running shoes") that jump straight to a filtered result.</li>
         <li><strong>Filters are server data.</strong> The response says which filters exist for this query, their values and counts. The app renders them generically, so new filters need no release.</li>
@@ -924,7 +945,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.3 -->
     <div id="dd-listing">
-      <div class="sec-h2">4.3 Fast product grids</div>
+      <h3 class="sec-h2">4.3 Fast product grids</h3>
       <p>A listing is a long grid of images with prices. It must scroll smoothly on a budget phone and never show the wrong image in a recycled cell.</p>
       <ul>
         <li><strong>Paging 3 with a cursor.</strong> Pages of 20–40 items, loaded ahead as the user nears the end, with stable keys by product ID.</li>
@@ -937,7 +958,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.4 -->
     <div id="dd-pdp">
-      <div class="sec-h2">4.4 Product pages that open instantly</div>
+      <h3 class="sec-h2">4.4 Product pages that open instantly</h3>
     <figure class="diagram-wrap" id="fig-pdp">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 270" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Opening a product page">
@@ -1033,7 +1054,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
     </div>
     <!-- 4.5 -->
     <div id="dd-cart">
-      <div class="sec-h2">4.5 A cart that's right on every device</div>
+      <h3 class="sec-h2">4.5 A cart that's right on every device</h3>
       <p>The cart is where a browsing session turns into money. It must react instantly, survive bad networks, follow the user across devices, and never show a price the server won't honour.</p>
 
       <div class="sol sol-bad">
@@ -1155,7 +1176,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.6 -->
     <div id="dd-prices">
-      <div class="sec-h2">4.6 Prices, stock and freshness</div>
+      <h3 class="sec-h2">4.6 Prices, stock and freshness</h3>
       <p>Different data goes stale at different speeds. Treat each kind on its own terms instead of one cache policy for everything.</p>
       <div class="tbl-cap"><strong>Table 3.</strong> How fresh each kind of data needs to be</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1173,7 +1194,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.7 -->
     <div id="dd-sale">
-      <div class="sec-h2">4.7 Flash sales</div>
+      <h3 class="sec-h2">4.7 Flash sales</h3>
       <p>The first minutes of a big sale are the hardest test. Millions of phones are open on the same screen, waiting for the same second.</p>
     <figure class="diagram-wrap" id="fig-sale">
       <div class="dg-pad">
@@ -1233,7 +1254,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.8 -->
     <div id="dd-perf">
-      <div class="sec-h2">4.8 Performance on budget phones</div>
+      <h3 class="sec-h2">4.8 Performance on budget phones</h3>
       <div class="tbl-cap"><strong>Table 4.</strong> Performance work that pays off</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Area</th><th>What to do</th></tr></thead>
@@ -1249,7 +1270,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
     <!-- 4.9 -->
     <div id="dd-experiments">
-      <div class="sec-h2">4.9 Experiments and analytics</div>
+      <h3 class="sec-h2">4.9 Experiments and analytics</h3>
       <ul>
         <li><strong>Layouts carry experiment IDs.</strong> The server picks a variant and includes its ID with each section, so every impression and tap is attributed to the variant that produced it.</li>
         <li><strong>Impressions are measured, not assumed.</strong> A section counts as seen when it's mostly visible for a moment, not when it's sent.</li>
@@ -1263,7 +1284,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <div class="tbl-cap"><strong>Table 5.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
       <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
@@ -1284,7 +1305,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>A clean architecture with Paging 3 for listings, a product page and a server cart with optimistic updates, plus a basic idea of server-driven sections.</p>
@@ -1303,7 +1324,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These often come up once the main design is in place. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -1408,7 +1429,7 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://medium.com/airbnb-engineering/a-deep-dive-into-airbnbs-server-driven-ui-system-842244c5f5" rel="noopener" target="_blank">A deep dive into Airbnb's server-driven UI system</a>, Airbnb Engineering</li>
       <li><a href="https://developer.android.com/topic/libraries/architecture/paging/v3-overview" rel="noopener" target="_blank">Paging library overview</a>, Android Developers</li>
@@ -1424,6 +1445,8 @@ Full cart: { "version": 31, "lines": [ { "variantId": …, "quantity": 2, "price
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

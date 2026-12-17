@@ -258,8 +258,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -274,28 +275,53 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design an Analytics SDK</h1><p class="ar-desc">A complete, interview-ready walkthrough of the analytics SDK question for Android. It covers scoping the problem, the public API and the backend contract, the client architecture and its threads, and deep dives on storage, delivery, scheduling, sessions, identity, consent, clocks and being a good guest in someone else's app.</p><div class="ar-badges"><span class="ar-badge d hard">Medium–Hard</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~45 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>SDE 2 / Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bar-chart-2"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>Fast track()</span><span>Local storage</span><span>Batching and upload</span><span>Delivery guarantees</span><span>When to send</span><span>Sessions</span><span>Identity</span><span>Consent and privacy</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#sdk-api">Public SDK API</a></li>
+    <li class="sub"><a href="#init">How the SDK starts</a></li>
+    <li class="sub"><a href="#protocol">Protocol and encoding</a></li>
+    <li class="sub"><a href="#endpoint">Ingestion endpoint</a></li>
+    <li class="sub"><a href="#data-model">Event model</a></li>
+    <li class="sub"><a href="#ids-time">IDs and timestamps</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#architecture">SDK architecture</a></li>
+    <li class="sub"><a href="#threading">Threading model</a></li>
+    <li class="sub"><a href="#data-flow">Data flow</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-track">4.1 Fast track()</a></li>
+    <li class="sub"><a href="#dd-storage">4.2 Local storage</a></li>
+    <li class="sub"><a href="#dd-upload">4.3 Batching and upload</a></li>
+    <li class="sub"><a href="#dd-delivery">4.4 Delivery guarantees</a></li>
+    <li class="sub"><a href="#dd-schedule">4.5 When to send</a></li>
+    <li class="sub"><a href="#dd-sessions">4.6 Sessions</a></li>
+    <li class="sub"><a href="#dd-identity">4.7 Identity</a></li>
+    <li class="sub"><a href="#dd-consent">4.8 Consent and privacy</a></li>
+    <li class="sub"><a href="#dd-time">4.9 Time and order</a></li>
+    <li class="sub"><a href="#dd-guest">4.10 Being a good guest</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-hard">Medium–Hard</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design an Analytics SDK</h1>
-  <p class="article-desc">A complete, interview-ready walkthrough of the analytics SDK question for Android. It covers scoping the problem, the public API and the backend contract, the client architecture and its threads, and deep dives on storage, delivery, scheduling, sessions, identity, consent, clocks and being a good guest in someone else's app.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~45 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>SDE 2 / Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -412,7 +438,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>"Design an analytics SDK" can mean very different things. A public SDK sold to thousands of companies has different constraints from an internal one. Real-time dashboards change everything about delivery. So start by asking. Here's how that conversation might go.</p>
 
     <div class="dialog">
@@ -439,7 +465,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>The question about losses and duplicates is the most useful one you can ask here. Its answer decides the delivery guarantee, and the delivery guarantee shapes half the design. If the interviewer says "never lose anything", say what that costs before agreeing to it.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Log events.</strong> The app can record an event with a name and properties, from any thread.</li>
         <li><strong>Deliver events.</strong> Events reach the backend, even if the phone was offline or the app was killed before they were sent.</li>
@@ -450,7 +476,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Performance.</strong> <code>track()</code> must not cost the caller anything noticeable. It's called from click handlers and list bindings, so no disk or network work on the caller's thread. Startup cost must be close to zero.</li>
         <li><strong>Reliability.</strong> Once accepted, an event is sent at least once, and the backend counts it once. Losses happen only in rare, counted cases.</li>
@@ -470,7 +496,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Back-of-the-envelope numbers</div>
+      <h3 class="sec-h2">Back-of-the-envelope numbers</h3>
       <p>You don't need precise numbers, but a few rough ones justify the design choices that follow.</p>
       <div class="tbl-cap"><strong>Table 1.</strong> Rough numbers for 10 million daily users</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -492,11 +518,11 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
     <p>There are two APIs here, and it's worth saying so early. One is the Kotlin API that app developers call. The other is the HTTP API that the SDK calls. They have different users and different rules.</p>
 
     <div id="sdk-api">
-      <div class="sec-h2">The SDK's public API</div>
+      <h3 class="sec-h2">The SDK's public API</h3>
       <p>The people using this API are developers on other teams. They'll call it from everywhere, they won't read the docs closely, and they'll remove the SDK if it ever causes an incident. That leads to five rules:</p>
       <ol>
         <li><strong>Never block.</strong> Every method returns almost at once, on any thread.</li>
@@ -556,7 +582,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="init">
-      <div class="sec-h2">How the SDK starts</div>
+      <h3 class="sec-h2">How the SDK starts</h3>
       <p>There are two common ways for a library to start. The app can call <code>init()</code> itself, usually in <code>Application.onCreate()</code>. Or the library can start itself through Jetpack App Startup, which runs an initializer from a content provider before <code>onCreate()</code>.</p>
       <div class="tbl-cap"><strong>Table 3.</strong> Explicit init versus automatic start</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -574,7 +600,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="singleton">
-      <div class="sec-h2">A singleton, or instances?</div>
+      <h3 class="sec-h2">A singleton, or instances?</h3>
       <div class="tbl-cap"><strong>Table 4.</strong> Singleton versus instance API</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th></th><th>Global singleton</th><th>Instances</th></tr></thead>
@@ -588,7 +614,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="protocol">
-      <div class="sec-h2">Talking to the backend: protocol and encoding</div>
+      <h3 class="sec-h2">Talking to the backend: protocol and encoding</h3>
       <p>The SDK only ever pushes data. It never needs the server to push anything back, and the data isn't urgent. That rules out most of the clever options.</p>
       <div class="tbl-cap"><strong>Table 5.</strong> Protocol options</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -611,7 +637,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="endpoint">
-      <div class="sec-h2">The ingestion endpoint</div>
+      <h3 class="sec-h2">The ingestion endpoint</h3>
       <p>One endpoint takes a batch of events:</p>
 <div class="code-block">POST /v1/batch
 Authorization: Bearer &lt;write key&gt;
@@ -641,7 +667,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="data-model">
-      <div class="sec-h2">The event model</div>
+      <h3 class="sec-h2">The event model</h3>
 <div class="code-block"><span class="an">@Serializable</span>
 <span class="kw">data</span> <span class="kw">class</span> <span class="cl">Event</span>(
     <span class="kw">val</span> eventId: <span class="cl">String</span>,                  <span class="cm">// UUID made on the phone; used to drop duplicates</span>
@@ -670,7 +696,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="ids-time">
-      <div class="sec-h2">IDs and timestamps</div>
+      <h3 class="sec-h2">IDs and timestamps</h3>
       <p>In most mobile APIs the backend creates IDs and timestamps, because it's the one source of truth. An analytics SDK is the exception, and it's worth explaining why.</p>
       <p><strong>The event ID must come from the phone.</strong> The phone may send the same event twice: the request times out, the process dies after the server replied, and so on. For the server to recognise the second copy, the ID has to exist before the first attempt. A random UUID made when the event is tracked does that. <code>UUID.randomUUID()</code> gives a version 4 UUID, which is fine. A version 7 UUID (RFC 9562) starts with a timestamp, so IDs sort roughly by time, which some databases index better. Either works for de-duplication.</p>
       <p><strong>The timestamp comes from the phone too</strong>, because only the phone knows when the event happened. But phone clocks can be wrong, sometimes by hours. So the server corrects it, using <code>sentAt</code>. We'll look at that in the deep dive on time.</p>
@@ -678,7 +704,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="validation">
-      <div class="sec-h2">Validation and limits</div>
+      <h3 class="sec-h2">Validation and limits</h3>
       <p>Validate in <code>track()</code>, not on the server alone. A developer who typos an event name should see a warning in Logcat while testing, not find out from an empty dashboard a week later.</p>
       <div class="tbl-cap"><strong>Table 8.</strong> Limits checked in track()</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -697,10 +723,10 @@ Content-Encoding: gzip
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try, and why it breaks</div>
+      <h3 class="sec-h2">A first try, and why it breaks</h3>
       <p>Start with the simplest thing that could work, then let its problems guide the real design. Here, <code>track()</code> builds a JSON object and posts it with OkHttp on a background thread.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -778,7 +804,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="architecture">
-      <div class="sec-h2">SDK architecture</div>
+      <h3 class="sec-h2">SDK architecture</h3>
     <figure class="diagram-wrap" id="fig-arch">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 560" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Inside the analytics SDK">
@@ -939,7 +965,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="threading">
-      <div class="sec-h2">Threading model</div>
+      <h3 class="sec-h2">Threading model</h3>
     <figure class="diagram-wrap" id="fig-threads">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Threading model">
@@ -1088,7 +1114,7 @@ Content-Encoding: gzip
     </div>
 
     <div id="data-flow">
-      <div class="sec-h2">Data flow: one event, end to end</div>
+      <h3 class="sec-h2">Data flow: one event, end to end</h3>
     <figure class="diagram-wrap" id="fig-flow">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 780 560" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Analytics SDK high-level design">
@@ -1291,12 +1317,12 @@ Content-Encoding: gzip
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>With a working design on the board, the interviewer will dig in. You won't cover all of these in one interview. Let them choose, or lead with storage and delivery, which come up most. Each section follows the same pattern: the problem, the options, the trade-offs and a decision.</p>
 
     <!-- 4.1 -->
     <div id="dd-track">
-      <div class="sec-h2">4.1 Keeping track() off the critical path</div>
+      <h3 class="sec-h2">4.1 Keeping track() off the critical path</h3>
       <p><code>track()</code> gets called in places where every millisecond shows: a tap handler, a scroll listener, a list item being bound. At 60 frames per second a frame has about 16 ms; at 120 Hz, about 8 ms. A few milliseconds of disk work inside <code>track()</code> is enough to drop frames, and a blocked main thread for five seconds is an ANR.</p>
 
       <div class="sol sol-bad">
@@ -1345,7 +1371,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.2 -->
     <div id="dd-storage">
-      <div class="sec-h2">4.2 Local storage</div>
+      <h3 class="sec-h2">4.2 Local storage</h3>
       <p>Events need to survive process death, reboots and days offline. Where should they live?</p>
       <div class="tbl-cap"><strong>Table 10.</strong> Where to keep the queue</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1368,7 +1394,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 );</div>
       <p>Storing JSON rather than a column per field means the table never needs a migration when events change, and building a batch is just joining strings. The auto-increment <code>id</code> gives send order and makes "delete these rows" a simple range or ID-list delete. Room turns on write-ahead logging by default on most devices, which lets the uploader read while the writer writes.</p>
 
-      <div class="sec-h2 sub">When the queue is full</div>
+      <h3 class="sec-h2 sub">When the queue is full</h3>
       <p>The queue must be bounded. A phone that's offline for two weeks, or a backend that's down, can't be allowed to fill the user's storage. With a cap of 10,000 events, what do we throw away when it's reached?</p>
       <div class="tbl-cap"><strong>Table 11.</strong> What to drop when the queue is full</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1381,7 +1407,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
       </table></div>
       <p>After each write, if the row count is over the cap, the writer deletes the oldest rows in the same transaction. That's one cheap query, with no periodic clean-up job. Events older than the backend will accept (say 30 days) are deleted the same way. Both kinds of drops are counted, and the counts go out with the next batch, so the data team knows the numbers have a gap.</p>
 
-      <div class="sec-h2 sub">When storage goes wrong</div>
+      <h3 class="sec-h2 sub">When storage goes wrong</h3>
       <ul>
         <li><strong>Disk full.</strong> Inserts throw <code>SQLiteFullException</code>. Catch it, count the drop, keep running. The app's own writes matter more than ours.</li>
         <li><strong>Corrupt database.</strong> Rare, but it happens on some devices. Delete the file and start fresh. Losing queued analytics is far better than crashing on every launch.</li>
@@ -1391,7 +1417,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.3 -->
     <div id="dd-upload">
-      <div class="sec-h2">4.3 Batching and uploading</div>
+      <h3 class="sec-h2">4.3 Batching and uploading</h3>
       <p>Every send reads the oldest rows, posts them, and acts on the response. The interesting parts are the batch size, the response handling and retries.</p>
       <div class="tbl-cap"><strong>Table 12.</strong> Choosing the batch size</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1594,7 +1620,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
     <span class="cl">FlushResult</span>.<span class="cl">More</span>
 }</div>
 
-      <div class="sec-h2 sub">Retries without a stampede</div>
+      <h3 class="sec-h2 sub">Retries without a stampede</h3>
       <p>Suppose the ingestion service goes down for ten minutes. Ten million phones fail, and if they all retry on the same schedule, they all come back at the same moment and knock it over again. Exponential backoff spaces the retries out. Random jitter spreads them, so phones don't stay in step.</p>
 <div class="code-block"><span class="cm">// Exponential backoff with "equal jitter": half of the delay is fixed, half is random.</span>
 <span class="kw">fun</span> <span class="fn">backoffDelayMs</span>(attempt: <span class="cl">Int</span>, baseMs: <span class="cl">Long</span> = <span class="nm">30_000</span>, capMs: <span class="cl">Long</span> = <span class="nm">5</span> * <span class="nm">60</span> * <span class="nm">60_000</span>): <span class="cl">Long</span> {
@@ -1608,7 +1634,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.4 -->
     <div id="dd-delivery">
-      <div class="sec-h2">4.4 Delivery guarantees and duplicates</div>
+      <h3 class="sec-h2">4.4 Delivery guarantees and duplicates</h3>
       <p>Expect this early, often phrased as "the app is killed halfway through an upload, what happens?" The hard part is that the phone can never be sure whether the server got a batch. The response can be lost, or the process can die a moment after the server replied.</p>
       <div class="tbl-cap"><strong>Table 14.</strong> Delivery guarantees</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1651,7 +1677,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.5 -->
     <div id="dd-schedule">
-      <div class="sec-h2">4.5 When to send on Android</div>
+      <h3 class="sec-h2">4.5 When to send on Android</h3>
       <p>This is where an Android answer differs from a web or backend one. The app might be in the foreground, in the background, killed, offline or in Doze, and each limits what the SDK can do.</p>
 
       <div class="sol sol-bad">
@@ -1769,7 +1795,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
     </figure>
     <div class="diagram-caption"><strong>Figure 7.</strong> A typical day: sends in the foreground, a hand-off when the user leaves, and a job that waits for the network.</div>
 
-      <div class="sec-h2 sub">Doze and App Standby buckets</div>
+      <h3 class="sec-h2 sub">Doze and App Standby buckets</h3>
       <p>In Doze, the system cuts network access and holds jobs until short maintenance windows. On top of that, App Standby buckets limit how much background work each app gets, based on how recently and how often the user opens it.</p>
       <div class="tbl-cap"><strong>Table 15.</strong> Background job limits by standby bucket, from the Android docs at the time of writing. Limits change between Android versions.</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1787,7 +1813,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
     </div>
     <!-- 4.6 -->
     <div id="dd-sessions">
-      <div class="sec-h2">4.6 Sessions</div>
+      <h3 class="sec-h2">4.6 Sessions</h3>
       <p>Product teams think in sessions: how long people stay, how many sessions a day, what happens in the first one. The SDK has to decide where one session ends and the next begins.</p>
       <p>The usual definition: <strong>a session ends after 30 minutes without activity</strong>. Each event gets the current session ID. If more than 30 minutes have passed since the last event, a new session starts, and the SDK records a <code>session_start</code> event.</p>
 <div class="code-block"><span class="kw">class</span> <span class="cl">SessionTracker</span>(<span class="kw">private</span> <span class="kw">val</span> clock: <span class="cl">Clock</span>, <span class="kw">private</span> <span class="kw">val</span> timeoutMs: <span class="cl">Long</span>) {
@@ -1814,7 +1840,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.7 -->
     <div id="dd-identity">
-      <div class="sec-h2">4.7 Identity: anonymous users, login and logout</div>
+      <h3 class="sec-h2">4.7 Identity: anonymous users, login and logout</h3>
       <p>Most funnels start before login: someone installs the app, browses, then signs up. To join those events to the account, the SDK needs two IDs.</p>
     <figure class="diagram-wrap" id="fig-identity">
       <div class="dg-pad">
@@ -1944,7 +1970,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.8 -->
     <div id="dd-consent">
-      <div class="sec-h2">4.8 Consent and privacy</div>
+      <h3 class="sec-h2">4.8 Consent and privacy</h3>
       <p>Consent sounds like a boolean until you ask what happens in the seconds between the app starting and the user tapping a button. Those seconds are the start of onboarding, and product cares about them a lot.</p>
 
       <div class="sol sol-bad">
@@ -2052,7 +2078,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
         <p>If the app crashes before the user answers, the held events are lost. That's the right trade: the alternative is writing personal data to disk before you're allowed to.</p>
       </div>
 
-      <div class="sec-h2 sub">Privacy beyond consent</div>
+      <h3 class="sec-h2 sub">Privacy beyond consent</h3>
       <ul>
         <li><strong>Collect less.</strong> The SDK never collects email, phone number or precise location on its own. Each extra field is something to protect, disclose and delete later.</li>
         <li><strong>Let the app strip fields.</strong> A list of property keys to remove in <code>track()</code>, before anything is stored, catches mistakes like a developer logging an email address in a property.</li>
@@ -2064,7 +2090,7 @@ scope.<span class="fn">launch</span>(writerDispatcher) {
 
     <!-- 4.9 -->
     <div id="dd-time">
-      <div class="sec-h2">4.9 Time and ordering</div>
+      <h3 class="sec-h2">4.9 Time and ordering</h3>
       <p>Phone clocks drift, and some users set theirs by hand. Trust the device time blindly and a few percent of your events land hours away from when they happened, which breaks funnels and session lengths.</p>
       <p>The fix uses three times. The event's <code>timestamp</code> (device clock when tracked), the batch's <code>sentAt</code> (device clock when sent) and the server's own <code>receivedAt</code>. If the network delay is small, the gap between <code>receivedAt</code> and <code>sentAt</code> is the device's clock error, and the server corrects every event in the batch:</p>
 <div class="code-block">clockError   = sentAt − receivedAt          (device clock minus server clock)
@@ -2081,7 +2107,7 @@ Example: the phone is 2 hours fast.
 
     <!-- 4.10 -->
     <div id="dd-guest">
-      <div class="sec-h2">4.10 Being a good guest in someone else's app</div>
+      <h3 class="sec-h2">4.10 Being a good guest in someone else's app</h3>
       <p>An SDK is judged by what it costs the host app. Senior candidates bring this up without being asked.</p>
       <div class="tbl-cap"><strong>Table 16.</strong> The SDK&#x27;s budget inside the host app</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -2107,7 +2133,7 @@ Example: the phone is 2 hours fast.
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <p>In the last few minutes, sum up the design and its main decisions. Something like this:</p>
     <div class="tbl-cap"><strong>Table 17.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
@@ -2137,7 +2163,7 @@ Example: the phone is 2 hours fast.
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>Get to a working design without much help: events in a local database, a WorkManager job sending them in batches, nothing on the main thread. It's fine if the interviewer steers you towards the tricky parts. What matters is that you notice the first design loses events offline, and fix it.</p>
@@ -2156,7 +2182,7 @@ Example: the phone is 2 hours fast.
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These tend to come up once the main design is done. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -2261,7 +2287,7 @@ Example: the phone is 2 hours fast.
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started" rel="noopener" target="_blank">WorkManager: getting started</a>, Android Developers</li>
       <li><a href="https://developer.android.com/reference/kotlin/androidx/work/WorkRequest" rel="noopener" target="_blank">WorkRequest: backoff defaults</a>, Android Developers</li>
@@ -2282,6 +2308,8 @@ Example: the phone is 2 hours fast.
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->
