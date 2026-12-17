@@ -380,3 +380,4 @@ if __name__ == '__main__':
     # Untitled UI site styling (header, footer, Inter): same as every other page
     import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'apply_site.py'), ROOT] + [s + '.html' for s, _, _ in made], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'version_assets.py')], check=True)

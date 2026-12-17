@@ -154,13 +154,13 @@
     @media (max-width: 600px) { nav { padding: 0 20px; } .page { padding: 24px 16px 60px; } }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/user-menu.js" defer></script>
+<script src="/assets/user-menu.js?v=c648047b" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/uui-tokens.css"/>
-<link rel="stylesheet" href="/assets/uui-site.css"/>
-<link rel="stylesheet" href="/assets/discuss.css">
-<link rel="stylesheet" href="/assets/article.css"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=65ba0e5a"/>
+<link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
+<link rel="stylesheet" href="/assets/article.css?v=a1c31d5e"/>
 </head>
 <body class="ar ar-min ar-co uui-site">
 
@@ -185,10 +185,22 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Jetpack Compose</h1><p class="ar-desc">Android's modern UI toolkit — how declarative UI works, why recomposition is the key idea, and how state, side effects, and performance fit together into a system you can reason about.</p><div class="ar-badges"><span class="ar-tag brand">~40 min read</span><span class="ar-tag blue">Beginner → Advanced</span></div></header>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Jetpack Compose</h1><p class="ar-desc">How declarative UI, recomposition, state and side effects fit together, explained for Android interviews.</p><div class="ar-badges"><span class="ar-tag brand">~40 min read</span><span class="ar-tag blue">Beginner → Advanced</span></div></header>
 <div class="page">
 <main class="content">
-<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+
+  <p class="ar-lead">Compose changes how you build Android UI. Instead of updating views by hand, you describe what the screen should look like for the current state, and Compose keeps it up to date. This lesson explains how that works underneath, so you can answer the follow-up questions in an interview, not just the first one.</p>
+  <hr class="ar-rule"/>
+
+  <!-- ─── INTRODUCTION ─── -->
+  <h2 id="introduction">Introduction</h2>
+
+  <p>Most Compose interview questions are not about syntax. Interviewers want to know whether you understand what happens when state changes: which composables run again, which ones are skipped, and why a screen can still feel slow even though every function on it looks small.</p>
+
+  <p>We start with the problem Compose was built to solve, then work through composable functions, recomposition, state and state hoisting, the three phases of a frame, side effects, modifiers and performance. The last sections cover navigation, using Compose alongside Views, testing, and how all of this comes up in a system design round.</p>
+
+  <details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#introduction">Introduction</a></li>
     <li ><a href="#the-old-way">The problem with XML views</a></li>
     <li ><a href="#declarative-ui">Declarative UI</a></li>
     <li ><a href="#composables">Composable functions</a></li>
@@ -1048,6 +1060,7 @@
   <div class="rp-track"><div class="rp-fill" id="rpFill"></div></div>
   <div class="toc-label">On this page</div>
   <ul class="toc-list" id="tocList">
+    <li class="toc-item"><a href="#introduction">Introduction</a></li>
     <li class="toc-item"><a href="#the-old-way">The problem with XML views</a></li>
     <li class="toc-item"><a href="#declarative-ui">Declarative UI</a></li>
     <li class="toc-item"><a href="#composables">Composable functions</a></li>
@@ -1139,9 +1152,8 @@
   async function handleSignOut() { await sbClient.auth.signOut(); }
   function openAuthModal(tab) { window.location.href = '/?auth=' + (tab === 'signup' ? 'signup' : 'signin') + '&return=concept_compose'; }
 </script>
-<script src="/assets/one-tap.js" defer></script>
-<script src="/assets/site-nav.js" defer></script>
-<script src="/assets/discuss.js" data-page="concept_compose" defer></script>
+<script src="/assets/one-tap.js?v=ea7087ab" defer></script>
+<script src="/assets/site-nav.js?v=51366c67" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">
@@ -1158,5 +1170,6 @@
     </div>
   </div>
 </footer>
+<script src="/assets/discuss.js?v=2da40753" data-page="concept_compose" defer></script>
 </body>
 </html>

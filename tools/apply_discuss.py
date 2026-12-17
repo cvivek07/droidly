@@ -9,10 +9,10 @@ changed = 0
 for f in pages:
     pid = os.path.basename(f)[:-5]
     s = open(f, encoding='utf-8').read(); o = s
-    if CSS not in s:
+    if '/assets/discuss.css' not in s:
         s = s.replace('</head>', CSS + '\n</head>', 1)
     tag = '<script src="/assets/discuss.js" data-page="%s" defer></script>' % pid
-    s = re.sub(r'\n?<script src="/assets/discuss\.js"[^>]*></script>', '', s)
+    s = re.sub(r'\n?<script src="/assets/discuss\.js[^"]*"[^>]*></script>', '', s)
     if '<script src="/assets/site-nav.js" defer></script>' in s:
         s = s.replace('<script src="/assets/site-nav.js" defer></script>', '<script src="/assets/site-nav.js" defer></script>\n' + tag, 1)
     else:
