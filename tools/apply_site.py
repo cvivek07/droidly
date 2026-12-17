@@ -23,6 +23,7 @@ FOOTER = ('<footer class="uui-footer">\n  <div class="uui-wrap">\n    <div class
   + '      <p>© 2025–26 Droidly. Built for Android developers.</p>\n    </div>\n  </div>\n</footer>')
 HEAD = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>\n'
+        '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n'
         '<link rel="stylesheet" href="/assets/uui-site.css"/>\n')
 
 for rel in FILES:
@@ -33,6 +34,9 @@ for rel in FILES:
     if '/assets/uui-site.css' not in s:
         i = s.lower().rindex('</head>')
         s = s[:i] + HEAD + s[i:]
+    if '/assets/uui-tokens.css' not in s:
+        # design tokens (type scale, spacing, colours, icons) go before the site styles
+        s = re.sub(r'(<link rel="stylesheet" href="/assets/uui-site\.css"\s*/?>)', '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n\\1', s, count=1)
     m = re.search(r'<body([^>]*)>', s)
     attrs = m.group(1)
     if 'uui-site' not in attrs:
