@@ -75,3 +75,9 @@
     window.addEventListener('resize', upd);
   }
 })();
+
+/* The "How it works" clip plays like a GIF (muted, looping). For visitors who prefer reduced motion it stays on its first frame. */
+(function () {
+  var v = document.querySelector('video.lp-demo'); if (!v) return;
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) { /* ignore */ }
+})();
