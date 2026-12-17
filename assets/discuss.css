@@ -97,7 +97,7 @@
 .dz-body{font-size:15px;line-height:24px;color:#262626;overflow-wrap:anywhere}
 .dz-body p{margin:0 0 8px}
 .dz-body p:last-child{margin-bottom:0}
-.dz-body code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;background:#f5f5f5;border:1px solid #e5e5e5;border-radius:5px;padding:1px 5px}
+.dz-body code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;color:#171717;background:#f5f5f5;border:1px solid #e5e5e5;border-radius:5px;padding:1px 5px}
 .dz-body pre{background:#0f1117;color:#e5e7eb;border-radius:8px;padding:12px 14px;overflow:auto;margin:8px 0}
 .dz-body pre code{background:none;border:0;padding:0;color:inherit}
 .dz-body a{color:var(--dz-g7);text-decoration:underline;text-underline-offset:2px}
