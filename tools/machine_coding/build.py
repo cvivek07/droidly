@@ -197,4 +197,5 @@ if __name__ == '__main__':
     # Untitled UI site styling (header, footer, Inter): same as every other page
     import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'apply_site.py'), ROOT, 'machine-coding/index.html'] + ['machine-coding/' + p['slug'] + '.html' for p in probs], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'version_assets.py')], check=True)
     print(f'{len(probs)} problems → assets/machine-coding-data.js and machine-coding/*.html')
