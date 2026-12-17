@@ -36,7 +36,8 @@
     '.udm-host{cursor:pointer;user-select:none}',
     '.udm-host:not(.open) .user-dropdown.udm{display:none !important}',
     '.udm-host.open .user-dropdown.udm{display:block !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;transform:none !important}',
-    '.udm-host .nav-caret{display:inline-block;transition:transform .2s}',
+    // same chevron as the Browse menu
+    '.udm-host .nav-caret{display:inline-block;width:20px;height:20px;font-size:0 !important;color:#a3a3a3;background:currentColor;transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/20px no-repeat}',
     '.udm-host.open .nav-caret{transform:rotate(180deg)}'
   ].join('');
   document.head.appendChild(css);
@@ -54,6 +55,13 @@
   function fixNames() {
     document.querySelectorAll('.nav-user-name, #navUserName, #navName').forEach(function (el) {
       var t = el.textContent, f = nameCase(t); if (t && f !== t) el.textContent = f;
+    });
+    // same initials in the header avatar on every page ("VC", not "V")
+    document.querySelectorAll('.nav-user').forEach(function (u) {
+      var nm = u.querySelector('.nav-user-name, #navUserName, #navName'), av = u.querySelector('.nav-avatar');
+      if (!nm || !av || av.querySelector('img')) return;
+      var i = nm.textContent.trim().split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase();
+      if (i && av.textContent !== i) av.textContent = i;
     });
   }
   function session() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user ? j.user : null; } catch (e) { return null; } }
@@ -143,7 +151,7 @@
   function run() {
     document.querySelectorAll('.user-dropdown').forEach(enhance);
     fixNames();
-    document.querySelectorAll('.nav-user-name, #navUserName, #navName').forEach(function (el) {
+    document.querySelectorAll('.nav-user-name, #navUserName, #navName, .nav-avatar').forEach(function (el) {
       new MutationObserver(fixNames).observe(el, { childList: true, characterData: true, subtree: true });
     });
   }

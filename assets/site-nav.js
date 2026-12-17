@@ -11,6 +11,65 @@
   var nav = document.querySelector('nav.tp-nav, nav.top, body > nav');
   if (!nav || nav.querySelector('.snav-browse')) return;
   var back = nav.querySelector('.btn-back'); if (back) back.remove();   // legal pages: same header as everywhere else
+  nav.classList.add('snav-bar');
+
+  // ---- account area: the same on every page ----
+  // Pages with their own sign-in code (homepage, app pages, articles) keep it. Pages without it (topic pages,
+  // machine coding problems, legal pages) get the same "Log in / Start free" buttons and account menu here.
+  // Signed-in state comes from the session Supabase saves for this site (the only thing kept in the browser);
+  // supabase-js and the sign-in dialog load only when someone clicks "Log in" or "Log out".
+  var SB_KEY = 'sb-dquheflcmcppldrnckzf-auth-token';
+  var SB_URL = 'https://dquheflcmcppldrnckzf.supabase.co';
+  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxdWhlZmxjbWNwcGxkcm5ja3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjI1MDcsImV4cCI6MjA5MTY5ODUwN30.SRhP7mzqlaNzGYEec56IV348aAl66YmFv9ApBuXbN1c';
+  nav.querySelectorAll('.tp-cta').forEach(function (n) { n.remove(); });
+  var acct = nav.querySelector('.nav-right');
+  if (!acct || !acct.querySelector('.btn-nav, .nav-user')) {
+    if (!acct) { acct = document.createElement('div'); acct.className = 'nav-right'; nav.appendChild(acct); }
+    acct.classList.add('snav-auth');
+    acct.innerHTML =
+      '<button class="btn-nav" type="button">Log in</button>' +
+      '<div class="nav-user" tabindex="0" style="display:none"><div class="nav-avatar">?</div><span class="nav-user-name"></span><span class="nav-caret">▾</span>' +
+      '<div class="user-dropdown"><div class="user-dropdown-email"></div><div class="user-dropdown-item danger">Log out</div></div></div>';
+    var aIn = acct.querySelector('.btn-nav'), aUser = acct.querySelector('.nav-user');
+    var loadJs = function (src) {
+      return new Promise(function (ok, bad) {
+        if (document.querySelector('script[src^="' + src.split('?')[0] + '"]')) return ok();
+        var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+      });
+    };
+    var loadSb = function () { return window.supabase && window.supabase.createClient ? Promise.resolve() : loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); };
+    var client = function () { return window.DroidlyDb || (window.DroidlyDb = window.supabase.createClient(SB_URL, SB_ANON)); };
+    var render = function () {
+      var u = null; try { var j = JSON.parse(localStorage.getItem(SB_KEY) || 'null'); u = j && j.user; } catch (e) { u = null; }
+      aIn.style.display = u ? 'none' : '';
+      aUser.style.display = u ? 'flex' : 'none';
+      if (!u) return;
+      var md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || '').split('@')[0] || '').trim();
+      aUser.querySelector('.nav-user-name').textContent = name;
+      aUser.querySelector('.nav-avatar').textContent = (name.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2) || '?').toUpperCase();
+      aUser.querySelector('.user-dropdown-email').textContent = u.email || '';
+      if (!window.__udmLoaded) { window.__udmLoaded = 1; loadJs('/assets/user-menu.js?v=64f6e7f2'); }   // version kept current by tools/version_assets.py
+    };
+    render();
+    aIn.addEventListener('click', function () {
+      aIn.disabled = true;
+      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=c11e78b8'); })
+        .then(function () { aIn.disabled = false; window.openAuthModal('signin'); })
+        .catch(function () { aIn.disabled = false; location.href = '/roadmap'; });
+    });
+    window.addEventListener('droidly:signed-in', render);
+    acct.querySelector('.danger').addEventListener('click', function () {
+      loadSb().then(function () { return client().auth.signOut(); })
+        .catch(function () { try { localStorage.removeItem(SB_KEY); } catch (e) { /* ignore */ } })
+        .then(function () { location.reload(); });
+    });
+    // back from Google sign-in on one of these pages: let supabase-js read the session from the address
+    if (/access_token=|[?&#]code=/.test(location.hash + location.search)) {
+      loadSb().then(function () { return client().auth.getSession(); }).then(function () {
+        history.replaceState(null, '', location.pathname); render();
+      }).catch(function () { /* stay signed out */ });
+    }
+  }
 
   var TOP = [
     ['/questions', 'Questions', '600+ with answers', /^\/questions/],
@@ -86,8 +145,41 @@
     '.snav-panel .snav-foot div{display:flex;flex-wrap:wrap;gap:8px 24px}' +
     '@media (min-width:901px){.snav-panel .snav-main{display:none}.snav-panel .snav-cols{grid-template-columns:1.4fr 1.4fr .9fr;gap:0;padding:16px 12px}.snav-panel .snav-col+.snav-col{border-left:1px solid #f5f5f5}}' +
     '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}.snav-panel{left:12px !important;right:12px;width:auto !important}.snav-panel .snav-cols{padding:0 12px 12px}.snav-panel .snav-col{padding:12px 12px 4px;border-top:1px solid #f5f5f5}}' +
-    '@media (max-width:420px){.snav-panel .snav-list{grid-template-columns:1fr}}';
+    '@media (max-width:420px){.snav-panel .snav-list{grid-template-columns:1fr}}' +
+    // one header for every page (Untitled UI header navigation): full width, 72px tall, logo left, links centred, account right
+    'html body nav.snav-bar{height:72px !important;min-height:72px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:0 40px !important;background:#fff !important;border:0 !important;border-bottom:1px solid #f5f5f5 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;display:flex !important;align-items:center !important;gap:12px !important;font-family:Inter,system-ui,sans-serif}' +
+    'html body nav.snav-bar::before{display:none !important}' +
+    'html body nav.snav-bar .logo,html body nav.snav-bar .tp-logo{display:inline-flex !important;align-items:center;gap:10px;margin:0 !important;font-family:Inter,system-ui,sans-serif !important;font-size:24px !important;font-weight:700 !important;letter-spacing:-.03em !important;color:#171717 !important;text-decoration:none !important;white-space:nowrap}' +
+    'html body nav.snav-bar .logo img,html body nav.snav-bar .tp-logo img{height:32px !important;width:auto !important}' +
+    'html body nav.snav-bar .snav-links{align-items:center !important;gap:40px !important;margin:0 !important;padding:0 !important;position:static !important;transform:none !important;left:auto !important;flex:none !important}' +
+    'html body nav.snav-bar .snav-links a,html body nav.snav-bar .snav-links button{font-family:Inter,system-ui,sans-serif !important;font-size:16px !important;line-height:24px !important;font-weight:500 !important;color:#525252 !important;background:none !important;padding:0 !important;border-radius:0 !important;text-decoration:none !important;white-space:nowrap}' +
+    'html body nav.snav-bar .snav-links a:hover,html body nav.snav-bar .snav-links button:hover{color:#262626 !important}' +
+    'html body nav.snav-bar .snav-links a[aria-current]{color:#254f35 !important;font-weight:600 !important}' +
+    'html body nav.snav-bar .snav-browse{gap:8px}html body nav.snav-bar .snav-browse svg{width:20px;height:20px;stroke-width:2;color:#a3a3a3}' +
+    'html body nav.snav-bar .nav-right{display:flex !important;align-items:center !important;justify-content:flex-end;gap:12px !important;margin:0 !important}' +
+    'html body nav.snav-bar .nav-user{position:relative;align-items:center;gap:8px !important;padding:0 !important;margin:0 !important;border:0 !important;background:none !important;cursor:pointer}' +
+    'html body nav.snav-bar .nav-avatar{width:32px !important;height:32px !important;border-radius:50% !important;display:flex !important;align-items:center;justify-content:center;flex:none;background:#eef6f1 !important;color:#254f35 !important;font-size:14px !important;font-weight:600 !important;border:0 !important;box-shadow:0 0 0 1px #b5d8c1 inset !important;overflow:hidden}' +
+    'html body nav.snav-bar .nav-user-name{font-size:14px !important;line-height:20px !important;font-weight:600 !important;color:#404040 !important;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}' +
+    'html body nav.snav-bar .snav-auth .user-dropdown{position:absolute;top:calc(100% + 10px);right:0;z-index:1001}' +
+    'html body nav.snav-bar .nav-right .btn-nav{letter-spacing:normal !important;font-family:Inter,system-ui,sans-serif !important;font-size:16px !important;line-height:24px !important;font-weight:600 !important;color:#525252 !important;background:none !important;border:0 !important;box-shadow:none !important;padding:10px 14px !important;border-radius:8px !important;cursor:pointer}' +
+    'html body nav.snav-bar .nav-right .btn-nav:hover{background:#fafafa !important;color:#262626 !important}' +
+    'html body nav.snav-bar .nav-right .uui-start{display:inline-flex}html body nav.snav-bar .nav-right .uui-start,html body nav.snav-bar .nav-right #navStartBtn{align-items:center;font-family:Inter,system-ui,sans-serif !important;font-size:16px !important;line-height:24px !important;font-weight:600 !important;color:#fff !important;background:#2e6040;padding:10px 16px !important;border:0 !important;border-radius:8px !important;text-decoration:none;box-shadow:0 1px 2px rgba(10,13,18,.05),inset 0 -2px 0 rgba(10,13,18,.05),inset 0 0 0 1px rgba(10,13,18,.18)}' +
+    'html body nav.snav-bar .nav-right .uui-start:hover,html body nav.snav-bar .nav-right #navStartBtn:hover{background:#254f35}' +
+    '@media (min-width:901px){html body nav.snav-bar{display:grid !important;grid-template-columns:1fr auto 1fr;column-gap:32px !important}' +
+    'html body nav.snav-bar>.logo,html body nav.snav-bar>.tp-logo{grid-column:1;justify-self:start}' +
+    'html body nav.snav-bar>.snav-links{display:flex !important;grid-column:2;justify-self:center}' +
+    'html body nav.snav-bar>.nav-right{grid-column:3;justify-self:end}}' +
+    '@media (max-width:1200px) and (min-width:901px){html body nav.snav-bar{padding:0 24px !important;column-gap:24px !important}html body nav.snav-bar .snav-links{gap:24px !important}}' +
+    '@media (max-width:900px){html body nav.snav-bar{padding:0 16px !important}html body nav.snav-bar .snav-links{display:none !important}html body nav.snav-bar .snav-burger{margin-left:auto}}' +
+    '@media (max-width:480px){html body nav.snav-bar .uui-start,html body nav.snav-bar #navStartBtn{display:none !important}html body nav.snav-bar .nav-user-name{display:none}}';
   document.head.appendChild(css);
+
+  // every account chip gets the same arrow (some pages left it out)
+  nav.querySelectorAll('.nav-user').forEach(function (u) {
+    if (u.querySelector('.nav-caret')) return;
+    var c = document.createElement('span'); c.className = 'nav-caret'; c.textContent = '\u25BE';
+    u.insertBefore(c, u.querySelector('.user-dropdown'));
+  });
 
   // ---- top link row ----
   var box = nav.querySelector('.nav-center, .qn-links, .tp-links');
