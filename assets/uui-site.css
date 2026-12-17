@@ -25,19 +25,18 @@ body.uui-site .scroll-progress{background:var(--uui-brand-600) !important}
 body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{
   background:#fff !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   border:0 !important;border-bottom:1px solid var(--uui-n100) !important;box-shadow:none !important;border-radius:0 !important;
-  padding-left:max(20px,calc((100vw - 1280px)/2 + 32px)) !important;padding-right:max(20px,calc((100vw - 1280px)/2 + 32px)) !important;gap:32px}
+  padding-left:40px !important;padding-right:40px !important;gap:32px;max-width:none !important;width:100% !important;box-sizing:border-box}
 body.uui-site > nav::before{display:none !important}
 body.uui-site nav .logo,body.uui-site nav .tp-logo{font-weight:700 !important;font-size:24px !important;letter-spacing:-.03em !important;color:var(--uui-n900) !important;text-decoration:none}
 body.uui-site nav .logo-mark img,body.uui-site nav .logo img,body.uui-site nav .tp-logo img{height:32px !important;width:auto !important}
-body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:32px !important;margin-left:24px}
+body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:40px !important}
 body.uui-site nav .snav-links a,body.uui-site nav .snav-links button,body.uui-site nav .nav-link,body.uui-site nav .qn-links a,body.uui-site nav .tp-links a{
   font-size:16px !important;font-weight:500 !important;line-height:24px !important;color:var(--uui-n600) !important;
   background:none !important;padding:0 !important;border-radius:0 !important}
 body.uui-site nav .snav-links a:hover,body.uui-site nav .snav-links button:hover,body.uui-site nav .nav-link:hover,body.uui-site nav .tp-links a:hover{color:var(--uui-n800) !important}
 body.uui-site nav .snav-links a[aria-current],body.uui-site nav .snav-links a.active,body.uui-site nav .snav-links a.on,body.uui-site nav .snav-links a.snav-on{color:var(--uui-brand-700) !important;font-weight:600 !important}
 body.uui-site nav .snav-browse svg{width:20px;height:20px;color:var(--uui-n400)}
-body.uui-site nav .nav-right{margin-left:auto;gap:12px !important}
-body.uui-site nav .tp-cta{margin-left:auto}
+body.uui-site nav .nav-right{gap:12px !important}
 /* Buttons in the header: "Log in" (tertiary) and the green call to action */
 body.uui-site nav .btn-nav{background:none !important;color:var(--uui-n600) !important;box-shadow:none !important;border:0 !important;
   font-size:16px !important;font-weight:600 !important;padding:10px 14px !important;border-radius:8px !important;transform:none !important}
@@ -91,3 +90,4 @@ body.uui-site .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--u
   body.uui-site .uui-footer-bottom{margin-top:48px;flex-direction:column;align-items:flex-start}
 }
 @media (max-width:480px){body.uui-site .uui-start{display:none !important}}
+@media (max-width:1200px) and (min-width:901px){body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:24px !important}body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{padding-left:24px !important;padding-right:24px !important}}
