@@ -296,3 +296,9 @@ body.ar-min .dz-next::before{display:none}
 body.ar-min .dz-finish .dz-next small{color:var(--text-tertiary)}
 body.ar-min .dz-finish a.dz-next .dz-next-ic{background:var(--bg-primary);color:var(--text-secondary);box-shadow:var(--shadow-xs);border:1px solid var(--border-secondary)}
 body.ar-min .dz-next:hover{box-shadow:var(--shadow-md);transform:none}
+/* Opening of the article: lead paragraph and a rule, then the introduction (as in the kit) */
+body.ar .ar-lead{font-size:20px !important;line-height:30px !important;color:var(--text-tertiary) !important;margin:0 0 var(--sp-8) !important}
+body.ar .ar-rule{border:0;border-top:1px solid var(--border-secondary);margin:0 0 var(--sp-8)}
+body.ar.ar-co .content > .ar-rule + h2{margin-top:0}
+body.ar-min .ar-toc-m{margin:var(--sp-8) 0 var(--sp-12)}
+@media (max-width:767px){body.ar .ar-lead{font-size:18px !important;line-height:28px !important}}

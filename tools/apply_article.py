@@ -163,3 +163,5 @@ def minimal(path):
 if __name__ == '__main__':
     done = [p for p in MINIMAL if minimal(os.path.join(ROOT, p + '.html'))]
     print('minimal layout:', done)
+    import subprocess, sys
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'version_assets.py')], check=True)
