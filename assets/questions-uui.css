@@ -225,3 +225,32 @@ html body.uui-site .content.qf-searching .qf-sec-label{font-size:14px !important
 html body.uui-site .topic-header>.tts-topic{justify-self:start;margin-top:16px !important}
 html body.uui-site #topic-sysdesign .qf-chips{display:none !important}
 html body.uui-site #topic-sysdesign .content-toolbar .qf{justify-content:flex-end}
+
+/* centred column next to the topic list */
+html body.uui-site .topic-section{margin:0 auto !important}
+
+/* filters: segmented control (Untitled UI tabs, "button white" style). The selected option sits on a white raised pill.
+   Easy / Medium / Hard carry their colour dot; every option shows how many questions it has in this topic. */
+html body.uui-site .content-toolbar .qf-chips{gap:4px !important;padding:4px !important;background:var(--uui-n50) !important;border:1px solid var(--uui-n200) !important;
+  border-radius:10px !important;box-shadow:none !important;overflow-x:auto !important}
+html body.uui-site .content-toolbar .qf-chip{display:inline-flex !important;align-items:center;gap:8px;min-height:36px !important;padding:8px 12px !important;border:0 !important;
+  border-radius:6px !important;background:transparent !important;color:var(--uui-n500) !important;font-size:14px !important;line-height:20px !important;font-weight:600 !important;
+  box-shadow:none !important;transition:background .12s,color .12s,box-shadow .12s}
+html body.uui-site .content-toolbar .qf-chip:hover{color:var(--uui-n700) !important;background:rgba(255,255,255,.6) !important}
+html body.uui-site .content-toolbar .qf-chip[aria-pressed="true"]{background:#fff !important;color:var(--uui-n900) !important;
+  box-shadow:0 1px 3px rgba(10,13,18,.1),0 1px 2px -1px rgba(10,13,18,.1) !important}
+html body.uui-site .content-toolbar .qf-chip:focus-visible{outline:2px solid var(--uui-brand-500);outline-offset:1px}
+html body.uui-site .qf-chip[data-f="easy"]::before,html body.uui-site .qf-chip[data-f="medium"]::before,html body.uui-site .qf-chip[data-f="hard"]::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+html body.uui-site .qf-chip[data-f="easy"]::before{background:#17b26a}
+html body.uui-site .qf-chip[data-f="medium"]::before{background:#f79009}
+html body.uui-site .qf-chip[data-f="hard"]::before{background:#f04438}
+html body.uui-site .qf-chip .qf-n{font-size:12px;line-height:18px;font-weight:500;color:var(--uui-n500);background:var(--uui-n100);border-radius:9999px;padding:0 8px;min-width:0}
+html body.uui-site .qf-chip .qf-n:empty{display:none}
+html body.uui-site .qf-chip[aria-pressed="true"] .qf-n{background:var(--uui-brand-50);color:var(--uui-brand-700)}
+html body.uui-site .content-toolbar .qf-search{height:44px !important}
+html body.uui-site .content-toolbar .qf{flex-wrap:nowrap}
+html body.uui-site .content-toolbar .qf-chips{flex:none}
+html body.uui-site .content-toolbar .qf-chip{padding:8px 10px !important;gap:6px}
+html body.uui-site .content-toolbar .qf-search{flex:1 1 220px !important;width:auto !important;max-width:320px;min-width:200px}
+@media (max-width:1380px){html body.uui-site .content-toolbar .qf{flex-wrap:wrap}html body.uui-site .content-toolbar .qf-search{flex:1 1 100% !important;max-width:none}}
+@media (max-width:900px){html body.uui-site .content-toolbar .qf{flex-wrap:nowrap}}
