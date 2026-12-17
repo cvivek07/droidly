@@ -164,9 +164,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=65ba0e5a"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=a1c31d5e"/>
+<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
 </head>
-<body class="ar ar-co uui-site">
+<body class="ar ar-min ar-co uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -189,12 +189,20 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Coroutines &amp; Flow</h1><p class="ar-desc">How Kotlin conquered Android concurrency — from suspending functions and structured lifecycles to cold streams, hot state, and back-pressure.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~30 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
-<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#git-branch"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The Problem with Threads</span><span>What is a Coroutine?</span><span>How Coroutines Work Internally</span><span>Coroutine Builders</span><span>Dispatchers</span><span>Structured Concurrency</span><span>Job vs SupervisorJob</span><span>Cancellation</span></div></div></div>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Coroutines &amp; Flow</h1><p class="ar-desc">Suspend functions, scopes, dispatchers and Flow, and how they keep Android apps responsive.</p><div class="ar-badges"><span class="ar-tag brand">~30 min read</span><span class="ar-tag blue">Intermediate → Advanced</span></div></header>
 <div class="page">
 <main class="content">
-<div class="ar-slot"></div>
-<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+  <p class="ar-lead">Coroutines are how modern Android code does work off the main thread. This lesson explains how they work, from suspend functions to Flow, so you can reason about cancellation, errors and threading in an interview.</p>
+  <hr class="ar-rule"/>
+
+  <h2 id="introduction">Introduction</h2>
+
+  <p>Interviewers rarely ask what a coroutine is. They ask what happens when a scope is cancelled, why an exception crashed the app, or how to run two requests in parallel and wait for both.</p>
+
+  <p>We start with the problem coroutines solve, then cover suspend functions, scopes and structured concurrency, dispatchers, cancellation, exception handling, and cold and hot flows.</p>
+
+  <details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#introduction">Introduction</a></li>
     <li ><a href="#the-problem">The Problem with Threads</a></li>
     <li ><a href="#what-is-a-coroutine">What is a Coroutine?</a></li>
     <li ><a href="#internals">How Coroutines Work Internally</a></li>
@@ -225,6 +233,7 @@
     <li ><a href="#testing">Testing</a></li>
     <li ><a href="#system-design">System Design Connection</a></li>
   </ul></details>
+
 
 
   <!-- ─── 1. THE PROBLEM ─── -->
@@ -1044,7 +1053,7 @@ repeatOnLifecycle(<span class="cl">Lifecycle</span>.State.STARTED) {
   <p>The pattern is always the same: choose the right primitive (<code>Channel</code>, <code>StateFlow</code>, <code>SharedFlow</code>, <code>Mutex</code>), wire it into the right scope, and explain why each choice is correct. That's what senior-level answers look like.</p>
 
 
-<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a><div class="ar-slot"></div></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

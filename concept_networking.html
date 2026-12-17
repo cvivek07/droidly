@@ -137,9 +137,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=65ba0e5a"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=a1c31d5e"/>
+<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
 </head>
-<body class="ar ar-co uui-site">
+<body class="ar ar-min ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
@@ -161,12 +161,20 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">OkHttp &amp; Networking</h1><p class="ar-desc">How Android apps talk to the world &#x2014; OkHttp&#x2019;s interceptor chain, connection pooling, caching, Retrofit integration, token refresh, certificate pinning, WebSockets, and every networking pattern interviewers probe for.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~40 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
-<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>OkHttp architecture</span><span>Interceptors</span><span>Retrofit</span><span>Token refresh</span><span>Certificate pinning</span><span>HTTP caching</span><span>Connection pooling</span></div></div></div>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">OkHttp &amp; Networking</h1><p class="ar-desc">How OkHttp and Retrofit move data between your app and the server, and where it goes wrong.</p><div class="ar-badges"><span class="ar-tag brand">~40 min read</span><span class="ar-tag blue">Intermediate → Advanced</span></div></header>
 <div class="page">
 <main class="content">
-<div class="ar-slot"></div>
-<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+  <p class="ar-lead">Almost every Android app talks to a server through OkHttp, usually with Retrofit on top. This lesson explains what happens between your call and the response, and how to handle what goes wrong.</p>
+  <hr class="ar-rule"/>
+
+  <h2 id="introduction">Introduction</h2>
+
+  <p>Networking questions test whether you can build something reliable: retries, timeouts, auth that expires, caching, and errors the user should understand.</p>
+
+  <p>We cover how OkHttp is built, the interceptor chain, connection pooling, caching, Retrofit, token refresh, certificate pinning and WebSockets.</p>
+
+  <details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#introduction">Introduction</a></li>
     <li ><a href="#okhttp-architecture">OkHttp architecture</a></li>
     <li ><a href="#interceptors">Interceptors</a></li>
     <li class="sub"><a href="#app-vs-network-interceptors">App vs network interceptors</a></li>
@@ -176,6 +184,7 @@
     <li ><a href="#caching">HTTP caching</a></li>
     <li ><a href="#connection-pooling">Connection pooling</a></li>
   </ul></details>
+
 
 
   <!-- ─── OkHttp Architecture ─── -->
@@ -188,7 +197,7 @@
   <!-- DIAGRAM 1: OkHttp interceptor pipeline -->
   <div class="wb-wrap">
     <div class="wb-title"> OkHttp request pipeline &#x2014; interceptor chain in order</div>
-    <svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <defs>
         <filter id="ok1" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7"/>
@@ -207,50 +216,50 @@
 
       <!-- Your App -->
       <rect x="320" y="8" width="180" height="40" rx="8" fill="#1e1e2e" stroke="#4caf70" stroke-width="2.5" filter="url(#ok1)"/>
-      <text x="410" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#a6e3a1">Your App Code</text>
+      <text x="410" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#a6e3a1">Your App Code</text>
 
       <line x1="410" y1="48" x2="410" y2="68" stroke="#3d7a4f" stroke-width="2" marker-end="url(#aokg)"/>
 
       <!-- App Interceptors -->
       <rect x="220" y="68" width="380" height="44" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#ok1)"/>
-      <text x="410" y="87" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">Application Interceptors</text>
-      <text x="410" y="104" text-anchor="middle" font-size="12" fill="#374151">Auth header, logging, retry logic &#x2014; see original request + final response</text>
-      <text x="30" y="88" font-size="11" fill="#2563eb">addInterceptor()</text>
+      <text x="410" y="87" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">Application Interceptors</text>
+      <text x="410" y="104" text-anchor="middle" font-size="8.5" fill="#374151">Auth header, logging, retry logic &#x2014; see original request + final response</text>
+      <text x="30" y="88" font-size="8.5" fill="#2563eb">addInterceptor()</text>
 
       <line x1="410" y1="112" x2="410" y2="132" stroke="#555" stroke-width="2" marker-end="url(#aok)"/>
 
       <!-- RetryAndFollowUpInterceptor -->
       <rect x="260" y="132" width="300" height="36" rx="6" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" filter="url(#ok1)"/>
-      <text x="410" y="155" text-anchor="middle" font-size="13" fill="#374151">RetryAndFollowUp Interceptor</text>
+      <text x="410" y="155" text-anchor="middle" font-size="9.5" fill="#374151">RetryAndFollowUp Interceptor</text>
 
       <line x1="410" y1="168" x2="410" y2="185" stroke="#555" stroke-width="1.5" marker-end="url(#aok)"/>
 
       <!-- BridgeInterceptor -->
       <rect x="260" y="185" width="300" height="36" rx="6" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" filter="url(#ok1)"/>
-      <text x="410" y="208" text-anchor="middle" font-size="13" fill="#374151">Bridge Interceptor (headers, cookies)</text>
+      <text x="410" y="208" text-anchor="middle" font-size="9.5" fill="#374151">Bridge Interceptor (headers, cookies)</text>
 
       <line x1="410" y1="221" x2="410" y2="238" stroke="#555" stroke-width="1.5" marker-end="url(#aok)"/>
 
       <!-- CacheInterceptor -->
       <rect x="260" y="238" width="300" height="36" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" filter="url(#ok1)"/>
-      <text x="410" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">Cache Interceptor (serve from cache?)</text>
+      <text x="410" y="257" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400e">Cache Interceptor (serve from cache?)</text>
 
       <line x1="410" y1="274" x2="410" y2="291" stroke="#555" stroke-width="1.5" marker-end="url(#aok)"/>
 
       <!-- Network Interceptors -->
       <rect x="220" y="291" width="380" height="44" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#ok1)"/>
-      <text x="410" y="310" text-anchor="middle" font-size="14" font-weight="700" fill="#2e6040">Network Interceptors</text>
-      <text x="410" y="327" text-anchor="middle" font-size="12" fill="#374151">See actual network call, compressed body, real headers</text>
-      <text x="30" y="313" font-size="11" fill="#3d7a4f">addNetworkInterceptor()</text>
+      <text x="410" y="310" text-anchor="middle" font-size="10" font-weight="700" fill="#2e6040">Network Interceptors</text>
+      <text x="410" y="327" text-anchor="middle" font-size="8.5" fill="#374151">See actual network call, compressed body, real headers</text>
+      <text x="30" y="313" font-size="8" fill="#3d7a4f">addNetworkInterceptor()</text>
 
       <line x1="410" y1="335" x2="410" y2="355" stroke="#555" stroke-width="1.5" marker-end="url(#aok)"/>
 
       <!-- Network -->
       <rect x="290" y="355" width="240" height="38" rx="7" fill="#1e1e2e" stroke="#dc2626" stroke-width="2" filter="url(#ok1)"/>
-      <text x="410" y="379" text-anchor="middle" font-size="14" font-weight="700" fill="#f38ba8">&#x1F310; Server / Network</text>
+      <text x="410" y="379" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f38ba8">&#x1F310; Server / Network</text>
 
       <!-- Return arrow label -->
-      <text x="630" y="210" font-size="13" fill="#555" transform="rotate(90,630,210)">Response travels back UP the chain</text>
+      <text x="630" y="210" font-size="9.5" fill="#555" transform="rotate(90,630,210)">Response travels back UP the chain</text>
     </svg>
   </div>
 
@@ -366,7 +375,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   <!-- DIAGRAM 2: Retrofit + OkHttp architecture -->
   <div class="wb-wrap">
     <div class="wb-title"> Retrofit architecture &#x2014; how the layers compose</div>
-    <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
+    <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
       <defs>
         <filter id="rf1" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="3"/>
@@ -381,21 +390,21 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
       </g>
       <!-- ViewModel -->
       <rect x="310" y="8" width="200" height="40" rx="7" fill="#1e1e2e" stroke="#4caf70" stroke-width="2.5" filter="url(#rf1)"/>
-      <text x="410" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#a6e3a1">ViewModel / Repository</text>
+      <text x="410" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#a6e3a1">ViewModel / Repository</text>
 
       <line x1="410" y1="48" x2="410" y2="68" stroke="#555" stroke-width="1.8" marker-end="url(#arf)"/>
 
       <!-- Retrofit interface -->
       <rect x="240" y="68" width="340" height="52" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#rf1)"/>
-      <text x="410" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">Retrofit Interface (ProductApi)</text>
-      <text x="410" y="108" text-anchor="middle" font-size="12" fill="#374151">@GET, @POST, @Path, @Query, @Body &#x2014; suspend fun</text>
+      <text x="410" y="90" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">Retrofit Interface (ProductApi)</text>
+      <text x="410" y="108" text-anchor="middle" font-size="8.5" fill="#374151">@GET, @POST, @Path, @Query, @Body &#x2014; suspend fun</text>
 
       <line x1="410" y1="120" x2="410" y2="140" stroke="#555" stroke-width="1.8" marker-end="url(#arf)"/>
 
       <!-- Retrofit engine -->
       <rect x="160" y="140" width="500" height="52" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#rf1)"/>
-      <text x="410" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">Retrofit Engine</text>
-      <text x="410" y="180" text-anchor="middle" font-size="12" fill="#374151">Builds OkHttp Request &#x2022; Calls OkHttpClient &#x2022; Converts response via Converter</text>
+      <text x="410" y="162" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b21b6">Retrofit Engine</text>
+      <text x="410" y="180" text-anchor="middle" font-size="8.5" fill="#374151">Builds OkHttp Request &#x2022; Calls OkHttpClient &#x2022; Converts response via Converter</text>
 
       <line x1="300" y1="192" x2="200" y2="218" stroke="#555" stroke-width="1.5" marker-end="url(#arf)"/>
       <line x1="410" y1="192" x2="410" y2="218" stroke="#555" stroke-width="1.5" marker-end="url(#arf)"/>
@@ -403,19 +412,19 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
 
       <!-- OkHttpClient -->
       <rect x="100" y="218" width="200" height="40" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#rf1)"/>
-      <text x="200" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#2e6040">OkHttpClient</text>
+      <text x="200" y="243" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2e6040">OkHttpClient</text>
 
       <!-- Moshi/Gson -->
       <rect x="320" y="218" width="180" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#rf1)"/>
-      <text x="410" y="235" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Converter</text>
-      <text x="410" y="251" text-anchor="middle" font-size="11" fill="#374151">Moshi / Gson / kotlinx</text>
+      <text x="410" y="235" text-anchor="middle" font-size="8.5" font-weight="600" fill="#92400e">Converter</text>
+      <text x="410" y="251" text-anchor="middle" font-size="8" fill="#374151">Moshi / Gson / kotlinx</text>
 
       <!-- CallAdapter -->
       <rect x="520" y="218" width="190" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" filter="url(#rf1)"/>
-      <text x="615" y="235" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">CallAdapter</text>
-      <text x="615" y="251" text-anchor="middle" font-size="11" fill="#374151">suspend / Flow / Result</text>
+      <text x="615" y="235" text-anchor="middle" font-size="8.5" font-weight="600" fill="#991b1b">CallAdapter</text>
+      <text x="615" y="251" text-anchor="middle" font-size="8" fill="#374151">suspend / Flow / Result</text>
 
-      <text x="410" y="292" text-anchor="middle" font-size="13" fill="#555">Retrofit = Type-safe interface + OkHttp wire + Converter for your model classes</text>
+      <text x="410" y="292" text-anchor="middle" font-size="9.5" fill="#555">Retrofit = Type-safe interface + OkHttp wire + Converter for your model classes</text>
     </svg>
   </div>
 
@@ -709,7 +718,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   </div>
 
 
-<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a><div class="ar-slot"></div></div>
 </main>
 
 <aside class="sidebar">
@@ -717,6 +726,7 @@ okHttpClient.<span class="fn">newCall</span>(request).<span class="fn">enqueue</
   <div class="rp-track"><div class="rp-fill" id="rpFill"></div></div>
   <div class="toc-label">On this page</div>
   <ul class="toc-list">
+    <li class="toc-item"><a href="#introduction">Introduction</a></li>
     <li class="toc-item"><a href="#okhttp-architecture">OkHttp architecture</a></li>
     <li class="toc-item"><a href="#interceptors">Interceptors</a></li>
     <li class="toc-item sub"><a href="#app-vs-network-interceptors">App vs network interceptors</a></li>
