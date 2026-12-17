@@ -122,3 +122,106 @@ body.uui-site .qa-done:hover{background:var(--uui-n50) !important}
   body.uui-site .qm-topic{border-radius:8px !important;border:0 !important;box-shadow:0 0 0 1px var(--uui-n300) inset !important;font-weight:600 !important;color:var(--uui-n700) !important;background:#fff !important}
   body.uui-site .qm-topic[aria-current="true"],body.uui-site .qm-topic.on,body.uui-site .qm-topic.active{background:var(--uui-n50) !important;color:var(--uui-n900) !important;box-shadow:0 0 0 1px var(--uui-n400) inset !important}
 }
+
+/* ======================================================================================
+   Problem table layout (Untitled UI table): heading with progress on the right, filter bar
+   under it, questions as table rows (Status, #, Question, Difficulty). Answers open under the row.
+   ====================================================================================== */
+html body.uui-site .main{margin-top:72px !important;background:#fff !important}
+html body.uui-site .content{background:#fff !important}
+html body.uui-site .sidebar{top:72px !important}
+@media (min-width:901px){html body.uui-site .sidebar-toggle-btn{display:none !important}}
+
+/* page width: one left-aligned column */
+html body.uui-site .topic-section{max-width:1120px !important;margin:0 !important;padding:32px 32px 64px !important}
+
+/* heading: title and description on the left, progress, Listen and Start on the right */
+html body.uui-site .topic-header{display:grid !important;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end;
+  padding:0 0 24px !important;margin:0 !important;border-bottom:1px solid var(--uui-n200) !important}
+html body.uui-site .topic-header>*{grid-column:1}
+html body.uui-site .topic-header .topic-badge{display:none !important}
+html body.uui-site .topic-desc{max-width:720px}
+html body.uui-site .topic-header>.qt-row{grid-column:2;grid-row:1 / span 4;align-self:end;display:flex !important;flex-wrap:wrap;justify-content:flex-end;
+  gap:12px !important;margin:0 !important;width:340px}
+html body.uui-site .qt-row .qt-prog{flex:0 0 100%;display:flex !important;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+html body.uui-site .qt-row .qt-bar{display:block !important;width:100% !important;flex:none !important}
+html body.uui-site .qt-row .qt-count{font-size:14px !important;line-height:20px !important;color:var(--uui-n600) !important}
+html body.uui-site .qt-row .qt-count b{color:var(--uui-n900);font-weight:600}
+html body.uui-site .qt-row .tts-topic{margin:0 !important;background:#fff !important;color:var(--uui-n700) !important;box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs) !important;
+  font-size:14px !important;font-weight:600 !important;padding:10px 14px !important;border-radius:8px !important}
+html body.uui-site .qt-row .tts-topic.on{color:var(--uui-brand-700) !important}
+
+/* filter bar: button group on the left, search on the right; sticks under the site header */
+html body.uui-site .topic-section>.content-toolbar{position:sticky !important;top:72px !important;z-index:20;display:flex !important;align-items:center;
+  margin:0 !important;padding:20px 0 16px !important;background:#fff !important;border:0 !important;box-shadow:none !important;min-height:0 !important}
+html body.uui-site .content-toolbar .toolbar-topic-name,html body.uui-site .content-toolbar .toolbar-sep,html body.uui-site .content-toolbar .diff-filter{display:none !important}
+html body.uui-site .content-toolbar .qf{flex:1;display:flex !important;flex-direction:row !important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px !important;min-width:0}
+html body.uui-site .content-toolbar .qf-chips{order:1;align-self:center !important}
+html body.uui-site .content-toolbar .qf-search{order:2;width:320px !important;flex:none;height:40px !important}
+html body.uui-site .content-toolbar .qf-status{order:3;flex:0 0 100%}
+html body.uui-site .content-toolbar .qf-status:empty{display:none}
+
+/* table */
+html body.uui-site .qtable{border:1px solid var(--uui-n200);border-radius:12px;overflow:hidden;box-shadow:var(--uui-shadow-xs);background:#fff}
+html body.uui-site .qtable:not(:has(.q-card:not(.qf-hide))){display:none}
+html body.uui-site .qth{display:grid;grid-template-columns:48px 48px minmax(0,1fr) 112px;column-gap:16px;align-items:center;height:44px;padding:0 24px;
+  background:var(--uui-n50);border-bottom:1px solid var(--uui-n200);font-size:12px;line-height:18px;font-weight:500;color:var(--uui-n600)}
+html body.uui-site .qtable .q-card{border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;
+  border-bottom:1px solid var(--uui-n200) !important;background:#fff !important;transform:none !important}
+html body.uui-site .qtable .q-card:last-child,html body.uui-site .qtable .q-card:has(~ .q-card:not(.qf-hide)) ~ .q-card:last-child{border-bottom:0 !important}
+html body.uui-site .qtable .q-card::before{display:none !important}
+html body.uui-site .qtable .q-card .q-card-header{display:grid !important;grid-template-columns:48px 48px minmax(0,1fr) 112px;column-gap:16px !important;
+  align-items:center;min-height:64px;padding:0 24px !important;background:#fff !important;cursor:pointer}
+html body.uui-site .qtable .q-card:hover .q-card-header{background:var(--uui-n50) !important}
+html body.uui-site .qtable .q-card-header>div:first-child,html body.uui-site .qtable .q-meta{display:contents !important}
+html body.uui-site .qtable .q-card-header>*{margin:0 !important}
+html body.uui-site .qtable .q-right{grid-column:1;grid-row:1;justify-self:start;margin:0 !important;padding:0 !important}
+html body.uui-site .qtable .q-number{grid-column:2;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n500) !important;padding:0 !important;min-width:0 !important}
+html body.uui-site .qtable .q-text{grid-column:3;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n900) !important;padding:12px 0 !important;margin:0 !important}
+html body.uui-site .qtable .q-diff{grid-column:4;grid-row:1;justify-self:start;margin:0 !important}
+html body.uui-site .qtable .q-tag,html body.uui-site .qtable .rd-chips,html body.uui-site .qtable .q-toggle,html body.uui-site .qtable .q-meta .tts-ic{display:none !important}
+html body.uui-site .qtable .rd-ic-done{width:28px !important;height:28px !important}
+html body.uui-site .qtable .q-card.open .q-card-header{background:var(--uui-brand-25) !important}
+html body.uui-site .qtable .q-card.open .q-text{font-weight:600 !important}
+html body.uui-site .qtable .q-card.open .q-answer{border-top:1px solid var(--uui-n200) !important}
+html body.uui-site .qtable .q-card.open .q-answer-inner{padding:24px !important}
+
+/* search across topics: the open topic first, a small label per topic */
+html body.uui-site .content.qf-searching{display:flex;flex-direction:column}
+html body.uui-site .content.qf-searching .qm-topics{order:-2}
+html body.uui-site .content.qf-searching .topic-section{padding-top:0 !important;padding-bottom:16px !important}
+html body.uui-site .content.qf-searching .topic-section.active{order:-1;display:block !important;padding-top:16px !important}
+html body.uui-site .content.qf-searching .topic-section:not(.qf-has) .qf-sec-label{display:none !important}
+html body.uui-site .content.qf-searching .qf-sec-label{font-size:14px !important;line-height:20px !important;font-weight:600 !important;letter-spacing:0 !important;
+  text-transform:none !important;color:var(--uui-n700) !important;margin:16px 0 8px !important}
+
+/* small laptops */
+@media (max-width:1100px) and (min-width:901px){
+  html body.uui-site .topic-header{grid-template-columns:1fr}
+  html body.uui-site .topic-header>.qt-row{grid-column:1;grid-row:auto;width:auto;justify-content:flex-start;margin-top:20px !important}
+  html body.uui-site .qt-row .qt-prog{flex-direction:row;align-items:center;justify-content:flex-start}
+  html body.uui-site .qt-row .qt-bar{width:240px !important}
+}
+/* phone: stacked heading, full-width search, rows as two lines */
+@media (max-width:900px){
+  html body.uui-site .topic-section{padding:20px 16px 48px !important}
+  html body.uui-site .topic-header{grid-template-columns:1fr}
+  html body.uui-site .topic-header>.qt-row{grid-column:1;grid-row:auto;width:auto;justify-content:flex-start;margin-top:16px !important}
+  html body.uui-site .qt-row .qt-prog{flex-direction:row;align-items:center;justify-content:space-between}
+  html body.uui-site .qt-row .qt-bar{width:auto !important;flex:1 !important}
+  html body.uui-site .topic-section>.content-toolbar{padding:12px 0 !important}
+  html body.uui-site .content-toolbar .qf{flex-direction:column !important;align-items:stretch}
+  html body.uui-site .content-toolbar .qf-search{order:1;width:auto !important}
+  html body.uui-site .content-toolbar .qf-chips{order:2;align-self:flex-start !important}
+  html body.uui-site .qth{display:none}
+  html body.uui-site .qtable .q-card .q-card-header{grid-template-columns:28px auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px !important;row-gap:4px;
+    padding:12px 16px !important;align-items:start;min-height:0}
+  html body.uui-site .qtable .q-right{grid-row:1 / span 2;align-self:center}
+  html body.uui-site .qtable .q-number{grid-column:2;grid-row:1}
+  html body.uui-site .qtable .q-diff{grid-column:3;grid-row:1}
+  html body.uui-site .qtable .q-text{grid-column:2 / span 2;grid-row:2;padding:0 !important}
+  html body.uui-site .qtable .q-card.open .q-answer-inner{padding:16px !important}
+}
+html body.uui-site .topic-header>.tts-topic{justify-self:start;margin-top:16px !important}
+html body.uui-site #topic-sysdesign .qf-chips{display:none !important}
+html body.uui-site #topic-sysdesign .content-toolbar .qf{justify-content:flex-end}

@@ -103,12 +103,33 @@
       window.scrollTo({ top: y, behavior: 'smooth' });
     }, 60);
   }
-  function stickyOffset() { var t = $('#contentToolbar'); return 68 + (t ? t.offsetHeight : 0) + 10; }
+  function stickyOffset() { var t = $('#contentToolbar'); return 72 + (t ? t.offsetHeight : 0) + 10; }
   function goNext(card) {
     var sec = card.closest('.topic-section'), list = visibleCards(sec), i = list.indexOf(card), nx = list[i + 1];
     card.classList.remove('open');
     if (nx) { openCard(nx); track('question_next'); }
     else { var t = sec.querySelector('.qt-prog'); (t || sec).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+
+  /* ---------- 1b. problem table: each topic's questions in one table (Status, #, Question, Difficulty) ---------- */
+  function prepareTables() {
+    $$('.topic-section').forEach(function (sec) {
+      if (sec.id === 'topic-sysdesign' || sec.querySelector('.qtable')) return;
+      var cards = $$(':scope > .q-card', sec); if (!cards.length) return;
+      var t = el('div', 'qtable');
+      t.innerHTML = '<div class="qth" aria-hidden="true"><span>Status</span><span>#</span><span>Question</span><span>Difficulty</span></div>';
+      cards[0].parentNode.insertBefore(t, cards[0]);
+      cards.forEach(function (c) { t.appendChild(c); });
+    });
+  }
+  // The search and filter bar sits under the open topic's heading. It moves only when the topic changes,
+  // never while someone is typing in it.
+  function placeToolbar() {
+    var tb = $('#contentToolbar'), sec = $('.topic-section.active'); if (!tb || !sec) return;
+    if (tb.contains(document.activeElement) && tb.parentNode === sec) return;
+    var h = sec.querySelector('.topic-header');
+    if (h && h.nextSibling !== tb) sec.insertBefore(tb, h.nextSibling);
+    else if (!h && sec.firstChild !== tb) sec.insertBefore(tb, sec.firstChild);
   }
 
   /* ---------- 2. topic headers: progress + continue ---------- */
@@ -136,7 +157,7 @@
   }
 
   /* ---------- 3. toolbar: search + chips; phone topic chips ---------- */
-  var FILTERS = [['all', 'All'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['most', '⭐ Most asked'], ['notdone', 'Not done'], ['saved', '☆ Saved']];
+  var FILTERS = [['all', 'All'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['most', 'Most asked'], ['notdone', 'Not done'], ['saved', 'Saved']];
   function prepareToolbar() {
     var tb = $('#contentToolbar'); if (!tb || tb.dataset.qui) return; tb.dataset.qui = '1';
     var box = el('div', 'qf');
@@ -185,6 +206,7 @@
     return true;
   }
   function apply() {
+    placeToolbar();
     var content = $('.content'), searching = !!state.q, shown = 0;
     if (content) content.classList.toggle('qf-searching', searching);
     $$('.qf-chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === state.f)); });
@@ -258,10 +280,17 @@
     wrapped._qui = true; window.switchTopic = wrapped;
   }
   function moveFooters() { $$('.qa-foot').forEach(function (f) { f.parentNode.appendChild(f); }); }
+  // "Listen to this topic" goes next to "Start at Qn", on the right of the heading
+  function moveListen() {
+    $$('.topic-header').forEach(function (h) {
+      var b = h.querySelector(':scope > .tts-topic'), row = h.querySelector('.qt-row'), go = row && row.querySelector('.qt-continue');
+      if (b && row) row.insertBefore(b, go);
+    });
+  }
 
-  prepareCards(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply();
+  prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply();
   function late() {
-    wrapSwitch(); moveFooters(); refresh(); apply();
+    wrapSwitch(); moveFooters(); moveListen(); refresh(); apply();
     var r = R(); if (r && r.onChange && !late._sub) { late._sub = true; r.onChange(function () { setTimeout(refresh, 0); }); }
   }
   if (document.readyState === 'complete') late(); else window.addEventListener('load', late);
