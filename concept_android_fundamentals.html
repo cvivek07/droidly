@@ -144,15 +144,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">&#x26A1; Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta"> Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -160,32 +161,39 @@
       <span class="nav-caret">&#x25BE;</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">&#x1F6AA; Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()"> Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Core Android Fundamentals</h1><p class="ar-desc">The building blocks every Android engineer is expected to know cold&#x202F;&#x2014;&#x202F;Activity &amp; Fragment lifecycles, Intents, Context, Services, Broadcast Receivers, and Content Providers explained with the depth interviewers probe for.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~45 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Beginner → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#smartphone"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>Activity Lifecycle</span><span>Fragment Lifecycle</span><span>Intents</span><span>Context</span><span>Services</span><span>Broadcast Receivers</span><span>Content Providers</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#activity-lifecycle">Activity Lifecycle</a></li>
+    <li class="sub"><a href="#lifecycle-what-to-do">What to do when</a></li>
+    <li class="sub"><a href="#lifecycle-rotation">Config changes</a></li>
+    <li ><a href="#fragment-lifecycle">Fragment Lifecycle</a></li>
+    <li class="sub"><a href="#fragment-vs-activity">Fragment vs Activity</a></li>
+    <li ><a href="#intents">Intents</a></li>
+    <li ><a href="#context">Context</a></li>
+    <li ><a href="#services">Services</a></li>
+    <li ><a href="#broadcast-receivers">Broadcast Receivers</a></li>
+    <li class="sub"><a href="#br-static-vs-dynamic">Static vs dynamic</a></li>
+    <li ><a href="#content-providers">Content Providers</a></li>
+    <li ><a href="#common-mistakes">Gotchas</a></li>
+    <li class="sub"><a href="#mistake-viewlifecycle">viewLifecycleOwner</a></li>
+    <li class="sub"><a href="#mistake-context-in-vm">Context in ViewModel</a></li>
+    <li class="sub"><a href="#mistake-implicit-api26">Implicit broadcasts</a></li>
+    <li class="sub"><a href="#mistake-service-main-thread">Service main thread</a></li>
+    <li class="sub"><a href="#mistake-activity-leak">Activity context leak</a></li>
+    <li ><a href="#system-design">Architecture connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">&#x1F4F1; Core Concept</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">~45 min read</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">Beginner &#x2192; Advanced</span>
-  </div>
-  <h1 class="article-title">Core Android Fundamentals</h1>
-  <p class="article-subtitle">The building blocks every Android engineer is expected to know cold&#x202F;&#x2014;&#x202F;Activity &amp; Fragment lifecycles, Intents, Context, Services, Broadcast Receivers, and Content Providers explained with the depth interviewers probe for.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">&#x267B;&#xFE0F; <strong>Activity Lifecycle</strong></div>
-    <div class="meta-item">&#x1F9E9; <strong>Fragments</strong></div>
-    <div class="meta-item">&#x1F4E8; <strong>Intents</strong></div>
-    <div class="meta-item">&#x1F30D; <strong>Context</strong></div>
-    <div class="meta-item">&#x2699;&#xFE0F; <strong>Services</strong></div>
-  </div>
 
   <!-- ─── ACTIVITY LIFECYCLE ─── -->
   <h2 id="activity-lifecycle">Activity lifecycle</h2>
@@ -196,7 +204,7 @@
 
   <!-- DIAGRAM 1: Activity Lifecycle -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Activity lifecycle &#x2014; state machine with all seven callbacks</div>
+    <div class="wb-title"> Activity lifecycle &#x2014; state machine with all seven callbacks</div>
     <svg viewBox="0 0 820 560" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="al1" x="-5%" y="-5%" width="110%" height="110%">
@@ -348,7 +356,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; The onPause performance trap</div>
+    <div class="callout-label"> The onPause performance trap</div>
     <p>The system will not show the next Activity until your <code>onPause()</code> returns. If you do anything slow here &#x2014; disk writes, network calls, long loops &#x2014; there&#x2019;s a visible delay before the next screen appears. Keep <code>onPause()</code> fast. Move saves and cleanup to <code>onStop()</code> where there&#x2019;s no user-visible impact.</p>
   </div>
 
@@ -359,7 +367,7 @@
 
   <!-- DIAGRAM 2: Fragment lifecycle -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Fragment lifecycle &#x2014; the extra view layer and host Activity relationship</div>
+    <div class="wb-title"> Fragment lifecycle &#x2014; the extra view layer and host Activity relationship</div>
     <svg viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="fl1" x="-5%" y="-5%" width="110%" height="110%">
@@ -452,7 +460,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; The viewBinding memory leak</div>
+    <div class="callout-label"> The viewBinding memory leak</div>
     <p>When using ViewBinding in Fragments, you <strong>must</strong> null out the binding reference in <code>onDestroyView()</code>. A Fragment can outlive its view &#x2014; it stays in the back stack while its view is destroyed. If you hold a non-null binding, you&#x2019;re holding a reference to the destroyed view hierarchy, leaking the entire view tree.</p>
   </div>
 
@@ -471,7 +479,7 @@
 
     <span class="kw">override fun</span> <span class="fn">onViewCreated</span>(view: <span class="cl">View</span>, savedInstanceState: <span class="cl">Bundle</span>?) {
         <span class="kw">super</span>.<span class="fn">onViewCreated</span>(view, savedInstanceState)
-        <span class="cm">// &#x2B50; Best place for ALL view setup: RecyclerView, click listeners, observers</span>
+        <span class="cm">//  Best place for ALL view setup: RecyclerView, click listeners, observers</span>
         <span class="cm">// Use viewLifecycleOwner (not this!) for LiveData observation</span>
         vm.products.<span class="fn">observe</span>(viewLifecycleOwner) { adapter.<span class="fn">submitList</span>(it) }
         binding.btnLoad.<span class="fn">setOnClickListener</span> { vm.<span class="fn">loadProducts</span>() }
@@ -503,7 +511,7 @@
 
   <!-- DIAGRAM 3: Intent types -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Intents &#x2014; explicit vs implicit resolution flow</div>
+    <div class="wb-title"> Intents &#x2014; explicit vs implicit resolution flow</div>
     <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="it1" x="-5%" y="-5%" width="110%" height="110%">
@@ -617,7 +625,7 @@ pickImageLauncher.<span class="fn">launch</span>(<span class="cl">PickVisualMedi
 
   <!-- DIAGRAM 4: Context hierarchy -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Context hierarchy &#x2014; what each type can and cannot do</div>
+    <div class="wb-title"> Context hierarchy &#x2014; what each type can and cannot do</div>
     <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="ctx1" x="-5%" y="-5%" width="110%" height="110%">
@@ -688,18 +696,18 @@ pickImageLauncher.<span class="fn">launch</span>(<span class="cl">PickVisualMedi
     <div class="code-block"><span class="cm">// Application context &#x2014; lives as long as the app process</span>
 <span class="cm">// Safe to store in singletons, repositories, ViewModels</span>
 <span class="kw">class</span> <span class="cl">ImageCache</span>(<span class="kw">private val</span> context: <span class="cl">Context</span>) {
-    <span class="cm">// &#x2714; Pass applicationContext when creating singletons</span>
+    <span class="cm">//  Pass applicationContext when creating singletons</span>
     <span class="kw">private val</span> diskCache = <span class="cl">DiskCache</span>(context.<span class="fn">applicationContext</span>)
 }
 
 <span class="cm">// Activity context &#x2014; tied to that Activity&#x2019;s lifecycle</span>
 <span class="cm">// Use for: inflating views, showing dialogs, accessing themed resources</span>
-<span class="kw">val</span> dialog = <span class="cl">AlertDialog.Builder</span>(<span class="kw">this</span>)  <span class="cm">// &#x2714; Activity context — dialog needs a window</span>
-<span class="kw">val</span> inflater = <span class="cl">LayoutInflater</span>.<span class="fn">from</span>(<span class="kw">this</span>)  <span class="cm">// &#x2714; Activity context — correct theme</span>
+<span class="kw">val</span> dialog = <span class="cl">AlertDialog.Builder</span>(<span class="kw">this</span>)  <span class="cm">//  Activity context — dialog needs a window</span>
+<span class="kw">val</span> inflater = <span class="cl">LayoutInflater</span>.<span class="fn">from</span>(<span class="kw">this</span>)  <span class="cm">//  Activity context — correct theme</span>
 
-<span class="cm">// &#x26A0; Common leak: storing Activity context in a singleton</span>
+<span class="cm">//  Common leak: storing Activity context in a singleton</span>
 <span class="kw">object</span> <span class="cl">BadSingleton</span> {
-    <span class="kw">var</span> context: <span class="cl">Context</span>? = <span class="kw">null</span>    <span class="cm">// &#x2717; If you store an Activity here, it never GC&#x2019;d</span>
+    <span class="kw">var</span> context: <span class="cl">Context</span>? = <span class="kw">null</span>    <span class="cm">//  If you store an Activity here, it never GC&#x2019;d</span>
 }
 <span class="cm">// Fix: store applicationContext instead</span>
 <span class="kw">object</span> <span class="cl">GoodSingleton</span> {
@@ -732,7 +740,7 @@ pickImageLauncher.<span class="fn">launch</span>(<span class="cl">PickVisualMedi
 
   <!-- DIAGRAM 5: Services -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Services &#x2014; started, bound, and foreground</div>
+    <div class="wb-title"> Services &#x2014; started, bound, and foreground</div>
     <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="sv1" x="-5%" y="-5%" width="110%" height="110%">
@@ -905,7 +913,7 @@ localBM.<span class="fn">sendBroadcast</span>(<span class="cl">Intent</span>(<sp
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x1F4A1; Modern alternative to broadcasts</div>
+    <div class="callout-label"> Modern alternative to broadcasts</div>
     <p>For in-app event communication, prefer <strong>SharedFlow</strong> or <strong>StateFlow</strong> over LocalBroadcastManager &#x2014; they&#x2019;re lifecycle-aware, type-safe, and don&#x2019;t require Intent serialisation. For system events like network changes, use <strong>ConnectivityManager.registerNetworkCallback()</strong> (API 21+) instead of the deprecated <code>CONNECTIVITY_ACTION</code> broadcast.</p>
   </div>
 
@@ -976,7 +984,7 @@ contentResolver.<span class="fn">delete</span>(<span class="cl">MyProvider</span
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">&#x2705; When you actually need a Content Provider</div>
+    <div class="callout-label">When you actually need a Content Provider</div>
     <p>You only need to <em>implement</em> a Content Provider if you want to <strong>expose your data to other apps</strong>. If you&#x2019;re just storing data for your own app&#x2019;s use, Room + Repository is sufficient. The most common real-world use of Content Providers is <code>FileProvider</code> for sharing files with the camera or email apps, and reading system providers like Contacts and MediaStore.</p>
   </div>
 
@@ -1006,7 +1014,7 @@ contentResolver.<span class="fn">delete</span>(<span class="cl">MyProvider</span
   <p>The lifecycle callbacks are load-bearing architecture: <code>onResume</code>/<code>onPause</code> guard foreground resources (camera, GPS, sensors); <code>onStart</code>/<code>onStop</code> guard visible-lifetime resources (location updates, animation); <code>onViewCreated</code>/<code>onDestroyView</code> in Fragments guard view bindings. Getting these wrong doesn&#x2019;t just lose points in an interview &#x2014; it causes real crashes and battery drain in production.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">&#x1F3AF; Interview Summary</div>
+    <div class="callout-label"> Interview Summary</div>
     <p><strong>Activity lifecycle</strong>: onCreate (inflate, ViewModel) &#x2192; onStart (visible) &#x2192; onResume (foreground, camera/GPS) &#x2192; onPause (release foreground, FAST) &#x2192; onStop (release heavy) &#x2192; onDestroy (final cleanup). ViewModel survives rotation; onSaveInstanceState survives process death.<br/><br/>
     <strong>Fragment lifecycle</strong>: adds onAttach / onCreateView / <strong>onViewCreated</strong> (setup views + observe here!) / onDestroyView (null binding!). Use <code>viewLifecycleOwner</code> for observers, never <code>this</code>.<br/><br/>
     <strong>Intent</strong>: Explicit = specify class (within app). Implicit = describe action/data (cross-app). Always check <code>resolveActivity()</code> before implicit. PendingIntent = deferred intent token for notifications/alarms. Use <code>ActivityResultLauncher</code> not <code>startActivityForResult</code>.<br/><br/>
@@ -1018,6 +1026,8 @@ contentResolver.<span class="fn">delete</span>(<span class="cl">MyProvider</span
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

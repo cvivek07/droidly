@@ -137,15 +137,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">&#x26A1; Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta"> Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -153,31 +154,42 @@
       <span class="nav-caret">&#x25BE;</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">&#x1F6AA; Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()"> Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1><p class="ar-desc">How Android schedules work that must survive process death &mdash; WorkManager&rsquo;s full lifecycle, constraints, chaining, expedited work, Hilt injection, testing, JobScheduler&rsquo;s trigger model, AlarmManager&rsquo;s exact timing, Doze mode survival, App Standby Buckets, and the decision tree for picking the right tool every time.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~55 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The big picture</span><span>WorkManager architecture</span><span>Chaining work</span><span>Expedited &amp; foreground</span><span>Hilt injection</span><span>Testing Workers</span><span>JobScheduler</span><span>AlarmManager</span></div></div></div>
 <div class="page">
 <main class="content">
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">&#x2699;&#xFE0F; Core Concept</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">~55 min read</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">Intermediate &rarr; Advanced</span>
-  </div>
-  <h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1>
-  <p class="article-subtitle">How Android schedules work that must survive process death &mdash; WorkManager&rsquo;s full lifecycle, constraints, chaining, expedited work, Hilt injection, testing, JobScheduler&rsquo;s trigger model, AlarmManager&rsquo;s exact timing, Doze mode survival, App Standby Buckets, and the decision tree for picking the right tool every time.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">&#x2699;&#xFE0F; <strong>WorkManager</strong></div>
-    <div class="meta-item">&#x1F4CB; <strong>JobScheduler</strong></div>
-    <div class="meta-item">&#x23F0; <strong>AlarmManager</strong></div>
-    <div class="meta-item">&#x1F4A4; <strong>Doze Mode</strong></div>
-    <div class="meta-item">&#x1F517; <strong>Chaining</strong></div>
-  </div>
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#big-picture">The big picture</a></li>
+    <li ><a href="#workmanager">WorkManager architecture</a></li>
+    <li class="sub"><a href="#worker-types">Worker types</a></li>
+    <li class="sub"><a href="#constraints">Constraints</a></li>
+    <li class="sub"><a href="#enqueue">Enqueueing requests</a></li>
+    <li ><a href="#chaining">Chaining work</a></li>
+    <li class="sub"><a href="#idempotency">Idempotency</a></li>
+    <li ><a href="#expedited">Expedited &amp; foreground</a></li>
+    <li class="sub"><a href="#expedited-work">setExpedited()</a></li>
+    <li class="sub"><a href="#foreground-worker">setForeground()</a></li>
+    <li ><a href="#hilt-injection">Hilt injection</a></li>
+    <li ><a href="#testing">Testing Workers</a></li>
+    <li ><a href="#jobscheduler">JobScheduler</a></li>
+    <li class="sub"><a href="#jobservice">JobService</a></li>
+    <li class="sub"><a href="#jobinfo">JobInfo triggers</a></li>
+    <li ><a href="#alarmmanager">AlarmManager</a></li>
+    <li class="sub"><a href="#alarm-clock-types">RTC vs ELAPSED_REALTIME</a></li>
+    <li class="sub"><a href="#alarm-methods">Exact vs inexact</a></li>
+    <li ><a href="#doze-mode">Doze &amp; App Standby</a></li>
+    <li class="sub"><a href="#app-standby">Standby Buckets</a></li>
+    <li ><a href="#comparison">Decision tree</a></li>
+  </ul></details>
+
 
   <!-- ─── THE BIG PICTURE ─── -->
   <h2 id="big-picture">The big picture</h2>
@@ -187,7 +199,7 @@
   <p>Three APIs sit at different levels of this problem. They are not interchangeable. Each one solves a fundamentally different scheduling problem:</p>
 
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Background scheduling APIs &mdash; pick by problem, not by familiarity</div>
+    <div class="wb-title"> Background scheduling APIs &mdash; pick by problem, not by familiarity</div>
     <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="320" fill="#f7f6f1" rx="12"/>
       <rect x="30" y="36" width="234" height="258" rx="12" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="2"/>
@@ -238,7 +250,7 @@
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">&#x2705; Default choice</div>
+    <div class="callout-label">Default choice</div>
     <p><strong>When in doubt, use WorkManager.</strong> It handles backward compatibility, picks the best underlying scheduler for the API level, persists work across process death and reboots, and gives you constraints, chaining, and observable state for free. Only reach for JobScheduler or AlarmManager directly when you have a specific need WorkManager cannot serve.</p>
   </div>
 
@@ -252,7 +264,7 @@
   <p>Under the hood, WorkManager delegates to the best available executor for the current API level. On API 23+ that&rsquo;s JobScheduler. On API 14&ndash;22 it falls back to a combination of AlarmManager and BroadcastReceivers. You never write version checks for this &mdash; WorkManager&rsquo;s <code>WorkManagerScheduler</code> does it transparently.</p>
 
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; WorkManager internal architecture &mdash; from enqueue to execution</div>
+    <div class="wb-title"> WorkManager internal architecture &mdash; from enqueue to execution</div>
     <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="260" fill="#f7f6f1" rx="12"/>
       <!-- Your code -->
@@ -466,7 +478,7 @@
   <p>Work chains define a dependency graph: each step only runs after its predecessor succeeds. The output <code>Data</code> of one worker is merged and passed as input to the next. Chains support both sequential steps and parallel fan-out/fan-in patterns. If any worker returns <code>Result.failure()</code>, all downstream work is cancelled automatically (unless you override this with <code>setInputMerger</code> or structure the chain differently).</p>
 
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F517; Work chain &mdash; sequential steps, parallel fan-out, and merged fan-in</div>
+    <div class="wb-title"> Work chain &mdash; sequential steps, parallel fan-out, and merged fan-in</div>
     <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="240" fill="#f7f6f1" rx="12"/>
       <rect x="20" y="98" width="120" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
@@ -630,7 +642,7 @@ wm.<span class="fn">beginUniqueWork</span>(<span class="st">"upload_chain"</span
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x2139;&#xFE0F; Foreground Worker vs Foreground Service</div>
+    <div class="callout-label">&#x2139; Foreground Worker vs Foreground Service</div>
     <p>A <strong>foreground worker</strong> is the right choice when the work has a clear completion condition and you want WorkManager&rsquo;s retrying, constraints, and observability. A raw <strong>foreground service</strong> is better when work is open-ended with no fixed end (a music player, a location tracker, an ongoing call). If you find yourself wondering &ldquo;should I use a foreground service or a WorkManager foreground worker?&rdquo; &mdash; the answer is: does the work have a definite end? Yes &rarr; WorkManager. No &rarr; foreground service.</p>
   </div>
 
@@ -869,7 +881,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
   </table>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; JobScheduler job timeout</div>
+    <div class="callout-label"> JobScheduler job timeout</div>
     <p>The OS imposes a hard timeout on JobService execution. On API 26+ you get ~10 minutes before the system calls <code>onStopJob()</code>. On Android 14 (API 34)+, user-initiated jobs get up to 1 hour with <code>setUserInitiated(true)</code>. For work that genuinely takes longer, use a WorkManager foreground worker or a bound foreground service — don&rsquo;t fight the timeout.</p>
   </div>
 
@@ -904,8 +916,8 @@ scheduler.<span class="fn">cancelAll</span>()</div>
       <tr><td>set()</td><td>Inexact — OS batches with other alarms</td><td>No</td><td>1+</td><td>Non-critical deferred triggers</td></tr>
       <tr><td>setWindow()</td><td>Semi-exact — fires within a time window you specify</td><td>No</td><td>19+</td><td>Flexible reminders ("within the next 15 minutes")</td></tr>
       <tr><td>setExact()</td><td>Exact — fires at the specified time</td><td>No — deferred during Doze</td><td>19+</td><td>Precise reminders outside Doze windows</td></tr>
-      <tr><td>setExactAndAllowWhileIdle()</td><td>Exact — fires even in Doze</td><td>Yes ✓</td><td>23+</td><td>Calendar events, alarms that must fire during Doze</td></tr>
-      <tr><td>setAlarmClock()</td><td>Exact — fires even in Doze; shows clock icon in status bar</td><td>Yes ✓</td><td>21+</td><td>User-visible wake-up alarms</td></tr>
+      <tr><td>setExactAndAllowWhileIdle()</td><td>Exact — fires even in Doze</td><td>Yes </td><td>23+</td><td>Calendar events, alarms that must fire during Doze</td></tr>
+      <tr><td>setAlarmClock()</td><td>Exact — fires even in Doze; shows clock icon in status bar</td><td>Yes </td><td>21+</td><td>User-visible wake-up alarms</td></tr>
     </tbody>
   </table>
 
@@ -990,7 +1002,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; Never use setRepeating() for background sync</div>
+    <div class="callout-label"> Never use setRepeating() for background sync</div>
     <p><code>setRepeating()</code> and <code>setInexactRepeating()</code> wake the CPU on every cycle. For anything resembling periodic background sync &mdash; data fetch, analytics flush, cache cleanup &mdash; use <code>PeriodicWorkRequest</code> in WorkManager instead. The OS can batch WorkManager&rsquo;s jobs across apps; a repeating alarm fires regardless of system state.</p>
   </div>
 
@@ -1006,7 +1018,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
   <p>Android distinguishes two levels. <strong>Full Doze</strong> activates when the device is stationary, unplugged, and the screen has been off for an extended period. <strong>Light Doze</strong> (Android 7.0+) activates when the screen is off and the device is unplugged <em>but moving</em> &mdash; like when it&rsquo;s in your pocket. Light Doze applies most of the same restrictions but opens maintenance windows more frequently.</p>
 
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4A4; Full Doze timeline &mdash; restrictions and maintenance windows</div>
+    <div class="wb-title"> Full Doze timeline &mdash; restrictions and maintenance windows</div>
     <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="220" fill="#f7f6f1" rx="12"/>
       <!-- Timeline bar -->
@@ -1052,7 +1064,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
   </table>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x1F527; Testing Doze and App Standby with adb</div>
+    <div class="callout-label"> Testing Doze and App Standby with adb</div>
     <p>You don&rsquo;t need to wait for a real device to go idle. Force Doze and bucket changes from a terminal:</p>
   </div>
 
@@ -1111,27 +1123,29 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
       <tr><th>Capability</th><th>WorkManager</th><th>JobScheduler</th><th>AlarmManager</th></tr>
     </thead>
     <tbody>
-      <tr><td>Guaranteed execution</td><td>✅ Yes — retries + persists in Room DB</td><td>❌ No</td><td>✅ Exact alarms yes; inexact — deferred</td></tr>
-      <tr><td>Survives process death</td><td>✅ Yes</td><td>✅ Yes (setPersisted)</td><td>❌ Must reschedule in BootReceiver</td></tr>
-      <tr><td>Survives device reboot</td><td>✅ Automatic</td><td>✅ setPersisted = true</td><td>❌ Must reschedule in BootReceiver</td></tr>
-      <tr><td>Network / charging constraints</td><td>✅ Yes</td><td>✅ Yes</td><td>❌ No</td></tr>
-      <tr><td>Chaining / work graphs</td><td>✅ Yes</td><td>❌ No</td><td>❌ No</td></tr>
-      <tr><td>Observable state (Flow/LiveData)</td><td>✅ WorkInfo + Flow</td><td>❌ No</td><td>❌ No</td></tr>
-      <tr><td>Expedited / high priority</td><td>✅ setExpedited()</td><td>✅ setExpedited() API 31+</td><td>✅ setAlarmClock()</td></tr>
-      <tr><td>Fires at exact wall-clock time</td><td>❌ Deferrable only</td><td>❌ Deferrable only</td><td>✅ setExact*()</td></tr>
-      <tr><td>Fires during Doze</td><td>❌ Deferred to maintenance window</td><td>❌ Deferred to maintenance window</td><td>✅ setExactAndAllowWhileIdle() only</td></tr>
-      <tr><td>Content URI trigger</td><td>❌ No</td><td>✅ setTriggerContentUri()</td><td>❌ No</td></tr>
+      <tr><td>Guaranteed execution</td><td>Yes — retries + persists in Room DB</td><td>No</td><td>Exact alarms yes; inexact — deferred</td></tr>
+      <tr><td>Survives process death</td><td>Yes</td><td>Yes (setPersisted)</td><td>Must reschedule in BootReceiver</td></tr>
+      <tr><td>Survives device reboot</td><td>Automatic</td><td>setPersisted = true</td><td>Must reschedule in BootReceiver</td></tr>
+      <tr><td>Network / charging constraints</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Chaining / work graphs</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Observable state (Flow/LiveData)</td><td>WorkInfo + Flow</td><td>No</td><td>No</td></tr>
+      <tr><td>Expedited / high priority</td><td>setExpedited()</td><td>setExpedited() API 31+</td><td>setAlarmClock()</td></tr>
+      <tr><td>Fires at exact wall-clock time</td><td>Deferrable only</td><td>Deferrable only</td><td>setExact*()</td></tr>
+      <tr><td>Fires during Doze</td><td>Deferred to maintenance window</td><td>Deferred to maintenance window</td><td>setExactAndAllowWhileIdle() only</td></tr>
+      <tr><td>Content URI trigger</td><td>No</td><td>setTriggerContentUri()</td><td>No</td></tr>
       <tr><td>Min periodic interval</td><td>15 minutes</td><td>15 minutes</td><td>No minimum</td></tr>
-      <tr><td>Needs special permission (modern API)</td><td>❌ None</td><td>❌ None</td><td>✅ SCHEDULE_EXACT_ALARM (API 31+)</td></tr>
+      <tr><td>Needs special permission (modern API)</td><td>None</td><td>None</td><td>SCHEDULE_EXACT_ALARM (API 31+)</td></tr>
       <tr><td>Best for</td><td>Uploads, sync, compression, analytics</td><td>Content observers, custom system jobs</td><td>Alarms, calendar reminders, countdowns</td></tr>
     </tbody>
   </table>
 
   <div class="callout callout-purple">
-    <div class="callout-label">&#x1F9E0; The interview answer</div>
+    <div class="callout-label"> The interview answer</div>
     <p>When asked &ldquo;how do you schedule background work in Android?&rdquo; &mdash; lead with the problem, not the API. <strong>WorkManager</strong> is the default for anything deferrable: it persists work in a Room DB, delegates to JobScheduler on API 23+, survives reboots automatically, supports constraints and chaining, and exposes observable <code>WorkInfo</code> state. Use <code>setExpedited()</code> for fast-start work and <code>setForeground()</code> for long-running work. Use <strong>AlarmManager.setExactAndAllowWhileIdle()</strong> when you specifically need to fire at a wall-clock time even during Doze &mdash; user alarms, calendar events. Use <strong>JobScheduler</strong> directly only when you need <code>setTriggerContentUri</code> or are building a library without a WorkManager dependency. Never use repeating alarms for periodic sync &mdash; <code>PeriodicWorkRequest</code> is the right tool there. And if the device is in App Standby RARE or RESTRICTED bucket, even WorkManager will have limited execution opportunities per day &mdash; the best defence is giving users reasons to open the app.</p>
   </div>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

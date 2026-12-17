@@ -160,8 +160,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -169,7 +170,7 @@
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">⚡ Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta">Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -177,32 +178,36 @@
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Jetpack Compose</h1><p class="ar-desc">Android's modern UI toolkit — how declarative UI works, why recomposition is the key idea, and how state, side effects, and performance fit together into a system you can reason about.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~40 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Beginner → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#layout"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The problem with XML views</span><span>Declarative UI</span><span>Composable functions</span><span>Recomposition</span><span>State in Compose</span><span>The three phases</span><span>Side effects</span><span>Modifiers</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#the-old-way">The problem with XML views</a></li>
+    <li ><a href="#declarative-ui">Declarative UI</a></li>
+    <li ><a href="#composables">Composable functions</a></li>
+    <li ><a href="#recomposition">Recomposition</a></li>
+    <li ><a href="#state">State in Compose</a></li>
+    <li class="sub"><a href="#state-hoisting">State hoisting</a></li>
+    <li ><a href="#compose-phases">The three phases</a></li>
+    <li ><a href="#side-effects">Side effects</a></li>
+    <li ><a href="#modifiers">Modifiers</a></li>
+    <li ><a href="#performance">Performance</a></li>
+    <li class="sub"><a href="#stability">Stability &amp; @Stable</a></li>
+    <li ><a href="#navigation">Navigation</a></li>
+    <li ><a href="#interop">Interop with Views</a></li>
+    <li ><a href="#testing">Testing</a></li>
+    <li ><a href="#system-design">System design connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">🎨 Core Concept</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">~40 min read</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">Beginner → Advanced</span>
-  </div>
-  <h1 class="article-title">Jetpack Compose</h1>
-  <p class="article-subtitle">Android's modern UI toolkit — how declarative UI works, why recomposition is the key idea, and how state, side effects, and performance fit together into a system you can reason about.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">🎨 <strong>Composables</strong></div>
-    <div class="meta-item">🔁 <strong>Recomposition</strong></div>
-    <div class="meta-item">📦 <strong>State &amp; Hoisting</strong></div>
-    <div class="meta-item">⚡ <strong>Side Effects</strong></div>
-    <div class="meta-item">🚀 <strong>Performance</strong></div>
-  </div>
 
   <!-- ─── THE OLD WAY ─── -->
   <h2 id="the-old-way">The problem with XML views</h2>
@@ -214,7 +219,7 @@
   <p>The root cause: with imperative UI, the UI is stateful and mutable. Every view holds its own state. Your job is to keep all that mutable state in sync with your data model. It's like trying to keep 50 whiteboards in sync — every time one changes, you have to update all the others manually.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">🍽️ Analogy</div>
+    <div class="callout-label">Analogy</div>
     <p>Imperative UI is like giving a waiter a list of instructions: "Go to table 4. Change the glass. Add a napkin. Remove the bread plate. Update the menu." Declarative UI is like saying: "Table 4 should look like this." You describe the end state — the system figures out the diff and applies it. Much harder to get wrong.</p>
   </div>
 
@@ -225,7 +230,7 @@
 
   <!-- WHITEBOARD DIAGRAM 1: Imperative vs Declarative -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Imperative vs Declarative UI — the mental model shift</div>
+    <div class="wb-title">Imperative vs Declarative UI — the mental model shift</div>
     <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
@@ -348,7 +353,7 @@
   <p>A few things to notice. The composable is a plain Kotlin function — no class to extend, no lifecycle methods to override, no XML to inflate. Composition is just nesting function calls. The button text and enabled state are computed inline from <code>product.inStock</code> — no separate <code>updateButton()</code> call needed. And the modifier is passed in from outside, which is the Compose convention for letting callers control layout and appearance.</p>
 
   <div class="callout callout-info">
-    <div class="callout-label">📌 Composable Rules</div>
+    <div class="callout-label">Composable Rules</div>
     <p>Composable functions have three special rules enforced by the compiler: (1) They can only be called from other composable functions. (2) They should be side-effect free — no network calls, no database access directly. (3) They must be <em>idempotent</em> — calling the same composable with the same inputs should produce the same UI every time. These rules exist to make recomposition safe and predictable.</p>
   </div>
 
@@ -361,7 +366,7 @@
 
   <!-- WHITEBOARD DIAGRAM 2: Recomposition Tree -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Recomposition — only the changed subtree re-runs</div>
+    <div class="wb-title">Recomposition — only the changed subtree re-runs</div>
     <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
@@ -458,7 +463,7 @@
   <p>For recomposition to work correctly, Compose needs to determine whether a composable's inputs have changed. It does this via <strong>equality checks</strong>. If the parameters passed to a composable are equal to what they were last time, Compose marks that composable as "skippable" and skips re-executing it. This is why <strong>stability</strong> matters so much — if Compose can't prove a type is stable (i.e., that equals() is reliable), it won't skip recomposition even when inputs haven't logically changed.</p>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Recomposition Trap — unstable types</div>
+    <div class="callout-label">Recomposition Trap — unstable types</div>
     <p>A class is considered <strong>unstable</strong> by the Compose compiler if it has mutable public properties or if the compiler can't verify its equality contract. Passing an unstable type as a parameter prevents skipping — meaning that composable will <em>always</em> recompose when its parent does, even if nothing actually changed. Common culprits: <code>List&lt;T&gt;</code> (use <code>ImmutableList</code> from Kotlinx), data classes with mutable fields, and classes from third-party libraries.</p>
   </div>
 
@@ -516,7 +521,7 @@
 
   <!-- WHITEBOARD DIAGRAM 3: State Hoisting -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 State hoisting — move state up, pass callbacks down</div>
+    <div class="wb-title">State hoisting — move state up, pass callbacks down</div>
     <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
@@ -577,7 +582,7 @@
 
   <div class="code-wrap">
     <div class="code-label"><span>State hoisting in practice</span></div>
-    <div class="code-block"><span class="cm">// ✅ Stateless — takes value + callback, owns nothing</span>
+    <div class="code-block"><span class="cm">//  Stateless — takes value + callback, owns nothing</span>
 <span class="an">@Composable</span>
 <span class="kw">fun</span> <span class="fn">SearchBar</span>(
     query: <span class="cl">String</span>,
@@ -619,7 +624,7 @@
 
   <!-- WHITEBOARD DIAGRAM 4: Three Phases -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Compose render pipeline — three phases per frame</div>
+    <div class="wb-title">Compose render pipeline — three phases per frame</div>
     <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r4" x="-5%" y="-5%" width="110%" height="110%">
@@ -679,7 +684,7 @@
 
   <!-- WHITEBOARD DIAGRAM 5: Side Effects -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Side effect APIs — when to use each one</div>
+    <div class="wb-title">Side effect APIs — when to use each one</div>
     <svg viewBox="0 0 800 350" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r5" x="-5%" y="-5%" width="110%" height="110%">
@@ -830,22 +835,22 @@
 
   <div class="code-wrap">
     <div class="code-label"><span>Stability — making your classes skippable</span></div>
-    <div class="code-block"><span class="cm">// ❌ Unstable — List is mutable, Compose won't skip recomposition</span>
+    <div class="code-block"><span class="cm">//  Unstable — List is mutable, Compose won't skip recomposition</span>
 <span class="an">@Composable</span>
 <span class="kw">fun</span> <span class="fn">ProductList</span>(products: <span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;) { <span class="cm">/* ... */</span> }
 
-<span class="cm">// ✅ Option 1: Use ImmutableList from kotlinx.collections.immutable</span>
+<span class="cm">//  Option 1: Use ImmutableList from kotlinx.collections.immutable</span>
 <span class="an">@Composable</span>
 <span class="kw">fun</span> <span class="fn">ProductList</span>(products: <span class="cl">ImmutableList</span>&lt;<span class="cl">Product</span>&gt;) { <span class="cm">/* ... */</span> }
 
-<span class="cm">// ✅ Option 2: Annotate with @Immutable — you promise no public fields change</span>
+<span class="cm">//  Option 2: Annotate with @Immutable — you promise no public fields change</span>
 <span class="an">@Immutable</span>
 <span class="kw">data class</span> <span class="cl">ProductUiState</span>(
     <span class="kw">val</span> products: <span class="cl">List</span>&lt;<span class="cl">Product</span>&gt;,
     <span class="kw">val</span> isLoading: <span class="cl">Boolean</span>
 )
 
-<span class="cm">// ✅ Option 3: derivedStateOf for expensive derived computations</span>
+<span class="cm">//  Option 3: derivedStateOf for expensive derived computations</span>
 <span class="an">@Composable</span>
 <span class="kw">fun</span> <span class="fn">CartSummary</span>(items: <span class="cl">List</span>&lt;<span class="cl">CartItem</span>&gt;) {
     <span class="cm">// Without derivedStateOf: recalculates total on every recomposition</span>
@@ -856,7 +861,7 @@
     <span class="fn">Text</span>(<span class="st">"Total: ₹$total"</span>)
 }
 
-<span class="cm">// ✅ key() in LazyColumn — helps Compose identify items across recompositions</span>
+<span class="cm">//  key() in LazyColumn — helps Compose identify items across recompositions</span>
 <span class="fn">LazyColumn</span> {
     <span class="fn">items</span>(products, key = { it.id }) { product ->  <span class="cm">// stable key = efficient diff</span>
         <span class="fn">ProductCard</span>(product)
@@ -865,7 +870,7 @@
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ Performance Checklist</div>
+    <div class="callout-label">Performance Checklist</div>
     <p><strong>Use <code>key()</code> in LazyColumn</strong> — prevents item re-creation on list changes.<br/>
     <strong>Prefer <code>derivedStateOf</code></strong> for values computed from other state — avoids cascading recompositions.<br/>
     <strong>Use <code>ImmutableList</code> or <code>@Immutable</code></strong> on UI state classes — makes composables skippable.<br/>
@@ -1022,7 +1027,7 @@
   <p>The most common mistake interviewees make with Compose in system design is describing it at the wrong level — talking about XML alternatives rather than the mental model shift. Compose isn't just "a nicer way to write layouts." It's a reactive programming model where UI is derived from state. The architecture decisions that follow from that model — unidirectional data flow, single source of truth, state as the source of UI truth — are what interviewers want to hear.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">🎯 Interview Summary</div>
+    <div class="callout-label">Interview Summary</div>
     <p><strong>UI = f(state)</strong> — UI is a pure function of state. Compose re-runs composable functions when state changes.<br/>
     <strong>Recomposition</strong> — only composables whose inputs changed re-run. Stability determines skippability.<br/>
     <strong>remember / rememberSaveable</strong> — survives recomposition / survives rotation. ViewModel survives process death.<br/>
@@ -1035,6 +1040,8 @@
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- SIDEBAR -->

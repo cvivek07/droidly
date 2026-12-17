@@ -144,15 +144,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">⚡ Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta">Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -160,32 +161,40 @@
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">RecyclerView</h1><p class="ar-desc">How Android efficiently renders thousands of items using a pool of reusable views — and why understanding the recycling pipeline, DiffUtil, and the ViewHolder contract is non-negotiable for any Android interview.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~35 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>Why RecyclerView?</span><span>Architecture overview</span><span>How recycling works</span><span>The ViewHolder pattern</span><span>DiffUtil</span><span>LayoutManagers</span><span>Multiple view types</span><span>ConcatAdapter</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#why-recyclerview">Why RecyclerView?</a></li>
+    <li ><a href="#architecture">Architecture overview</a></li>
+    <li ><a href="#recycling">How recycling works</a></li>
+    <li class="sub"><a href="#recycling-step-by-step">Step-by-step scroll</a></li>
+    <li ><a href="#viewholder">The ViewHolder pattern</a></li>
+    <li class="sub"><a href="#viewholder-lifecycle">ViewHolder lifecycle</a></li>
+    <li ><a href="#diffutil">DiffUtil</a></li>
+    <li class="sub"><a href="#diffutil-two-pass">Identity vs content</a></li>
+    <li ><a href="#layout-managers">LayoutManagers</a></li>
+    <li ><a href="#view-types">Multiple view types</a></li>
+    <li ><a href="#concat-adapter">ConcatAdapter</a></li>
+    <li ><a href="#item-decoration">ItemDecoration</a></li>
+    <li ><a href="#performance">Performance</a></li>
+    <li ><a href="#paging">Paging 3</a></li>
+    <li ><a href="#common-mistakes">Common mistakes</a></li>
+    <li class="sub"><a href="#mistake-notifydatasetchanged">notifyDataSetChanged()</a></li>
+    <li class="sub"><a href="#mistake-onclick-in-oncreate">Click listeners</a></li>
+    <li class="sub"><a href="#mistake-heavy-onbind">Heavy onBindViewHolder</a></li>
+    <li ><a href="#system-design">System design connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">♻️ Core Concept</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">~35 min read</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">Intermediate → Advanced</span>
-  </div>
-  <h1 class="article-title">RecyclerView</h1>
-  <p class="article-subtitle">How Android efficiently renders thousands of items using a pool of reusable views — and why understanding the recycling pipeline, DiffUtil, and the ViewHolder contract is non-negotiable for any Android interview.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">♻️ <strong>Recycling Mechanism</strong></div>
-    <div class="meta-item">📋 <strong>ViewHolder Pattern</strong></div>
-    <div class="meta-item">🔄 <strong>DiffUtil</strong></div>
-    <div class="meta-item">📐 <strong>LayoutManagers</strong></div>
-    <div class="meta-item">⚡ <strong>Performance</strong></div>
-  </div>
 
   <!-- ─── WHY RECYCLERVIEW ─── -->
   <h2 id="why-recyclerview">Why RecyclerView exists</h2>
@@ -197,7 +206,7 @@
   <p>RecyclerView arrived in 2014 and rethought the entire system from the ground up. It separated concerns cleanly: the <strong>LayoutManager</strong> decides where items go, the <strong>Adapter</strong> creates and binds views, the <strong>ViewHolder</strong> holds view references, the <strong>ItemAnimator</strong> handles transitions, and the <strong>RecycledViewPool</strong> manages the reuse pool. Each piece is swappable. The recycling is mandatory, not optional. And crucially, RecyclerView only ever creates as many views as fit on screen — plus a small buffer. All the rest are recycled and reused.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">♻️ Analogy</div>
+    <div class="callout-label">Analogy</div>
     <p>Think of a restaurant with 200 customers on a waiting list. You don't buy 200 tables. You have 10 tables. When a party of 4 finishes and leaves, you clean the table and seat the next party. RecyclerView works exactly like this — a fixed pool of "tables" (ViewHolders) that get cleaned and reassigned as items scroll off and on screen.</p>
   </div>
 
@@ -208,7 +217,7 @@
 
   <!-- WHITEBOARD DIAGRAM 1: Architecture Overview -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 RecyclerView architecture — five components, one pipeline</div>
+    <div class="wb-title">RecyclerView architecture — five components, one pipeline</div>
     <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
@@ -280,7 +289,7 @@
 
   <!-- WHITEBOARD DIAGRAM 2: Recycling Pipeline -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 The four recycling pools — checked in order on every item request</div>
+    <div class="wb-title">The four recycling pools — checked in order on every item request</div>
     <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
@@ -381,7 +390,7 @@
   <p><strong>Step 6 — Last resort: createViewHolder.</strong> If all pools are empty (typically only during the initial fill when the list first appears), <code>onCreateViewHolder</code> is called. Layout inflation happens here — this is the expensive part. Once enough ViewHolders exist to fill the screen, this almost never runs again during normal scrolling.</p>
 
   <div class="callout callout-info">
-    <div class="callout-label">🔍 Two types of scrap — why it matters</div>
+    <div class="callout-label">Two types of scrap — why it matters</div>
     <p>The difference between <strong>attached scrap</strong> and <strong>changed scrap</strong> matters for animations. When you call <code>notifyItemChanged(5)</code>, item 5 goes into <em>changed scrap</em> (flagged as needing rebind) while its replacement is fetched from the pool and laid out. This lets ItemAnimator run a crossfade between the old and new state — the old view fades out while the new one fades in. If RecyclerView only had one scrap, this animation couldn't happen because the old view would be gone before the animation could start.</p>
   </div>
 
@@ -488,7 +497,7 @@
   </table>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ The most important one: onViewRecycled</div>
+    <div class="callout-label">The most important one: onViewRecycled</div>
     <p>If your list items load images with Glide or Coil, always clear the request in <code>onViewRecycled</code>. Without this, a recycled ViewHolder might have a stale Glide request finishing and overwriting the new image that <code>onBindViewHolder</code> just started loading — causing a flicker or completely wrong image. The fix:</p>
   </div>
 
@@ -532,13 +541,13 @@
   <p><strong>Optional pass — <code>getChangePayload()</code>.</strong> When <code>areContentsTheSame()</code> returns <code>false</code>, DiffUtil calls this optional method. It lets you return a hint about <em>what specifically changed</em> — e.g. only the wishlist state. The adapter receives this as the <code>payloads</code> parameter in <code>onBindViewHolder(holder, position, payloads)</code>. If payloads is non-empty, you can update only the changed view instead of the entire row — avoiding flicker on everything else.</p>
 
   <div class="callout callout-info">
-    <div class="callout-label">💡 Why ListAdapter is the right default</div>
+    <div class="callout-label">Why ListAdapter is the right default</div>
     <p>Calling <code>DiffUtil.calculateDiff()</code> manually is synchronous and blocks the main thread for large lists (it's O(N) space and O(N + D²) time where D is the edit distance). <code>ListAdapter</code> solves this by running the diff on a background thread and posting the result back to the main thread automatically. You just call <code>submitList(newList)</code> — no <code>AsyncListDiffer</code> boilerplate, no thread management. For lists under ~1000 items the difference is imperceptible, but it's a better habit regardless.</p>
   </div>
 
   <!-- WHITEBOARD DIAGRAM 3: DiffUtil Flow -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 DiffUtil — computing the minimal diff between two lists</div>
+    <div class="wb-title">DiffUtil — computing the minimal diff between two lists</div>
     <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
@@ -631,7 +640,7 @@ vm.products.<span class="fn">observe</span>(viewLifecycleOwner) { adapter.<span 
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ The Mutable List Trap</div>
+    <div class="callout-label">The Mutable List Trap</div>
     <p>Never pass the same mutable list to <code>submitList()</code> after modifying it in place. DiffUtil compares the new list to its internal copy — if they're the same object, it sees no differences and does nothing. Always pass a new list: <code>adapter.submitList(items.toList())</code> or build a new list from scratch. This is by far the most common DiffUtil bug.</p>
   </div>
 
@@ -881,7 +890,7 @@ adapter.loadStateFlow.<span class="fn">collect</span> { states ->
   <p>Performance questions are equally common: "How do you keep a list with images smooth?" The answer hits prefetching, shared <code>RecycledViewPool</code> for tabbed lists, <code>setHasFixedSize(true)</code>, off-thread image decoding via Coil/Glide, DiffUtil payloads for partial rebinds, and avoiding nested RecyclerViews in the same scroll direction.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">🎯 Interview Summary</div>
+    <div class="callout-label">Interview Summary</div>
     <p><strong>Four pools</strong> — Scrap (no rebind) → Cache (no rebind) → ViewCacheExtension → RecycledViewPool (rebinds). Creating new is last resort.<br/>
     <strong>onCreateViewHolder</strong> — inflates layout, called rarely. <strong>onBindViewHolder</strong> — binds data, called on every scroll item, must be fast.<br/>
     <strong>DiffUtil</strong> — Myers diff between old/new lists. <code>areItemsTheSame</code> = same logical item (compare IDs). <code>areContentsTheSame</code> = visually identical (compare content).<br/>
@@ -896,6 +905,8 @@ adapter.loadStateFlow.<span class="fn">collect</span> { states ->
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

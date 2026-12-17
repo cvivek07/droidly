@@ -137,15 +137,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">&#x26A1; Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta"> Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -153,31 +154,31 @@
       <span class="nav-caret">&#x25BE;</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">&#x1F6AA; Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()"> Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Room &amp; SQLite</h1><p class="ar-desc">How Android apps store data that survives process death &mdash; Room&rsquo;s three-layer architecture, WAL mode, schema migrations, TypeConverters, atomic transactions, and the Flow integration that makes your UI reactive without a single poll.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~35 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#database"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>Room architecture</span><span>@Entity</span><span>@Dao</span><span>TypeConverters</span><span>WAL mode</span><span>Migrations</span><span>Transactions</span><span>Room + Flow</span></div></div></div>
 <div class="page">
 <main class="content">
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">&#x1F5C4;&#xFE0F; Core Concept</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">~35 min read</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">Intermediate</span>
-  </div>
-  <h1 class="article-title">Room &amp; SQLite</h1>
-  <p class="article-subtitle">How Android apps store data that survives process death &mdash; Room&rsquo;s three-layer architecture, WAL mode, schema migrations, TypeConverters, atomic transactions, and the Flow integration that makes your UI reactive without a single poll.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">&#x1F3D7;&#xFE0F; <strong>@Entity</strong></div>
-    <div class="meta-item">&#x1F4CB; <strong>@Dao</strong></div>
-    <div class="meta-item">&#x1F504; <strong>Migrations</strong></div>
-    <div class="meta-item">&#x270D;&#xFE0F; <strong>WAL mode</strong></div>
-    <div class="meta-item">&#x1F30A; <strong>Flow</strong></div>
-  </div>
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#room-architecture">Room architecture</a></li>
+    <li ><a href="#entity">@Entity</a></li>
+    <li class="sub"><a href="#entity-embedded">Embedded &amp; Relations</a></li>
+    <li ><a href="#dao">@Dao</a></li>
+    <li ><a href="#typeconverters">TypeConverters</a></li>
+    <li ><a href="#wal-mode">WAL mode</a></li>
+    <li ><a href="#migrations">Migrations</a></li>
+    <li class="sub"><a href="#auto-migrations">Auto migrations</a></li>
+    <li ><a href="#transactions">Transactions</a></li>
+    <li ><a href="#room-flow">Room + Flow</a></li>
+  </ul></details>
+
 
   <!-- ─── ROOM ARCHITECTURE ─── -->
   <h2 id="room-architecture">Room architecture</h2>
@@ -188,7 +189,7 @@
 
   <!-- DIAGRAM: Room architecture -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Room&rsquo;s three-layer architecture</div>
+    <div class="wb-title"> Room&rsquo;s three-layer architecture</div>
     <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <!-- Background -->
       <rect width="820" height="340" fill="#f7f6f1" rx="12"/>
@@ -232,7 +233,7 @@
   <p>The key architectural insight: your code <em>only</em> ever touches the <strong>@Dao interface</strong>. Room generates the concrete implementation at compile time &mdash; you can inspect the generated class in <code>build/generated/</code> to see the exact SQL being run. This compile-time generation is also how Room catches bad queries before your app ships: a typo in a <code>@Query</code> annotation is a <em>build error</em>, not a runtime crash.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">&#x1F4A1; The analogy</div>
+    <div class="callout-label"> The analogy</div>
     <p>Think of Room as a very strict assistant managing a filing cabinet (SQLite). You hand Room a typed request form (@Dao method) &mdash; Room translates it into the right drawer and folder lookup (SQL), retrieves the document, and hands it back as a proper Kotlin object. You never touch the raw filing cabinet yourself.</p>
   </div>
 
@@ -284,7 +285,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; Always index foreign key columns</div>
+    <div class="callout-label"> Always index foreign key columns</div>
     <p>Room emits a warning if you declare a foreign key without a matching index. Without an index, every delete on the parent table triggers a full scan of the child table to find cascading rows. On large datasets this causes visible jank. Always add <code>indices = [Index("fk_column")]</code> alongside every foreign key.</p>
   </div>
 
@@ -377,7 +378,7 @@
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x2139;&#xFE0F; suspend vs Flow return types</div>
+    <div class="callout-label">&#x2139; suspend vs Flow return types</div>
     <p><strong>Use <code>suspend fun</code></strong> for one-shot operations: insert, update, delete, or a single read that doesn&rsquo;t need to react to future changes. <strong>Use <code>Flow&lt;T&gt;</code></strong> (no <code>suspend</code>) when you want the UI to automatically update whenever the underlying data changes &mdash; Room will re-emit the query result every time any row in the queried table is written. Never call Flow-returning DAO methods on the main thread; collect them in a coroutine scope (typically <code>viewModelScope</code>).</p>
   </div>
 
@@ -436,7 +437,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; Never store enums by ordinal</div>
+    <div class="callout-label"> Never store enums by ordinal</div>
     <p>Storing <code>role.ordinal</code> (an integer 0, 1, 2…) is fragile: reordering enum values in code silently corrupts old data in the database. Always store enums by <strong>name</strong> (the string <code>"ADMIN"</code>, <code>"USER"</code>). It&rsquo;s slightly more storage but immune to refactoring.</p>
   </div>
 
@@ -451,7 +452,7 @@
 
   <!-- DIAGRAM: WAL vs journal mode -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x270D;&#xFE0F; DELETE journal vs WAL &mdash; how concurrent access differs</div>
+    <div class="wb-title"> DELETE journal vs WAL &mdash; how concurrent access differs</div>
     <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="300" fill="#f7f6f1" rx="12"/>
 
@@ -622,7 +623,7 @@
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">&#x2705; Migration testing tip</div>
+    <div class="callout-label">Migration testing tip</div>
     <p>Room exports your schema as JSON files to <code>app/schemas/</code> when you set <code>room.schemaLocation</code> in your <code>build.gradle</code>. Commit these files. Then use <code>MigrationTestHelper</code> in your tests to verify each migration runs without data loss. This is the only reliable way to catch migration bugs before users do.</p>
   </div>
 
@@ -687,7 +688,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; Never do heavy work inside a transaction</div>
+    <div class="callout-label"> Never do heavy work inside a transaction</div>
     <p>A transaction holds a write lock on the database for its entire duration. Network calls, image processing, or complex computation inside a <code>withTransaction</code> block will block all other writers for that entire time. Do your heavy work first, then enter the transaction with only the prepared data you need to write.</p>
   </div>
 
@@ -702,7 +703,7 @@
 
   <!-- DIAGRAM: Flow pipeline -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F30A; Reactive data flow &mdash; database write to UI update</div>
+    <div class="wb-title"> Reactive data flow &mdash; database write to UI update</div>
     <svg viewBox="0 0 820 180" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <rect width="820" height="180" fill="#f7f6f1" rx="12"/>
 
@@ -789,10 +790,12 @@
   </div>
 
   <div class="callout callout-purple">
-    <div class="callout-label">&#x1F9E0; The interview answer</div>
+    <div class="callout-label"> The interview answer</div>
     <p>When asked &ldquo;how do you make the UI update automatically when the database changes?&rdquo; &mdash; the full answer is: <strong>DAO returns <code>Flow&lt;T&gt;</code></strong> (not suspend), Room internally registers an <code>InvalidationTracker</code> observer on the queried tables, which triggers a re-query on any write. The Flow is collected in <code>viewModelScope</code> and converted to a <code>StateFlow</code> via <code>stateIn</code> with <code>WhileSubscribed(5000)</code> (which cancels upstream when the UI is gone but keeps it alive for 5s to survive config changes). Compose collects the StateFlow with <code>collectAsStateWithLifecycle()</code>, which respects the lifecycle and stops collecting in the background. Each layer has a specific reason for existing.</p>
   </div>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">

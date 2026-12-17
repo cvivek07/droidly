@@ -259,8 +259,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -275,28 +276,51 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design an Instagram-Style Feed</h1><p class="ar-desc">An in-depth, interview-ready walkthrough of the social feed question for Android. It covers scoping, the feed and media APIs, the client architecture, and deep dives on pagination, smooth scrolling, images, video autoplay, optimistic likes, freshness, data use and memory on low-end phones.</p><div class="ar-badges"><span class="ar-badge d hard">Hard</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~35 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>SDE 2 / Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#image"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>Pagination and cache</span><span>Smooth scrolling</span><span>Images</span><span>Video autoplay</span><span>Optimistic likes</span><span>Freshness</span><span>Prefetch and data</span><span>Memory</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#protocol">REST or GraphQL</a></li>
+    <li class="sub"><a href="#endpoints">Endpoints</a></li>
+    <li class="sub"><a href="#pagination">Pagination</a></li>
+    <li class="sub"><a href="#models">Data models</a></li>
+    <li class="sub"><a href="#media-sizes">Media variants</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#architecture">Client architecture</a></li>
+    <li class="sub"><a href="#flow-start">Opening the app</a></li>
+    <li class="sub"><a href="#flow-scroll">Scrolling for more</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-paging">4.1 Pagination and cache</a></li>
+    <li class="sub"><a href="#dd-scroll">4.2 Smooth scrolling</a></li>
+    <li class="sub"><a href="#dd-images">4.3 Images</a></li>
+    <li class="sub"><a href="#dd-video">4.4 Video autoplay</a></li>
+    <li class="sub"><a href="#dd-likes">4.5 Optimistic likes</a></li>
+    <li class="sub"><a href="#dd-fresh">4.6 Freshness</a></li>
+    <li class="sub"><a href="#dd-data">4.7 Prefetch and data</a></li>
+    <li class="sub"><a href="#dd-memory">4.8 Memory</a></li>
+    <li class="sub"><a href="#dd-impressions">4.9 Impressions</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-hard">Hard</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design an Instagram-Style Feed</h1>
-  <p class="article-desc">An in-depth, interview-ready walkthrough of the social feed question for Android. It covers scoping, the feed and media APIs, the client architecture, and deep dives on pagination, smooth scrolling, images, video autoplay, optimistic likes, freshness, data use and memory on low-end phones.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~35 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>SDE 2 / Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -400,7 +424,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>A feed can swallow the whole interview if you let it: stories, reels, ads, comments, uploads. Agree on a core and say the rest out loud as out of scope.</p>
 
     <div class="dialog">
@@ -425,7 +449,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>The question about devices and networks changes the whole conversation. "Low-end phones on mobile data" moves memory, image sizes, video preloading and data use from footnotes to the centre of the design, and it's a chance to show you think about real users rather than the phone on your desk.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Infinite feed.</strong> Users scroll a ranked list of posts (photo, carousel, video) that loads more as they go.</li>
         <li><strong>Like and save.</strong> The change shows instantly, and is never lost, even offline.</li>
@@ -436,7 +460,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Smooth scrolling.</strong> No dropped frames while scrolling, on 60 Hz and 120 Hz screens.</li>
         <li><strong>Fast first content.</strong> Cached posts on screen within about a second of opening the app.</li>
@@ -454,7 +478,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Back-of-the-envelope numbers</div>
+      <h3 class="sec-h2">Back-of-the-envelope numbers</h3>
       <p>For a feed, the useful numbers are about one phone, not the whole backend.</p>
       <div class="tbl-cap"><strong>Table 1.</strong> Rough numbers for one session on one phone</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -476,10 +500,10 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
 
     <div id="protocol">
-      <div class="sec-h2">How the client talks to the server</div>
+      <h3 class="sec-h2">How the client talks to the server</h3>
       <p>The feed is request-and-response: the phone asks for the next page and gets it. Nothing needs to be pushed in real time, so a plain HTTPS API is the right fit. The only question worth a moment is REST or GraphQL.</p>
       <div class="tbl-cap"><strong>Table 2.</strong> REST versus GraphQL for a feed</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -495,7 +519,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="endpoints">
-      <div class="sec-h2">Endpoints</div>
+      <h3 class="sec-h2">Endpoints</h3>
 <div class="code-block">GET    /v1/feed?cursor=&lt;opaque&gt;&amp;limit=20
        → { "posts": [ … ], "nextCursor": "c2Vzc2lvbj…" }        (null when there are no more)
 GET    /v1/feed/new?since=&lt;id of the newest post shown&gt;
@@ -512,7 +536,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="pagination">
-      <div class="sec-h2">Pagination: offset, cursor or snapshot</div>
+      <h3 class="sec-h2">Pagination: offset, cursor or snapshot</h3>
       <div class="tbl-cap"><strong>Table 3.</strong> Ways to page through a feed</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Approach</th><th>Good</th><th>Bad</th></tr></thead>
@@ -526,7 +550,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="models">
-      <div class="sec-h2">Data models</div>
+      <h3 class="sec-h2">Data models</h3>
       <p>Each post in the response carries everything needed to draw its card without another request, including media in several sizes:</p>
 <div class="code-block">{
   "id": "p_88213",
@@ -571,7 +595,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="media-sizes">
-      <div class="sec-h2">Media variants</div>
+      <h3 class="sec-h2">Media variants</h3>
       <p>The server stores each image in a few widths, for example 320, 640 and 1080 pixels, in WebP or AVIF. The client picks the smallest variant that's at least as wide as the image will be drawn: on a 1080-pixel-wide phone showing the image full width, that's the 1080 variant, while a grid thumbnail takes the 320 one. The response also carries the aspect ratio and a BlurHash, so the card can reserve exactly the right space and draw a blurred preview before a single image byte arrives.</p>
       <div class="callout callout-industry"><div class="callout-t">In the real world</div><p>BlurHash was created at Wolt as a better placeholder than empty boxes. It turns an image into a short string of 20–30 characters that the client decodes into a blurry preview, small enough to ship inside the JSON for every post.</p></div>
     </div>
@@ -580,10 +604,10 @@ DELETE /v1/posts/{postId}/save       → 204</div>
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try, and why it breaks</div>
+      <h3 class="sec-h2">A first try, and why it breaks</h3>
       <p>The simplest feed: the ViewModel calls the API, keeps the posts in a list, and appends the next page when the user nears the bottom. The screen draws that list.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -653,7 +677,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="architecture">
-      <div class="sec-h2">Client architecture</div>
+      <h3 class="sec-h2">Client architecture</h3>
     <figure class="diagram-wrap" id="fig-arch">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 470" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Feed client architecture">
@@ -808,7 +832,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="flow-start">
-      <div class="sec-h2">Flow 1: opening the app</div>
+      <h3 class="sec-h2">Flow 1: opening the app</h3>
     <figure class="diagram-wrap" id="fig-start">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Opening the app">
@@ -942,7 +966,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
 
     <div id="flow-scroll">
-      <div class="sec-h2">Flow 2: scrolling for more</div>
+      <h3 class="sec-h2">Flow 2: scrolling for more</h3>
       <p>When the user is within a few posts of the end of what's loaded (the prefetch distance), Paging asks the mediator to <code>APPEND</code>. It reads the next cursor stored with the last entry, fetches the next page, and inserts the new entries after the existing ones. The list grows at the bottom without touching what's on screen. Paging only runs one append at a time, so a fast fling doesn't fire five requests for the same page.</p>
     </div>
   </div>
@@ -951,12 +975,12 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>Interviewers usually pick two or three of these. Pagination and smooth scrolling come up almost every time; images and video next; optimistic likes as soon as you mention offline.</p>
 
     <!-- 4.1 -->
     <div id="dd-paging">
-      <div class="sec-h2">4.1 Pagination and the offline cache</div>
+      <h3 class="sec-h2">4.1 Pagination and the offline cache</h3>
       <p>The question behind this deep dive is simple: where does the list come from, and what happens when the network, the process or the user's thumb does something unexpected?</p>
 
       <div class="sol sol-bad">
@@ -1009,7 +1033,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.2 -->
     <div id="dd-scroll">
-      <div class="sec-h2">4.2 Smooth scrolling</div>
+      <h3 class="sec-h2">4.2 Smooth scrolling</h3>
       <p>At 60 frames a second the app has about 16 ms to produce each frame; at 120 Hz, about 8 ms. Anything slow on the main thread during a fling shows up as a stutter. Most jank in feeds comes from a handful of causes:</p>
       <div class="tbl-cap"><strong>Table 6.</strong> Common causes of feed jank, and the fixes</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1030,7 +1054,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.3 -->
     <div id="dd-images">
-      <div class="sec-h2">4.3 Loading images</div>
+      <h3 class="sec-h2">4.3 Loading images</h3>
       <p>Images are most of the bytes, most of the memory and most of the jank in a feed. Use a mature loader like Coil or Glide; the interview question is how it should be configured and what the server must provide.</p>
     <figure class="diagram-wrap" id="fig-images">
       <div class="dg-pad">
@@ -1156,7 +1180,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.4 -->
     <div id="dd-video">
-      <div class="sec-h2">4.4 Video autoplay</div>
+      <h3 class="sec-h2">4.4 Video autoplay</h3>
       <p>Autoplay looks simple: play videos as they appear. Done naively, it creates a player per video, downloads every clip in the page, and plays three at once.</p>
 
       <div class="sol sol-bad">
@@ -1261,7 +1285,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
     </div>
     <!-- 4.5 -->
     <div id="dd-likes">
-      <div class="sec-h2">4.5 Optimistic likes that survive offline</div>
+      <h3 class="sec-h2">4.5 Optimistic likes that survive offline</h3>
       <p>A double-tap must fill the heart at once, and the like must reach the server eventually, exactly once, in the right final state, even if the user taps like, unlike and like again on a train.</p>
 
       <div class="sol sol-bad">
@@ -1436,7 +1460,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.6 -->
     <div id="dd-fresh">
-      <div class="sec-h2">4.6 Freshness without losing your place</div>
+      <h3 class="sec-h2">4.6 Freshness without losing your place</h3>
       <p>Two forces pull against each other. People want new posts, but nothing is more annoying than the list jumping while you're reading.</p>
       <div class="tbl-cap"><strong>Table 8.</strong> When the feed refreshes</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1455,7 +1479,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.7 -->
     <div id="dd-data">
-      <div class="sec-h2">4.7 Prefetching and data use</div>
+      <h3 class="sec-h2">4.7 Prefetching and data use</h3>
       <p>Prefetching makes the feed feel instant, and costs data. The right amount depends on the network, the user's settings and the device.</p>
       <div class="tbl-cap"><strong>Table 9.</strong> A prefetch policy by network</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1472,7 +1496,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.8 -->
     <div id="dd-memory">
-      <div class="sec-h2">4.8 Memory on low-end phones</div>
+      <h3 class="sec-h2">4.8 Memory on low-end phones</h3>
       <p>On a 3 GB phone, the app may get a few hundred megabytes before the system kills it. A feed can blow through that quickly, because decoded images are large: a 1080 × 1350 photo is about 5.8 MB as a bitmap, whatever its file size.</p>
       <ul>
         <li><strong>Decode at display size.</strong> A grid thumbnail drawn at 360 pixels wide needs about a ninth of the memory of the full image. Good loaders do this automatically when the view size is known.</li>
@@ -1486,7 +1510,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
     <!-- 4.9 -->
     <div id="dd-impressions">
-      <div class="sec-h2">4.9 Knowing what was actually seen</div>
+      <h3 class="sec-h2">4.9 Knowing what was actually seen</h3>
       <p>Ranking teams need to know which posts were seen, not just loaded. A post counts as an impression when at least half of it was on screen for about a second. Track that from the list's visible items, deduplicate per post per session, and hand the events to the analytics SDK, which batches and sends them (the <a href="/sysdesign_analyticsdk">Analytics SDK chapter</a> covers that pipeline). Never send an impression per frame or per scroll event.</p>
     </div>
   </div>
@@ -1495,7 +1519,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <div class="tbl-cap"><strong>Table 10.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
       <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
@@ -1523,7 +1547,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>A clean architecture with Paging 3, Room as the source of truth and an image library, cursor pagination, and optimistic likes. It's fine to be guided toward video and memory, as long as you can reason about them once asked.</p>
@@ -1542,7 +1566,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These often come up once the main design is in place. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -1647,7 +1671,7 @@ DELETE /v1/posts/{postId}/save       → 204</div>
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://developer.android.com/topic/libraries/architecture/paging/v3-network-db" rel="noopener" target="_blank">Page from network and database (RemoteMediator)</a>, Android Developers</li>
       <li><a href="https://developer.android.com/develop/ui/compose/lists" rel="noopener" target="_blank">Lists and grids in Compose</a>, Android Developers</li>
@@ -1663,6 +1687,8 @@ DELETE /v1/posts/{postId}/save       → 204</div>
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

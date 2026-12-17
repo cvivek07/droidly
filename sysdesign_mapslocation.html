@@ -259,8 +259,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -275,28 +276,48 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design a Maps and Navigation App</h1><p class="ar-desc">An in-depth, interview-ready walkthrough of a Google Maps-style Android app. It covers scoping, the tile, search and routing APIs, the client architecture, and deep dives on rendering vector tiles, tile caching, getting location without draining the battery, search, routing and ETA, turn-by-turn navigation and rerouting, navigating in the background, offline maps, and measuring it all.</p><div class="ar-badges"><span class="ar-badge d hard">Hard</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~30 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map-pin"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>Raster or vector tiles</span><span>Loading tiles</span><span>Location and battery</span><span>Search</span><span>Routes and ETA</span><span>Navigation and rerouting</span><span>Screen off</span><span>Offline maps</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#tiles-api">Tiles</a></li>
+    <li class="sub"><a href="#search-api">Search and places</a></li>
+    <li class="sub"><a href="#routes-api">Routes</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#architecture">Client architecture</a></li>
+    <li class="sub"><a href="#flow">Search to first instruction</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-render">4.1 Raster or vector tiles</a></li>
+    <li class="sub"><a href="#dd-tiles">4.2 Loading tiles</a></li>
+    <li class="sub"><a href="#dd-location">4.3 Location and battery</a></li>
+    <li class="sub"><a href="#dd-search">4.4 Search</a></li>
+    <li class="sub"><a href="#dd-routing">4.5 Routes and ETA</a></li>
+    <li class="sub"><a href="#dd-nav">4.6 Navigation and rerouting</a></li>
+    <li class="sub"><a href="#dd-background">4.7 Screen off</a></li>
+    <li class="sub"><a href="#dd-offline">4.8 Offline maps</a></li>
+    <li class="sub"><a href="#dd-measure">4.9 Measuring quality</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-hard">Hard</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design a Maps and Navigation App</h1>
-  <p class="article-desc">An in-depth, interview-ready walkthrough of a Google Maps-style Android app. It covers scoping, the tile, search and routing APIs, the client architecture, and deep dives on rendering vector tiles, tile caching, getting location without draining the battery, search, routing and ETA, turn-by-turn navigation and rerouting, navigating in the background, offline maps, and measuring it all.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~30 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -429,7 +450,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>A maps app could fill a whole team's roadmap. Agree on the core, and on where the hard parts are.</p>
 
     <div class="dialog">
@@ -450,7 +471,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>"Phone in a pocket on a two-wheeler" changes navigation design. The user can't look at the screen, so voice timing matters more than the map, and the screen is off most of the time, so everything must run in a foreground service. It's the kind of detail that shows you design for real users.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Map.</strong> Smooth pan, zoom and rotate, with the user's location and heading.</li>
         <li><strong>Search.</strong> Places and addresses, with suggestions as the user types, biased to where they are.</li>
@@ -462,7 +483,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Smooth.</strong> 60 fps while panning and zooming on mid-range phones.</li>
         <li><strong>Fast.</strong> A map on screen within a second of launch; a route within a couple of seconds.</li>
@@ -473,7 +494,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Rough numbers</div>
+      <h3 class="sec-h2">Rough numbers</h3>
       <div class="tbl-cap"><strong>Table 1.</strong> Numbers that shape a maps client</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Quantity</th><th>Estimate</th><th>What it tells us</th></tr></thead>
@@ -492,11 +513,11 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
     <p>A maps client talks to four services: tiles for drawing, search for places, routing for directions, and traffic for live conditions. Each has a different caching story.</p>
 
     <div id="tiles-api">
-      <div class="sec-h2">Tiles</div>
+      <h3 class="sec-h2">Tiles</h3>
       <p>The world is cut into square tiles at each zoom level. Zoom 0 is one tile; each level splits every tile into four. A tile is addressed by its zoom and its x and y position, so a URL can name it exactly.</p>
     <figure class="diagram-wrap" id="fig-tiles">
       <div class="dg-pad">
@@ -650,7 +671,7 @@ GET https://traffic.example.com/live/{z}/{x}/{y}.mvt?t=&lt;5-min bucket&gt;  (re
     </div>
 
     <div id="search-api">
-      <div class="sec-h2">Search and places</div>
+      <h3 class="sec-h2">Search and places</h3>
 <div class="code-block">GET /v1/suggest?q=mg+ro&amp;near=12.97,77.59&amp;viewport=…&amp;session=s_81f
     → [ { "id": "pl_1203", "title": "MG Road", "subtitle": "Bengaluru, Karnataka" }, … ]
 GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": …, "lng": … },
@@ -659,7 +680,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
     </div>
 
     <div id="routes-api">
-      <div class="sec-h2">Routes</div>
+      <h3 class="sec-h2">Routes</h3>
 <div class="code-block">POST /v1/routes
 { "origin": { "lat": 12.971, "lng": 77.594, "heading": 82 }, "destination": "pl_1203",
   "mode": "two_wheeler", "alternatives": true }
@@ -674,10 +695,10 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try</div>
+      <h3 class="sec-h2">A first try</h3>
       <p>Show the map SDK in an activity with default settings, request <code>PRIORITY_HIGH_ACCURACY</code> location every second while the app is open, call the routing API, draw the route, and compare the user's position to the next turn in the activity.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -758,7 +779,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
     </div>
 
     <div id="architecture">
-      <div class="sec-h2">Client architecture</div>
+      <h3 class="sec-h2">Client architecture</h3>
     <figure class="diagram-wrap" id="fig-arch">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 460" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="Maps client architecture">
@@ -897,7 +918,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
     </div>
 
     <div id="flow">
-      <div class="sec-h2">From search to the first instruction</div>
+      <h3 class="sec-h2">From search to the first instruction</h3>
     <figure class="diagram-wrap" id="fig-flow">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="From search to the first instruction">
@@ -1035,12 +1056,12 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>Interviewers usually pick location and battery first, then navigation and rerouting, then tiles or offline. Have numbers for each.</p>
 
     <!-- 4.1 -->
     <div id="dd-render">
-      <div class="sec-h2">4.1 Drawing the map: raster or vector tiles</div>
+      <h3 class="sec-h2">4.1 Drawing the map: raster or vector tiles</h3>
       <div class="tbl-cap"><strong>Table 3.</strong> Raster and vector tiles</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th></th><th>Raster tiles</th><th>Vector tiles</th></tr></thead>
@@ -1058,7 +1079,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.2 -->
     <div id="dd-tiles">
-      <div class="sec-h2">4.2 Loading and caching tiles</div>
+      <h3 class="sec-h2">4.2 Loading and caching tiles</h3>
       <p>Panning fast across a city can ask for hundreds of tiles in seconds. The tile source decides what to fetch first, what to keep, and what to abandon.</p>
       <ul>
         <li><strong>Visible first, centre out.</strong> Request the tiles under the screen, starting at the centre, then a ring around it, then the next zoom level.</li>
@@ -1071,7 +1092,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.3 -->
     <div id="dd-location">
-      <div class="sec-h2">4.3 Location without draining the battery</div>
+      <h3 class="sec-h2">4.3 Location without draining the battery</h3>
       <p>GPS is the most power-hungry sensor most apps use. The fused location provider lets the app ask for what it needs, and the right answer changes with what the user is doing.</p>
       <div class="tbl-cap"><strong>Table 4.</strong> Location settings by mode</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1093,7 +1114,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.4 -->
     <div id="dd-search">
-      <div class="sec-h2">4.4 Search and suggestions</div>
+      <h3 class="sec-h2">4.4 Search and suggestions</h3>
       <p>Suggestions should appear as people type, without a request per keystroke and without stale results arriving last.</p>
 <div class="code-block"><span class="kw">val</span> suggestions: <span class="cl">StateFlow</span>&lt;<span class="cl">List</span>&lt;<span class="cl">Suggestion</span>&gt;&gt; = query
     .map { it.<span class="fn">trim</span>() }
@@ -1113,7 +1134,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
     </div>
     <!-- 4.5 -->
     <div id="dd-routing">
-      <div class="sec-h2">4.5 Routes and arrival times</div>
+      <h3 class="sec-h2">4.5 Routes and arrival times</h3>
       <p>Routing over a road network with live traffic needs the whole graph and live data, so it runs on the server. The phone's job is to ask well, draw clearly and keep the arrival time honest.</p>
       <ul>
         <li><strong>Alternatives with reasons.</strong> Show two or three routes, each with its time, distance and a short reason ("fastest", "avoids tolls"), so the choice is easy.</li>
@@ -1125,7 +1146,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.6 -->
     <div id="dd-nav">
-      <div class="sec-h2">4.6 Turn-by-turn navigation and rerouting</div>
+      <h3 class="sec-h2">4.6 Turn-by-turn navigation and rerouting</h3>
       <p>Navigation is a loop that runs once a second: take a fix, work out where on the route the user is, decide whether to speak, and check whether they've left the route.</p>
     <figure class="diagram-wrap" id="fig-nav">
       <div class="dg-pad">
@@ -1304,7 +1325,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.7 -->
     <div id="dd-background">
-      <div class="sec-h2">4.7 Navigating with the screen off</div>
+      <h3 class="sec-h2">4.7 Navigating with the screen off</h3>
       <p>Most two-wheeler navigation happens with the phone in a pocket. Everything the user depends on must keep working with the screen off and another app in front.</p>
       <ul>
         <li><strong>A foreground service of type <code>location</code></strong> runs the navigation engine, started when the user taps Start, while the app is visible. A service started that way can use location with the "while in use" permission; background location permission isn't needed for navigation.</li>
@@ -1316,7 +1337,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.8 -->
     <div id="dd-offline">
-      <div class="sec-h2">4.8 Offline maps</div>
+      <h3 class="sec-h2">4.8 Offline maps</h3>
       <p>Offline is three datasets, not one: tiles to draw, a place index to search, and a routing graph to navigate. A region download packages all three.</p>
     <figure class="diagram-wrap" id="fig-offline">
       <div class="dg-pad">
@@ -1402,7 +1423,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
     <!-- 4.9 -->
     <div id="dd-measure">
-      <div class="sec-h2">4.9 Battery, data and measuring quality</div>
+      <h3 class="sec-h2">4.9 Battery, data and measuring quality</h3>
       <div class="tbl-cap"><strong>Table 5.</strong> What to measure</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Metric</th><th>Why</th></tr></thead>
@@ -1423,7 +1444,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <div class="tbl-cap"><strong>Table 6.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
       <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
@@ -1445,7 +1466,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>A map SDK with tiles and caching, the fused location provider with sensible priorities and permissions, a routes API, and navigation in a foreground service. A basic idea of snapping and off-route detection.</p>
@@ -1464,7 +1485,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These often come up once the main design is in place. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -1569,7 +1590,7 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://developer.android.com/develop/sensors-and-location/location/battery" rel="noopener" target="_blank">Optimize location for battery</a>, Android Developers</li>
       <li><a href="https://developer.android.com/training/location/change-location-settings" rel="noopener" target="_blank">Change location settings (priorities)</a>, Android Developers</li>
@@ -1585,6 +1606,8 @@ GET /v1/places/pl_1203?session=s_81f    → { "id": …, "location": { "lat": �
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

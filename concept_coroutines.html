@@ -164,8 +164,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -173,7 +174,7 @@
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">⚡ Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta">Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -181,31 +182,50 @@
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Coroutines &amp; Flow</h1><p class="ar-desc">How Kotlin conquered Android concurrency — from suspending functions and structured lifecycles to cold streams, hot state, and back-pressure.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~30 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#git-branch"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The Problem with Threads</span><span>What is a Coroutine?</span><span>How Coroutines Work Internally</span><span>Coroutine Builders</span><span>Dispatchers</span><span>Structured Concurrency</span><span>Job vs SupervisorJob</span><span>Cancellation</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#the-problem">The Problem with Threads</a></li>
+    <li ><a href="#what-is-a-coroutine">What is a Coroutine?</a></li>
+    <li ><a href="#internals">How Coroutines Work Internally</a></li>
+    <li class="sub"><a href="#continuation">The Continuation</a></li>
+    <li class="sub"><a href="#state-machine">The State Machine</a></li>
+    <li class="sub"><a href="#suspension-mechanics">suspendCancellableCoroutine</a></li>
+    <li class="sub"><a href="#dispatcher-internals">How Dispatchers Schedule</a></li>
+    <li class="sub"><a href="#coroutine-cost">Why Coroutines Scale</a></li>
+    <li ><a href="#builders">Coroutine Builders</a></li>
+    <li class="sub"><a href="#launch">launch</a></li>
+    <li class="sub"><a href="#async">async / await</a></li>
+    <li class="sub"><a href="#runblocking">runBlocking</a></li>
+    <li ><a href="#dispatchers">Dispatchers</a></li>
+    <li ><a href="#structured-concurrency">Structured Concurrency</a></li>
+    <li class="sub"><a href="#scopes">The Three Scopes</a></li>
+    <li ><a href="#job-supervisor">Job vs SupervisorJob</a></li>
+    <li ><a href="#cancellation">Cancellation</a></li>
+    <li ><a href="#what-is-flow">What is Flow?</a></li>
+    <li ><a href="#flow-operators">Flow Operators</a></li>
+    <li class="sub"><a href="#combine-zip">combine vs zip</a></li>
+    <li ><a href="#hot-flows">StateFlow &amp; SharedFlow</a></li>
+    <li class="sub"><a href="#stateflow">StateFlow</a></li>
+    <li class="sub"><a href="#sharedflow">SharedFlow</a></li>
+    <li ><a href="#channel">Channel</a></li>
+    <li ><a href="#production-patterns">Production Patterns</a></li>
+    <li class="sub"><a href="#flow-from-room">Room + Flow</a></li>
+    <li class="sub"><a href="#flow-errors">Error Handling</a></li>
+    <li ><a href="#testing">Testing</a></li>
+    <li ><a href="#system-design">System Design Connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">⚙️ Core Concept</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">~30 min read</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">Intermediate → Advanced</span>
-  </div>
-  <h1 class="article-title">Coroutines &amp; Flow</h1>
-  <p class="article-subtitle">How Kotlin conquered Android concurrency — from suspending functions and structured lifecycles to cold streams, hot state, and back-pressure.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">🧵 <strong>Coroutines</strong></div>
-    <div class="meta-item">🌊 <strong>Flow / StateFlow / SharedFlow</strong></div>
-    <div class="meta-item">📬 <strong>Channel</strong></div>
-    <div class="meta-item">🏗️ <strong>Structured Concurrency</strong></div>
-  </div>
 
   <!-- ─── 1. THE PROBLEM ─── -->
   <h2 id="the-problem">The problem with threads</h2>
@@ -292,7 +312,7 @@
   <p>Think of a <code>Continuation</code> as a <strong>packaged-up "what to do next."</strong> When a coroutine suspends, it takes everything it needs to resume later — its local variables, which line to return to — and bundles it into a heap-allocated object. <strong>The call stack is replaced by a chain of Continuation objects on the heap.</strong> That's how a coroutine can be suspended without occupying a thread — there's no stack frame holding memory. The coroutine's state costs a few hundred bytes on the heap, not 512KB–2MB of thread stack.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>Imagine you're reading a book and get interrupted. You don't freeze in place holding the book open. You fold a bookmark into the page, put the book on the shelf, and go do something else. When you come back, you pick up the book, open to the bookmark, and continue reading exactly where you left off.</p>
     <p>The <code>Continuation</code> is the bookmark. "Which page" (current state label), "what I was holding" (local variables saved as fields), and "what to do when I'm done" (the caller's continuation) are all encoded in it. The thread is the reader — free to do other things while the bookmark waits on the shelf.</p>
   </div>
@@ -460,13 +480,13 @@ threadPool.submit(block)
 <span class="cm">// Finishes in ~1 second. The 100,000 delay() calls are backed by a single</span>
 <span class="cm">// event-loop timer queue — not 100,000 threads.</span>
 
-<span class="cm">// ❌ Equivalent with threads — DO NOT RUN:</span>
+<span class="cm">//  Equivalent with threads — DO NOT RUN:</span>
 <span class="cm">// repeat(100_000) { Thread { Thread.sleep(1000) }.start() }</span>
 <span class="cm">// This would try to allocate ~50GB of thread stacks → OutOfMemoryError in seconds</span></div>
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ The mental model to keep</div>
+    <div class="callout-label">The mental model to keep</div>
     <p>A running coroutine occupies a thread. A <em>suspended</em> coroutine occupies only a heap object. The Dispatcher is just a queue of "continuations waiting to run." When your IO thread pool is full, new coroutines don't create new threads — their continuations queue up and run as threads become available. This is why coroutines scale — the number of actual OS threads stays small and bounded, while the number of logical concurrent tasks can be enormous.</p>
   </div>
 
@@ -515,7 +535,7 @@ job.join()     <span class="cm">// or wait for it to finish</span></div>
   <p><code>runBlocking</code> starts a coroutine and <em>blocks</em> the current thread until it completes. It's the escape hatch that lets regular code (like a unit test's <code>main</code> function or a test body) enter the coroutine world. In production code, you should almost never use it — if you're blocking a thread, you've defeated the purpose of coroutines.</p>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Common mistake</div>
+    <div class="callout-label">Common mistake</div>
     <p>Calling <code>runBlocking</code> on the main thread in production code will freeze your UI. It's for tests and main functions only. In a ViewModel or repository, always use <code>launch</code> or <code>async</code> within an appropriate scope.</p>
   </div>
 
@@ -583,7 +603,7 @@ job.join()     <span class="cm">// or wait for it to finish</span></div>
   <p style="font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.5; margin: 24px 0; padding: 20px 24px; background: var(--bg-subtle); border-radius: 10px; border-left: 4px solid var(--accent);">Every coroutine must exist within a scope. When the scope is cancelled, all coroutines within it are cancelled automatically.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>Imagine a project manager who starts sub-tasks. If the project manager quits (scope is cancelled), every sub-task they started is automatically cancelled — nobody keeps working on a cancelled project. There are no orphaned tasks running in the background burning resources with no one checking on them.</p>
     <p>Without structured concurrency, you'd have to manually track every coroutine you ever started and remember to cancel them all. You'd always forget one. That forgotten coroutine would silently leak memory — holding a reference to your Activity or Fragment long after it was destroyed.</p>
   </div>
@@ -628,7 +648,7 @@ job.join()     <span class="cm">// or wait for it to finish</span></div>
   <p>Every coroutine is associated with a <code>Job</code>. Jobs form a tree — a parent job and its children. How a failure in one child affects the tree depends on whether you're using a regular <code>Job</code> or a <code>SupervisorJob</code>.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>With a regular <code>Job</code>, think of a team of mountaineers roped together. If one falls, they all fall. One coroutine throws an uncaught exception → the whole scope is cancelled → all sibling coroutines are cancelled too.</p>
     <p>With a <code>SupervisorJob</code>, each mountaineer has their own safety harness. If one falls, the others continue climbing. One coroutine fails → only that coroutine is affected → siblings keep running.</p>
   </div>
@@ -688,7 +708,7 @@ scope.launch {
 
   <div class="code-wrap">
     <div class="code-label"><span>Don't swallow CancellationException</span></div>
-    <div class="code-block"><span class="cm">// ❌ Wrong — swallows cancellation, coroutine keeps running after cancel()</span>
+    <div class="code-block"><span class="cm">//  Wrong — swallows cancellation, coroutine keeps running after cancel()</span>
 scope.launch {
     <span class="kw">try</span> {
         <span class="fn">doSomething</span>()
@@ -697,7 +717,7 @@ scope.launch {
     }
 }
 
-<span class="cm">// ✅ Correct — re-throw CancellationException</span>
+<span class="cm">//  Correct — re-throw CancellationException</span>
 scope.launch {
     <span class="kw">try</span> {
         <span class="fn">doSomething</span>()
@@ -717,7 +737,7 @@ scope.launch {
   <p>A <code>suspend</code> function returns one value. But what if you need multiple values over time — a stream of database updates, a sequence of network pages, live UI events? That's what <strong>Flow</strong> is for.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>A regular <code>suspend</code> function is like ordering a pizza — you place the order, you wait, you get one pizza. A <code>Flow</code> is like a pizza subscription — you subscribe once, and pizzas keep arriving over time whenever they're ready.</p>
     <p>There's a crucial detail though: a <code>Flow</code> is <strong>cold</strong> — the subscription doesn't exist until a collector asks for it. The pizzeria only starts making pizzas when someone subscribes. If nobody subscribes, no pizzas are made. This matters for understanding when your code actually runs.</p>
   </div>
@@ -799,7 +819,7 @@ flowA.zip(flowB) { a, b -> Pair(a, b) }.collect { (a, b) -> process(a, b) }</div
   <h3 id="stateflow">StateFlow — the UI state container</h3>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>A <code>StateFlow</code> is like a scoreboard at a sports game. The score exists and updates whether anyone is looking at it or not. When you sit down and look at the scoreboard for the first time, you see the <em>current score</em> — you don't have to wait for the next goal. Everyone looking at the scoreboard always sees the same current value.</p>
   </div>
 
@@ -841,7 +861,7 @@ lifecycleScope.launch {
   <p><code>SharedFlow</code> is a more flexible hot stream. Unlike <code>StateFlow</code>, it doesn't require an initial value and can replay multiple past values to new subscribers. This makes it perfect for one-shot events: showing a snackbar, navigating to a screen, displaying a dialog.</p>
 
   <div class="callout callout-info">
-    <div class="callout-label">ℹ️ StateFlow vs SharedFlow — quick decision rule</div>
+    <div class="callout-label">ℹ StateFlow vs SharedFlow — quick decision rule</div>
     <p><strong>StateFlow:</strong> use when you're modeling <em>state</em> — something that has a current value that persists over time (isLoading, user data, list contents). New subscribers should always get the current value.</p>
     <p><strong>SharedFlow:</strong> use when you're modeling <em>events</em> — one-shot things that happen and shouldn't be replayed to late subscribers (navigation, snackbars, toasts). A "show snackbar" event collected twice would show two snackbars.</p>
   </div>
@@ -882,7 +902,7 @@ repeatOnLifecycle(<span class="cl">Lifecycle</span>.State.STARTED) {
   <p>A <code>Channel</code> is a communication primitive for sending values between coroutines. Think of it as a pipe: one coroutine sends values in one end, another coroutine receives them from the other end. Unlike <code>SharedFlow</code>, a channel item is consumed by exactly one receiver — it's not broadcast to multiple collectors.</p>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">💡 The analogy</div>
+    <div class="callout-label">The analogy</div>
     <p>A <code>Channel</code> is a mailbox between two people. You can drop letters in it (send), and the recipient picks them up one by one (receive). Each letter is picked up by exactly one person — it's not photocopied for everyone. And if the mailbox is full (buffer is full), the sender either waits, drops the letter, or drops the oldest letter, depending on the overflow policy.</p>
   </div>
 
@@ -1023,6 +1043,8 @@ repeatOnLifecycle(<span class="cl">Lifecycle</span>.State.STARTED) {
 
   <p>The pattern is always the same: choose the right primitive (<code>Channel</code>, <code>StateFlow</code>, <code>SharedFlow</code>, <code>Mutex</code>), wire it into the right scope, and explain why each choice is correct. That's what senior-level answers look like.</p>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

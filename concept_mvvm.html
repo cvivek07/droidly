@@ -161,8 +161,9 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -170,7 +171,7 @@
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">⚡ Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta">Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -178,32 +179,37 @@
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">MVVM Architecture</h1><p class="ar-desc">Why separation of concerns is the most important idea in Android development — and how ViewModel, StateFlow, and the Repository pattern turn that idea into a working system.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~35 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>The problem with no architecture</span><span>What is MVVM?</span><span>The View layer</span><span>The ViewModel layer</span><span>Unidirectional Data Flow</span><span>The Repository pattern</span><span>MVVM + Clean Architecture</span><span>Dependency Injection</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#the-problem">The problem with no architecture</a></li>
+    <li ><a href="#what-is-mvvm">What is MVVM?</a></li>
+    <li ><a href="#view-layer">The View layer</a></li>
+    <li ><a href="#viewmodel-layer">The ViewModel layer</a></li>
+    <li class="sub"><a href="#ui-state">Designing UI state</a></li>
+    <li class="sub"><a href="#savedstatehandle">SavedStateHandle</a></li>
+    <li ><a href="#udf">Unidirectional Data Flow</a></li>
+    <li ><a href="#repository">The Repository pattern</a></li>
+    <li ><a href="#clean-arch">MVVM + Clean Architecture</a></li>
+    <li ><a href="#dependency-injection">Dependency Injection</a></li>
+    <li ><a href="#common-mistakes">Common mistakes</a></li>
+    <li class="sub"><a href="#mistake-context">Context in ViewModel</a></li>
+    <li class="sub"><a href="#mistake-livedata-in-vm">LiveData in Repository</a></li>
+    <li class="sub"><a href="#mistake-business-in-view">Logic in View</a></li>
+    <li ><a href="#testing">Testing MVVM</a></li>
+    <li ><a href="#system-design">System design connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">🏛️ Core Concept</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">~35 min read</span>
-    <span class="eyebrow-sep">·</span>
-    <span class="eyebrow-meta">Intermediate → Advanced</span>
-  </div>
-  <h1 class="article-title">MVVM Architecture</h1>
-  <p class="article-subtitle">Why separation of concerns is the most important idea in Android development — and how ViewModel, StateFlow, and the Repository pattern turn that idea into a working system.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">🏛️ <strong>MVVM Pattern</strong></div>
-    <div class="meta-item">📦 <strong>ViewModel</strong></div>
-    <div class="meta-item">🔄 <strong>Unidirectional Data Flow</strong></div>
-    <div class="meta-item">🗃️ <strong>Repository Pattern</strong></div>
-    <div class="meta-item">🧱 <strong>Clean Architecture</strong></div>
-  </div>
 
   <!-- ─── THE PROBLEM ─── -->
   <h2 id="the-problem">The problem with no architecture</h2>
@@ -228,7 +234,7 @@
   </ul>
 
   <div class="callout callout-analogy">
-    <div class="callout-label">🍽️ Analogy</div>
+    <div class="callout-label">Analogy</div>
     <p>Think of a restaurant. The <strong>View</strong> is the waiter — they take your order and bring your food, but they don't cook. The <strong>ViewModel</strong> is the order ticket — it captures what you asked for and coordinates the kitchen. The <strong>Model</strong> is the kitchen — it knows recipes and ingredients, but it never sees the dining room. Each role is clean. A new waiter doesn't need to know how to cook. A new chef doesn't need to know how to take orders.</p>
   </div>
 
@@ -236,7 +242,7 @@
 
   <!-- WHITEBOARD DIAGRAM 1: MVVM Overview -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 MVVM — the three layers</div>
+    <div class="wb-title">MVVM — the three layers</div>
     <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <marker id="arr1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -366,7 +372,7 @@
   <p>Notice what the Fragment does <em>not</em> do: it doesn't check whether the user is logged in, it doesn't decide whether to show or hide the Buy button based on product availability, and it doesn't know where the product data comes from. All of that is the ViewModel's problem.</p>
 
   <div class="callout callout-tip">
-    <div class="callout-label">✅ Key Practice</div>
+    <div class="callout-label">Key Practice</div>
     <p>Always use <code>repeatOnLifecycle(Lifecycle.State.STARTED)</code> when collecting flows in a Fragment. It automatically cancels collection when the app goes to background and resumes when it comes back — preventing unnecessary work and subtle bugs with one-time events.</p>
   </div>
 
@@ -379,7 +385,7 @@
 
   <!-- WHITEBOARD DIAGRAM 2: ViewModel Lifecycle -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 ViewModel survives configuration changes</div>
+    <div class="wb-title">ViewModel survives configuration changes</div>
     <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <marker id="arr2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -517,7 +523,7 @@
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Common Mistake — don't use SharedFlow for UI state</div>
+    <div class="callout-label">Common Mistake — don't use SharedFlow for UI state</div>
     <p>It's tempting to use <code>SharedFlow</code> for everything, but UI state must always have a current value — a new subscriber (like after screen rotation) should immediately know whether to show a loading spinner or actual content. <code>StateFlow</code> guarantees this; <code>SharedFlow</code> does not. Use <code>StateFlow</code> for state, and a <code>Channel</code> (or <code>SharedFlow(replay=0)</code>) for one-shot events like navigation or toasts.</p>
   </div>
 
@@ -554,7 +560,7 @@
 
   <!-- WHITEBOARD DIAGRAM 3: UDF Cycle -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Unidirectional Data Flow — the event-state cycle</div>
+    <div class="wb-title">Unidirectional Data Flow — the event-state cycle</div>
     <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <marker id="udf-arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -633,7 +639,7 @@
 
   <!-- WHITEBOARD DIAGRAM 4: Repository Pattern -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Repository pattern — single source of truth</div>
+    <div class="wb-title">Repository pattern — single source of truth</div>
     <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <marker id="rarr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -766,7 +772,7 @@
 
   <!-- WHITEBOARD DIAGRAM 5: Clean Architecture Layers -->
   <div class="wb-wrap">
-    <div class="wb-title">📋 Full Clean Architecture — concentric dependency rings</div>
+    <div class="wb-title">Full Clean Architecture — concentric dependency rings</div>
     <svg viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="rough5" x="-5%" y="-5%" width="110%" height="110%">
@@ -933,7 +939,7 @@
   <p>A ViewModel outlives the Activity. If it holds a reference to the Activity's Context, that Context leaks — the Activity can't be garbage collected even after it's destroyed. If you need application-level context (for SharedPreferences, system services, etc.), use <code>AndroidViewModel</code> which provides <code>application</code>, or better — inject your dependencies via Hilt so the ViewModel never needs to touch Context directly.</p>
 
   <div class="callout callout-warn">
-    <div class="callout-label">⚠️ Memory Leak — never do this</div>
+    <div class="callout-label">Memory Leak — never do this</div>
     <p><code>class ProductViewModel(private val context: Context)</code> — if <code>context</code> is an Activity, this is a leak. The ViewModel lives longer than the Activity. Use <code>AndroidViewModel</code> for app-level context, or inject collaborators via DI.</p>
   </div>
 
@@ -1000,7 +1006,7 @@
   <p>These answers all flow naturally from a well-understood MVVM architecture. The pattern is not just an organizational preference — it's a set of guarantees: guaranteed lifecycle safety, guaranteed testability, guaranteed separation of concerns. When you understand the <em>why</em> behind each boundary, the system design answers write themselves.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">🎯 Interview Summary</div>
+    <div class="callout-label">Interview Summary</div>
     <p><strong>View</strong> — passive renderer, observes StateFlow, forwards events, no logic.<br/>
     <strong>ViewModel</strong> — holds UI state as StateFlow, processes events, calls Use Cases, scoped to screen not Activity instance, survives rotation via ViewModelStore.<br/>
     <strong>Repository</strong> — single source of truth, abstracts data sources, exposes Flow, interface in Domain / impl in Data.<br/>
@@ -1011,6 +1017,8 @@
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- SIDEBAR -->

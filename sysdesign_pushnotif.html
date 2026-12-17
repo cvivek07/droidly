@@ -259,8 +259,9 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-sd uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -275,28 +276,50 @@ figure.diagram-wrap { margin: 22px 0 0; }
       <span class="nav-caret">▾</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">🚪 Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()">Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">System design · Updated Dec 2026</span><h1 class="article-title">Design a Push Notification System</h1><p class="ar-desc">An in-depth, interview-ready walkthrough of push notifications for an Android app, from the event on the server to the screen the user lands on. It covers scoping, the device and message APIs, the sending pipeline and the client, and deep dives on tokens, FCM message types, duplicates, channels and permission, rich and grouped notifications, deep links, campaigns and rate limits, read state across devices, and measuring delivery.</p><div class="ar-badges"><span class="ar-badge d medium">Medium</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#mic"/></svg>45–60 min interview</span><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~30 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>SDE 2 / Senior / Staff</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg></span><span class="ar-cover-k">Deep dives in this chapter</span><div class="ar-cover-chips"><span>Tokens and devices</span><span>Priority, TTL, collapsing</span><span>Exactly once on screen</span><span>Channels and permission</span><span>Rich and grouped</span><span>The tap</span><span>Campaigns and caps</span><span>Inbox and read state</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#intro">Introduction</a></li>
+    <li ><a href="#step1">Step 1: Scope</a></li>
+    <li class="sub"><a href="#functional-req">Functional requirements</a></li>
+    <li class="sub"><a href="#nonfunctional-req">Non-functional requirements</a></li>
+    <li class="sub"><a href="#estimates">Rough numbers</a></li>
+    <li ><a href="#step2">Step 2: API design</a></li>
+    <li class="sub"><a href="#device-api">Device and inbox endpoints</a></li>
+    <li class="sub"><a href="#notify-api">The notify call</a></li>
+    <li class="sub"><a href="#message-types">Notification or data messages</a></li>
+    <li class="sub"><a href="#models">On the phone</a></li>
+    <li ><a href="#step3">Step 3: High-level design</a></li>
+    <li class="sub"><a href="#first-try">A first try</a></li>
+    <li class="sub"><a href="#server-arch">Server architecture</a></li>
+    <li class="sub"><a href="#client-arch">Client architecture</a></li>
+    <li class="sub"><a href="#flow">One order update, end to end</a></li>
+    <li ><a href="#step4">Step 4: Deep dives</a></li>
+    <li class="sub"><a href="#dd-tokens">4.1 Tokens and devices</a></li>
+    <li class="sub"><a href="#dd-delivery">4.2 Priority, TTL, collapsing</a></li>
+    <li class="sub"><a href="#dd-dedupe">4.3 Exactly once on screen</a></li>
+    <li class="sub"><a href="#dd-channels">4.4 Channels and permission</a></li>
+    <li class="sub"><a href="#dd-rich">4.5 Rich and grouped</a></li>
+    <li class="sub"><a href="#dd-deeplinks">4.6 The tap</a></li>
+    <li class="sub"><a href="#dd-campaigns">4.7 Campaigns and caps</a></li>
+    <li class="sub"><a href="#dd-inbox">4.8 Inbox and read state</a></li>
+    <li class="sub"><a href="#dd-metrics">4.9 Measuring delivery</a></li>
+    <li ><a href="#step5">Step 5: Wrap-up</a></li>
+    <li ><a href="#levels">Expected at each level</a></li>
+    <li ><a href="#interview-qs">Follow-up questions</a></li>
+    <li ><a href="#references">References</a></li>
+  </ul></details>
 
-  <div class="article-eyebrow">
-    <span class="tag tag-topic">🏗️ System Design</span>
-    <span class="tag tag-medium">Medium</span>
-    <span class="tag tag-new">Updated Dec 2026</span>
-  </div>
-  <h1 class="article-title">Design a Push Notification System</h1>
-  <p class="article-desc">An in-depth, interview-ready walkthrough of push notifications for an Android app, from the event on the server to the screen the user lands on. It covers scoping, the device and message APIs, the sending pipeline and the client, and deep dives on tokens, FCM message types, duplicates, channels and permission, rich and grouped notifications, deep links, campaigns and rate limits, read state across devices, and measuring delivery.</p>
-  <div class="article-meta-row">
-    <div class="meta-pill">⏱ <strong>45–60 min</strong> interview</div>
-    <div class="meta-pill">📖 <strong>~30 min</strong> read</div>
-    <div class="meta-pill">🎯 <strong>SDE 2 / Senior / Staff</strong></div>
-  </div>
 
   <!-- ─── INTRO ─────────────────────────────────────── -->
   <div id="intro">
@@ -414,7 +437,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 1 ────────────────────────────────────── -->
   <div id="step1">
-    <div class="sec-h1">Step 1: Understand the problem and set the scope</div>
+    <h2 class="sec-h1">Step 1: Understand the problem and set the scope</h2>
     <p>"Notifications" covers very different messages. A chat message, an order update and a sale have different urgency, rules and failure modes, so find out which ones are in scope.</p>
 
     <div class="dialog">
@@ -437,7 +460,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     <div class="callout callout-tip"><div class="callout-t">Pro tip</div><p>Ask about shared devices and multiple devices early. They decide how tokens are stored (per installation, not per user), what happens at logout, and whether reading a notification on the phone should clear it from the tablet. Candidates who skip this usually end up sending the previous user's messages to the next one.</p></div>
 
     <div id="functional-req">
-      <div class="sec-h2">Functional requirements</div>
+      <h3 class="sec-h2">Functional requirements</h3>
       <ol>
         <li><strong>Device registration.</strong> Know which installations belong to which user, and keep that current through token changes, logouts and reinstalls.</li>
         <li><strong>Event notifications.</strong> Order updates and chat messages, sent within seconds.</li>
@@ -449,7 +472,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="nonfunctional-req">
-      <div class="sec-h2">Non-functional requirements</div>
+      <h3 class="sec-h2">Non-functional requirements</h3>
       <ul>
         <li><strong>Fast where it matters.</strong> Order and chat notifications on screen within a few seconds most of the time.</li>
         <li><strong>No duplicates.</strong> Retries happen at every step, but the user sees each notification once.</li>
@@ -460,7 +483,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
     </div>
 
     <div id="estimates">
-      <div class="sec-h2">Rough numbers</div>
+      <h3 class="sec-h2">Rough numbers</h3>
       <div class="tbl-cap"><strong>Table 1.</strong> Rough numbers for sending</div>
       <div class="tbl-wrap"><table class="decision-table">
         <thead><tr><th>Quantity</th><th>Estimate</th><th>What it tells us</th></tr></thead>
@@ -479,11 +502,11 @@ figure.diagram-wrap { margin: 22px 0 0; }
 
   <!-- ─── STEP 2 ────────────────────────────────────── -->
   <div id="step2">
-    <div class="sec-h1">Step 2: API design</div>
+    <h2 class="sec-h1">Step 2: API design</h2>
     <p>There are three contracts: the app registering itself with our backend, our services asking the notification service to notify someone, and the message that travels through FCM to the phone.</p>
 
     <div id="device-api">
-      <div class="sec-h2">Device and inbox endpoints</div>
+      <h3 class="sec-h2">Device and inbox endpoints</h3>
 <div class="code-block">PUT    /v1/devices/{installationId}
        { "fcmToken": "…", "platform": "android", "appVersion": "8.4.0",
          "locale": "hi-IN", "timezone": "Asia/Kolkata",
@@ -496,7 +519,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="notify-api">
-      <div class="sec-h2">The internal notify call</div>
+      <h3 class="sec-h2">The internal notify call</h3>
       <p>Other services, like orders and chat, don't talk to FCM. They call the notification service with what happened, and it decides the rest.</p>
 <div class="code-block">POST /internal/v1/notify
 {
@@ -510,7 +533,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="message-types">
-      <div class="sec-h2">Notification messages or data messages?</div>
+      <h3 class="sec-h2">Notification messages or data messages?</h3>
       <p>FCM has two kinds of message, and the choice decides how much control the app has.</p>
       <div class="tbl-cap"><strong>Table 2.</strong> FCM message kinds</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -532,7 +555,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="models">
-      <div class="sec-h2">On the phone</div>
+      <h3 class="sec-h2">On the phone</h3>
       <p>The app keeps received notifications in Room. The table is the inbox, the dedupe record and the place the read state lives.</p>
 <div class="code-block"><span class="an">@Entity</span>(tableName = <span class="st">"inbox"</span>)
 <span class="kw">data</span> <span class="kw">class</span> <span class="cl">InboxEntry</span>(
@@ -552,10 +575,10 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
   <hr/>
   <!-- ─── STEP 3 ────────────────────────────────────── -->
   <div id="step3">
-    <div class="sec-h1">Step 3: High-level design</div>
+    <h2 class="sec-h1">Step 3: High-level design</h2>
 
     <div id="first-try">
-      <div class="sec-h2">A first try</div>
+      <h3 class="sec-h2">A first try</h3>
       <p>When an order changes state, the order service looks up the user's FCM tokens and calls FCM for each one, inside the same request. On the phone, a notification message shows up and opens the app's home screen.</p>
     <figure class="diagram-wrap" id="fig-first">
       <div class="dg-pad">
@@ -637,7 +660,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="server-arch">
-      <div class="sec-h2">Server architecture</div>
+      <h3 class="sec-h2">Server architecture</h3>
     <figure class="diagram-wrap" id="fig-server">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 430" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="The sending pipeline">
@@ -780,7 +803,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="client-arch">
-      <div class="sec-h2">Client architecture</div>
+      <h3 class="sec-h2">Client architecture</h3>
     <figure class="diagram-wrap" id="fig-client">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 380" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="The Android side">
@@ -916,7 +939,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
 
     <div id="flow">
-      <div class="sec-h2">One order update, end to end</div>
+      <h3 class="sec-h2">One order update, end to end</h3>
     <figure class="diagram-wrap" id="fig-flow">
       <div class="dg-pad">
 <div class="dg-wide"><svg viewBox="0 0 800 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Patrick Hand', 'Comic Sans MS', cursive" role="img" aria-label="One order update, end to end">
@@ -1054,12 +1077,12 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
   <!-- ─── STEP 4 ────────────────────────────────────── -->
   <div id="step4">
-    <div class="sec-h1">Step 4: Design deep dive</div>
+    <h2 class="sec-h1">Step 4: Design deep dive</h2>
     <p>Interviewers for Android roles usually pick tokens, duplicates and the display side; for senior roles they add campaigns and measuring delivery.</p>
 
     <!-- 4.1 -->
     <div id="dd-tokens">
-      <div class="sec-h2">4.1 Tokens and the device registry</div>
+      <h3 class="sec-h2">4.1 Tokens and the device registry</h3>
       <p>Every notification starts with the question "where does this user's app live right now?" Getting it wrong means messages to uninstalled apps, or worse, to the wrong person.</p>
 
       <div class="sol sol-bad">
@@ -1108,7 +1131,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.2 -->
     <div id="dd-delivery">
-      <div class="sec-h2">4.2 Priority, time to live and collapsing</div>
+      <h3 class="sec-h2">4.2 Priority, time to live and collapsing</h3>
       <p>Each kind of notification needs different delivery settings. Getting them right is how notifications arrive on time without being throttled.</p>
       <div class="tbl-cap"><strong>Table 5.</strong> Delivery settings per notification type</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1126,7 +1149,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.3 -->
     <div id="dd-dedupe">
-      <div class="sec-h2">4.3 Showing each notification exactly once</div>
+      <h3 class="sec-h2">4.3 Showing each notification exactly once</h3>
       <p>Every step retries: producers, the queue, send workers, FCM. That's correct for not losing messages, and it means the phone will sometimes receive the same message twice.</p>
 
       <div class="sol sol-bad">
@@ -1167,7 +1190,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.4 -->
     <div id="dd-channels">
-      <div class="sec-h2">4.4 Channels, permission and user control</div>
+      <h3 class="sec-h2">4.4 Channels, permission and user control</h3>
       <p>Android gives users strong controls. A good design works with them, and tells the server what the user chose so it stops sending what won't be shown.</p>
       <div class="tbl-cap"><strong>Table 6.</strong> Notification channels</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1185,7 +1208,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
     </div>
     <!-- 4.5 -->
     <div id="dd-rich">
-      <div class="sec-h2">4.5 Rich notifications, grouping and replies</div>
+      <h3 class="sec-h2">4.5 Rich notifications, grouping and replies</h3>
       <p>The shade is a small screen of its own. A few platform styles cover most needs, and each has a rule worth knowing.</p>
       <div class="tbl-cap"><strong>Table 7.</strong> Styles for each notification type</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1207,7 +1230,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.6 -->
     <div id="dd-deeplinks">
-      <div class="sec-h2">4.6 The tap: deep links and cold starts</div>
+      <h3 class="sec-h2">4.6 The tap: deep links and cold starts</h3>
       <p>The tap is where the notification pays off. It has to work when the app is running, in the background, or not started at all.</p>
     <figure class="diagram-wrap" id="fig-tap">
       <div class="dg-pad">
@@ -1353,7 +1376,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.7 -->
     <div id="dd-campaigns">
-      <div class="sec-h2">4.7 Campaigns, caps and quiet hours</div>
+      <h3 class="sec-h2">4.7 Campaigns, caps and quiet hours</h3>
       <p>Transactional notifications are driven by events. Campaigns are driven by marketing, and they're where most notification fatigue comes from. The server must protect users and itself.</p>
       <div class="tbl-cap"><strong>Table 8.</strong> Rules applied before a campaign message is sent</div>
       <div class="tbl-wrap"><table class="decision-table">
@@ -1372,7 +1395,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.8 -->
     <div id="dd-inbox">
-      <div class="sec-h2">4.8 The inbox and read state across devices</div>
+      <h3 class="sec-h2">4.8 The inbox and read state across devices</h3>
       <p>The bell icon's list and its unread count must agree on every device. The server's inbox is the source of truth; the phone's Room table is a cache of it, filled by pushes and by sync.</p>
       <ul>
         <li><strong>Pushes are hints.</strong> A push inserts an entry immediately, but opening the inbox also syncs from the server with a cursor, which fills in anything a lost push missed.</li>
@@ -1384,7 +1407,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
     <!-- 4.9 -->
     <div id="dd-metrics">
-      <div class="sec-h2">4.9 Measuring delivery</div>
+      <h3 class="sec-h2">4.9 Measuring delivery</h3>
       <p>"Sent" is the easy number and the least useful one. Each stage loses some messages for different reasons, so measure them separately.</p>
     <figure class="diagram-wrap" id="fig-funnel">
       <div class="dg-pad">
@@ -1448,7 +1471,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
   <!-- ─── STEP 5 ────────────────────────────────────── -->
   <div id="step5">
-    <div class="sec-h1">Step 5: Wrap-up</div>
+    <h2 class="sec-h1">Step 5: Wrap-up</h2>
     <div class="tbl-cap"><strong>Table 10.</strong> Summary of the main decisions</div>
     <div class="tbl-wrap"><table class="decision-table">
       <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
@@ -1471,7 +1494,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
   <!-- ─── LEVELS ────────────────────────────────────── -->
   <div id="levels">
-    <div class="sec-h1">What is expected at each level?</div>
+    <h2 class="sec-h1">What is expected at each level?</h2>
     <div class="level-block">
       <div class="level-title">Mid-level (SDE 2)</div>
       <p>A working client: token registration, data messages, channels, the permission on Android 13+, a deep link that works from a cold start, and dedupe by ID. A reasonable sketch of the server pipeline with a queue.</p>
@@ -1490,7 +1513,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
   <!-- ─── FOLLOW-UPS ────────────────────────────────── -->
   <div id="interview-qs">
-    <div class="sec-h1">Follow-up questions</div>
+    <h2 class="sec-h1">Follow-up questions</h2>
     <p>These often come up once the main design is in place. Try answering out loud before opening each one.</p>
     <div class="iq-list">
       <div class="iq-card" onclick="toggleIQ(this)">
@@ -1595,7 +1618,7 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
 
   <!-- ─── REFERENCES ────────────────────────────────── -->
   <div id="references">
-    <div class="sec-h1">References</div>
+    <h2 class="sec-h1">References</h2>
     <ol class="refs">
       <li><a href="https://firebase.google.com/docs/cloud-messaging/concept-options" rel="noopener" target="_blank">About FCM messages</a>, Firebase</li>
       <li><a href="https://firebase.google.com/docs/cloud-messaging/android/message-priority" rel="noopener" target="_blank">Set and manage Android message priority</a>, Firebase</li>
@@ -1611,6 +1634,8 @@ PUT    /v1/me/notification-prefs   { "offers": false, "quietHours": "22:00-08:00
   </div>
 
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <!-- ═══════════ SIDEBAR ═══════════ -->

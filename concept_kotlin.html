@@ -144,15 +144,16 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
 <link rel="stylesheet" href="/assets/discuss.css">
+<link rel="stylesheet" href="/assets/article.css"/>
 </head>
-<body class="uui-site">
+<body class="ar ar-co uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png" alt="Droidly"/></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">
-    <a href="/premium" class="nav-cta" id="upgrade-cta">&#x26A1; Get Premium</a>
+    <a href="/premium" class="nav-cta" id="upgrade-cta"> Get Premium</a>
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal()">Sign In</button>
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -160,32 +161,40 @@
       <span class="nav-caret">&#x25BE;</span>
       <div class="user-dropdown">
         <div class="user-dropdown-email" id="navUserEmail"></div>
-        <a href="/roadmap#saved" class="user-dropdown-item">⭐ Saved questions</a>
-        <div class="user-dropdown-item danger" onclick="handleSignOut()">&#x1F6AA; Sign Out</div>
+        <a href="/roadmap#saved" class="user-dropdown-item">Saved questions</a>
+        <div class="user-dropdown-item danger" onclick="handleSignOut()"> Sign Out</div>
       </div>
     </div>
   </div>
 </nav>
 
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">Kotlin: Interview Deep Dive</h1><p class="ar-desc">The Kotlin topics that separate a confident Android candidate from a shaky one&#x202F;&#x2014;&#x202F;null safety, data and sealed classes, scope functions, lambdas, delegation, generics, sequences, inheritance, and exceptions, all explained with the depth interviewers actually probe for.</p><div class="ar-badges"><span class="ar-badge"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>~40 min read</span><span class="ar-badge brand"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg>Intermediate → Advanced</span></div></header>
+<div class="ar-cover" aria-hidden="true"><div class="ar-cover-in"><span class="ar-cover-ic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#code"/></svg></span><span class="ar-cover-k">In this lesson</span><div class="ar-cover-chips"><span>Null safety</span><span>Data classes</span><span>Sealed classes</span><span>Scope functions</span><span>Lambdas &amp; HOFs</span><span>Inline &amp; reified</span><span>Extension functions</span><span>Object &amp; companion</span></div></div></div>
 <div class="page">
 <main class="content">
+<div class="ar-slot"></div>
+<details class="ar-toc-m"><summary>Contents<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#chevron-down"/></svg></summary><ul>
+    <li ><a href="#null-safety">Null safety</a></li>
+    <li ><a href="#data-classes">Data classes</a></li>
+    <li ><a href="#sealed-classes">Sealed classes</a></li>
+    <li ><a href="#scope-functions">Scope functions</a></li>
+    <li ><a href="#lambdas">Lambdas &amp; HOFs</a></li>
+    <li ><a href="#inline-reified">Inline &amp; reified</a></li>
+    <li ><a href="#extension-functions">Extension functions</a></li>
+    <li ><a href="#object-companion">Object &amp; companion</a></li>
+    <li ><a href="#delegation">Delegation</a></li>
+    <li ><a href="#generics">Generics &amp; variance</a></li>
+    <li ><a href="#collections-sequences">Collections &amp; sequences</a></li>
+    <li ><a href="#inheritance">Inheritance</a></li>
+    <li ><a href="#exceptions">Exceptions</a></li>
+    <li ><a href="#common-mistakes">Gotchas</a></li>
+    <li class="sub"><a href="#mistake-equals">== vs ===</a></li>
+    <li class="sub"><a href="#mistake-lateinit">lateinit vs lazy</a></li>
+    <li class="sub"><a href="#mistake-nothing">Nothing type</a></li>
+    <li class="sub"><a href="#mistake-companion-init">Companion init</a></li>
+    <li ><a href="#system-design">Architecture connection</a></li>
+  </ul></details>
 
-  <div class="concept-eyebrow">
-    <span class="eyebrow-tag">&#x1F4D7; Core Concept</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">~40 min read</span>
-    <span class="eyebrow-sep">&middot;</span>
-    <span class="eyebrow-meta">Intermediate &#x2192; Advanced</span>
-  </div>
-  <h1 class="article-title">Kotlin: Interview Deep Dive</h1>
-  <p class="article-subtitle">The Kotlin topics that separate a confident Android candidate from a shaky one&#x202F;&#x2014;&#x202F;null safety, data and sealed classes, scope functions, lambdas, delegation, generics, sequences, inheritance, and exceptions, all explained with the depth interviewers actually probe for.</p>
-  <div class="article-meta-strip">
-    <div class="meta-item">&#x1F6A7; <strong>Null Safety</strong></div>
-    <div class="meta-item">&#x1F4E6; <strong>Data &amp; Sealed Classes</strong></div>
-    <div class="meta-item">&#x1F527; <strong>Scope Functions</strong></div>
-    <div class="meta-item">&#x1F9EC; <strong>Generics</strong></div>
-    <div class="meta-item">&#x23F3; <strong>Delegation</strong></div>
-  </div>
 
   <!-- NULL SAFETY -->
   <h2 id="null-safety">Null safety</h2>
@@ -207,7 +216,7 @@
 
   <!-- DIAGRAM 1: Null safety decision tree -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Kotlin null safety &#x2014; which operator to reach for</div>
+    <div class="wb-title"> Kotlin null safety &#x2014; which operator to reach for</div>
     <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="ns1" x="-5%" y="-5%" width="110%" height="110%">
@@ -302,7 +311,7 @@ user?.<span class="fn">let</span> { u ->
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; !! is a code smell</div>
+    <div class="callout-label"> !! is a code smell</div>
     <p>Every <code>!!</code> in your codebase is a bet that this value will never be null at runtime. Interviewers notice overuse of <code>!!</code> — it suggests you&#x2019;re writing Kotlin like Java. The correct response to a nullable value is to handle the null case explicitly with <code>?.</code>, <code>?:</code>, or <code>let</code>. Reserve <code>!!</code> for places where a null is genuinely a programmer error that should crash fast.</p>
   </div>
 
@@ -344,7 +353,7 @@ println(p1)  <span class="cm">// Product(id=1, name=Shirt, price=499.0)</span>
   </div>
 
   <div class="callout callout-warn">
-    <div class="callout-label">&#x26A0;&#xFE0F; The body property gotcha</div>
+    <div class="callout-label"> The body property gotcha</div>
     <p>Properties declared in the class body are invisible to <code>equals()</code>, <code>hashCode()</code>, and <code>copy()</code>. Two <code>User</code> instances with different <code>sessionToken</code>s will still be <code>==</code> if their <code>id</code> and <code>name</code> match. This trips people up when using data classes as map keys or in sets.</p>
   </div>
 
@@ -357,7 +366,7 @@ println(p1)  <span class="cm">// Product(id=1, name=Shirt, price=499.0)</span>
 
   <!-- DIAGRAM 2: Sealed class hierarchy -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Sealed class hierarchy &#x2014; compiler knows every subtype</div>
+    <div class="wb-title"> Sealed class hierarchy &#x2014; compiler knows every subtype</div>
     <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="sc1" x="-5%" y="-5%" width="110%" height="110%">
@@ -465,7 +474,7 @@ println(p1)  <span class="cm">// Product(id=1, name=Shirt, price=499.0)</span>
 
   <!-- DIAGRAM 3: Scope functions matrix -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Scope functions &#x2014; two axes, five functions</div>
+    <div class="wb-title"> Scope functions &#x2014; two axes, five functions</div>
     <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="sf1" x="-5%" y="-5%" width="110%" height="110%">
@@ -660,7 +669,7 @@ println(p1)  <span class="cm">// Product(id=1, name=Shirt, price=499.0)</span>
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x1F4A1; When to use inline</div>
+    <div class="callout-label"> When to use inline</div>
     <p>Use <code>inline</code> for utility functions that accept lambdas and are called frequently &#x2014; measurement helpers, retry wrappers, DSL builders, scope-function-style APIs. Don&#x2019;t inline large functions; the body gets copy-pasted everywhere which inflates bytecode. The compiler will warn you if an inline function has no lambda parameters (there&#x2019;s nothing to inline away).</p>
   </div>
 
@@ -746,7 +755,7 @@ println(p1)  <span class="cm">// Product(id=1, name=Shirt, price=499.0)</span>
 
   <!-- DIAGRAM 4: Delegation patterns -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Delegation &#x2014; three flavours of the by keyword</div>
+    <div class="wb-title"> Delegation &#x2014; three flavours of the by keyword</div>
     <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="dl1" x="-5%" y="-5%" width="110%" height="110%">
@@ -846,7 +855,7 @@ age = -<span class="nm">5</span>   <span class="cm">// rejected — age stays 0<
 
   <!-- DIAGRAM 5: Generics variance -->
   <div class="wb-wrap">
-    <div class="wb-title">&#x1F4CB; Generics variance &#x2014; in / out / invariant</div>
+    <div class="wb-title"> Generics variance &#x2014; in / out / invariant</div>
     <svg viewBox="0 0 800 270" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">
       <defs>
         <filter id="gv1" x="-5%" y="-5%" width="110%" height="110%">
@@ -966,7 +975,7 @@ items.<span class="fn">flatMap</span> { <span class="fn">listOf</span>(it, it) }
   </div>
 
   <div class="callout callout-tip">
-    <div class="callout-label">&#x2705; When to use sequences</div>
+    <div class="callout-label">When to use sequences</div>
     <p>Use <code>asSequence()</code> when: (1) the pipeline has 3+ chained operations, (2) there&#x2019;s a terminal short-circuit operation like <code>first()</code> or <code>any()</code>, or (3) the collection is large (&gt;1000 elements). For small collections with 1&#x2013;2 operations, the overhead of a Sequence object makes it slower than eager evaluation.</p>
   </div>
 
@@ -1023,7 +1032,7 @@ items.<span class="fn">flatMap</span> { <span class="fn">listOf</span>(it, it) }
   </div>
 
   <div class="callout callout-info">
-    <div class="callout-label">&#x1F4A1; Abstract class vs interface &#x2014; the interview question</div>
+    <div class="callout-label"> Abstract class vs interface &#x2014; the interview question</div>
     <p><strong>Abstract class</strong>: can hold state (constructor parameters, property fields with backing storage), supports single inheritance only. Use when subclasses share common state or a partial implementation.<br/>
     <strong>Interface</strong>: no backing state (properties are abstract or computed), supports multiple implementation. Use to define a contract. In Kotlin, interfaces can have default implementations, closing much of the gap with abstract classes.</p>
   </div>
@@ -1089,7 +1098,7 @@ result
   <p>Kotlin&#x2019;s language features aren&#x2019;t just academic &#x2014; they map directly to Android patterns. <strong>Sealed classes</strong> are the backbone of the <code>UiState</code> pattern in MVVM: <code>Loading</code>, <code>Success(data)</code>, <code>Error(message)</code> modelled as a sealed hierarchy give the ViewModel a type-safe way to express every possible screen state. The exhaustive <code>when</code> in the Fragment means a new state is never silently ignored. <strong>Delegation</strong> shows up everywhere: <code>by viewModels()</code>, <code>by activityViewModels()</code>, <code>by lazy { binding }</code> in Fragments, and <code>by savedStateHandle()</code> for state preservation are all property delegates. <strong>Inline + reified</strong> powers the extension functions that make Hilt and Navigation Compose type-safe without requiring class tokens. <strong>Extension functions</strong> let you add context-specific utilities (<code>View.visible()</code>, <code>String.isValidEmail()</code>) to Android classes without subclassing. <strong>Sequences</strong> matter in data processing pipelines &#x2014; mapping and filtering large lists from a database or network before rendering.</p>
 
   <div class="callout callout-purple">
-    <div class="callout-label">&#x1F3AF; Interview summary</div>
+    <div class="callout-label"> Interview summary</div>
     <p><strong>Null safety</strong>: <code>?.</code> safe call, <code>?:</code> Elvis, <code>!!</code> last resort, <code>as?</code> safe cast, <code>?.let</code> null-safe block.<br/>
     <strong>Data class</strong>: generates equals/hashCode/toString/copy/componentN from primary constructor only. Body properties are excluded. Cannot be open.<br/>
     <strong>Sealed class vs enum</strong>: sealed subclasses can be different types with different data; enums are same type, same shape. Both give exhaustive when.<br/>
@@ -1105,6 +1114,8 @@ result
 
   <hr class="section-rule"/>
 
+
+<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></div>
 </main>
 
 <aside class="sidebar">
