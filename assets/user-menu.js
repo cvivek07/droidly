@@ -53,8 +53,10 @@
     return /[a-z]/.test(n) ? n : n.toLowerCase().replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
   function fixNames() {
+    // the header shows the same full name on every page (some pages cut it to the first word)
+    var u = session(), md = (u && u.user_metadata) || {}, full = nameCase(md.full_name || md.name || '');
     document.querySelectorAll('.nav-user-name, #navUserName, #navName').forEach(function (el) {
-      var t = el.textContent, f = nameCase(t); if (t && f !== t) el.textContent = f;
+      var t = el.textContent, f = t.trim() && full ? full : nameCase(t); if (t && f !== t) el.textContent = f;
     });
     // same initials in the header avatar on every page ("VC", not "V")
     document.querySelectorAll('.nav-user').forEach(function (u) {
