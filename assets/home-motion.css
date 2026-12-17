@@ -1,0 +1,50 @@
+/* Homepage motion: elements fade and rise into place as they scroll into view.
+   Only active when html has .motion (set in <head> unless the visitor prefers reduced motion).
+   Hidden states apply only to elements home-motion.js marked with .rv, so without JS nothing is hidden. */
+
+/* Hero plays once on load, CSS only */
+@keyframes hm-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hm-fade{from{opacity:0}to{opacity:1}}
+.motion .lp-hero .lp-badge,
+.motion .lp-hero .lp-h1,
+.motion .lp-hero .lp-sub,
+.motion .lp-hero .lp-promise li,
+.motion .lp-hero .lp-actions,
+.motion .lp-hero .lp-note{animation:hm-up .7s cubic-bezier(.2,.7,.2,1) both}
+.motion .lp-hero .lp-badge{animation-delay:.05s}
+.motion .lp-hero .lp-h1{animation-delay:.12s}
+.motion .lp-hero .lp-sub{animation-delay:.22s}
+.motion .lp-hero .lp-promise li:nth-child(1){animation-delay:.3s}
+.motion .lp-hero .lp-promise li:nth-child(2){animation-delay:.36s}
+.motion .lp-hero .lp-promise li:nth-child(3){animation-delay:.42s}
+.motion .lp-hero .lp-promise li:nth-child(4){animation-delay:.48s}
+.motion .lp-hero .lp-actions{animation-delay:.55s}
+.motion .lp-hero .lp-note{animation-delay:.62s}
+/* The laptop starts tilted back and flattens as you scroll (home-motion.js drives --hm-tilt) */
+.motion .lp-hero .lp-laptop{transform:perspective(1800px) rotateX(calc(var(--hm-tilt,0) * 1deg)) scale(calc(1 - var(--hm-tilt,0) * .003));transform-origin:50% 100%;will-change:transform;animation:hm-fade .9s .35s ease both}
+
+/* Scroll reveals */
+.motion .rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rv-d,0s)}
+.motion .rv.rv-l{transform:translateX(-40px)}
+.motion .rv.rv-r{transform:translate(40px,40px)}
+.motion .rv.rv-s{transform:scale(.94)}
+.motion .rv.in{opacity:1;transform:none}
+
+/* Small touches once a block is in */
+.motion .lp-feature .lp-ficon,.motion .lp-step .lp-ficon{transition:transform .5s cubic-bezier(.3,1.6,.5,1) calc(var(--rv-d,0s) + .25s)}
+.motion .lp-feature.rv:not(.in) .lp-ficon,.motion .lp-step.rv:not(.in) .lp-ficon{transform:scale(.4) rotate(-12deg)}
+.motion .lp-stats b{font-variant-numeric:tabular-nums}
+
+/* Hover life on cards that were static */
+.lp-feature,.lp-step,.lp-lessons a{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.lp-lessons a:hover{transform:translateY(-3px);box-shadow:0 12px 24px -8px rgba(15,42,29,.18)}
+.lp-feature:hover .lp-ficon{transform:translateY(-2px) scale(1.06)}
+.lp-devices img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.lp-devices:hover .lp-phone img{transform:translateY(-6px)}
+
+@media (prefers-reduced-motion:reduce){
+  .motion .rv,.motion .lp-hero *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+}
+
+/* Side-sliding blocks must not widen the page on phones */
+.motion main.lp{overflow-x:clip}

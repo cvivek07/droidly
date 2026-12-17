@@ -620,6 +620,8 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 </style>
 <link rel="stylesheet" href="/assets/uui-home.css"/>
 <script src="/assets/user-menu.js" defer></script>
+<link rel="stylesheet" href="/assets/home-motion.css">
+<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
 </head>
 <body class="uui">
 
@@ -1552,6 +1554,7 @@ window.addEventListener('load', function () {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
 })();
 </script>
+<script src="/assets/home-motion.js" defer></script>
 <script src="/assets/one-tap.js" defer></script>
 </body>
 </html>
