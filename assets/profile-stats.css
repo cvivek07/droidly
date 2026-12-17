@@ -1,0 +1,95 @@
+/* Droidly profile stats (Untitled UI style). Used by profile.html with assets/profile-stats.js. */
+.ps{display:flex;flex-direction:column;gap:20px}
+.ps-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.ps-card{background:#fff;border:1px solid var(--line,#e5e5e5);border-radius:22px;box-shadow:var(--card-shadow,0 1px 2px rgba(0,0,0,.05));padding:26px 28px;min-width:0}
+.ps-card h2{font-size:18px;line-height:28px;font-weight:600;color:#171717;letter-spacing:-.01em;margin:0}
+.ps-h{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ps-count{font-size:12px;line-height:18px;font-weight:500;color:#254f35;background:#eef6f1;border:1px solid #b5d8c1;border-radius:16px;padding:1px 8px}
+.ps-link{font-size:14px;font-weight:600;color:#254f35;text-decoration:none}
+.ps-link:hover{color:#1d3f2a}
+.ps-foot{font-size:12.5px;line-height:18px;color:#737373;margin-top:16px}
+
+/* Solved */
+.ps-solved h2{margin-bottom:16px}
+.ps-solved-in{display:flex;align-items:center;gap:28px}
+.ps-ringwrap{position:relative;width:136px;height:136px;flex:none}
+.ps-ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ps-ringtxt b{font-size:30px;line-height:38px;font-weight:600;color:#171717;letter-spacing:-.02em}
+.ps-ringtxt span{font-size:13px;color:#737373}
+.ps-diffs{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.ps-diff-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.ps-diff-h span{font-weight:600}
+.ps-diff-h b{font-weight:600;color:#171717}
+.ps-diff-h small{font-weight:500;color:#737373}
+.ps-easy .ps-diff-h span{color:#067647}.ps-medium .ps-diff-h span{color:#b54708}.ps-hard .ps-diff-h span{color:#b42318}
+.ps-bar{display:block;height:8px;border-radius:4px;background:#e5e5e5;overflow:hidden}
+.ps-bar i{display:block;height:100%;border-radius:4px;background:#2e6040}
+.ps-easy .ps-bar i{background:#17b26a}.ps-medium .ps-bar i{background:#f79009}.ps-hard .ps-bar i{background:#f04438}
+
+.ps-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.ps-mini a{display:flex;align-items:baseline;gap:6px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:8px;text-decoration:none;font-size:13px;color:#737373}
+.ps-mini a:hover{border-color:#d4d4d4;background:#fafafa}
+.ps-mini b{font-size:16px;font-weight:600;color:#171717}
+
+/* Streak */
+.ps-streak h2{margin-bottom:16px}
+.ps-big{display:flex;align-items:center;gap:14px}
+.ps-fl{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#f5f5f5;color:#a3a3a3;flex:none}
+.ps-fl.on{background:#fef0c7;color:#dc6803;box-shadow:0 0 0 6px #fffaeb}
+.ps-big b{display:block;font-size:30px;line-height:36px;font-weight:600;color:#171717;letter-spacing:-.02em}
+.ps-big span{font-size:14px;color:#737373}
+.ps-sl{margin:20px 0 0;display:flex;flex-direction:column}
+.ps-sl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #f0f0f0;font-size:14px}
+.ps-sl dt{color:#525252}
+.ps-sl dd{margin:0;font-weight:600;color:#171717}
+
+/* Badges */
+.ps-blist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:10px}
+.ps-blist li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:10px;min-width:0}
+.ps-bic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ps-blist li.got .ps-bic{background:#d9ecdf;color:#2e6040;box-shadow:0 0 0 4px #eef6f1}
+.ps-blist li.locked .ps-bic{background:#f5f5f5;color:#a3a3a3}
+.ps-bt{min-width:0;display:flex;flex-direction:column;flex:1}
+.ps-bt b{font-size:14px;line-height:20px;font-weight:600;color:#171717;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-blist li.locked .ps-bt b{color:#525252}
+.ps-bt small{font-size:12px;line-height:18px;color:#737373}
+.ps-blist li.got .ps-bt small{color:#254f35;font-weight:500}
+.ps-bbar{display:block;height:4px;border-radius:2px;background:#e5e5e5;margin-top:4px;overflow:hidden}
+.ps-bbar i{display:block;height:100%;background:#86bd9b}
+
+/* Heatmap */
+.ps-h h2 b{font-weight:600}
+.ps-kv{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:#737373}
+.ps-kv b{color:#171717;font-weight:600;margin-left:4px}
+.ps-scroll{overflow-x:auto;padding-bottom:4px}
+.ps-grid{display:inline-flex;flex-direction:column;gap:6px;min-width:max-content}
+.ps-months{display:grid;font-size:12px;color:#737373;height:16px}
+.ps-months span{white-space:nowrap}
+.ps-weeks{display:flex;gap:3px}
+.ps-wk{display:flex;flex-direction:column;gap:3px}
+.ps-wk i,.ps-legend i{display:block;width:11px;height:11px;border-radius:3px;background:#f0f0f0}
+.ps-wk i.ps-x{background:transparent}
+.ps-wk i.l1,.ps-legend i.l1{background:#b5d8c1}
+.ps-wk i.l2,.ps-legend i.l2{background:#86bd9b}
+.ps-wk i.l3,.ps-legend i.l3{background:#3a7d55}
+.ps-wk i.l4,.ps-legend i.l4{background:#1d3f2a}
+.ps-legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;color:#737373;margin-top:12px}
+.ps-legend span{margin:0 4px}
+
+/* Topics */
+.ps-topics ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.ps-topics li{display:grid;grid-template-columns:minmax(0,1fr) 90px 64px;align-items:center;gap:12px;font-size:14px}
+.ps-tn{font-weight:500;color:#404040;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-tc{text-align:right;color:#525252;font-variant-numeric:tabular-nums}
+
+@media (max-width:760px){
+  .ps-row{grid-template-columns:1fr}
+  .ps-card{padding:20px 18px;border-radius:20px}
+  .ps-bt b{white-space:normal;overflow:visible}
+  .ps-solved-in{gap:20px}
+  .ps-ringwrap{width:112px;height:112px}.ps-ring{width:112px;height:112px}
+  .ps-ringtxt b{font-size:24px;line-height:32px}
+  .ps-topics ul{grid-template-columns:1fr}
+  .ps-kv{gap:14px}
+}
+@media (max-width:400px){.ps-blist{grid-template-columns:1fr 1fr}.ps-blist li{padding:10px}.ps-bic{width:34px;height:34px}}

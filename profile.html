@@ -161,6 +161,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-site.css"/>
+<link rel="stylesheet" href="/assets/profile-stats.css">
 </head>
 <body class="uui-site uui-app">
 <nav>
@@ -194,6 +195,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 <script src="/assets/practice.js"></script>
 <script src="/assets/reminder.js"></script>
 <script src="/assets/machine-coding-data.js"></script>
+<script src="/assets/profile-stats.js"></script>
 <script>
 (function () {
   'use strict';
@@ -204,7 +206,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
   window.DroidlyDb = db;   // the sign-in dialog reuses this client
 
   var app = document.getElementById('app');
-  var user = null, loaded = false, loadErr = null, pdays = null, mcSolved = null;   // pdays: practice_days rows, null if unavailable
+  var user = null, loaded = false, loadErr = null, pdays = null, mcSolved = null, rindex = null;   // pdays: practice_days rows, null if unavailable
 
   var LEVEL = { '0-2': ['SDE 1', '0–2 years of experience'], '2-5': ['SDE 2', '2–5 years of experience'], '5+': ['SDE 3 / Senior', '5+ years of experience'] };
   var COMPANY = { product: 'Product company', startup: 'Startup', service: 'Service company' };
@@ -271,6 +273,15 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
       '<div class="stat"><b>' + done + '</b><span>questions done</span></div>' +
       '<div class="stat"><b>' + saved + '</b><span>saved to revisit</span></div>' +
       '<div class="stat"><b>' + esc(check) + '</b><span>' + (last && last.n ? 'last skill check, ' + esc(fmtDate(new Date(last.t), false)) : 'skill check') + '</span></div></section>';
+  }
+
+  /* LeetCode-style stats: solved by difficulty and topic, activity heatmap, streaks, badges. Falls back to the simple strip. */
+  function progress(s, pp) {
+    if (!window.DroidlyStats || !rindex) return stats(s, pp);
+    try {
+      return window.DroidlyStats.html({ marks: s.marks, pdays: pdays, coding: mcSolved, index: rindex,
+        diagRuns: (s.diag && s.diag.runs) || [], today: window.DroidlyPractice.ymd(new Date()) });
+    } catch (e) { return stats(s, pp); }
   }
 
   function practice() {
@@ -342,13 +353,14 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
     if (!loaded) return;
     var s = R.get(), pp = s.goals ? R.pathProgress(s) : null;
     var warn = loadErr ? '<div class="card" style="padding:14px 18px;background:#fff8ec;border-color:#f3dfb8"><p style="font-size:14px;color:#8a4b05">Some progress could not be loaded right now, so these numbers may be incomplete. <a class="link" href="" style="font-size:14px">Reload</a></p></div>' : '';
-    app.innerHTML = warn + header(user) + stats(s, pp) + practice() + coding() + goal(s) + path(s, pp) + account(user);
+    app.innerHTML = warn + header(user) + progress(s, pp) + practice() + coding() + goal(s) + path(s, pp) + account(user);
     document.getElementById('pSignOut').onclick = signOut;
+    if (window.DroidlyStats) DroidlyStats.mount(app);
     var rs = document.getElementById('rmdSlot'); if (rs && window.DroidlyReminder) DroidlyReminder.mount(rs);
   }
 
   function load() {
-    var since = window.DroidlyPractice.addDays(window.DroidlyPractice.ymd(new Date()), -60);
+    var since = window.DroidlyPractice.addDays(window.DroidlyPractice.ymd(new Date()), -371);   // a year for the activity heatmap
     var pjob = db.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token; if (!tok) return null;
       return fetch(SUPABASE_URL + '/rest/v1/practice_days?select=day,items,results&day=gte.' + since, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok } })
@@ -356,10 +368,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
     }).catch(function () { return null; }).then(function (rows) { pdays = rows; });   // practice tables missing: just hide the card
     var cjob = db.auth.getSession().then(function (r) {
       var tok = r.data && r.data.session && r.data.session.access_token; if (!tok) return null;
-      return fetch(SUPABASE_URL + '/rest/v1/coding_progress?select=problem_id', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok } })
+      return fetch(SUPABASE_URL + '/rest/v1/coding_progress?select=problem_id,solved_at', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok } })
         .then(function (x) { return x.ok ? x.json() : null; });
     }).catch(function () { return null; }).then(function (rows) { mcSolved = rows; });   // table missing: hide the card
-    return Promise.all([R.sync(), pjob, cjob]).then(function (res) { var r = res[0]; loadErr = r && r.ok ? null : (r && r.reason) || 'network'; })
+    var ijob = fetch('/assets/roadmap-index.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }).then(function (j) { rindex = j; });
+    return Promise.all([R.sync(), pjob, cjob, ijob]).then(function (res) { var r = res[0]; loadErr = r && r.ok ? null : (r && r.reason) || 'network'; })
       .catch(function (e) { loadErr = String(e && e.message || e); })
       .then(function () { loaded = true; render(); track('profile_view', { has_goal: !!R.get().goals }); });
   }
