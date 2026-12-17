@@ -88,7 +88,18 @@ def load():
     return data
 
 CSS_LINK = '<link rel="stylesheet" href="/assets/topic-pages.css"/>'
-FONTS = '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>'
+# Inter, the design tokens and the site styles are added by tools/apply_site.py
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>'
+
+def ic(name, size=20):
+    """A Feather icon from the design system sprite (/assets/icons.svg)."""
+    cls = 'ic' + ('' if size == 20 else f' ic-{size}')
+    return f'<svg class="{cls}" aria-hidden="true"><use href="/assets/icons.svg#{name}"/></svg>'
+
+def crumb(last):
+    sep = ic('chevron-right', 16)
+    return (f'<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a>{sep}<a href="/questions">Android interview questions</a>{sep}'
+            f'<span aria-current="page">{esc(last)}</span></nav>')
 GA = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>"""
 
@@ -136,8 +147,8 @@ def ld_for(title, desc, slug, crumb):
     ]
 
 def byline(extra=''):
-    return (f'<p class="tp-by">By <a href="{AUTHOR[1]}" target="_blank" rel="noopener">{AUTHOR[0]}</a>, Android engineer · '
-            f'Updated {TODAY.strftime("%B %Y")}{extra} · <a href="/accuracy">How answers are checked</a></p>')
+    return (f'<p class="tp-by"><span class="tp-av" aria-hidden="true">VC</span><span>By <a href="{AUTHOR[1]}" target="_blank" rel="noopener">{AUTHOR[0]}</a>, Android engineer</span>'
+            f'<span class="tp-dot"></span><span>Updated {TODAY.strftime("%B %Y")}{extra}</span><span class="tp-dot"></span><a href="/accuracy">How answers are checked</a></p>')
 
 def more_topics(current):
     links = ''.join(f'<a href="/{TOPICS[t][0]}">{esc(TOPICS[t][1])}</a>' for t in ORDER if t != current)
@@ -146,7 +157,7 @@ def more_topics(current):
     lv = ''.join(f'<a href="/{L["slug"]}">{esc(L["short"])}</a>' for L in LEVELS if L['slug'] != current)
     return (f'<section class="tp-more"><h2>By experience level</h2><div class="tp-grid">{lv}</div></section>'
             f'<section class="tp-more"><h2>More Android interview topics</h2><div class="tp-grid">{links}</div>'
-            f'<p><a class="tp-all" href="/questions">See all 600+ questions in the question bank</a></p></section>')
+            f'<p><a class="tp-all" href="/questions">See all 600+ questions in the question bank{ic("arrow-right")}</a></p></section>')
 
 FOOT = """<footer class="tp-foot"><a href="/" class="tp-logo"><img src="/assets/logo.png" alt="" width="24" height="24"/>Droidly</a>
 <span>Android interview prep, built by an Android engineer.</span>
@@ -167,7 +178,7 @@ def topic_page(tid, d):
     if tid == 'hr': desc = f'{n} behavioral interview questions for Android developers, with sample answers: {covers}. Free.'
     if len(desc) > 160: desc = desc[:-len(' Free.')]
     assert len(desc) <= 160, desc
-    diff = ' · '.join(f'{cnt[k]} {k}' for k in ('easy', 'medium', 'hard') if cnt[k])
+    diff = ''.join(f'<span class="tp-d {k}">{cnt[k]} {k}</span>' for k in ('easy', 'medium', 'hard') if cnt[k])
     toc = ''.join(f'<li><a href="#q{q["n"]}">{esc(q["q"])}</a>{" <em>Most asked</em>" if q["m"] else ""}</li>' for q in qs)
     body = []
     for i, q in enumerate(qs, 1):
@@ -175,16 +186,16 @@ def topic_page(tid, d):
         body.append(f'<section class="tp-q" id="q{q["n"]}"><div class="tp-chips"><span class="tp-d {q["d"]}">{q["d"].capitalize()}</span>'
                     f'{"<span class=tp-m>Most asked</span>" if q["m"] else ""}</div>'
                     f'<h2>{i}. {esc(q["q"])}</h2><div class="tp-a">{q["a"]}</div>'
-                    f'<p class="tp-qfoot"><a href="{bank}">Mark it done or save it in the question bank</a> · <a href="#top">Back to top</a></p></section>')
+                    f'<p class="tp-qfoot"><a href="{bank}">{ic("bookmark", 16)}Mark it done or save it in the question bank</a><a href="#top">{ic("arrow-up", 16)}Back to top</a></p></section>')
         if i == 10:
             body.append(practice_box(tid, h1))
-    learn = (f'<a href="/roadmap#topic/{tid}">Read the lessons for this topic</a>' +
-             (f'<a href="/{concept}">Deep dive: {esc(d["name"])} concepts</a>' if concept else ''))
+    learn = (f'<a class="tp-btn" href="/roadmap#topic/{tid}">{ic("book-open")}Read the lessons for this topic</a>' +
+             (f'<a class="tp-btn" href="/{concept}">{ic("layers")}Deep dive: {esc(d["name"])} concepts</a>' if concept else ''))
     out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="tp-wrap" id="top">
-<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><span>›</span><a href="/questions">Android interview questions</a><span>›</span><span>{esc(h1.replace(" Interview Questions", ""))}</span></nav>
-<header class="tp-head"><h1>{esc(h1)}</h1><p class="tp-intro">{esc(intro)}</p>
+{crumb(h1.replace(" Interview Questions", ""))}
+<header class="tp-head"><span class="tp-sub">{n} questions with answers</span><h1>{esc(h1)}</h1><p class="tp-intro">{esc(intro)}</p>
 {byline()}
-<div class="tp-stats"><span><b>{n}</b> questions with answers</span><span>{diff}</span><span><b>{most}</b> marked most asked</span></div>
+<div class="tp-stats">{diff}<span class="tp-m">{most} most asked</span></div>
 <div class="tp-learn">{learn}</div></header>
 {practice_box(tid, h1, top=True)}
 <section class="tp-toc"><h2>All {n} questions</h2><ol>{toc}</ol></section>
@@ -197,7 +208,7 @@ def topic_page(tid, d):
 def practice_box(tid, h1, top=False):
     return (f'<aside class="tp-box"><div><b>{"Reading is not the same as answering." if top else "Remember these on interview day."}</b>'
             f'<span>Droidly picks 5 questions a day from your weak topics. Answer out loud, check the model answer, and the ones you miss come back until they stick. Free.</span></div>'
-            f'<a href="/practice" onclick="try{{gtag(\'event\',\'topic_page_cta\',{{at:\'{"top" if top else "mid"}\',topic:\'{tid}\'}})}}catch(e){{}}">Start daily practice</a></aside>')
+            f'<a href="/practice" onclick="try{{gtag(\'event\',\'topic_page_cta\',{{at:\'{"top" if top else "mid"}\',topic:\'{tid}\'}})}}catch(e){{}}">Start daily practice{ic("arrow-right")}</a></aside>')
 
 def sysdesign_page(sd):
     slug = SD_SLUG; h1 = 'Android System Design Interview Questions'
@@ -209,7 +220,7 @@ def sysdesign_page(sd):
         page = open(os.path.join(ROOT, it['href'].strip('/') + '.html'), encoding='utf-8').read()
         h = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
         name = html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip() if h else it['q']
-        cards.append(f'<a class="tp-sd" href="{esc(it["href"])}"><b>{esc(name)}</b>'
+        cards.append(f'<a class="tp-sd" href="{esc(it["href"])}"><b>{esc(name)}{ic("arrow-up-right")}</b>'
                      f'<span>{esc(SD_DESC.get(key, ""))}</span><em class="tp-d {it["d"]}">{it["d"].capitalize()}</em></a>')
     steps = [
         ('Clarify the scope', 'Ask which screens and flows matter, who the users are, and whether you are designing the Android client, the backend, or both. Write down 3–5 functional requirements.'),
@@ -221,13 +232,13 @@ def sysdesign_page(sd):
     st = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in steps)
     related = ''.join(f'<a href="/{TOPICS[t][0]}">{esc(TOPICS[t][1])}</a>' for t in ('architecture', 'networking', 'storage', 'performance', 'coroutines', 'android'))
     out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="tp-wrap" id="top">
-<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><span>›</span><a href="/questions">Android interview questions</a><span>›</span><span>System design</span></nav>
-<header class="tp-head"><h1>{esc(h1)}</h1><p class="tp-intro">Senior Android interviews almost always include a system design round: design the Android client for a chat app, a feed, a payment flow or an image loader. These walkthroughs cover how to approach each one, from requirements to architecture, offline support and the edge cases interviewers probe.</p>
+{crumb("System design")}
+<header class="tp-head"><span class="tp-sub">{len(sd["items"])} design walkthroughs</span><h1>{esc(h1)}</h1><p class="tp-intro">Senior Android interviews almost always include a system design round: design the Android client for a chat app, a feed, a payment flow or an image loader. These walkthroughs cover how to approach each one, from requirements to architecture, offline support and the edge cases interviewers probe.</p>
 {byline()}</header>
 <section class="tp-steps"><h2>How to answer an Android system design question</h2><ol>{st}</ol></section>
-<section><h2 class="tp-h2">{len(sd["items"])} design walkthroughs</h2><div class="tp-sds">{''.join(cards)}</div></section>
+<section class="tp-sec"><h2 class="tp-h2">{len(sd["items"])} design walkthroughs</h2><div class="tp-sds">{''.join(cards)}</div></section>
 {practice_box('sysdesign', h1, top=False)}
-<section class="tp-more"><h2>Topics that come up in design rounds</h2><div class="tp-grid">{related}</div><p><a class="tp-all" href="/questions">See all 600+ questions in the question bank</a></p></section>
+<section class="tp-more"><h2>Topics that come up in design rounds</h2><div class="tp-grid">{related}</div><p><a class="tp-all" href="/questions">See all 600+ questions in the question bank{ic("arrow-right")}</a></p></section>
 </main>
 """ + FOOT
     return slug, out, title, desc
@@ -314,7 +325,7 @@ def level_page(L, picked, data, sd):
             i += 1
             full = f'/{TOPICS[t][0]}#q{q["n"]}'
             items.append(f'<li class="lv-q"><div class="tp-chips"><span class="tp-d {q["d"]}">{q["d"].capitalize()}</span>{"<span class=tp-m>Most asked</span>" if q["m"] else ""}</div>'
-                         f'<h3>{i}. {esc(q["q"])}</h3><p>{esc(short_answer(q["a"]))}</p><a class="lv-full" href="{full}">Full answer with code</a></li>')
+                         f'<h3>{i}. {esc(q["q"])}</h3><p>{esc(short_answer(q["a"]))}</p><a class="lv-full" href="{full}">Full answer with code{ic("arrow-right", 16)}</a></li>')
         secs.append(f'<section class="lv-sec" id="{t}"><h2>{esc(data[t]["name"])} <span>{len(qs)} questions</span></h2><ol class="lv-list">{"".join(items)}</ol>'
                     f'<p class="lv-all"><a href="/{TOPICS[t][0]}">All {len(data[t]["qs"])} {esc(TOPICS[t][1].replace(" Interview Questions", ""))} questions</a></p></section>')
         if len(secs) == 3:
@@ -327,7 +338,7 @@ def level_page(L, picked, data, sd):
             page = open(os.path.join(ROOT, it['href'].strip('/') + '.html'), encoding='utf-8').read()
             hh = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
             name = html.unescape(re.sub(r'<[^>]+>', '', hh.group(1))).strip() if hh else it['q']
-            cards.append(f'<a class="tp-sd" href="{esc(it["href"])}"><b>{esc(name)}</b><span>{esc(SD_DESC.get(key, ""))}</span></a>')
+            cards.append(f'<a class="tp-sd" href="{esc(it["href"])}"><b>{esc(name)}{ic("arrow-up-right")}</b><span>{esc(SD_DESC.get(key, ""))}</span></a>')
         sd_block = (f'<section class="lv-sec" id="system-design"><h2>System design <span>{"all 13 walkthroughs" if L["key"] == "5+" else "start with these"}</span></h2>'
                     f'<p class="lv-note">{"Expect at least one system design round at this level." if L["key"] == "5+" else "Many SDE 2 interviews now include a lighter system design round."} '
                     f'<a href="/{SD_SLUG}">How to answer a system design question</a></p><div class="tp-sds">{"".join(cards)}</div></section>')
@@ -335,11 +346,10 @@ def level_page(L, picked, data, sd):
     ladder = ''.join(f'<a href="/{o["slug"]}"{" aria-current=page" if o is L else ""}>{esc(o["short"])}</a>' for o in LEVELS)
     ld = ld_for(title, desc, slug, h1)
     out = head(title, desc, slug, ld) + f"""<main class="tp-wrap" id="top">
-<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><span>›</span><a href="/questions">Android interview questions</a><span>›</span><span>{esc(L['short'])}</span></nav>
-<div class="lv-ladder" aria-label="Experience level">{ladder}</div>
-<header class="tp-head"><h1>{esc(h1)}</h1><p class="tp-intro">{esc(L['intro'])}</p>
+{crumb(L['short'])}
+<header class="tp-head"><span class="tp-sub">{n} questions picked for this level</span><h1>{esc(h1)}</h1><p class="tp-intro">{esc(L['intro'])}</p>
 {byline()}
-<div class="tp-stats"><span><b>{n}</b> questions picked for this level</span><span>Short answers here, full answers with code one tap away</span></div></header>
+<div class="lv-ladder" aria-label="Experience level">{ladder}</div></header>
 <section class="tp-steps"><h2>What interviewers check at this level</h2><ul class="lv-expect">{expect}</ul>
 <div class="lv-focus"><b>Questions by topic</b>{focus}{'<a href="#system-design">System design</a>' if sd_block else ''}</div></section>
 {''.join(secs)}
