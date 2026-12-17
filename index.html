@@ -618,8 +618,8 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 .ha .ha-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ha .ha-plan ul{margin-bottom:0}
 </style>
-<link rel="stylesheet" href="/assets/uui-home.css?v=8363793e"/>
-<script src="/assets/user-menu.js?v=c648047b" defer></script>
+<link rel="stylesheet" href="/assets/uui-home.css?v=0a926cfc"/>
+<script src="/assets/user-menu.js?v=ded3cbaf" defer></script>
 <link rel="stylesheet" href="/assets/home-motion.css?v=54032034">
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
 </head>
@@ -639,52 +639,6 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     <a href="/roadmap" class="nav-link">Roadmap</a>
     <a href="/practice" class="nav-link">Practice</a>
     <a href="/machine-coding/" class="nav-link">Machine coding</a>
-    <button type="button" class="nav-link nav-browse" id="navBrowseBtn" aria-expanded="false" aria-controls="navMenu">Browse <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  </div>
-  <button type="button" class="nav-menu-btn" id="navMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
-  <div class="nav-menu" id="navMenu" hidden>
-    <div class="nm-main">
-      <a href="/questions">Questions <span>600+ with answers</span></a>
-      <a href="/roadmap">Roadmap <span>Your topic-by-topic plan</span></a>
-      <a href="/practice">Daily practice <span>5 questions a day from your weak topics</span></a>
-      <a href="/machine-coding/">Machine coding <span>Kotlin problems with tests you can run</span></a>
-    </div>
-    <div class="nm-h">Interview questions by topic</div>
-    <div class="nm-grid">
-      <a href="/kotlin-interview-questions">Kotlin</a>
-      <a href="/kotlin-coroutines-interview-questions">Coroutines</a>
-      <a href="/kotlin-flow-interview-questions">Flow</a>
-      <a href="/jetpack-compose-interview-questions">Jetpack Compose</a>
-      <a href="/android-fundamentals-interview-questions">Android fundamentals</a>
-      <a href="/android-architecture-interview-questions">Architecture</a>
-      <a href="/hilt-dagger-interview-questions">Hilt and Dagger</a>
-      <a href="/android-room-datastore-interview-questions">Room and DataStore</a>
-      <a href="/android-networking-interview-questions">Networking</a>
-      <a href="/android-performance-interview-questions">Performance</a>
-      <a href="/gradle-android-build-interview-questions">Gradle and build</a>
-      <a href="/android-system-design-interview-questions">System design</a>
-      <a href="/android-developer-behavioral-interview-questions">Behavioral</a>
-    </div>
-    <div class="nm-h">Concept lessons</div>
-    <div class="nm-grid">
-      <a href="/concept_kotlin">Kotlin</a>
-      <a href="/concept_coroutines">Coroutines and Flow</a>
-      <a href="/concept_compose">Jetpack Compose</a>
-      <a href="/concept_mvvm">MVVM</a>
-      <a href="/concept_di">Hilt and DI</a>
-      <a href="/concept_room">Room and SQLite</a>
-      <a href="/concept_networking">Networking</a>
-      <a href="/concept_recyclerview">RecyclerView</a>
-      <a href="/concept_workmanager">WorkManager</a>
-      <a href="/concept_android_fundamentals">Android fundamentals</a>
-    </div>
-    <div class="nm-h">By experience</div>
-    <div class="nm-grid nm-lv">
-      <a href="/android-interview-questions-for-freshers">Freshers <span>0–2 years</span></a>
-      <a href="/android-interview-questions-for-experienced">Experienced <span>2–5 years</span></a>
-      <a href="/senior-android-interview-questions">Senior <span>5+ years</span></a>
-    </div>
-    <a class="nm-foot" href="#how-it-works">How Droidly works</a>
   </div>
   <div class="nav-right" id="navRight">
     <!-- Logged-out state -->
@@ -1554,6 +1508,7 @@ window.addEventListener('load', function () {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
 })();
 </script>
+<script src="/assets/site-nav.js?v=091291cb" defer></script>
 <script src="/assets/home-motion.js?v=c4cb760f" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>

@@ -28,14 +28,14 @@ body.uui nav{position:sticky !important;top:0 !important;left:0 !important;right
   background:#fff !important;backdrop-filter:none !important;border:0 !important;border-bottom:1px solid var(--uui-n100) !important;
   box-shadow:none !important;display:flex;align-items:center;justify-content:flex-start;gap:32px;font-family:var(--uui-font)}
 body.uui nav::before{display:none !important}
-body.uui nav .logo{font-family:var(--uui-font);font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--uui-n900);gap:10px}
+body.uui nav .logo{font-family:var(--uui-font);font-weight:700;font-size:24px;letter-spacing:-.03em;color:var(--uui-n900);gap:10px}
 body.uui nav .logo-mark img{height:32px}
-body.uui nav .nav-center{display:flex;gap:20px;align-items:center}
-body.uui nav .nav-link{font-family:var(--uui-font) !important;font-size:16px !important;font-weight:600 !important;line-height:24px;
+body.uui nav .nav-center{display:flex;gap:32px;align-items:center;margin-left:24px}
+body.uui nav .nav-link{font-family:var(--uui-font) !important;font-size:16px !important;font-weight:500 !important;line-height:24px;
   color:var(--uui-n600) !important;background:none !important;padding:0 !important;border-radius:0}
 body.uui nav .nav-link:hover{color:var(--uui-n800) !important;background:none !important}
-body.uui nav .nav-browse{display:inline-flex;align-items:center;gap:8px}
-body.uui nav .nav-browse svg{width:20px;height:20px;stroke-width:2;color:var(--uui-n400)}
+body.uui nav .nav-browse,body.uui nav .snav-browse{display:inline-flex;align-items:center;gap:8px}
+body.uui nav .snav-browse svg,body.uui nav .nav-browse svg{width:20px;height:20px;stroke-width:2;color:var(--uui-n400)}
 body.uui nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
 body.uui .uui-btn,body.uui nav .btn-nav{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--uui-font) !important;
   font-weight:600;font-size:16px;line-height:24px;padding:10px 18px;border-radius:8px;text-decoration:none;cursor:pointer;

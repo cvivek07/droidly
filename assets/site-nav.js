@@ -3,12 +3,11 @@
  * Include once per page: <script src="/assets/site-nav.js" defer></script>
  * Also adds the Untitled UI header buttons ("Log in" + "Start free"); styles live in uui-site.css.
  * Works with each page's own <nav> markup: it fills the page's link row (.nav-center / .qn-links / .tp-links,
- * or adds one) and appends the menu. The homepage has its own hand-built copy of this menu (index.html), so it is skipped.
- * To add or rename a link, change the lists below (and the homepage menu in index.html).
+ * or adds one) and appends the menu. Same on every page, the homepage included.
+ * To add or rename a link, change the lists below.
  */
 (function () {
   'use strict';
-  if (document.getElementById('navBrowseBtn')) return;                       // homepage: own menu
   var nav = document.querySelector('nav.tp-nav, nav.top, body > nav');
   if (!nav || nav.querySelector('.snav-browse')) return;
   var back = nav.querySelector('.btn-back'); if (back) back.remove();   // legal pages: same header as everywhere else
@@ -60,22 +59,34 @@
     '.snav-burger:hover{background:rgba(61,122,79,.08)}' +
     '.snav-burger path{transition:transform .2s,opacity .2s;transform-origin:12px 12px}' +
     '.snav-burger[aria-expanded="true"] .l1{transform:translateY(5px) rotate(45deg)}.snav-burger[aria-expanded="true"] .l2{opacity:0}.snav-burger[aria-expanded="true"] .l3{transform:translateY(-5px) rotate(-45deg)}' +
-    '.snav-panel{position:fixed;z-index:1000;background:#fff;border:1px solid rgba(15,17,23,.08);border-radius:18px;box-shadow:0 18px 40px rgba(20,50,35,.14);padding:8px 8px 4px;overflow-y:auto;font-family:inherit;text-align:left}' +
+    '.snav-panel{position:fixed;z-index:1000;background:#fff;border:1px solid #e5e5e5;border-radius:16px;box-shadow:0 12px 16px -4px rgba(0,0,0,.08),0 4px 6px -2px rgba(0,0,0,.03);overflow-y:auto;font-family:Inter,system-ui,sans-serif;text-align:left;-webkit-font-smoothing:antialiased}' +
     '.snav-panel[hidden]{display:none}' +
-    '.snav-panel a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#0f1117;font-weight:700;font-size:16px;line-height:1.3}' +
-    '.snav-panel a span{font-weight:500;font-size:13px;color:#5b6472}' +
-    '.snav-panel a:hover,.snav-panel a:active{background:#f1f6f3}' +
-    '.snav-panel a[aria-current="page"]{background:#f1f6f3;color:#2e6040}' +
-    '.snav-panel .snav-main{display:flex;flex-direction:column}' +
-    '.snav-panel .snav-h{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#2e6040;padding:14px 16px 6px}' +
-    '.snav-panel .snav-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}' +
-    '.snav-panel .snav-grid a{padding:9px 16px;font-size:14.5px;font-weight:600}' +
-    '.snav-panel .snav-lv{grid-template-columns:1fr 1fr 1fr}.snav-panel .snav-lv a span{font-size:12px}' +
-    '.snav-panel .snav-foot{display:flex;margin-top:6px;border-top:1px solid rgba(15,17,23,.08)}' +
-    '.snav-panel .snav-foot a{font-size:14px;font-weight:600;color:#2e6040;padding:12px 16px}' +
-    '@media (min-width:901px){.snav-panel{width:600px}.snav-panel .snav-main{display:none}.snav-panel .snav-grid{grid-template-columns:1fr 1fr 1fr}}' +
-    '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}.snav-panel{left:12px !important;right:12px}}' +
-    '@media (max-width:420px){.snav-panel .snav-lv{grid-template-columns:1fr}}';
+    '.snav-panel a{text-decoration:none}' +
+    '.snav-panel .snav-ic{width:20px;height:20px;flex:none;color:#2e6040;fill:none;stroke:currentColor}' +
+    '.snav-panel .snav-main{display:flex;flex-direction:column;padding:12px 12px 4px}' +
+    '.snav-panel .snav-main a{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:8px;color:#171717}' +
+    '.snav-panel .snav-main a b{display:block;font-size:16px;line-height:24px;font-weight:600}' +
+    '.snav-panel .snav-main a small{display:block;font-size:14px;line-height:20px;color:#525252}' +
+    '.snav-panel .snav-main a .snav-ic{margin-top:2px}' +
+    '.snav-panel .snav-cols{display:grid;grid-template-columns:1fr;gap:8px;padding:12px}' +
+    '.snav-panel .snav-col{padding:12px}' +
+    '.snav-panel .snav-head{display:flex;gap:12px;align-items:flex-start;padding:0 0 12px;margin:0 0 8px;border-bottom:1px solid #f5f5f5}' +
+    '.snav-panel .snav-head b{display:block;font-size:14px;line-height:20px;font-weight:600;color:#171717}' +
+    '.snav-panel .snav-head small{display:block;font-size:14px;line-height:20px;color:#525252}' +
+    '.snav-panel .snav-list{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding-left:32px}' +
+    '.snav-panel .snav-list a{display:block;padding:6px 8px;margin-left:-8px;white-space:nowrap;border-radius:6px;font-size:14px;line-height:20px;font-weight:500;color:#404040}' +
+    '.snav-panel .snav-list.lv{grid-template-columns:1fr}' +
+    '.snav-panel .snav-list.lv a span{display:block;font-weight:400;color:#737373}' +
+    '.snav-panel .snav-list a:hover,.snav-panel .snav-main a:hover{background:#fafafa;color:#171717}' +
+    '.snav-panel a[aria-current="page"]{color:#254f35 !important;background:#eef6f1 !important}' +
+    '.snav-panel .snav-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:16px 24px;background:#fafafa;border-top:1px solid #e5e5e5}' +
+    '.snav-panel .snav-foot span{font-size:14px;line-height:20px;color:#525252}' +
+    '.snav-panel .snav-foot a{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#254f35}' +
+    '.snav-panel .snav-foot a .snav-ic{width:16px;height:16px}' +
+    '.snav-panel .snav-foot div{display:flex;flex-wrap:wrap;gap:8px 24px}' +
+    '@media (min-width:901px){.snav-panel .snav-main{display:none}.snav-panel .snav-cols{grid-template-columns:1.4fr 1.4fr .9fr;gap:0;padding:16px 12px}.snav-panel .snav-col+.snav-col{border-left:1px solid #f5f5f5}}' +
+    '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}.snav-panel{left:12px !important;right:12px;width:auto !important}.snav-panel .snav-cols{padding:0 12px 12px}.snav-panel .snav-col{padding:12px 12px 4px;border-top:1px solid #f5f5f5}}' +
+    '@media (max-width:420px){.snav-panel .snav-list{grid-template-columns:1fr}}';
   document.head.appendChild(css);
 
   // ---- top link row ----
@@ -118,7 +129,7 @@
   // ---- header buttons (Untitled UI): "Log in" + green "Start free" ----
   var signIn = nav.querySelector('.btn-nav');
   if (signIn && /sign\s*in/i.test(signIn.textContent)) signIn.textContent = 'Log in';
-  if (signIn && !nav.querySelector('.tp-cta, .uui-start')) {
+  if (signIn && !nav.querySelector('.tp-cta, .uui-start, #navStartBtn')) {
     var start = document.createElement('a');
     start.href = '/roadmap'; start.className = 'uui-start'; start.textContent = 'Start free';
     start.addEventListener('click', function () { try { gtag('event', 'nav_start_free'); } catch (e) {} });
@@ -127,21 +138,30 @@
     sync(); new MutationObserver(sync).observe(signIn, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
   }
 
-  // ---- menu panel ----
+  // ---- menu panel (Untitled UI mega menu: icon headings, short descriptions, grouped links) ----
+  function ic(n) { return '<svg class="snav-ic" aria-hidden="true"><use href="/assets/icons.svg#' + n + '"/></svg>'; }
   function link(href, label, sub) {
     return '<a href="' + esc(href) + '"' + (here(href) ? ' aria-current="page"' : '') + '>' + esc(label) + (sub ? ' <span>' + esc(sub) + '</span>' : '') + '</a>';
   }
+  function head(icon, title, sub) { return '<div class="snav-head">' + ic(icon) + '<div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div></div>'; }
+  var MAIN_IC = { '/questions': 'book-open', '/roadmap': 'map', '/practice': 'calendar', '/machine-coding/': 'code' };
   var panel = document.createElement('div');
   panel.className = 'snav-panel'; panel.id = 'snavPanel'; panel.hidden = true;
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Browse Droidly');
   panel.innerHTML =
-    '<div class="snav-main">' + TOP.map(function (t) { return link(t[0], t[1] === 'Practice' ? 'Daily practice' : t[1], t[2]); }).join('') + '</div>' +
-    '<div class="snav-h">Interview questions by topic</div>' +
-    '<div class="snav-grid">' + TOPICS.map(function (t) { return link('/' + t[0] + '-interview-questions', t[1]); }).join('') + '</div>' +
-    '<div class="snav-h">Concept lessons</div>' +
-    '<div class="snav-grid">' + CONCEPTS.map(function (c) { return link(c[0], c[1]); }).join('') + '</div>' +
-    '<div class="snav-h">By experience</div>' +
-    '<div class="snav-grid snav-lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div>' +
-    '<div class="snav-foot">' + link('/mock_interview', 'Mock interview') + link('/#how-it-works', 'How Droidly works') + '</div>';
+    '<div class="snav-main">' + TOP.map(function (t) {
+      return '<a href="' + esc(t[0]) + '"' + (here(t[0]) ? ' aria-current="page"' : '') + '>' + ic(MAIN_IC[t[0]]) + '<span><b>' + esc(t[1] === 'Practice' ? 'Daily practice' : t[1]) + '</b><small>' + esc(t[2]) + '</small></span></a>';
+    }).join('') + '</div>' +
+    '<div class="snav-cols">' +
+      '<section class="snav-col">' + head('help-circle', 'Interview questions', 'Questions with model answers, by topic') +
+        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/' + t[0] + '-interview-questions', t[1]); }).join('') + '</div></section>' +
+      '<section class="snav-col">' + head('layers', 'Concept lessons', 'In-depth lessons with diagrams and code') +
+        '<div class="snav-list">' + CONCEPTS.map(function (c) { return link(c[0], c[1]); }).join('') + '</div></section>' +
+      '<section class="snav-col">' + head('trending-up', 'By experience', 'Questions picked for your level') +
+        '<div class="snav-list lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div></section>' +
+    '</div>' +
+    '<div class="snav-foot"><span>Not sure where to start? Set your goal and get a plan.</span><div>' +
+      '<a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
   document.body.appendChild(panel);
 
   function place() {
@@ -149,8 +169,9 @@
     panel.style.top = Math.max(8, r.bottom + 8) + 'px';
     panel.style.maxHeight = 'calc(100vh - ' + Math.round(Math.max(8, r.bottom + 8) + 16) + 'px)';
     if (window.innerWidth > 900) {
-      var b = browse.getBoundingClientRect(), w = 600;
-      panel.style.left = Math.round(Math.min(Math.max(16, b.left + b.width / 2 - w / 2), window.innerWidth - w - 16)) + 'px';
+      var w = Math.min(1120, window.innerWidth - 32);
+      panel.style.width = w + 'px';
+      panel.style.left = Math.round((window.innerWidth - w) / 2) + 'px';
     } else panel.style.left = '';
   }
   function set(open) {

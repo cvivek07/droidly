@@ -31,7 +31,13 @@
     '.user-dropdown.udm .udm-item{display:flex !important;align-items:center;gap:12px;margin:2px 0;padding:9px 10px !important;border-radius:6px !important;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:#404040 !important;text-decoration:none !important;background:none !important;cursor:pointer;border:0 !important}',
     '.user-dropdown.udm .udm-item:hover,.user-dropdown.udm .udm-item:focus-visible{background:#fafafa !important;color:#262626 !important;outline:none}',
     '.user-dropdown.udm .udm-item[aria-current="page"]{background:#fafafa !important}',
-    '.user-dropdown.udm .udm-ic{width:16px;height:16px;flex:none;color:#737373;fill:none;stroke:currentColor}'
+    '.user-dropdown.udm .udm-ic{width:16px;height:16px;flex:none;color:#737373;fill:none;stroke:currentColor}',
+    // opens and closes only by clicking the name/arrow (or outside), never on hover
+    '.udm-host{cursor:pointer;user-select:none}',
+    '.udm-host:not(.open) .user-dropdown.udm{display:none !important}',
+    '.udm-host.open .user-dropdown.udm{display:block !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;transform:none !important}',
+    '.udm-host .nav-caret{display:inline-block;transition:transform .2s}',
+    '.udm-host.open .nav-caret{transform:rotate(180deg)}'
   ].join('');
   document.head.appendChild(css);
 
@@ -39,6 +45,16 @@
     var p = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
     var h = href.split('#'), hh = h[1] || '';
     return p === h[0] && location.hash.replace(/^#/, '') === hh;
+  }
+  // Google sometimes gives names in capitals ("VIVEK CHOUDHARY"): show them as "Vivek Choudhary"
+  function nameCase(n) {
+    n = String(n || '').trim();
+    return /[a-z]/.test(n) ? n : n.toLowerCase().replace(/(^|[\s'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function fixNames() {
+    document.querySelectorAll('.nav-user-name, #navUserName, #navName').forEach(function (el) {
+      var t = el.textContent, f = nameCase(t); if (t && f !== t) el.textContent = f;
+    });
   }
   function session() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user ? j.user : null; } catch (e) { return null; } }
 
@@ -51,7 +67,7 @@
     var name = (m.full_name || m.name || (email ? email.split('@')[0] : '') || '').trim();
     var initials = name.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase() || '?';
     var pic = m.avatar_url || m.picture || '';
-    dd.querySelector('.udm-name').textContent = name || 'Your account';
+    dd.querySelector('.udm-name').textContent = nameCase(name) || 'Your account';
     dd.querySelector('.udm-av').innerHTML = esc(initials) + (/^https:\/\//.test(pic) ? '' : '');
     if (/^https:\/\//.test(pic)) {
       var img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer';
@@ -94,13 +110,43 @@
       out.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); out.click(); } });
     }
     dd.classList.add('udm');
-    var nav = fillHead(dd);
-    // the page may sign in or change the account after this runs: refresh the header whenever the menu opens
-    if (nav) nav.addEventListener('click', function () { fillHead(dd); });
+    fillHead(dd);
+    var host = dd.parentElement; host.classList.add('udm-host'); host.classList.remove('open');
+    host.setAttribute('aria-haspopup', 'menu'); host.setAttribute('aria-expanded', 'false');
     dd.addEventListener('click', function (e) { if (!e.target.closest('a, .udm-item')) e.stopPropagation(); });
   }
 
-  function run() { document.querySelectorAll('.user-dropdown').forEach(enhance); }
+  function closeAll(except) {
+    document.querySelectorAll('.udm-host.open').forEach(function (h) { if (h !== except) { h.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); } });
+  }
+  // One click handler for every page, run before the page's own: the name/arrow toggles the menu,
+  // a click anywhere else closes it. Clicks inside the menu (links, Log out) go through as normal.
+  document.addEventListener('click', function (e) {
+    var host = e.target.closest && e.target.closest('.udm-host');
+    if (host && e.target.closest('.user-dropdown')) return;
+    if (host) {
+      e.stopPropagation(); e.preventDefault();
+      var open = !host.classList.contains('open');
+      closeAll(host);
+      host.classList.toggle('open', open); host.setAttribute('aria-expanded', String(open));
+      if (open) fillHead(host.querySelector('.user-dropdown'));
+      return;
+    }
+    closeAll();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAll();
+    var host = e.target.closest && e.target.closest('.udm-host');
+    if (host && e.target === host && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); host.click(); }
+  });
+
+  function run() {
+    document.querySelectorAll('.user-dropdown').forEach(enhance);
+    fixNames();
+    document.querySelectorAll('.nav-user-name, #navUserName, #navName').forEach(function (el) {
+      new MutationObserver(fixNames).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
 
