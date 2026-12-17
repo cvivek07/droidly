@@ -36,7 +36,7 @@ for rel in FILES:
         s = s[:i] + HEAD + s[i:]
     if '/assets/uui-tokens.css' not in s:
         # design tokens (type scale, spacing, colours, icons) go before the site styles
-        s = re.sub(r'(<link rel="stylesheet" href="/assets/uui-site\.css"\s*/?>)', '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n\\1', s, count=1)
+        s = re.sub(r'(<link rel="stylesheet" href="/assets/uui-site\.css[^"]*"\s*/?>)', '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n\\1', s, count=1)
     m = re.search(r'<body([^>]*)>', s)
     attrs = m.group(1)
     if 'uui-site' not in attrs:
