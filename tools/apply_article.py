@@ -127,3 +127,39 @@ if __name__ == '__main__':
     pages = sorted(glob.glob(os.path.join(ROOT, 'sysdesign_*.html'))) + sorted(glob.glob(os.path.join(ROOT, 'concept_*.html')))
     done = [os.path.basename(p) for p in pages if build(p)]
     print('updated %d of %d pages' % (len(done), len(pages)))
+
+
+# ---------- Minimal variant: the kit's second free blog post frame (node 1639:286198) ----------
+# Centred header with plain tags, no cover, one 720px column, author row at the end with the like/comment
+# buttons where the kit has its share buttons, and diagrams set in Inter.
+MINIMAL = ['concept_compose']
+
+def minimal(path):
+    s = open(path, encoding='utf-8').read()
+    if ' ar-min' in re.search(r'<body[^>]*>', s).group(0):
+        s2 = re.sub(r'(<text[^>]*>)([^<]*)(</text>)', lambda m: m.group(1) + ' '.join(EMOJI.sub('', m.group(2)).split()) + m.group(3), s)
+        if s2 != s: open(path, 'w', encoding='utf-8').write(s2)
+        return False
+    s = re.sub(r'<div class="ar-cover"[\s\S]*?</div></div></div>\n?', '', s, count=1)
+    # plain tags (the kit's sm badges: no border, no icon)
+    m = re.search(r'<div class="ar-badges">([\s\S]*?)</div></header>', s)
+    labels = [text(x) for x in re.findall(r'<span class="ar-badge[^"]*">([\s\S]*?)</span>', m.group(1))]
+    colours = ['brand', 'blue', 'pink', 'orange']
+    tags = ''.join(f'<span class="ar-tag {colours[i % 4]}">{html.escape(l)}</span>' for i, l in enumerate(labels))
+    s = s[:m.start()] + f'<div class="ar-badges">{tags}</div></header>' + s[m.end():]
+    # like / comment buttons move into the author row
+    s = s.replace('\n<div class="ar-slot"></div>\n', '\n', 1)
+    s = s.replace('LinkedIn</a></div>\n', 'LinkedIn</a><div class="ar-slot"></div></div>\n', 1)
+    # diagrams in Inter
+    s = re.sub(r'font-family="(?:Caveat|\'?Patrick Hand)[^"]*"', 'font-family="Inter, system-ui, sans-serif"', s)
+    s = s.replace("font-family: 'Patrick Hand', 'Comic Sans MS', cursive;", 'font-family: Inter, system-ui, sans-serif;')
+    # no emoji inside diagram labels either
+    s = re.sub(r'(<text[^>]*>)([^<]*)(</text>)', lambda m: m.group(1) + ' '.join(EMOJI.sub('', m.group(2)).split()) + m.group(3), s)
+    b = re.search(r'<body([^>]*)>', s)
+    s = s[:b.start()] + '<body' + b.group(1).replace('class="ar ', 'class="ar ar-min ', 1) + '>' + s[b.end():]
+    open(path, 'w', encoding='utf-8').write(s)
+    return True
+
+if __name__ == '__main__':
+    done = [p for p in MINIMAL if minimal(os.path.join(ROOT, p + '.html'))]
+    print('minimal layout:', done)

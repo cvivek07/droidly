@@ -237,3 +237,62 @@ body.ar .ar-author a{margin-left:auto;display:inline-flex;align-items:center;gap
   body.ar .ar-author a{margin-left:0}
   body.ar :is(.decision-table,.flow-table,.comp-table) :is(th,td){padding-left:var(--sp-4);padding-right:var(--sp-4)}
 }
+
+/* ---------- Minimal variant (body.ar-min): the kit's second free blog post frame ----------
+   Centred header with plain tags, no cover image, one 720px column, author row at the end. */
+body.ar-min .ar-head{padding-top:var(--sp-24)}
+body.ar-min .ar-badges{margin-top:var(--sp-10);gap:var(--sp-2)}
+body.ar-min .ar-tag{display:inline-flex;align-items:center;font-size:14px;line-height:20px;font-weight:500;padding:2px 10px;border-radius:var(--r-full);white-space:nowrap}
+body.ar-min .ar-tag.brand{background:var(--brand-50);color:var(--brand-700)}
+body.ar-min .ar-tag.blue{background:var(--blue-50);color:var(--blue-700)}
+body.ar-min .ar-tag.pink{background:var(--pink-50);color:var(--pink-700)}
+body.ar-min .ar-tag.orange{background:var(--orange-50);color:var(--orange-700)}
+body.ar-min .page{grid-template-columns:minmax(0,720px);justify-content:center;padding-top:var(--sp-16)}
+body.ar-min .content{grid-column:1}
+body.ar-min .sidebar{display:none}
+body.ar-min .ar-toc-m{display:block;margin-bottom:var(--sp-12)}
+/* Headings and spacing as in the kit's rich text */
+body.ar-min.ar-co .content > h2,body.ar-min .sec-h1{margin:var(--sp-12) 0 var(--sp-5)}
+body.ar-min.ar-co .content > h3,body.ar-min .sec-h2{margin:var(--sp-10) 0 var(--sp-4)}
+body.ar-min .section-rule,body.ar-min hr{margin:var(--sp-8) 0}
+/* Quiet callouts: grey surface like the kit's "Conclusion" box, coloured label only */
+body.ar-min .callout{background:var(--bg-secondary);border:0;border-radius:var(--r-2xl);padding:var(--sp-6) var(--sp-6) var(--sp-6) var(--sp-16)}
+body.ar-min .callout::before{left:var(--sp-6);top:var(--sp-6)}
+body.ar-min .callout-decision{background:var(--bg-secondary)}
+body.ar-min .callout-decision :is(.callout-t,.callout-label){color:var(--brand-700)}
+body.ar-min .callout-decision p,body.ar-min .callout-decision li{color:var(--text-secondary) !important}
+body.ar-min .callout-decision::before{color:var(--brand-600)}
+/* Figures like the kit's images: no frame, caption underneath */
+body.ar-min .wb-wrap{display:flex;flex-direction:column;margin:var(--sp-12) 0;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+body.ar-min .wb-wrap svg{background:var(--bg-secondary)}
+body.ar-min .wb-title{order:2;padding:var(--sp-3) 0 0;font-size:14px;line-height:20px;font-weight:400;color:var(--text-tertiary)}
+body.ar-min .code-wrap,body.ar-min .content > .code-block{box-shadow:none}
+/* Author row (the kit's author + actions row) */
+body.ar-min .ar-author{margin-top:var(--sp-16);padding-top:var(--sp-6);gap:var(--sp-3);flex-wrap:wrap}
+body.ar-min .ar-author .ar-av{width:48px;height:48px;font-size:16px;line-height:24px}
+body.ar-min .ar-author b{font-size:16px;line-height:24px}
+body.ar-min .ar-author span{font-size:16px;line-height:24px}
+body.ar-min .ar-author > a{display:none}
+body.ar-min .ar-author .ar-slot{margin-left:auto}
+body.ar-min .ar-author .dz-bar{margin:0;padding:0;border:0;gap:var(--sp-3)}
+body.ar-min .ar-author .dz-btn{height:36px;padding:var(--sp-2) var(--sp-3);font-size:14px;line-height:20px}
+body.ar-min .ar-author .dz-btn svg{width:16px;height:16px}
+body.ar-min .ar-author .dz-stat{display:none}
+@media (max-width:767px){
+  body.ar-min .ar-head{padding-top:var(--sp-16)}
+  body.ar-min .ar-badges{margin-top:var(--sp-8)}
+  body.ar-min .page{padding-top:var(--sp-12)}
+  body.ar-min .callout{padding:var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-12)}
+  body.ar-min .callout::before{left:var(--sp-4);top:var(--sp-5)}
+  body.ar-min .ar-author .ar-slot{margin-left:0;width:100%}
+  /* diagrams stay readable on phones: swipe sideways instead of shrinking */
+  body.ar-min .wb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.ar-min .wb-wrap svg{min-width:640px}
+  body.ar-min .wb-title{position:sticky;left:0}
+}
+body.ar-min .dz-next{background:var(--bg-secondary);color:var(--text-primary)}
+body.ar-min .dz-finish a.dz-next,body.ar-min .dz-finish a.dz-next:hover{color:var(--text-primary)}
+body.ar-min .dz-next::before{display:none}
+body.ar-min .dz-finish .dz-next small{color:var(--text-tertiary)}
+body.ar-min .dz-finish a.dz-next .dz-next-ic{background:var(--bg-primary);color:var(--text-secondary);box-shadow:var(--shadow-xs);border:1px solid var(--border-secondary)}
+body.ar-min .dz-next:hover{box-shadow:var(--shadow-md);transform:none}

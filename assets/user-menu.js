@@ -1,71 +1,103 @@
 /*!
- * Droidly account menu: one consistent name drop-down on every page.
- * Rebuilds each .user-dropdown with line icons in tinted squares (same style as the homepage "What's inside" cards).
- * The page's own Sign out element is reused as-is, so its click handler keeps working.
+ * Droidly account menu: the Untitled UI account dropdown (Figma kit, Dropdowns → account menu).
+ * Header with avatar and email, grouped items with 16px line icons (Feather, /assets/icons.svg), dividers between
+ * groups and "Log out" at the bottom. Same on every page. The page's own email element and Sign out element are
+ * reused as they are, so the page's scripts keep updating and handling them.
  */
 (function () {
   'use strict';
-  var I = {
-    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-    roadmap: '<path d="M4 19h4l3-7 3 4 6-10"/><circle cx="20" cy="6" r="1.5"/>',
-    questions: '<path d="M4 5h16M4 12h16M4 19h10"/>',
-    saved: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-    practice: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5l2 2 4-4"/>',
-    signout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>'
-  };
-  function icon(k) {
-    return '<span class="udm-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + I[k] + '</svg></span>';
-  }
-  var ITEMS = [
-    ['profile', 'Profile', '/profile'],
-    ['practice', 'Daily practice', '/practice'],
-    ['roadmap', 'My roadmap', '/roadmap'],
-    ['questions', 'Questions', '/questions'],
-    ['saved', 'Saved questions', '/roadmap#saved']
+  var KEY = 'sb-dquheflcmcppldrnckzf-auth-token';
+  var GROUPS = [
+    [['user', 'View profile', '/profile'], ['calendar', 'Daily practice', '/practice'], ['map', 'My roadmap', '/roadmap'], ['bookmark', 'Saved questions', '/roadmap#saved']],
+    [['book-open', 'Question bank', '/questions'], ['code', 'Machine coding', '/machine_coding'], ['video', 'Mock interview', '/mock_interview']],
+    [['help-circle', 'Support', 'mailto:support@droidly.io']]
   ];
+  function ic(name) { return '<svg class="udm-ic" aria-hidden="true"><use href="/assets/icons.svg#' + name + '"/></svg>'; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var css = document.createElement('style');
-  css.textContent =
-    '.user-dropdown.udm{min-width:232px !important;padding:6px !important}' +
-    '.user-dropdown.udm .user-dropdown-email{padding:10px 12px 10px !important;margin:0 0 4px !important;border-bottom:1px solid rgba(15,17,23,.08) !important;font-size:12.5px !important;color:#5b6472 !important;word-break:break-all}' +
-    '.user-dropdown.udm .udm-item{display:flex !important;align-items:center;gap:12px;padding:7px 10px !important;border-radius:10px !important;font-size:14px !important;font-weight:600 !important;color:#1f2937 !important;text-decoration:none !important;cursor:pointer;line-height:1.2;background:none}' +
-    '.user-dropdown.udm .udm-item:hover,.user-dropdown.udm .udm-item:focus-visible{background:#f4f7f5 !important;color:#0f1117 !important;outline:none}' +
-    '.user-dropdown.udm .udm-item[aria-current="page"]{background:#f4f7f5 !important}' +
-    '.user-dropdown.udm .udm-ic{width:30px;height:30px;flex:none;border-radius:9px;display:inline-grid;place-items:center;background:#e8f2ec;color:#2e6040}' +
-    '.user-dropdown.udm .udm-sep{height:1px;background:rgba(15,17,23,.08);margin:6px 4px}' +
-    '.user-dropdown.udm .udm-item.danger{color:#b42318 !important}' +
-    '.user-dropdown.udm .udm-item.danger .udm-ic{background:#fdecea;color:#b42318}' +
-    '.user-dropdown.udm .udm-item.danger:hover{background:#fff5f4 !important;color:#912018 !important}';
+  css.textContent = [
+    '.user-dropdown.udm{width:240px !important;min-width:240px !important;padding:0 !important;background:#fff !important;border:1px solid #e5e5e5 !important;border-radius:12px !important;box-shadow:0 4px 6px -2px rgba(0,0,0,.03),0 12px 16px -4px rgba(0,0,0,.08) !important;overflow:hidden;font-family:Inter,system-ui,sans-serif !important;cursor:default}',
+    '.user-dropdown.udm .udm-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #e5e5e5}',
+    '.user-dropdown.udm .udm-avw{position:relative;flex:none;width:40px;height:40px}',
+    '.user-dropdown.udm .udm-av{width:40px;height:40px;border-radius:9999px;overflow:hidden;display:grid;place-items:center;background:#eef6f1;color:#254f35;font-size:14px;line-height:20px;font-weight:600;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}',
+    '.user-dropdown.udm .udm-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.user-dropdown.udm .udm-dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:9999px;background:#22c55e;box-shadow:0 0 0 1.5px #fff}',
+    '.user-dropdown.udm .udm-who{min-width:0;display:flex;flex-direction:column}',
+    '.user-dropdown.udm .udm-name{font-size:14px;line-height:20px;font-weight:600;color:#404040;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.user-dropdown.udm .user-dropdown-email{padding:0 !important;margin:0 !important;border:0 !important;font-size:14px !important;line-height:20px !important;font-weight:400 !important;color:#525252 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal !important;background:none !important}',
+    '.user-dropdown.udm .udm-group{padding:4px 6px;border-bottom:1px solid #e5e5e5}',
+    '.user-dropdown.udm .udm-group:last-child{border-bottom:0}',
+    '.user-dropdown.udm .udm-item{display:flex !important;align-items:center;gap:12px;margin:2px 0;padding:9px 10px !important;border-radius:6px !important;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:#404040 !important;text-decoration:none !important;background:none !important;cursor:pointer;border:0 !important}',
+    '.user-dropdown.udm .udm-item:hover,.user-dropdown.udm .udm-item:focus-visible{background:#fafafa !important;color:#262626 !important;outline:none}',
+    '.user-dropdown.udm .udm-item[aria-current="page"]{background:#fafafa !important}',
+    '.user-dropdown.udm .udm-ic{width:16px;height:16px;flex:none;color:#737373;fill:none;stroke:currentColor}'
+  ].join('');
   document.head.appendChild(css);
 
   function here(href) {
     var p = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-    var h = href.split('#'), hp = h[0], hh = h[1] || '';
-    return p === hp && (location.hash.replace(/^#/, '') === hh);
+    var h = href.split('#'), hh = h[1] || '';
+    return p === h[0] && location.hash.replace(/^#/, '') === hh;
+  }
+  function session() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user ? j.user : null; } catch (e) { return null; } }
+
+  function fillHead(dd) {
+    var u = session(), m = (u && u.user_metadata) || {};
+    var nav = dd.closest('.nav-user, #navUserMenu, [id*="UserMenu"], [id*="navUser"]') || dd.parentNode;
+    var emailEl = dd.querySelector('.user-dropdown-email');
+    var email = (emailEl && emailEl.textContent.trim()) || (u && u.email) || '';
+    if (emailEl && !emailEl.textContent.trim() && email) emailEl.textContent = email;
+    var name = (m.full_name || m.name || (email ? email.split('@')[0] : '') || '').trim();
+    var initials = name.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase() || '?';
+    var pic = m.avatar_url || m.picture || '';
+    dd.querySelector('.udm-name').textContent = name || 'Your account';
+    dd.querySelector('.udm-av').innerHTML = esc(initials) + (/^https:\/\//.test(pic) ? '' : '');
+    if (/^https:\/\//.test(pic)) {
+      var img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.onload = function () { var av = dd.querySelector('.udm-av'); av.textContent = ''; av.appendChild(img); };
+      img.src = pic;
+    }
+    return nav;
   }
 
   function enhance(dd) {
     if (dd.classList.contains('udm')) return;
     var out = dd.querySelector('.user-dropdown-item.danger');
+    var emailEl = dd.querySelector('.user-dropdown-email');
     dd.querySelectorAll('.user-dropdown-item').forEach(function (n) { if (n !== out) n.remove(); });
-    var anchor = out || null;
-    ITEMS.forEach(function (it) {
-      var a = document.createElement('a');
-      a.className = 'user-dropdown-item udm-item'; a.href = it[2];
-      a.innerHTML = icon(it[0]) + '<span>' + it[1] + '</span>';
-      if (here(it[2])) a.setAttribute('aria-current', 'page');
-      dd.insertBefore(a, anchor);
+
+    var head = document.createElement('div'); head.className = 'udm-head';
+    head.innerHTML = '<span class="udm-avw"><span class="udm-av" aria-hidden="true">?</span><i class="udm-dot" aria-hidden="true"></i></span><div class="udm-who"><span class="udm-name"></span></div>';
+    if (emailEl) head.querySelector('.udm-who').appendChild(emailEl);
+    dd.insertBefore(head, dd.firstChild);
+
+    GROUPS.forEach(function (g) {
+      var box = document.createElement('div'); box.className = 'udm-group';
+      g.forEach(function (it) {
+        var a = document.createElement('a');
+        a.className = 'user-dropdown-item udm-item'; a.href = it[2];
+        a.innerHTML = ic(it[0]) + '<span>' + it[1] + '</span>';
+        if (here(it[2])) a.setAttribute('aria-current', 'page');
+        box.appendChild(a);
+      });
+      dd.appendChild(box);
     });
     if (out) {
-      var sep = document.createElement('div'); sep.className = 'udm-sep'; sep.setAttribute('role', 'separator');
-      dd.insertBefore(sep, out);
+      var last = document.createElement('div'); last.className = 'udm-group';
+      last.appendChild(out);
+      dd.appendChild(last);
       out.classList.add('udm-item');
-      out.innerHTML = icon('signout') + '<span>Sign out</span>';
+      out.innerHTML = ic('log-out') + '<span>Log out</span>';
       if (!out.hasAttribute('tabindex')) out.setAttribute('tabindex', '0');
       out.setAttribute('role', 'button');
       out.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); out.click(); } });
     }
     dd.classList.add('udm');
+    var nav = fillHead(dd);
+    // the page may sign in or change the account after this runs: refresh the header whenever the menu opens
+    if (nav) nav.addEventListener('click', function () { fillHead(dd); });
+    dd.addEventListener('click', function (e) { if (!e.target.closest('a, .udm-item')) e.stopPropagation(); });
   }
 
   function run() { document.querySelectorAll('.user-dropdown').forEach(enhance); }

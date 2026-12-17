@@ -308,7 +308,9 @@
   if ('IntersectionObserver' in window) {
     var barOut = false, atEnd = false;
     var upd = function () { dock.hidden = !sum; dock.classList.toggle('show', !!sum && barOut && !atEnd); };
-    new IntersectionObserver(function (es) { barOut = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; upd(); }).observe(bar);
+    // Minimal article layout keeps the buttons in the author row at the end, so the dock follows the page header instead.
+    var watch = document.querySelector('.ar-min .ar-head') || bar;
+    new IntersectionObserver(function (es) { barOut = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; upd(); }).observe(watch);
     new IntersectionObserver(function (es) { atEnd = es[0].isIntersecting || es[0].boundingClientRect.top < 0; upd(); }, { rootMargin: '0px 0px -30% 0px' }).observe(finish);
   }
 
