@@ -86,6 +86,12 @@ body.uui .lp-promise{list-style:none;margin:32px 0 0;padding:0;display:flex;flex
 body.uui .lp-promise li{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:500;color:var(--uui-n700)}
 body.uui .lp-check{width:24px;height:24px;border-radius:50%;background:var(--uui-brand-50);color:var(--uui-brand-600);display:grid;place-items:center;flex:none}
 body.uui .lp-actions{display:flex;gap:12px;margin-top:48px;flex-wrap:wrap;justify-content:center}
+/* Hero and closing CTAs: 44px tall, 15px text, side by side on every screen. "Start my plan" gets a small arrow that nudges on hover. */
+body.uui .lp-actions .uui-btn{font-size:15px;line-height:24px;padding:10px 20px;border-radius:10px;letter-spacing:-.1px}
+body.uui .lp-actions .uui-btn-primary::after{content:"";width:16px;height:16px;margin-right:-2px;background:currentColor;transition:transform .2s ease;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8h9M8.5 4l4 4-4 4'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8h9M8.5 4l4 4-4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+body.uui .lp-actions .uui-btn-primary:hover::after{transform:translateX(2px)}
 body.uui .lp-note{font-size:14px;line-height:20px;color:var(--uui-n500);margin-top:16px !important}
 
 /* Laptop mock-up with the real product screenshot, cropped at the bottom */
@@ -238,8 +244,8 @@ body.uui .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--uui-n5
   body.uui .lp .lp-h2{font-size:30px;line-height:38px;letter-spacing:0}
   body.uui .lp-head{margin-bottom:48px}
   body.uui .lp-promise{flex-direction:column;align-items:flex-start;margin-left:auto;margin-right:auto}
-  body.uui .lp-actions{flex-direction:column-reverse;align-self:stretch;margin-top:32px}
-  body.uui .lp-actions .uui-btn{width:100%}
+  body.uui .lp-actions{margin-top:32px;gap:10px}
+  body.uui .lp-actions .uui-btn{padding:10px 16px}
   body.uui .lp-laptop{margin-top:48px;border-radius:14px 14px 0 0;padding:8px 8px 0}
   body.uui .lp-screen{height:260px}
   body.uui .lp-logo-row{justify-content:center;gap:20px 28px}
