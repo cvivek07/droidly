@@ -28,7 +28,7 @@ body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{
   padding-left:40px !important;padding-right:40px !important;gap:32px;max-width:none !important;width:100% !important;box-sizing:border-box}
 body.uui-site > nav::before{display:none !important}
 body.uui-site nav .logo,body.uui-site nav .tp-logo{font-weight:700 !important;font-size:24px !important;letter-spacing:-.03em !important;color:var(--uui-n900) !important;text-decoration:none}
-body.uui-site nav .logo-mark img,body.uui-site nav .logo img,body.uui-site nav .tp-logo img{height:32px !important;width:auto !important}
+body.uui-site nav .logo-mark img,body.uui-site nav .logo img,body.uui-site nav .tp-logo img{height:29px !important;width:auto !important}
 body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:40px !important}
 body.uui-site nav .snav-links a,body.uui-site nav .snav-links button,body.uui-site nav .nav-link,body.uui-site nav .qn-links a,body.uui-site nav .tp-links a{
   font-size:16px !important;font-weight:500 !important;line-height:24px !important;color:var(--uui-n600) !important;
@@ -78,7 +78,7 @@ body.uui-site .uui-footer-col a{font-size:16px;line-height:24px;font-weight:600;
 body.uui-site .uui-footer-col a:hover{color:var(--uui-n800)}
 body.uui-site .uui-footer-bottom{margin-top:64px;padding-top:32px;border-top:1px solid var(--uui-n200);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 body.uui-site .uui-footer-bottom .uui-flogo{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--uui-n900);text-decoration:none}
-body.uui-site .uui-footer-bottom .uui-flogo img{height:32px;width:auto}
+body.uui-site .uui-footer-bottom .uui-flogo img{height:29px;width:auto}
 body.uui-site .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--uui-n500);margin:0}
 
 @media (max-width:1024px){body.uui-site .uui-footer-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:48px}}
