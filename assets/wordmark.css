@@ -11,3 +11,9 @@ html body nav .logo .logo-mark, html body .uui-footer-bottom .logo .logo-mark{di
 html body nav .logo img, html body nav .tp-logo img, html body .uui-flogo img,
 html body .uui-footer-bottom .logo img, html body .lp-quote-logo img{
   height:32px !important;width:auto !important;position:relative;top:3px;flex:none}
+
+/* Sign-in dialog: same wordmark and baseline. Its mark is 28px tall, so the transparent strip is about 2.65px (11/116 of 28). */
+html body .auth-logo:not(#wm){display:flex !important;align-items:baseline !important;gap:10px;
+  font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif !important;font-weight:800 !important;letter-spacing:-.04em !important}
+html body .auth-logo .auth-logo-mark{display:contents !important}
+html body .auth-logo img{height:28px !important;width:auto !important;position:relative;top:2.65px;flex:none}
