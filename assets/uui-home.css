@@ -29,7 +29,7 @@ body.uui nav{position:sticky !important;top:0 !important;left:0 !important;right
   box-shadow:none !important;display:flex;align-items:center;justify-content:flex-start;gap:32px;font-family:var(--uui-font)}
 body.uui nav::before{display:none !important}
 body.uui nav .logo{font-family:var(--uui-font);font-weight:700;font-size:24px;letter-spacing:-.03em;color:var(--uui-n900);gap:10px}
-body.uui nav .logo-mark img{height:32px}
+body.uui nav .logo-mark img{height:29px}
 body.uui nav .nav-center{display:flex;gap:40px;align-items:center;margin-left:auto}
 body.uui nav .nav-link{font-family:var(--uui-font) !important;font-size:16px !important;font-weight:500 !important;line-height:24px;
   color:var(--uui-n600) !important;background:none !important;padding:0 !important;border-radius:0}
@@ -121,7 +121,7 @@ body.uui .lp-feature p,body.uui .lp-step p{font-size:16px;line-height:24px;color
 
 /* Quote */
 body.uui .lp-quote-logo{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:600;color:var(--uui-n900);text-decoration:none;letter-spacing:-.02em}
-body.uui .lp-quote-logo img{height:32px;width:auto}
+body.uui .lp-quote-logo img{height:29px;width:auto}
 body.uui .lp-quote{font-size:36px;line-height:44px;letter-spacing:-.72px;font-weight:500;color:var(--uui-n900);margin-top:32px !important;max-width:1024px}
 body.uui .lp-avatar{width:64px;height:64px;border-radius:50%;background:var(--uui-brand-100);color:var(--uui-brand-700);display:grid;place-items:center;
   font-weight:600;font-size:20px;margin-top:32px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset;position:relative}
