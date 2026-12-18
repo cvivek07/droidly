@@ -26,6 +26,9 @@ HEAD = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n
         '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n'
         '<link rel="stylesheet" href="/assets/uui-site.css"/>\n')
 
+WORDMARK = ('<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>\n'
+            '<link rel="stylesheet" href="/assets/wordmark.css"/>\n')
+
 for rel in FILES:
     p = os.path.join(ROOT, rel)
     s = open(p, encoding='utf-8').read()
@@ -34,6 +37,10 @@ for rel in FILES:
     if '/assets/uui-site.css' not in s:
         i = s.lower().rindex('</head>')
         s = s[:i] + HEAD + s[i:]
+    if '/assets/wordmark.css' not in s:
+        # the Droidly wordmark font and style (assets/wordmark.css), the same on every page
+        i = s.lower().rindex('</head>')
+        s = s[:i] + WORDMARK + s[i:]
     if '/assets/uui-tokens.css' not in s:
         # design tokens (type scale, spacing, colours, icons) go before the site styles
         s = re.sub(r'(<link rel="stylesheet" href="/assets/uui-site\.css[^"]*"\s*/?>)', '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n\\1', s, count=1)

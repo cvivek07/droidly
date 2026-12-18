@@ -1,0 +1,13 @@
+/* Droidly wordmark, the same on every page: "Droidly" in Plus Jakarta Sans ExtraBold beside the logo,
+   with the bottom of the logo on the text's baseline. Covers the nav, the footers and the homepage quote.
+   logo.png has 11 of its 116px transparent at the bottom (about 3px at 32px tall), so the image drops 3px
+   to put the visible mark, not the empty strip, on the baseline. Font: Google Fonts, subset to "Droidly". */
+/* :not(#wm) only raises specificity, to beat uui-site.css's rule that sets Inter on every element */
+html body nav .logo:not(#wm), html body nav .tp-logo:not(#wm), html body .uui-flogo:not(#wm),
+html body .uui-footer-bottom .logo:not(#wm), html body .lp-quote-logo:not(#wm){
+  display:inline-flex !important;align-items:baseline !important;gap:10px;
+  font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif !important;font-weight:800 !important;letter-spacing:-.04em !important}
+html body nav .logo .logo-mark, html body .uui-footer-bottom .logo .logo-mark{display:contents !important}
+html body nav .logo img, html body nav .tp-logo img, html body .uui-flogo img,
+html body .uui-footer-bottom .logo img, html body .lp-quote-logo img{
+  height:32px !important;width:auto !important;position:relative;top:3px;flex:none}
