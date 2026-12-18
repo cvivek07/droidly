@@ -131,8 +131,36 @@ body.uui .lp-desktop{background:#fff;border-radius:12px;overflow:hidden;box-shad
 body.uui .lp-desktop-bar{height:28px;background:var(--uui-n100);border-bottom:1px solid var(--uui-n200);display:flex;align-items:center;gap:6px;padding:0 12px}
 body.uui .lp-desktop-bar i{width:10px;height:10px;border-radius:50%;background:var(--uui-n300)}
 body.uui .lp-desktop img{display:block;width:100%;height:auto}
-body.uui .lp-phone{position:absolute !important;left:0;bottom:-32px;width:220px;background:#1a1a1a;border-radius:36px;padding:10px;box-shadow:var(--uui-shadow-xl);z-index:2 !important}
-body.uui .lp-phone img{display:block;width:100%;height:auto;border-radius:27px}
+body.uui .lp-phone{position:absolute !important;left:0;bottom:-32px;width:220px;z-index:2 !important}
+/* iPhone frame, drawn in CSS. Sizes are in em with 100em = the phone's width, so one font-size scales the whole device. */
+body.uui .iphone{font-size:2.2px;position:relative;width:100em;padding:1.1em;border-radius:16.6em;
+  background:linear-gradient(135deg,#b9b7b2 0%,#e9e7e2 22%,#8f8d88 50%,#dcdad5 78%,#a6a49f 100%);
+  box-shadow:0 0 0 .25em rgba(0,0,0,.25),0 24px 48px -12px rgba(16,24,40,.28),0 8px 16px -6px rgba(16,24,40,.12)}
+body.uui .iphone-btn{position:absolute;width:1em;border-radius:.6em;background:linear-gradient(90deg,#8f8d88,#d6d4cf 60%,#9d9b96)}
+body.uui .iphone-btn-action,body.uui .iphone-btn-volup,body.uui .iphone-btn-voldown{left:-.75em}
+body.uui .iphone-btn-action{top:22%;height:7%}
+body.uui .iphone-btn-volup{top:32%;height:12%}
+body.uui .iphone-btn-voldown{top:46%;height:12%}
+body.uui .iphone-btn-power{right:-.75em;top:34%;height:19%}
+body.uui .iphone-screen{position:relative;display:flex;flex-direction:column;aspect-ratio:393/852;overflow:hidden;background:#fff;
+  border-radius:15.5em;border:3.4em solid #0b0b0c;box-sizing:content-box;width:calc(100% - 6.8em)}
+body.uui .iphone-status{position:relative;flex:0 0 13.7em;display:flex;align-items:center;justify-content:space-between;padding:0 6.5em 0 9em;background:#fff}
+body.uui .iphone-time{font:600 4.3em/1 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:#111;letter-spacing:-.01em}
+body.uui .iphone-island{position:absolute;left:50%;top:2.8em;width:31.5em;height:9.4em;margin-left:-15.75em;border-radius:5em;background:#000}
+body.uui .iphone-icons{width:17em;height:auto;display:block}
+/* Inside the phone the lesson page scrolls from its title down to the first flow diagram, pauses, and goes back up.
+   The nav bar is a separate image pinned on top, like the real page's fixed nav. -65.23% = 1435px of the 2200px-tall capture. */
+body.uui .iphone-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#fff}
+body.uui .iphone-page{display:block;width:100%;height:auto;will-change:transform;animation:iphone-scroll 12s cubic-bezier(.45,.05,.25,1) infinite}
+body.uui .iphone-nav{position:absolute;top:0;left:0;display:block;width:100%;height:auto}
+@keyframes iphone-scroll{
+  0%,12%{transform:translateY(0)}
+  27%,35%{transform:translateY(-28%)}
+  52%,86%{transform:translateY(-65.23%)}
+  96%,100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){body.uui .iphone-page{animation:none;transform:translateY(-65.23%)}}
+body.uui .iphone-home{position:relative;flex:0 0 8.6em;background:#fff;box-shadow:0 -.4em 1.2em rgba(255,255,255,.9)}
+body.uui .iphone-home::after{content:"";position:absolute;left:50%;bottom:2.2em;width:35em;height:1.3em;margin-left:-17.5em;border-radius:1em;background:#111;opacity:.85}
 body.uui .lp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:96px}
 body.uui .lp-step{display:flex;flex-direction:column;align-items:center;text-align:center}
 body.uui .lp-step .lp-textlink{margin-top:20px}
@@ -220,8 +248,8 @@ body.uui .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--uui-n5
   body.uui .lp-features{grid-template-columns:1fr;gap:40px}
   body.uui .lp-quote{font-size:24px;line-height:32px;letter-spacing:0}
   body.uui .lp-devices{padding:0 0 0 64px}
-  body.uui .lp-phone{width:120px;border-radius:22px;padding:6px;bottom:-24px}
-  body.uui .lp-phone img{border-radius:17px}
+  body.uui .lp-phone{width:120px;bottom:-24px}
+  body.uui .iphone{font-size:1.2px}
   body.uui .lp-steps{grid-template-columns:1fr;gap:40px;margin-top:72px}
   body.uui .lp-lessons{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   body.uui .lp-lessons a{padding:14px 16px}

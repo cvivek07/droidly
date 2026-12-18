@@ -20,7 +20,7 @@ COLS = [
 FOOTER = ('<footer class="uui-footer">\n  <div class="uui-wrap">\n    <div class="uui-footer-cols">\n'
   + ''.join('      <div class="uui-footer-col"><h4>%s</h4><ul>%s</ul></div>\n' % (h, ''.join('<li><a href="%s">%s</a></li>' % l for l in links)) for h, links in COLS)
   + '    </div>\n    <div class="uui-footer-bottom">\n      <a href="/" class="uui-flogo"><img src="/assets/logo.png" alt="Droidly" width="32" height="32"/>Droidly</a>\n'
-  + '      <p>© 2025–26 Droidly. Built for Android developers.</p>\n    </div>\n  </div>\n</footer>')
+  + '      <p>© 2025–26 Droidly. Built for Android engineers.</p>\n    </div>\n  </div>\n</footer>')
 HEAD = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>\n'
         '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n'

@@ -39,8 +39,9 @@
 .lp-feature,.lp-step,.lp-lessons a{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .lp-lessons a:hover{transform:translateY(-3px);box-shadow:0 12px 24px -8px rgba(15,42,29,.18)}
 .lp-feature:hover .lp-ficon{transform:translateY(-2px) scale(1.06)}
-.lp-devices img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.lp-devices:hover .lp-phone img{transform:translateY(-6px)}
+/* The whole phone lifts as one piece (moving only the screenshot slid it inside the bezel). Mouse only, so a tap on a phone does not leave it stuck. */
+.lp-phone .iphone{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.lp-devices:hover .lp-phone .iphone{transform:translateY(-6px)}}
 
 @media (prefers-reduced-motion:reduce){
   .motion .rv,.motion .lp-hero *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
