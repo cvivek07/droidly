@@ -53,7 +53,7 @@
     render();
     aIn.addEventListener('click', function () {
       aIn.disabled = true;
-      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=c11e78b8'); })
+      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=4511b770'); })
         .then(function () { aIn.disabled = false; window.openAuthModal('signin'); })
         .catch(function () { aIn.disabled = false; location.href = '/roadmap'; });
     });
@@ -150,7 +150,7 @@
     'html body nav.snav-bar{height:72px !important;min-height:72px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:0 40px !important;background:#fff !important;border:0 !important;border-bottom:1px solid #f5f5f5 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;display:flex !important;align-items:center !important;gap:12px !important;font-family:Inter,system-ui,sans-serif}' +
     'html body nav.snav-bar::before{display:none !important}' +
     'html body nav.snav-bar .logo,html body nav.snav-bar .tp-logo{display:inline-flex !important;align-items:baseline !important;gap:10px;margin:0 !important;font-family:\'Plus Jakarta Sans\',Inter,system-ui,sans-serif !important;font-size:24px !important;font-weight:800 !important;letter-spacing:-.04em !important;color:#171717 !important;text-decoration:none !important;white-space:nowrap}' +
-    'html body nav.snav-bar .logo .logo-mark{display:contents !important}html body nav.snav-bar .logo img,html body nav.snav-bar .tp-logo img{height:29px !important;width:auto !important;flex:none}' +
+    'html body nav.snav-bar .logo .logo-mark{display:contents !important}html body nav.snav-bar .logo img,html body nav.snav-bar .tp-logo img{height:29px !important;width:auto !important;flex:none;position:relative;top:2px}' +
     'html body nav.snav-bar .snav-links{align-items:center !important;gap:40px !important;margin:0 !important;padding:0 !important;position:static !important;transform:none !important;left:auto !important;flex:none !important}' +
     'html body nav.snav-bar .snav-links a,html body nav.snav-bar .snav-links button{font-family:Inter,system-ui,sans-serif !important;font-size:16px !important;line-height:24px !important;font-weight:500 !important;color:#525252 !important;background:none !important;padding:0 !important;border-radius:0 !important;text-decoration:none !important;white-space:nowrap}' +
     'html body nav.snav-bar .snav-links a:hover,html body nav.snav-bar .snav-links button:hover{color:#262626 !important}' +

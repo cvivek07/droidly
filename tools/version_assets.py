@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Add a content hash to every /assets/*.css and /assets/*.js link in the site's pages
+"""Add a content hash to every /assets/*.css and /assets/*.js link (and the logo image) in the site's pages
 (e.g. /assets/article.css?v=1a2b3c4d), so browsers fetch the new file as soon as it changes instead of
 using a cached copy for up to 10 minutes. Run before every commit that changes a stylesheet or script.
 Idempotent: only rewrites a link when the file's content changed."""
 import glob, hashlib, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REF = re.compile(r'''((?:href|src)=["'])(/?assets/[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(["'])''')
+REF = re.compile(r'''((?:href|src)=["'])(/?assets/(?:[\w./-]+\.(?:css|js)|logo\.png))(?:\?v=[0-9a-f]+)?(["'])''')
+# the logo inside scripts' HTML strings, e.g. auth-dialog.js: src=\"assets/logo.png\"
+LOGOJS = re.compile(r'''(src=\\?["'])(/?assets/logo\.png)(?:\?v=[0-9a-f]+)?(\\?["'])''')
 cache = {}
 def ver(path):
     if path not in cache:
@@ -18,6 +20,7 @@ JSREF = re.compile(r'''(['"])(/assets/[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(['
 for p in sorted(glob.glob(os.path.join(ROOT, 'assets', '*.js'))):
     s = open(p, encoding='utf-8').read()
     o = JSREF.sub(lambda m: m.group(0) if not ver(m.group(2)) or m.group(2).endswith(os.path.basename(p)) else f'{m.group(1)}{m.group(2)}?v={ver(m.group(2))}{m.group(3)}', s)
+    o = LOGOJS.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={ver(m.group(2))}{m.group(3)}', o)
     if o != s:
         open(p, 'w', encoding='utf-8').write(o); cache.pop('/assets/' + os.path.basename(p), None)
 pages = [p for p in glob.glob(os.path.join(ROOT, '**', '*.html'), recursive=True) if '/node_modules/' not in p and '/.git/' not in p]
