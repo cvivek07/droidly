@@ -81,3 +81,12 @@
   var v = document.querySelector('video.lp-demo'); if (!v) return;
   try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) { /* ignore */ }
 })();
+
+/* The phone's scrolling lesson waits until the phone is on screen, so visitors see it start from the top, and pauses when it leaves. */
+(function () {
+  var pg = document.querySelector('.lp-phone .iphone-page'); if (!pg || !('IntersectionObserver' in window)) return;
+  pg.style.animationPlayState = 'paused';
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) { pg.style.animationPlayState = e.isIntersecting ? 'running' : 'paused'; });
+  }, { threshold: 0.4 }).observe(pg.closest('.lp-phone'));
+})();
