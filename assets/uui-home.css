@@ -75,7 +75,7 @@ body.uui .lp-textlink{display:inline-flex;align-items:center;gap:8px;font-size:1
 body.uui .lp-textlink:hover{color:var(--uui-brand-800)}
 
 /* Hero */
-body.uui .lp-hero{padding:96px 0 0;background:#fff;overflow:hidden}
+body.uui .lp-hero{padding:56px 0 0;background:#fff;overflow:hidden}
 body.uui .lp-badge{display:inline-flex;align-items:center;gap:12px;padding:4px 10px 4px 4px;border-radius:16px;background:var(--uui-brand-50);
   box-shadow:0 0 0 1px var(--uui-brand-200) inset;color:var(--uui-brand-700);font-size:14px;line-height:20px;font-weight:500;text-decoration:none}
 body.uui .lp-badge-in{background:#fff;border-radius:16px;padding:2px 10px;box-shadow:0 0 0 1px var(--uui-brand-200) inset}
@@ -238,7 +238,7 @@ body.uui .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--uui-n5
   body.uui nav .nav-menu-btn{margin-left:auto}
   body.uui .lp-wrap,body.uui .uui-footer .uui-wrap{padding:0 16px}
   body.uui .lp-sec{padding:64px 0}
-  body.uui .lp-hero{padding-top:64px}
+  body.uui .lp-hero{padding-top:32px}
   body.uui .lp .lp-h1{font-size:36px;line-height:44px;letter-spacing:-.72px}
   body.uui .lp-sub,body.uui .lp-lead{font-size:18px;line-height:28px}
   body.uui .lp .lp-h2{font-size:30px;line-height:38px;letter-spacing:0}
