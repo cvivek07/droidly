@@ -148,21 +148,22 @@ html body.uui-site .content-toolbar .qf-status:empty{display:none}
 /* table */
 html body.uui-site .qtable{border:1px solid var(--uui-n200);border-radius:12px;overflow:hidden;box-shadow:var(--uui-shadow-xs);background:#fff}
 html body.uui-site .qtable:not(:has(.q-card:not(.qf-hide))){display:none}
-html body.uui-site .qth{display:grid;grid-template-columns:48px 48px minmax(0,1fr) 112px;column-gap:16px;align-items:center;height:44px;padding:0 24px;
+html body.uui-site .qth{display:grid;grid-template-columns:48px minmax(0,1fr) 112px 80px;column-gap:16px;align-items:center;height:44px;padding:0 24px;
   background:var(--uui-n50);border-bottom:1px solid var(--uui-n200);font-size:12px;line-height:18px;font-weight:500;color:var(--uui-n600)}
 html body.uui-site .qtable .q-card{border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;
   border-bottom:1px solid var(--uui-n200) !important;background:#fff !important;transform:none !important}
 html body.uui-site .qtable .q-card:last-child,html body.uui-site .qtable .q-card:has(~ .q-card:not(.qf-hide)) ~ .q-card:last-child{border-bottom:0 !important}
 html body.uui-site .qtable .q-card::before{display:none !important}
-html body.uui-site .qtable .q-card .q-card-header{display:grid !important;grid-template-columns:48px 48px minmax(0,1fr) 112px;column-gap:16px !important;
+html body.uui-site .qtable .q-card .q-card-header{display:grid !important;grid-template-columns:48px minmax(0,1fr) 112px 80px;column-gap:16px !important;
   align-items:center;min-height:64px;padding:0 24px !important;background:#fff !important;cursor:pointer}
 html body.uui-site .qtable .q-card:hover .q-card-header{background:var(--uui-n50) !important}
 html body.uui-site .qtable .q-card-header>div:first-child,html body.uui-site .qtable .q-meta{display:contents !important}
 html body.uui-site .qtable .q-card-header>*{margin:0 !important}
-html body.uui-site .qtable .q-right{grid-column:1;grid-row:1;justify-self:start;margin:0 !important;padding:0 !important}
-html body.uui-site .qtable .q-number{grid-column:2;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n500) !important;padding:0 !important;min-width:0 !important}
-html body.uui-site .qtable .q-text{grid-column:3;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n900) !important;padding:12px 0 !important;margin:0 !important}
-html body.uui-site .qtable .q-diff{grid-column:4;grid-row:1;justify-self:start;margin:0 !important}
+html body.uui-site .qtable .q-right{grid-column:4;grid-row:1;justify-self:end;display:flex !important;align-items:center;gap:4px;margin:0 !important;padding:0 !important}
+html body.uui-site .qth .qth-act{justify-self:end;white-space:nowrap}
+html body.uui-site .qtable .q-number{grid-column:1;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n500) !important;padding:0 !important;min-width:0 !important}
+html body.uui-site .qtable .q-text{grid-column:2;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n900) !important;padding:12px 0 !important;margin:0 !important}
+html body.uui-site .qtable .q-diff{grid-column:3;grid-row:1;justify-self:start;margin:0 !important}
 html body.uui-site .qtable .q-tag,html body.uui-site .qtable .rd-chips,html body.uui-site .qtable .q-toggle,html body.uui-site .qtable .q-meta .tts-ic{display:none !important}
 html body.uui-site .qtable .q-card.open .q-card-header{background:var(--uui-brand-25) !important}
 html body.uui-site .qtable .q-card.open .q-text{font-weight:600 !important}
@@ -197,12 +198,12 @@ html body.uui-site .content.qf-searching .qf-sec-label{font-size:14px !important
   html body.uui-site .content-toolbar .qf-search{order:1;width:auto !important}
   html body.uui-site .content-toolbar .qf-chips{order:2;align-self:flex-start !important}
   html body.uui-site .qth{display:none}
-  html body.uui-site .qtable .q-card .q-card-header{grid-template-columns:28px auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px !important;row-gap:4px;
-    padding:12px 16px !important;align-items:start;min-height:0}
-  html body.uui-site .qtable .q-right{grid-row:1 / span 2;align-self:center}
-  html body.uui-site .qtable .q-number{grid-column:2;grid-row:1}
-  html body.uui-site .qtable .q-diff{grid-column:3;grid-row:1}
-  html body.uui-site .qtable .q-text{grid-column:2 / span 2;grid-row:2;padding:0 !important}
+  html body.uui-site .qtable .q-card .q-card-header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px !important;row-gap:4px;
+    padding:12px 8px 12px 16px !important;align-items:start;min-height:0}
+  html body.uui-site .qtable .q-right{grid-column:3;grid-row:1 / span 2;align-self:center;gap:0}
+  html body.uui-site .qtable .q-number{grid-column:1;grid-row:1}
+  html body.uui-site .qtable .q-diff{grid-column:2;grid-row:1}
+  html body.uui-site .qtable .q-text{grid-column:1 / span 2;grid-row:2;padding:0 !important}
   html body.uui-site .qtable .q-card.open .q-answer-inner{padding:16px !important}
 }
 html body.uui-site .topic-header>.tts-topic{justify-self:start;margin-top:16px !important}

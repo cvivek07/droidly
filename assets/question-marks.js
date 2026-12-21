@@ -71,7 +71,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'rd-ic ' + cls; b.setAttribute('aria-pressed', 'false');
     // Feather icons (the "dr" Figma set). The bookmark is inline so it can be filled once saved; the rest come from the shared sprite.
-    b.innerHTML = path === 'bookmark' ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' : '<svg class="ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons.svg#' + path + '"/></svg>';
+    b.innerHTML = path === 'done' ? '<svg class="ic ic-done" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="tk" d="M8 12.4l2.8 2.8L16.2 9.6"/></svg>' : path === 'bookmark' ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' : '<svg class="ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons.svg#' + path + '"/></svg>';
     b.addEventListener('click', function (e) { e.stopPropagation(); onClick(); });
     return b;
   }
@@ -91,13 +91,11 @@
         var inner = card.querySelector('.q-answer-inner'); var meta = card.querySelector('.q-meta');
         if (!inner || !meta) return;
         var bar = document.createElement('div'); bar.className = 'rd-bar';
-        var got = icoBtn('rd-ic-done', 'check-circle', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }));
+        var got = icoBtn('rd-ic-done', 'done', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }));
         var save = icoBtn('rd-ic-save', 'bookmark', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }));
         var right = card.querySelector('.q-right'), tools = card.querySelector('.qa-tools');
-        if (right && tools) {                       // redesigned page: check on the row, Save next to the answer
-          right.appendChild(got);
-          save.classList.add('rd-ic-pill'); save.insertAdjacentHTML('beforeend', '<span class="rd-lbl">Save</span>');
-          tools.appendChild(save);
+        if (right && tools) {                       // redesigned page: Done and Save at the right end of the row
+          right.appendChild(got); right.appendChild(save);
         } else {
           var side = document.createElement('div'); side.className = 'rd-side'; side.appendChild(got); side.appendChild(save);
           meta.appendChild(side);
