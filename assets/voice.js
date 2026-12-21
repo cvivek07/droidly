@@ -175,7 +175,7 @@
   var css = document.createElement('style');
   css.textContent =
     '.tts-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 10px;font:inherit;font-size:14px;font-weight:600;line-height:20px;color:#525252;background:transparent;border:0;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}' +
-    '.tts-btn:hover{background:#f5f5f5;color:#262626}' +
+    '@media(hover:hover){.tts-btn:hover{background:#f5f5f5;color:#262626}}' +
     '.tts-btn svg{flex:none;width:18px;height:18px}.tts-btn.on{color:#2e6040}' +
     '.tts-btn.tts-ic{width:36px;padding:0}' +
     '.tts-now{background:#eef6f1 !important;border-radius:8px;box-shadow:-4px 0 0 #2e6040;transition:background .2s}' +

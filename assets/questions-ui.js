@@ -28,7 +28,7 @@
   function isDone(card) { var m = marks()[qid(card)]; return !!(m && m.s); }
   function isSaved(card) { var m = marks()[qid(card)]; return !!(m && m.b); }
   var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  var TICK = '<svg class="ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>';
+  var TICK = '<svg class="ic ic-done" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="tk" d="M8 12.4l2.8 2.8L16.2 9.6"/></svg>';
 
   /* ---------- 1. cards: slots, code folding, footer ---------- */
   function prepareCards() {
@@ -111,13 +111,13 @@
     else { var t = sec.querySelector('.qt-prog'); (t || sec).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
 
-  /* ---------- 1b. problem table: each topic's questions in one table (Status, #, Question, Difficulty) ---------- */
+  /* ---------- 1b. problem table: each topic's questions in one table (#, Question, Difficulty, Done and Save) ---------- */
   function prepareTables() {
     $$('.topic-section').forEach(function (sec) {
       if (sec.id === 'topic-sysdesign' || sec.querySelector('.qtable')) return;
       var cards = $$(':scope > .q-card', sec); if (!cards.length) return;
       var t = el('div', 'qtable');
-      t.innerHTML = '<div class="qth" aria-hidden="true"><span>Status</span><span>#</span><span>Question</span><span>Difficulty</span></div>';
+      t.innerHTML = '<div class="qth" aria-hidden="true"><span>#</span><span>Question</span><span>Difficulty</span><span class="qth-act">Done · Save</span></div>';
       cards[0].parentNode.insertBefore(t, cards[0]);
       cards.forEach(function (c) { t.appendChild(c); });
     });

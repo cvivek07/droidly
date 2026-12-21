@@ -215,7 +215,6 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
 .rm-task-t a:hover{color:var(--text-brand)}
 .rm-task-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;line-height:18px;color:var(--text-quaternary)}
 .rm-task.done .rm-task-t a{color:var(--text-quaternary);text-decoration:line-through}
-.rm-ib.done[aria-pressed=true]{background:var(--brand-50) !important}
 .rm-task-acts{flex:none;display:flex;gap:8px}
 .rm-empty{font-size:14px;line-height:20px;color:var(--text-tertiary);padding:12px 0}
 

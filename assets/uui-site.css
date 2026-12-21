@@ -76,19 +76,26 @@ html body :is(.tts-btn,.rd-ic-pill,.qa-done,.rm-ib){display:inline-flex !importa
   height:36px !important;min-height:36px !important;width:auto !important;padding:0 10px !important;margin:0;border:0 !important;border-radius:8px !important;
   background:transparent !important;box-shadow:none !important;color:#525252 !important;font-family:inherit;font-size:14px !important;line-height:20px !important;
   font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important;cursor:pointer;transition:background .15s,color .15s;transform:none !important;flex:none}
-html body :is(.tts-btn,.rd-ic-pill,.qa-done,.rm-ib):hover{background:#f5f5f5 !important;color:#262626 !important}
+@media (hover:hover){html body :is(.tts-btn,.rd-ic-pill,.qa-done,.rm-ib):hover{background:#f5f5f5 !important;color:#262626 !important}}
 html body :is(.tts-btn,.rd-ic-pill,.qa-done,.rm-ib):focus-visible{outline:none;box-shadow:0 0 0 4px rgba(46,96,64,.24) !important}
 html body :is(.tts-btn,.rd-ic-pill,.qa-done,.rm-ib) svg{width:18px !important;height:18px !important;flex:none;color:currentColor}
 html body :is(.tts-btn.tts-ic,.rm-ib){width:36px !important;padding:0 !important}
 html body :is(.tts-btn.on,.qa-done.on,.rd-ic-pill[aria-pressed=true],.rm-ib[aria-pressed=true]){color:#2e6040 !important}
 html body :is(.rd-ic-pill,.rd-ic-save,.rm-ib.save)[aria-pressed=true] svg{fill:currentColor}
-html body .qa-done.on{background:#eef6f1 !important}
-/* The tick on each question row: a bare check-circle that turns green when done */
-html body .rd-ic-done{width:32px !important;height:32px !important;padding:0 !important;border:0 !important;border-radius:50% !important;background:transparent !important;
+/* Done: an empty circle; once done, a filled green circle with a white tick. Same on every page. */
+html body .rd-ic-done{width:36px !important;height:36px !important;padding:0 !important;border:0 !important;border-radius:8px !important;background:transparent !important;
   box-shadow:none !important;color:#a3a3a3 !important;display:grid !important;place-items:center}
-html body .rd-ic-done:hover{color:#2e6040 !important;background:#f5f5f5 !important}
-html body .rd-ic-done[aria-pressed=true]{color:#2e6040 !important;background:#eef6f1 !important}
-html body .rd-ic-done svg{width:20px !important;height:20px !important}
+@media (hover:hover){html body :is(.rd-ic-done,.rd-ic-save):hover{background:#f5f5f5 !important;color:#525252 !important}}
+html body .rd-ic-save{width:36px !important;height:36px !important;padding:0 !important;border:0 !important;border-radius:8px !important;background:transparent !important;
+  box-shadow:none !important;color:#a3a3a3 !important;display:grid !important;place-items:center}
+html body .rd-ic-save[aria-pressed=true]{color:#2e6040 !important}
+html body :is(.rd-ic-done,.rd-ic-save) svg{width:20px !important;height:20px !important}
+html body .ic-done .tk{stroke:transparent;transition:stroke .15s}
+@media (hover:hover){html body :is(.rd-ic-done,.rm-ib.done,.qa-done):hover .ic-done .tk{stroke:#a3a3a3}}
+html body :is(.rd-ic-done,.rm-ib.done)[aria-pressed=true] .ic-done,html body .qa-done.on .ic-done{fill:#2e6040;stroke:#2e6040}
+html body :is(.rd-ic-done,.rm-ib.done)[aria-pressed=true] .ic-done .tk,html body .qa-done.on .ic-done .tk{stroke:#fff}
+html body :is(.rd-ic-done,.rm-ib.done)[aria-pressed=true]{color:#2e6040 !important;background:transparent !important}
+@media (hover:hover){html body :is(.rd-ic-done,.rm-ib.done)[aria-pressed=true]:hover{background:#f5f5f5 !important}}
 /* App pages (questions, roadmap, practice, profile, machine coding): quiet grey canvas */
 body.uui-site.uui-app{background:var(--uui-n50) !important}
 
