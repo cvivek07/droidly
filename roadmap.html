@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=abefe7f3"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=913bd24a"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=bff36a40"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -62,7 +62,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=97951833"></script>
+<script src="assets/readiness.js?v=fa26630b"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script>
 (function () {
@@ -221,8 +221,9 @@
 
   /* ---------- render ---------- */
   function shell(inner) { app.innerHTML = inner; }
+  var building = null;        // the "building your plan" sequence is on screen; nothing else may redraw it
   function render() {
-    if (!index) return;
+    if (!index || building) return;
     if (!authReady) return shell('<div class="rm-card rm-narrow"><p class="rm-muted">Loading your plan…</p></div>');
     if (loadErr) return renderLoadErr();
     var r = route(), s = R.get();
@@ -315,9 +316,36 @@
       R.setGoals(goal); R.ensurePlan(index, true);
       track('roadmap_goal_saved', { level: goal.level, company: goal.company, has_date: !!goal.date, editing: editing });
       track('roadmap_plan_built', { from: editing ? 'edit_goal' : 'goal_step' });
-      go('', true);
-      if (editing) toast('Plan updated for your new goal.');
+      playBuild(goal, editing);
     };
+  }
+  /* A short, real account of what the plan is built from: each line states something true about this plan
+     (level, company type, question count, first topic). Shorter when the person asks for less motion. */
+  function playBuild(goal, editing) {
+    var pp = R.pathProgress(R.get()), first = pp && pp.items[0], jd = R.get().jd;
+    var lines = [
+      'Reading your goal: ' + esc(LEVEL_NAME[goal.level]) + (goal.date ? ', interview on ' + esc(R.parseYmd(goal.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''),
+      'Weighting ' + (pp ? pp.total : 13) + ' topics for a ' + esc(COMPANY_NAME[goal.company].toLowerCase()) + (jd ? ' and your job description' : ''),
+      'Ordering ' + (pp ? pp.stepsAll : '') + ' practice questions, most important first',
+      first ? 'Picking where to start: <b>' + esc(first.name) + '</b>' : 'Picking where to start'
+    ];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, step = reduce ? 250 : 650;
+    building = true; scrollTop();
+    app.innerHTML = '<div class="rm-card rm-narrow rm-build" role="status" aria-live="polite">' +
+      '<div class="rm-build-ic"><span class="rm-spin" aria-hidden="true"></span>' + ic('map') + '</div>' +
+      '<h1>' + (editing ? 'Updating your plan' : 'Building your plan') + '</h1><p class="rm-sub">Ordering the 13 interview topics around your goal.</p>' +
+      '<div class="rm-bar sm rm-build-bar"><i style="width:0"></i></div>' +
+      '<ul class="rm-build-list">' + lines.map(function (t) { return '<li><span class="ck">' + ic('check') + '</span><span>' + t + '</span></li>'; }).join('') + '</ul></div>';
+    var items = app.querySelectorAll('.rm-build-list li'), bar = app.querySelector('.rm-build-bar i'), k = 0;
+    function tick() {
+      if (k > 0) items[k - 1].classList.add('done');
+      if (k < items.length) { items[k].classList.add('on'); bar.style.width = Math.round(100 * (k + 1) / items.length) + '%'; k++; setTimeout(tick, step); return; }
+      setTimeout(function () {
+        app.querySelector('.rm-build').classList.add('out');
+        setTimeout(function () { building = null; app.classList.add('rm-fade'); go('', true); setTimeout(function () { app.classList.remove('rm-fade'); }, 700); if (editing) toast('Plan updated for your new goal.'); }, reduce ? 0 : 250);
+      }, reduce ? 100 : 350);
+    }
+    setTimeout(tick, reduce ? 50 : 300);
   }
   function jdSavedLine() {
     var j = R.get().jd; if (!j) return '';
