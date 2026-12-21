@@ -62,5 +62,17 @@ let pass = 0; const t = (n) => { pass++; console.log('ok -', n); };
   R.setMark('compose:2', { s: 'revisit' });
   await wait(900 + 2300);
   assert.equal(db.question_marks.length, 1, 'mark must arrive after the retry'); t('a failed write is retried until it lands');
+
+  // Un-saving and un-doing must reach the account too, or the next reload brings the question back.
+  R._setState(mk({ owner: 'u1' })); db.question_marks.length = 0;
+  R.setMark('kotlin:7', { b: true }); R.setMark('kotlin:8', { s: 'got_it' }); await wait(600);
+  assert.equal(db.question_marks.filter(r => r.bookmarked || r.status).length, 2);
+  R.setMark('kotlin:7', { b: false }); R.setMark('kotlin:8', { s: 'got_it' }); await wait(600);
+  const row7 = db.question_marks.find(r => r.question_id === 'kotlin:7'), row8 = db.question_marks.find(r => r.question_id === 'kotlin:8');
+  assert(row7 && !row7.bookmarked && !row7.status, 'un-save is written: ' + JSON.stringify(row7));
+  assert(row8 && !row8.bookmarked && !row8.status, 'un-done is written: ' + JSON.stringify(row8));
+  R._setState(mk()); await R.sync();
+  assert(!R.get().marks['kotlin:7'] && !R.get().marks['kotlin:8'], 'a reload does not bring them back');
+  t('un-saving and un-doing stick after a reload');
   console.log(pass + ' passed');
 })().catch(e => { console.error(e); process.exit(1); });
