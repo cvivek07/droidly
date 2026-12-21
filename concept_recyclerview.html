@@ -10,24 +10,24 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
   <meta name="theme-color" content="#3d7a4f"/>
-  <title>RecyclerView — Android Core Concepts | Droidly</title>
-  <meta name="description" content="RecyclerView internals, DiffUtil, ListAdapter, ItemAnimator, ViewTypes, smooth scrolling, and every RecyclerView interview question answered."/>
+  <title>RecyclerView in Android: ViewHolder, DiffUtil and ListAdapter</title>
+  <meta name="description" content="What RecyclerView is and how it works: Adapter, ViewHolder, LayoutManager, DiffUtil and ListAdapter, RecyclerView vs ListView, and performance fixes, with examples."/>
   <link rel="canonical" href="https://droidly.io/concept_recyclerview"/>
   <meta property="og:type" content="article"/>
   <meta property="og:url" content="https://droidly.io/concept_recyclerview"/>
-  <meta property="og:title" content="RecyclerView - Android Interview Guide | Droidly"/>
-  <meta property="og:description" content="RecyclerView internals, DiffUtil, ListAdapter, ItemAnimator, ViewTypes, smooth scrolling, and every RecyclerView interview question answered."/>
+  <meta property="og:title" content="RecyclerView in Android: ViewHolder, DiffUtil and ListAdapter"/>
+  <meta property="og:description" content="What RecyclerView is and how it works: Adapter, ViewHolder, LayoutManager, DiffUtil and ListAdapter, RecyclerView vs ListView, and performance fixes, with examples."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:site_name" content="Droidly"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="RecyclerView - Android Interview Guide | Droidly"/>
-  <meta name="twitter:description" content="RecyclerView internals, DiffUtil, ListAdapter, ItemAnimator, ViewTypes, smooth scrolling, and every RecyclerView interview question answered."/>
+  <meta name="twitter:title" content="RecyclerView in Android: ViewHolder, DiffUtil and ListAdapter"/>
+  <meta name="twitter:description" content="What RecyclerView is and how it works: Adapter, ViewHolder, LayoutManager, DiffUtil and ListAdapter, RecyclerView vs ListView, and performance fixes, with examples."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "RecyclerView - Android Interview Guide",
+    "headline": "RecyclerView in Android: ViewHolder, DiffUtil and ListAdapter",
     "description": "RecyclerView internals, DiffUtil, ListAdapter, ItemAnimator, ViewTypes, smooth scrolling, and every RecyclerView interview question answered.",
     "url": "https://droidly.io/concept_recyclerview.html",
     "publisher": {
@@ -144,9 +144,10 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
+<link rel="stylesheet" href="/assets/article.css?v=4e469594"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is RecyclerView in Android?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView shows long, scrolling lists efficiently. Instead of creating a new view for every row, it reuses (recycles) the views that scroll off screen. It has three main parts: the Adapter supplies the data, the ViewHolder holds one row's views, and the LayoutManager positions the rows."}}, {"@type": "Question", "name": "What is the difference between RecyclerView and ListView?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView makes the ViewHolder pattern mandatory, lets you swap layouts (linear, grid, staggered) through LayoutManagers, adds ItemAnimator and ItemDecoration, and supports precise updates with notifyItem* calls and DiffUtil. ListView is a legacy widget."}}, {"@type": "Question", "name": "What is a ViewHolder?", "acceptedAnswer": {"@type": "Answer", "text": "A ViewHolder keeps references to the views inside one row, so findViewById is not repeated every time the row is bound. onCreateViewHolder inflates the layout once, and onBindViewHolder fills a recycled holder with the data for a new position."}}, {"@type": "Question", "name": "What does DiffUtil do, and why use ListAdapter?", "acceptedAnswer": {"@type": "Answer", "text": "DiffUtil compares the old and new list and works out the smallest set of inserts, removes, moves and changes, so only affected rows rebind and animate. ListAdapter runs DiffUtil on a background thread whenever you call submitList(), so you never need notifyDataSetChanged()."}}, {"@type": "Question", "name": "Why is my RecyclerView slow?", "acceptedAnswer": {"@type": "Answer", "text": "Common causes are heavy work in onBindViewHolder, calling notifyDataSetChanged() for small changes, loading images without a library like Coil or Glide, and nested horizontal lists without a shared RecycledViewPool. Profile with Perfetto or the Layout Inspector to confirm."}}, {"@type": "Question", "name": "What replaces RecyclerView in Jetpack Compose?", "acceptedAnswer": {"@type": "Answer", "text": "LazyColumn, LazyRow and the lazy grids. Give each item a stable key so Compose can keep state and animate changes correctly."}}]}</script>
 </head>
 <body class="ar ar-min ar-co uui-site">
 <nav>
@@ -203,6 +204,7 @@
     <li class="sub"><a href="#mistake-onclick-in-oncreate">Click listeners</a></li>
     <li class="sub"><a href="#mistake-heavy-onbind">Heavy onBindViewHolder</a></li>
     <li ><a href="#system-design">System design connection</a></li>
+    <li ><a href="#faq">FAQ</a></li>
   </ul></details>
 
 
@@ -913,6 +915,24 @@ adapter.loadStateFlow.<span class="fn">collect</span> { states ->
     <strong>Paging 3</strong> — PagingSource + Pager + PagingDataAdapter. <code>cachedIn(viewModelScope)</code> survives rotation.<br/>
     <strong>Never</strong> — notifyDataSetChanged() in production, heavy work in onBindViewHolder, click listeners capturing stale positions.</p>
   </div>
+
+    <h2 id="faq">Frequently asked questions</h2>
+  <div class="ar-faq">
+  <h3>What is RecyclerView in Android?</h3>
+  <p>RecyclerView shows long, scrolling lists efficiently. Instead of creating a new view for every row, it reuses (recycles) the views that scroll off screen. It has three main parts: the Adapter supplies the data, the ViewHolder holds one row&#x27;s views, and the LayoutManager positions the rows.</p>
+  <h3>What is the difference between RecyclerView and ListView?</h3>
+  <p>RecyclerView makes the ViewHolder pattern mandatory, lets you swap layouts (linear, grid, staggered) through LayoutManagers, adds ItemAnimator and ItemDecoration, and supports precise updates with notifyItem* calls and DiffUtil. ListView is a legacy widget.</p>
+  <h3>What is a ViewHolder?</h3>
+  <p>A ViewHolder keeps references to the views inside one row, so findViewById is not repeated every time the row is bound. onCreateViewHolder inflates the layout once, and onBindViewHolder fills a recycled holder with the data for a new position.</p>
+  <h3>What does DiffUtil do, and why use ListAdapter?</h3>
+  <p>DiffUtil compares the old and new list and works out the smallest set of inserts, removes, moves and changes, so only affected rows rebind and animate. ListAdapter runs DiffUtil on a background thread whenever you call submitList(), so you never need notifyDataSetChanged().</p>
+  <h3>Why is my RecyclerView slow?</h3>
+  <p>Common causes are heavy work in onBindViewHolder, calling notifyDataSetChanged() for small changes, loading images without a library like Coil or Glide, and nested horizontal lists without a shared RecycledViewPool. Profile with Perfetto or the Layout Inspector to confirm.</p>
+  <h3>What replaces RecyclerView in Jetpack Compose?</h3>
+  <p>LazyColumn, LazyRow and the lazy grids. Give each item a stable key so Compose can keep state and animate changes correctly.</p>
+  </div>
+
+  <p class="ar-practice"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg><span><b>Practise this topic:</b> <a href="/android-fundamentals-interview-questions">Android fundamentals interview questions</a> and <a href="/android-performance-interview-questions">Android performance interview questions</a>, or work through them one by one in the <a href="/questions#android">question bank</a>.</span></p>
 
   <hr class="section-rule"/>
 

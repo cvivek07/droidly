@@ -6,24 +6,24 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
-  <title>WorkManager, JobScheduler &amp; AlarmManager — Android Core Concepts | Droidly</title>
-  <meta name="description" content="WorkManager constraints, chaining, expedited work, Hilt injection, testing, JobScheduler triggers, AlarmManager, and Doze mode survival."/>
+  <title>WorkManager in Android: Periodic Work, Constraints, Examples</title>
+  <meta name="description" content="When to use WorkManager vs coroutines, AlarmManager and JobScheduler: periodic work and the 15-minute minimum, constraints, chaining and expedited work, with examples."/>
   <link rel="canonical" href="https://droidly.io/concept_workmanager"/>
   <meta property="og:type" content="article"/>
   <meta property="og:url" content="https://droidly.io/concept_workmanager"/>
-  <meta property="og:title" content="WorkManager, JobScheduler and AlarmManager - Android Interview Guide | Droidly"/>
-  <meta property="og:description" content="WorkManager constraints, chaining, expedited work, Hilt injection, testing, JobScheduler triggers, AlarmManager, and Doze mode survival."/>
+  <meta property="og:title" content="WorkManager in Android: Periodic Work, Constraints, Examples"/>
+  <meta property="og:description" content="When to use WorkManager vs coroutines, AlarmManager and JobScheduler: periodic work and the 15-minute minimum, constraints, chaining and expedited work, with examples."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:site_name" content="Droidly"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="WorkManager, JobScheduler and AlarmManager - Android Interview Guide | Droidly"/>
-  <meta name="twitter:description" content="WorkManager constraints, chaining, expedited work, Hilt injection, testing, JobScheduler triggers, AlarmManager, and Doze mode survival."/>
+  <meta name="twitter:title" content="WorkManager in Android: Periodic Work, Constraints, Examples"/>
+  <meta name="twitter:description" content="When to use WorkManager vs coroutines, AlarmManager and JobScheduler: periodic work and the 15-minute minimum, constraints, chaining and expedited work, with examples."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "WorkManager, JobScheduler and AlarmManager - Android Interview Guide",
+    "headline": "WorkManager in Android: Periodic Work, Constraints, Examples",
     "description": "WorkManager constraints, chaining, expedited work, Hilt injection, testing, JobScheduler triggers, AlarmManager, and Doze mode survival.",
     "url": "https://droidly.io/concept_workmanager.html",
     "publisher": {
@@ -137,9 +137,10 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
+<link rel="stylesheet" href="/assets/article.css?v=4e469594"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is WorkManager in Android?", "acceptedAnswer": {"@type": "Answer", "text": "WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device."}}, {"@type": "Question", "name": "What is the minimum interval for periodic work in WorkManager?", "acceptedAnswer": {"@type": "Answer", "text": "A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager."}}, {"@type": "Question", "name": "When should I use WorkManager, coroutines or AlarmManager?", "acceptedAnswer": {"@type": "Answer", "text": "Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind."}}, {"@type": "Question", "name": "How do constraints and chaining work?", "acceptedAnswer": {"@type": "Answer", "text": "Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice."}}, {"@type": "Question", "name": "What is expedited work?", "acceptedAnswer": {"@type": "Answer", "text": "setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo()."}}]}</script>
 </head>
 <body class="ar ar-min ar-co uui-site">
 <nav>
@@ -198,6 +199,7 @@
     <li ><a href="#doze-mode">Doze &amp; App Standby</a></li>
     <li class="sub"><a href="#app-standby">Standby Buckets</a></li>
     <li ><a href="#comparison">Decision tree</a></li>
+    <li ><a href="#faq">FAQ</a></li>
   </ul></details>
 
 
@@ -1115,6 +1117,22 @@ adb shell dumpsys jobscheduler | grep -A5 com.your.package
 adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
   -p com.your.package</div>
   </div>
+
+    <h2 id="faq">Frequently asked questions</h2>
+  <div class="ar-faq">
+  <h3>What is WorkManager in Android?</h3>
+  <p>WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device.</p>
+  <h3>What is the minimum interval for periodic work in WorkManager?</h3>
+  <p>A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager.</p>
+  <h3>When should I use WorkManager, coroutines or AlarmManager?</h3>
+  <p>Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind.</p>
+  <h3>How do constraints and chaining work?</h3>
+  <p>Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice.</p>
+  <h3>What is expedited work?</h3>
+  <p>setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo().</p>
+  </div>
+
+  <p class="ar-practice"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg><span><b>Practise this topic:</b> <a href="/android-fundamentals-interview-questions">Android fundamentals interview questions</a>, or work through them one by one in the <a href="/questions#android">question bank</a>.</span></p>
 
   <hr class="section-rule"/>
 

@@ -11,23 +11,23 @@
   <link rel="manifest" href="/site.webmanifest"/>
   <meta name="theme-color" content="#3d7a4f"/>
   <title>Coroutines & Flow — Android Core Concepts | Droidly</title>
-  <meta name="description" content="Deep dive into Kotlin Coroutines, Flow, StateFlow, SharedFlow, structured concurrency, and every coroutines pattern asked in Android interviews."/>
+  <meta name="description" content="Kotlin coroutines for Android: suspend functions, scopes and structured concurrency, dispatchers, launch vs async, cancellation, exceptions and Flow, with examples."/>
   <link rel="canonical" href="https://droidly.io/concept_coroutines"/>
   <meta property="og:type" content="article"/>
   <meta property="og:url" content="https://droidly.io/concept_coroutines"/>
-  <meta property="og:title" content="Kotlin Coroutines and Flow - Android Interview Guide | Droidly"/>
-  <meta property="og:description" content="Deep dive into Kotlin Coroutines, Flow, StateFlow, SharedFlow, structured concurrency, and every coroutines pattern asked in Android interviews."/>
+  <meta property="og:title" content="Kotlin Coroutines in Android: Scopes, Dispatchers and Flow"/>
+  <meta property="og:description" content="Kotlin coroutines for Android: suspend functions, scopes and structured concurrency, dispatchers, launch vs async, cancellation, exceptions and Flow, with examples."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:site_name" content="Droidly"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Kotlin Coroutines and Flow - Android Interview Guide | Droidly"/>
-  <meta name="twitter:description" content="Deep dive into Kotlin Coroutines, Flow, StateFlow, SharedFlow, structured concurrency, and every coroutines pattern asked in Android interviews."/>
+  <meta name="twitter:title" content="Kotlin Coroutines in Android: Scopes, Dispatchers and Flow"/>
+  <meta name="twitter:description" content="Kotlin coroutines for Android: suspend functions, scopes and structured concurrency, dispatchers, launch vs async, cancellation, exceptions and Flow, with examples."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Kotlin Coroutines and Flow - Android Interview Guide",
+    "headline": "Kotlin Coroutines in Android: Scopes, Dispatchers and Flow",
     "description": "Deep dive into Kotlin Coroutines, Flow, StateFlow, SharedFlow, structured concurrency, and every coroutines pattern asked in Android interviews.",
     "url": "https://droidly.io/concept_coroutines.html",
     "publisher": {
@@ -164,9 +164,10 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
+<link rel="stylesheet" href="/assets/article.css?v=4e469594"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are coroutines in Kotlin?", "acceptedAnswer": {"@type": "Answer", "text": "Coroutines are a lightweight way to write asynchronous code that reads like normal sequential code. A suspend function can pause without blocking its thread, so thousands of coroutines can share a few threads. On Android they replace callbacks and AsyncTask for network calls, database work and timers."}}, {"@type": "Question", "name": "What is the difference between coroutines and threads?", "acceptedAnswer": {"@type": "Answer", "text": "A thread is an operating system resource with its own stack, so it is expensive to create and block. A coroutine is just an object on the heap: when it suspends, its thread is free for other work. Coroutines also support cooperative cancellation and structured concurrency, which threads do not."}}, {"@type": "Question", "name": "What are dispatchers in Kotlin coroutines?", "acceptedAnswer": {"@type": "Answer", "text": "Dispatchers decide which threads a coroutine runs on. Dispatchers.Main is the UI thread, Dispatchers.IO is a larger pool for blocking I/O such as files and network, and Dispatchers.Default is sized to the CPU cores for heavy computation. Switch between them with withContext."}}, {"@type": "Question", "name": "What is structured concurrency?", "acceptedAnswer": {"@type": "Answer", "text": "Every coroutine runs inside a scope. A parent waits for its children, cancelling the parent cancels all its children, and a failing child cancels the parent unless the scope uses a SupervisorJob. viewModelScope and lifecycleScope cancel their work automatically, which prevents leaks."}}, {"@type": "Question", "name": "What is the difference between launch and async?", "acceptedAnswer": {"@type": "Answer", "text": "launch starts work that returns no result and gives you a Job. async returns a Deferred, and you get the result with await(). With async the exception is thrown when you call await(), but a failure still cancels the parent scope unless it uses a SupervisorJob."}}, {"@type": "Question", "name": "What is the difference between coroutines and Flow?", "acceptedAnswer": {"@type": "Answer", "text": "A suspend function returns one value. A Flow emits many values over time and is cold by default, so it starts when someone collects it. StateFlow and SharedFlow are hot flows that hold or broadcast values, and are the usual way to expose UI state."}}]}</script>
 </head>
 <body class="ar ar-min ar-co uui-site">
 
@@ -234,6 +235,7 @@
     <li class="sub"><a href="#flow-errors">Error Handling</a></li>
     <li ><a href="#testing">Testing</a></li>
     <li ><a href="#system-design">System Design Connection</a></li>
+    <li ><a href="#faq">FAQ</a></li>
   </ul></details>
 
 
@@ -1040,6 +1042,24 @@ repeatOnLifecycle(<span class="cl">Lifecycle</span>.State.STARTED) {
     }
 }</div>
   </div>
+
+    <h2 id="faq">Frequently asked questions</h2>
+  <div class="ar-faq">
+  <h3>What are coroutines in Kotlin?</h3>
+  <p>Coroutines are a lightweight way to write asynchronous code that reads like normal sequential code. A suspend function can pause without blocking its thread, so thousands of coroutines can share a few threads. On Android they replace callbacks and AsyncTask for network calls, database work and timers.</p>
+  <h3>What is the difference between coroutines and threads?</h3>
+  <p>A thread is an operating system resource with its own stack, so it is expensive to create and block. A coroutine is just an object on the heap: when it suspends, its thread is free for other work. Coroutines also support cooperative cancellation and structured concurrency, which threads do not.</p>
+  <h3>What are dispatchers in Kotlin coroutines?</h3>
+  <p>Dispatchers decide which threads a coroutine runs on. Dispatchers.Main is the UI thread, Dispatchers.IO is a larger pool for blocking I/O such as files and network, and Dispatchers.Default is sized to the CPU cores for heavy computation. Switch between them with withContext.</p>
+  <h3>What is structured concurrency?</h3>
+  <p>Every coroutine runs inside a scope. A parent waits for its children, cancelling the parent cancels all its children, and a failing child cancels the parent unless the scope uses a SupervisorJob. viewModelScope and lifecycleScope cancel their work automatically, which prevents leaks.</p>
+  <h3>What is the difference between launch and async?</h3>
+  <p>launch starts work that returns no result and gives you a Job. async returns a Deferred, and you get the result with await(). With async the exception is thrown when you call await(), but a failure still cancels the parent scope unless it uses a SupervisorJob.</p>
+  <h3>What is the difference between coroutines and Flow?</h3>
+  <p>A suspend function returns one value. A Flow emits many values over time and is cold by default, so it starts when someone collects it. StateFlow and SharedFlow are hot flows that hold or broadcast values, and are the usual way to expose UI state.</p>
+  </div>
+
+  <p class="ar-practice"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg><span><b>Practise this topic:</b> <a href="/kotlin-coroutines-interview-questions">Kotlin coroutines interview questions</a> and <a href="/kotlin-flow-interview-questions">Kotlin Flow interview questions</a>, or work through them one by one in the <a href="/questions#coroutines">question bank</a>.</span></p>
 
   <hr class="section-rule"/>
 
