@@ -958,7 +958,12 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=46bcf8f3"/>
-<link rel="stylesheet" href="/assets/questions-uui.css?v=d3fa0445"/>
+<link rel="stylesheet" href="/assets/questions-uui.css?v=66b33ca7"/>
+<script>
+  // Hide the raw question list while this long page streams in and is turned into the table; a shimmer shows meanwhile.
+  document.documentElement.classList.add('q-loading');
+  (function () { function done() { document.documentElement.classList.remove('q-loading'); } window.addEventListener('load', function () { setTimeout(done, 400); }); setTimeout(done, 15000); })();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
 </head>
@@ -1031,10 +1036,11 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
 
 <div class="main">
   <!-- SIDEBAR -->
-  <div class="sidebar" id="sidebar"></div>
+  <div class="sidebar" id="sidebar"><div class="q-skel q-skel-side" aria-hidden="true"><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i><i class="qsk qsk-side"></i></div></div>
 
   <!-- CONTENT -->
   <div class="content">
+<div class="q-skel" aria-hidden="true"><i class="qsk qsk-h1"></i><i class="qsk qsk-l1"></i><i class="qsk qsk-l2"></i><div class="qsk-bar"><i class="qsk qsk-chips"></i><i class="qsk qsk-search"></i></div><div class="qsk-table"><div class="qsk-head"></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div><div class="qsk-row"><i class="qsk qsk-n"></i><i class="qsk qsk-t"></i><i class="qsk qsk-p"></i><i class="qsk qsk-c"></i><i class="qsk qsk-c"></i></div></div></div>
 
   <div class="content-toolbar" id="contentToolbar">
     <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse sidebar" aria-label="Toggle sidebar">
@@ -31059,8 +31065,8 @@ function handleSignOut() {
 })();
 </script>
 <script src="/assets/auth-dialog.js?v=4511b770" defer></script>
-<script src="/assets/readiness.js?v=5799aca2" defer></script>
-<script src="/assets/questions-ui.js?v=bd41c753" defer></script>
+<script src="/assets/readiness.js?v=b00fdb47" defer></script>
+<script src="/assets/questions-ui.js?v=04105fc5" defer></script>
 <script src="/assets/question-marks.js?v=115d5fea" defer></script>
 <script src="/assets/voice.js?v=7e998d08" defer></script>
 <script src="/assets/voice-questions.js?v=e5ded676" defer></script>

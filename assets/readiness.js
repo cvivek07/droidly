@@ -170,18 +170,20 @@
     var level = (opts && opts.level) || g.level;
     var stats = topicStats(index, state, { level: level });
     var weights = weightsFor(g, level, state.jd);
-    var num = 0, den = 0, measuredTopics = 0, attempts = 0;
+    var num = 0, den = 0, measuredTopics = 0, attempts = 0, quiz = 0, quizRight = 0, marked = 0;
     TOPIC_ORDER.forEach(function (t) {
       var s = stats[t]; if (!s) return;
       num += weights[t] * s.earned; den += weights[t];
       if (s.attempted + s.tested > 0) measuredTopics++;
-      attempts += s.attempted + s.tested;
+      attempts += s.attempted + s.tested; quiz += s.tested; quizRight += s.quizCorrect; marked += s.attempted;
     });
     return {
       score: den ? Math.round(num / den) : 0,
       measured: attempts >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
       level: level, role: g.role,
-      measuredTopics: measuredTopics, topicCount: TOPIC_ORDER.length, attempted: attempts, stats: stats, weights: weights
+      measuredTopics: measuredTopics, topicCount: TOPIC_ORDER.length, attempted: attempts,
+      quizAnswers: quiz, quizRight: quizRight, marked: marked,   // what the score is built from, for the UI to say so
+      stats: stats, weights: weights
     };
   }
 
@@ -263,7 +265,6 @@
   }
   function stepMin(it, tid) { return tid === 'sysdesign' ? SYSDESIGN_MIN : (MIN_BY_DIFF[it.d] || 7); }
   function whyFor(st, w, jd, tid) {
-    if (st.tested > 0) return 'Quiz: ' + st.quizCorrect + ' of ' + st.tested + ' right';
     if (jd && jd.topics && jd.topics[tid] >= 0.34) return 'Your job description stresses this';
     if (st.label === 'Weak area') return 'Weak area for you';
     if (st.label === 'Needs practice') return 'Needs practice';
@@ -314,7 +315,7 @@
       var done = 0, touch = 0;
       e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) { done++; if (m.t > touch) touch = m.t; } });
       var tp = state.topics && state.topics[e.id];
-      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: !!(tp && tp.c), min: e.min, why: e.why || '', steps: e.steps,
+      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: !!(tp && tp.c), min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
         pct: e.steps.length ? Math.round(100 * Math.min(done, e.steps.length) / e.steps.length) : 0,
         minLeft: e.steps.length ? Math.round(e.min * (e.steps.length - done) / e.steps.length) : 0 };
     });
