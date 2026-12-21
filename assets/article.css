@@ -306,3 +306,10 @@ body.ar-min .ar-toc-m{margin:var(--sp-8) 0 var(--sp-12)}
 body.ar-min figure.diagram-wrap{border:0;border-radius:0;background:none;margin-top:var(--sp-12)}
 body.ar-min figure.diagram-wrap .dg-pad{background:var(--bg-secondary)}
 body.ar-min .diagram-caption{margin-bottom:var(--sp-12)}
+
+/* SEO pass (Dec 2026): "practise this topic" link and FAQ under each lesson */
+body.ar-min .ar-practice{display:flex;gap:12px;align-items:flex-start;margin:32px 0 8px;padding:16px 20px;border:1px solid var(--uui-n200,#e5e5e5);border-radius:12px;background:var(--uui-n50,#fafafa);font-size:16px;line-height:24px;color:var(--uui-n700,#404040)}
+body.ar-min .ar-practice .ic{flex:none;width:20px;height:20px;margin-top:2px;color:var(--uui-brand-600,#2e6040)}
+body.ar-min .ar-practice a{color:var(--uui-brand-700,#254f35);font-weight:600}
+body.ar-min .ar-faq h3{margin:28px 0 8px}
+body.ar-min .ar-faq h3:first-child{margin-top:8px}

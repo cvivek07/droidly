@@ -6,24 +6,24 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
-  <title>Room &amp; SQLite — Android Core Concepts | Droidly</title>
-  <meta name="description" content="Room architecture, @Entity, @Dao, TypeConverters, WAL mode, migrations, transactions, and Room + Flow reactive persistence."/>
+  <title>Room Database in Android: DAO, Migrations, SQLite to Room</title>
+  <meta name="description" content="How Room works on top of SQLite: entities, DAOs, Flow queries, migrations and AutoMigration, moving from SQLite to Room, and Room vs DataStore, with examples."/>
   <link rel="canonical" href="https://droidly.io/concept_room"/>
   <meta property="og:type" content="article"/>
   <meta property="og:url" content="https://droidly.io/concept_room"/>
-  <meta property="og:title" content="Room and SQLite - Android Interview Guide | Droidly"/>
-  <meta property="og:description" content="Room architecture, @Entity, @Dao, TypeConverters, WAL mode, migrations, transactions, and Room + Flow reactive persistence."/>
+  <meta property="og:title" content="Room Database in Android: DAO, Migrations, SQLite to Room"/>
+  <meta property="og:description" content="How Room works on top of SQLite: entities, DAOs, Flow queries, migrations and AutoMigration, moving from SQLite to Room, and Room vs DataStore, with examples."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:site_name" content="Droidly"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Room and SQLite - Android Interview Guide | Droidly"/>
-  <meta name="twitter:description" content="Room architecture, @Entity, @Dao, TypeConverters, WAL mode, migrations, transactions, and Room + Flow reactive persistence."/>
+  <meta name="twitter:title" content="Room Database in Android: DAO, Migrations, SQLite to Room"/>
+  <meta name="twitter:description" content="How Room works on top of SQLite: entities, DAOs, Flow queries, migrations and AutoMigration, moving from SQLite to Room, and Room vs DataStore, with examples."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Room and SQLite - Android Interview Guide",
+    "headline": "Room Database in Android: DAO, Migrations, SQLite to Room",
     "description": "Room architecture, @Entity, @Dao, TypeConverters, WAL mode, migrations, transactions, and Room + Flow reactive persistence.",
     "url": "https://droidly.io/concept_room.html",
     "publisher": {
@@ -137,9 +137,10 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
+<link rel="stylesheet" href="/assets/article.css?v=4e469594"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Room in Android?", "acceptedAnswer": {"@type": "Answer", "text": "Room is the Jetpack persistence library that sits on top of SQLite. You describe tables as @Entity classes, queries in @Dao interfaces and the database in a @Database class. Room checks your SQL at compile time, maps rows to Kotlin objects and supports suspend functions and Flow."}}, {"@type": "Question", "name": "What is the difference between Room and SQLite?", "acceptedAnswer": {"@type": "Answer", "text": "Room still uses SQLite underneath. It removes the Cursor and ContentValues boilerplate, verifies queries when you build, gives you reactive Flow queries and makes migrations testable. Use raw SQLiteOpenHelper only for something Room cannot express."}}, {"@type": "Question", "name": "How do I migrate an existing SQLite database to Room?", "acceptedAnswer": {"@type": "Answer", "text": "Write entities that match the existing schema exactly: table and column names, types, nullability and primary keys. Increase the database version and add a Migration from the old version; it can be empty if the schema already matches, and Room validates it on open. Test the upgrade with MigrationTestHelper before shipping."}}, {"@type": "Question", "name": "How do Room migrations work?", "acceptedAnswer": {"@type": "Answer", "text": "When the version goes up, Room runs the Migration(startVersion, endVersion) objects you add, which contain plain SQL. For simple changes such as a new table or column you can use AutoMigration with exported schemas. fallbackToDestructiveMigration() deletes all data, so avoid it for anything the user cares about."}}, {"@type": "Question", "name": "How do I add Room to a project?", "acceptedAnswer": {"@type": "Answer", "text": "Add androidx.room:room-runtime and room-ktx, and run the compiler with KSP: ksp(\"androidx.room:room-compiler:<version>\"). KSP is faster than kapt. Keep the KSP plugin version in line with your Kotlin version, because a mismatch causes confusing build errors."}}, {"@type": "Question", "name": "Should I use Room or DataStore?", "acceptedAnswer": {"@type": "Answer", "text": "Use DataStore for small key-value settings, as the replacement for SharedPreferences. Use Room for structured data you query, filter, join or page through."}}]}</script>
 </head>
 <body class="ar ar-min ar-co uui-site">
 <nav>
@@ -187,6 +188,7 @@
     <li class="sub"><a href="#auto-migrations">Auto migrations</a></li>
     <li ><a href="#transactions">Transactions</a></li>
     <li ><a href="#room-flow">Room + Flow</a></li>
+    <li ><a href="#faq">FAQ</a></li>
   </ul></details>
 
 
@@ -702,6 +704,24 @@
     <div class="callout-label"> Never do heavy work inside a transaction</div>
     <p>A transaction holds a write lock on the database for its entire duration. Network calls, image processing, or complex computation inside a <code>withTransaction</code> block will block all other writers for that entire time. Do your heavy work first, then enter the transaction with only the prepared data you need to write.</p>
   </div>
+
+    <h2 id="faq">Frequently asked questions</h2>
+  <div class="ar-faq">
+  <h3>What is Room in Android?</h3>
+  <p>Room is the Jetpack persistence library that sits on top of SQLite. You describe tables as @Entity classes, queries in @Dao interfaces and the database in a @Database class. Room checks your SQL at compile time, maps rows to Kotlin objects and supports suspend functions and Flow.</p>
+  <h3>What is the difference between Room and SQLite?</h3>
+  <p>Room still uses SQLite underneath. It removes the Cursor and ContentValues boilerplate, verifies queries when you build, gives you reactive Flow queries and makes migrations testable. Use raw SQLiteOpenHelper only for something Room cannot express.</p>
+  <h3>How do I migrate an existing SQLite database to Room?</h3>
+  <p>Write entities that match the existing schema exactly: table and column names, types, nullability and primary keys. Increase the database version and add a Migration from the old version; it can be empty if the schema already matches, and Room validates it on open. Test the upgrade with MigrationTestHelper before shipping.</p>
+  <h3>How do Room migrations work?</h3>
+  <p>When the version goes up, Room runs the Migration(startVersion, endVersion) objects you add, which contain plain SQL. For simple changes such as a new table or column you can use AutoMigration with exported schemas. fallbackToDestructiveMigration() deletes all data, so avoid it for anything the user cares about.</p>
+  <h3>How do I add Room to a project?</h3>
+  <p>Add androidx.room:room-runtime and room-ktx, and run the compiler with KSP: ksp(&quot;androidx.room:room-compiler:&lt;version&gt;&quot;). KSP is faster than kapt. Keep the KSP plugin version in line with your Kotlin version, because a mismatch causes confusing build errors.</p>
+  <h3>Should I use Room or DataStore?</h3>
+  <p>Use DataStore for small key-value settings, as the replacement for SharedPreferences. Use Room for structured data you query, filter, join or page through.</p>
+  </div>
+
+  <p class="ar-practice"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg><span><b>Practise this topic:</b> <a href="/android-room-datastore-interview-questions">Room and DataStore interview questions</a>, or work through them one by one in the <a href="/questions#storage">question bank</a>.</span></p>
 
   <hr class="section-rule"/>
 

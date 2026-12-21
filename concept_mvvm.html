@@ -10,24 +10,24 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
   <meta name="theme-color" content="#3d7a4f"/>
-  <title>MVVM Architecture — Android Core Concepts | Droidly</title>
-  <meta name="description" content="ViewModel, LiveData, StateFlow, Repository pattern, Clean Architecture layers - everything about MVVM you need for Android interviews."/>
+  <title>MVVM in Android Explained: Architecture, Layers and Examples</title>
+  <meta name="description" content="What MVVM is in Android and how ViewModel, StateFlow, repositories and Clean Architecture fit together, with Kotlin examples and interview FAQs."/>
   <link rel="canonical" href="https://droidly.io/concept_mvvm"/>
   <meta property="og:type" content="article"/>
   <meta property="og:url" content="https://droidly.io/concept_mvvm"/>
-  <meta property="og:title" content="MVVM Architecture - Android Interview Guide | Droidly"/>
-  <meta property="og:description" content="ViewModel, LiveData, StateFlow, Repository pattern, Clean Architecture layers - everything about MVVM you need for Android interviews."/>
+  <meta property="og:title" content="MVVM in Android Explained: Architecture, Layers and Examples"/>
+  <meta property="og:description" content="What MVVM is in Android and how ViewModel, StateFlow, repositories and Clean Architecture fit together, with Kotlin examples and interview FAQs."/>
   <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
   <meta property="og:site_name" content="Droidly"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="MVVM Architecture - Android Interview Guide | Droidly"/>
-  <meta name="twitter:description" content="ViewModel, LiveData, StateFlow, Repository pattern, Clean Architecture layers - everything about MVVM you need for Android interviews."/>
+  <meta name="twitter:title" content="MVVM in Android Explained: Architecture, Layers and Examples"/>
+  <meta name="twitter:description" content="What MVVM is in Android and how ViewModel, StateFlow, repositories and Clean Architecture fit together, with Kotlin examples and interview FAQs."/>
   <meta name="twitter:image" content="https://droidly.io/assets/og-image.png"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "MVVM Architecture - Android Interview Guide",
+    "headline": "MVVM in Android Explained: Architecture, Layers and Examples",
     "description": "ViewModel, LiveData, StateFlow, Repository pattern, Clean Architecture layers - everything about MVVM you need for Android interviews.",
     "url": "https://droidly.io/concept_mvvm.html",
     "publisher": {
@@ -161,9 +161,10 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=8f923333"/>
+<link rel="stylesheet" href="/assets/article.css?v=4e469594"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "MVVM (Model-View-ViewModel) splits a screen into three parts. The View (an Activity, Fragment or composable) draws the UI state and forwards user events. The ViewModel holds that state, survives configuration changes like rotation and talks to the data layer. The Model is the data layer itself: repositories, Room and the network."}}, {"@type": "Question", "name": "What are the components of MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "In a typical Jetpack app: the screen (View), a ViewModel that exposes state as StateFlow or LiveData, a Repository that is the single source of truth, and data sources such as Room and Retrofit. Larger apps add use cases in a domain layer and wire everything with Hilt."}}, {"@type": "Question", "name": "What is the difference between MVVM and MVP?", "acceptedAnswer": {"@type": "Answer", "text": "In MVP the Presenter holds a reference to the View and calls it directly, so you must attach and detach it around lifecycle changes. In MVVM the ViewModel never references the View: it exposes observable state and the View observes it. Jetpack's ViewModel also survives rotation, so there is much less lifecycle code."}}, {"@type": "Question", "name": "What is the difference between ViewModel and AndroidViewModel?", "acceptedAnswer": {"@type": "Answer", "text": "AndroidViewModel receives the Application, so use it only when you truly need an application Context. Prefer a plain ViewModel with its dependencies injected: it is easier to test. Never keep an Activity Context in either one, because the ViewModel outlives the Activity."}}, {"@type": "Question", "name": "Do I still need a ViewModelProvider.Factory?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Hilt: annotate the class with @HiltViewModel and get it with hiltViewModel() or by viewModels(). Without dependency injection you need a factory whenever the constructor takes parameters; the viewModelFactory { initializer { } } helper keeps that short."}}, {"@type": "Question", "name": "How should an MVVM project be structured?", "acceptedAnswer": {"@type": "Answer", "text": "Group code by feature, and inside each feature keep ui (screens and ViewModels), optional domain (use cases) and data (repository and data sources). As the app grows, move these into Gradle modules such as :feature:home, :core:data and :core:network."}}]}</script>
 </head>
 <body class="ar ar-min ar-co uui-site">
 
@@ -218,6 +219,7 @@
     <li class="sub"><a href="#mistake-business-in-view">Logic in View</a></li>
     <li ><a href="#testing">Testing MVVM</a></li>
     <li ><a href="#system-design">System design connection</a></li>
+    <li ><a href="#faq">FAQ</a></li>
   </ul></details>
 
 
@@ -1025,6 +1027,24 @@
     <strong>SavedStateHandle</strong> — ViewModel state that survives process death, backed by instance state Bundle.<br/>
     <strong>UDF</strong> — events flow up, state flows down, sealed classes make impossible states unrepresentable.</p>
   </div>
+
+    <h2 id="faq">Frequently asked questions</h2>
+  <div class="ar-faq">
+  <h3>What is MVVM in Android?</h3>
+  <p>MVVM (Model-View-ViewModel) splits a screen into three parts. The View (an Activity, Fragment or composable) draws the UI state and forwards user events. The ViewModel holds that state, survives configuration changes like rotation and talks to the data layer. The Model is the data layer itself: repositories, Room and the network.</p>
+  <h3>What are the components of MVVM in Android?</h3>
+  <p>In a typical Jetpack app: the screen (View), a ViewModel that exposes state as StateFlow or LiveData, a Repository that is the single source of truth, and data sources such as Room and Retrofit. Larger apps add use cases in a domain layer and wire everything with Hilt.</p>
+  <h3>What is the difference between MVVM and MVP?</h3>
+  <p>In MVP the Presenter holds a reference to the View and calls it directly, so you must attach and detach it around lifecycle changes. In MVVM the ViewModel never references the View: it exposes observable state and the View observes it. Jetpack&#x27;s ViewModel also survives rotation, so there is much less lifecycle code.</p>
+  <h3>What is the difference between ViewModel and AndroidViewModel?</h3>
+  <p>AndroidViewModel receives the Application, so use it only when you truly need an application Context. Prefer a plain ViewModel with its dependencies injected: it is easier to test. Never keep an Activity Context in either one, because the ViewModel outlives the Activity.</p>
+  <h3>Do I still need a ViewModelProvider.Factory?</h3>
+  <p>Not with Hilt: annotate the class with @HiltViewModel and get it with hiltViewModel() or by viewModels(). Without dependency injection you need a factory whenever the constructor takes parameters; the viewModelFactory { initializer { } } helper keeps that short.</p>
+  <h3>How should an MVVM project be structured?</h3>
+  <p>Group code by feature, and inside each feature keep ui (screens and ViewModels), optional domain (use cases) and data (repository and data sources). As the app grows, move these into Gradle modules such as :feature:home, :core:data and :core:network.</p>
+  </div>
+
+  <p class="ar-practice"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#target"/></svg><span><b>Practise this topic:</b> <a href="/android-architecture-interview-questions">Android architecture interview questions</a>, or work through them one by one in the <a href="/questions#architecture">question bank</a>.</span></p>
 
   <hr class="section-rule"/>
 

@@ -49,6 +49,44 @@ TOPICS = {
    'Behavioral questions Android developers are asked: introducing yourself, leading projects, handling conflict, decisions with incomplete information, deadlines, feedback and failure, motivation and salary expectations. Each answer shows how to structure a strong, specific story.',
    'tell me about yourself, leadership, conflict and salary', None),
 }
+
+# click-worthy titles and descriptions (Dec 2026 SEO pass); {n} is the number of questions
+SEO_TITLES = {
+ "kotlin": "{n} Kotlin Interview Questions and Answers (2026)",
+ "coroutines": "{n} Kotlin Coroutines Interview Questions and Answers (2026)",
+ "flows": "{n} Kotlin Flow Interview Questions and Answers (2026)",
+ "compose": "{n} Jetpack Compose Interview Questions and Answers (2026)",
+ "android": "{n} Android Fundamentals Interview Questions and Answers",
+ "architecture": "{n} Android Architecture Interview Questions: MVVM, MVI, Clean",
+ "di": "{n} Hilt and Dagger Interview Questions and Answers (2026)",
+ "networking": "{n} Android Networking Interview Questions: Retrofit, OkHttp",
+ "storage": "{n} Room and DataStore Interview Questions and Answers",
+ "buildtools": "{n} Gradle and Android Build Interview Questions (2026)",
+ "performance": "{n} Android Performance Interview Questions: Leaks, Jank, Startup",
+ "hr": "{n} Behavioral Interview Questions for Android Developers"
+}
+SEO_LABEL = {
+ "kotlin": "Kotlin",
+ "coroutines": "Kotlin coroutines",
+ "flows": "Kotlin Flow",
+ "compose": "Jetpack Compose",
+ "android": "Android fundamentals",
+ "architecture": "Android architecture",
+ "di": "Hilt and Dagger",
+ "networking": "Android networking",
+ "storage": "Room and DataStore",
+ "buildtools": "Gradle and Android build",
+ "performance": "Android performance"
+}
+
+def seo_desc(tid, n, covers):
+    if tid == 'hr':
+        return f'{n} behavioral interview questions for Android developers, with sample answers: {covers}. Free, no sign-up.'
+    d = f'{n} {SEO_LABEL[tid]} interview questions with clear answers, Kotlin code and interview tips: {covers}. Free, no sign-up.'
+    if len(d) > 160: d = d[:-len(' Free, no sign-up.')]
+    if len(d) > 160: d = f'{n} {SEO_LABEL[tid]} interview questions with clear answers and Kotlin code: {covers}.'
+    return d
+
 ORDER = ['kotlin', 'coroutines', 'flows', 'compose', 'android', 'architecture', 'di', 'networking', 'storage', 'performance', 'buildtools', 'hr']
 SD_SLUG = 'android-system-design-interview-questions'
 SD_DESC = {
@@ -177,6 +215,7 @@ def topic_page(tid, d):
     desc = f'{n} {h1.replace(" Interview Questions", "")} interview questions with answers and Kotlin code: {covers}. Free.'
     if tid == 'hr': desc = f'{n} behavioral interview questions for Android developers, with sample answers: {covers}. Free.'
     if len(desc) > 160: desc = desc[:-len(' Free.')]
+    if tid in SEO_TITLES: title, desc = SEO_TITLES[tid].format(n=n), seo_desc(tid, n, covers)
     assert len(desc) <= 160, desc
     diff = ''.join(f'<span class="tp-d {k}">{cnt[k]} {k}</span>' for k in ('easy', 'medium', 'hard') if cnt[k])
     toc = ''.join(f'<li><a href="#q{q["n"]}">{esc(q["q"])}</a>{" <em>Most asked</em>" if q["m"] else ""}</li>' for q in qs)
