@@ -55,10 +55,6 @@ body.uui-site .qt-count{font-size:14px !important;font-weight:500 !important;col
 body.uui-site .qt-continue,body.uui-site .qa-next{background:var(--uui-brand-600) !important;color:#fff !important;border:0 !important;border-radius:8px !important;
   font-size:14px !important;font-weight:600 !important;padding:10px 16px !important;box-shadow:var(--uui-skeu),var(--uui-shadow-xs) !important}
 body.uui-site .qt-continue:hover,body.uui-site .qa-next:hover{background:var(--uui-brand-700) !important}
-body.uui-site .tts-btn{border-radius:8px !important;background:#fff !important;color:var(--uui-n700) !important;border:0 !important;
-  box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs) !important;font-size:14px !important;font-weight:600 !important;padding:8px 14px !important}
-body.uui-site .tts-btn:hover{background:var(--uui-n50) !important;color:var(--uui-n800) !important}
-body.uui-site .tts-btn svg{color:var(--uui-n500)}
 body.uui-site .tts-topic{margin-top:16px !important}
 
 /* ---------- Question list ---------- */
@@ -78,10 +74,6 @@ body.uui-site .q-diff.diff-hard{color:#b42318 !important;background:#fef3f2 !imp
 body.uui-site .q-tag{font-size:12px !important;line-height:18px !important;font-weight:500 !important;color:var(--uui-n700) !important;background:var(--uui-n50) !important;
   border:1px solid var(--uui-n200) !important;border-radius:16px !important;padding:1px 8px !important}
 body.uui-site .q-text{font-size:16px !important;line-height:24px !important;font-weight:600 !important;color:var(--uui-n900) !important;letter-spacing:0 !important}
-body.uui-site .rd-ic-done{width:32px !important;height:32px !important;border-radius:50% !important;background:#fff !important;color:var(--uui-n300) !important;
-  border:0 !important;box-shadow:0 0 0 1px var(--uui-n300) inset !important}
-body.uui-site .rd-ic-done:hover{color:var(--uui-brand-600) !important;box-shadow:0 0 0 1px var(--uui-brand-300) inset !important}
-body.uui-site .rd-ic-done[aria-pressed="true"]{background:var(--uui-brand-600) !important;color:#fff !important;box-shadow:none !important}
 
 /* ---------- Answer ---------- */
 body.uui-site .q-answer{border-top:0 !important;background:#fff !important}
@@ -91,9 +83,6 @@ body.uui-site .q-card.open .q-answer-inner{padding:20px !important}
 body.uui-site .qa-bar{margin-bottom:16px !important}
 body.uui-site .qa-label{font-size:14px !important;line-height:20px !important;font-weight:600 !important;color:var(--uui-brand-700) !important;letter-spacing:0 !important;text-transform:none !important}
 body.uui-site .qa-tools{gap:8px !important}
-body.uui-site .rd-ic-save,body.uui-site .rd-ic-pill{border-radius:8px !important;background:#fff !important;color:var(--uui-n700) !important;border:0 !important;
-  box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs) !important;font-size:14px !important;font-weight:600 !important;padding:8px 14px !important}
-body.uui-site .rd-ic-save[aria-pressed="true"]{background:var(--uui-brand-50) !important;color:var(--uui-brand-700) !important;box-shadow:0 0 0 1px var(--uui-brand-200) inset !important}
 body.uui-site .answer-text{font-size:16px !important;line-height:26px !important;color:var(--uui-n700) !important}
 body.uui-site .answer-text strong{color:var(--uui-n900) !important;font-weight:600 !important}
 body.uui-site .q-answer code:not(pre code){background:var(--uui-n100) !important;border:1px solid var(--uui-n200) !important;border-radius:6px !important;color:var(--uui-n800) !important}
@@ -107,9 +96,6 @@ body.uui-site .q-report{font-size:14px !important}
 body.uui-site .q-report a{color:var(--uui-n500) !important}
 body.uui-site .q-report a:hover{color:var(--uui-n700) !important}
 body.uui-site .qa-foot{gap:12px !important;border-top:1px solid var(--uui-n200) !important;padding-top:20px !important;margin-top:20px !important}
-body.uui-site .qa-done{background:#fff !important;color:var(--uui-n700) !important;border:0 !important;border-radius:8px !important;
-  box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs) !important;font-size:14px !important;font-weight:600 !important;padding:10px 16px !important}
-body.uui-site .qa-done:hover{background:var(--uui-n50) !important}
 
 /* ---------- Phone ---------- */
 @media (max-width:900px){
@@ -147,9 +133,7 @@ html body.uui-site .qt-row .qt-prog{flex:0 0 100%;display:flex !important;flex-d
 html body.uui-site .qt-row .qt-bar{display:block !important;width:100% !important;flex:none !important}
 html body.uui-site .qt-row .qt-count{font-size:14px !important;line-height:20px !important;color:var(--uui-n600) !important}
 html body.uui-site .qt-row .qt-count b{color:var(--uui-n900);font-weight:600}
-html body.uui-site .qt-row .tts-topic{margin:0 !important;background:#fff !important;color:var(--uui-n700) !important;box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs) !important;
-  font-size:15px !important;line-height:24px !important;font-weight:600 !important;min-height:44px;padding:0 20px !important;border-radius:10px !important}
-html body.uui-site .qt-row .tts-topic.on{color:var(--uui-brand-700) !important}
+html body.uui-site .qt-row .tts-topic{margin:0 !important}
 
 /* filter bar: button group on the left, search on the right; sticks under the site header */
 html body.uui-site .topic-section>.content-toolbar{position:sticky !important;top:72px !important;z-index:20;display:flex !important;align-items:center;
@@ -180,7 +164,6 @@ html body.uui-site .qtable .q-number{grid-column:2;grid-row:1;font-size:14px !im
 html body.uui-site .qtable .q-text{grid-column:3;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n900) !important;padding:12px 0 !important;margin:0 !important}
 html body.uui-site .qtable .q-diff{grid-column:4;grid-row:1;justify-self:start;margin:0 !important}
 html body.uui-site .qtable .q-tag,html body.uui-site .qtable .rd-chips,html body.uui-site .qtable .q-toggle,html body.uui-site .qtable .q-meta .tts-ic{display:none !important}
-html body.uui-site .qtable .rd-ic-done{width:28px !important;height:28px !important}
 html body.uui-site .qtable .q-card.open .q-card-header{background:var(--uui-brand-25) !important}
 html body.uui-site .qtable .q-card.open .q-text{font-weight:600 !important}
 html body.uui-site .qtable .q-card.open .q-answer{border-top:1px solid var(--uui-n200) !important}
