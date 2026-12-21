@@ -562,7 +562,7 @@
   function queuePush(kind, key) {
     pushQueue[kind + '|' + key] = [kind, key];
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(flushPush, 800);
+    pushTimer = setTimeout(flushPush, 250);   // short: a tap followed by a reload must still reach the account
   }
   function rowFor(kind, key, uid) {
     if (kind === 'goal') { var g = state.goals; return g && { user_id: uid, level: g.level, role: g.role, company_type: g.company, minutes_per_day: g.minutes, interview_date: g.date || null, updated_at: iso(g.t || Date.now()) }; }
@@ -600,11 +600,14 @@
     return Promise.all(jobs);
   }
   var pushFails = 0;
-  function flushPush() {
+  function flushPush(leaving) {
     var items = Object.keys(pushQueue).map(function (k) { return pushQueue[k]; });
     pushQueue = {};
     if (!items.length) return Promise.resolve();
-    return cfg.getSession().then(function (sess) {
+    // Leaving the page (reload, tab close, app switch): read the stored session directly so the keepalive request
+    // starts before the page goes away. The page's auth client can wait on a lock and lose the write.
+    var getSess = leaving === true ? function () { return defaultGetSession().then(function (s) { return s || cfg.getSession(); }); } : cfg.getSession;
+    return getSess().then(function (sess) {
       if (!sess) return null;
       return pushRows(sess, items).then(function () { pushFails = 0; });
     }).catch(function (e) {
@@ -617,8 +620,9 @@
   // Leaving the page: send what is pending now rather than waiting for the debounce.
   try {
     if (typeof document !== 'undefined' && document.addEventListener) {
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { clearTimeout(pushTimer); flushPush(); } });
-      window.addEventListener('pagehide', function () { clearTimeout(pushTimer); flushPush(); });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { clearTimeout(pushTimer); flushPush(true); } });
+      window.addEventListener('pagehide', function () { clearTimeout(pushTimer); flushPush(true); });
+      window.addEventListener('beforeunload', function () { clearTimeout(pushTimer); flushPush(true); });
     }
   } catch (e) { /* not a browser */ }
 
