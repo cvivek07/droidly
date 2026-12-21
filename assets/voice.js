@@ -174,30 +174,25 @@
   /* ---------- UI ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '.tts-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;line-height:1;color:#1f6f80;background:#e8f6f8;border:1.5px solid #bfe4ea;border-radius:100px;padding:6px 12px 6px 9px;cursor:pointer;transition:all .15s;white-space:nowrap}' +
-    '.tts-btn:hover{background:#d8f0f3;border-color:#8fd0da}' +
-    '.tts-btn svg{flex:none}.tts-btn.on{background:linear-gradient(100deg,#168592,#4cc4d3);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(22,133,146,.3)}' +
-    '.tts-btn.tts-ic{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}' +
-    '.tts-now{background:linear-gradient(90deg,rgba(76,196,211,.18),rgba(76,196,211,.06)) !important;border-radius:8px;box-shadow:-4px 0 0 #4cc4d3;transition:background .2s}' +
+    '.tts-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 10px;font:inherit;font-size:14px;font-weight:600;line-height:20px;color:#525252;background:transparent;border:0;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}' +
+    '.tts-btn:hover{background:#f5f5f5;color:#262626}' +
+    '.tts-btn svg{flex:none;width:18px;height:18px}.tts-btn.on{color:#2e6040}' +
+    '.tts-btn.tts-ic{width:36px;padding:0}' +
+    '.tts-now{background:#eef6f1 !important;border-radius:8px;box-shadow:-4px 0 0 #2e6040;transition:background .2s}' +
     '.tts-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1200;width:min(640px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:rgba(17,26,36,.96);color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.3);font:600 13px/1.3 "DM Sans",system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
     '.tts-bar[hidden]{display:none}' +
     '.tts-bar .tb-i{flex:1;min-width:0}.tts-bar .tb-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tts-bar .tb-s{font-size:11px;font-weight:500;color:#9fb3c4;margin-top:2px}' +
-    '.tts-bar button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}' +
-    '.tts-bar button:hover{background:rgba(255,255,255,.2)}.tts-bar .tb-play{width:42px;height:42px;background:linear-gradient(135deg,#168592,#4cc4d3)}' +
+    '.tts-bar button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.tts-bar button svg{width:18px;height:18px}' +
+    '.tts-bar button:hover{background:rgba(255,255,255,.2)}.tts-bar .tb-play{width:42px;height:42px;background:#2e6040}' +
     '.tts-bar select{flex:none;font:inherit;font-size:12px;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:8px 6px;max-width:120px;cursor:pointer}' +
     '.tts-bar select option{color:#111}' +
     'body.tts-playing .rd-pill{display:none !important}' +
     '@media(max-width:560px){.tts-bar{bottom:10px;gap:6px;padding:8px 10px}.tts-bar .tb-voice{display:none}.tts-bar button{width:32px;height:32px}.tts-bar .tb-play{width:38px;height:38px}}';
   document.head.appendChild(css);
 
-  var IC = {
-    speaker: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-    play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
-    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-    prev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2v12H7zM20 6v12l-9-6z"/></svg>',
-    next: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15 6h2v12h-2zM4 6v12l9-6z"/></svg>',
-    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-  };
+  // Feather icons from the shared sprite (the "dr" Figma icon set), same as everywhere else on the site
+  function fi(n, sz) { return '<svg class="ic" width="' + (sz || 18) + '" height="' + (sz || 18) + '" aria-hidden="true"><use href="/assets/icons.svg#' + n + '"/></svg>'; }
+  var IC = { speaker: fi('volume-2'), play: fi('play', 20), pause: fi('pause', 20), prev: fi('skip-back'), next: fi('skip-forward'), close: fi('x') };
   V.icons = IC;
   var buttons = [];
   V.button = function (label, onClick, key, iconOnly) {
@@ -221,6 +216,7 @@
       var on = !!(b.dataset.ttsKey && current && current.key === b.dataset.ttsKey && queue.length);
       b.classList.toggle('on', on && playing);
       var lab = b.querySelector('span'); if (lab) lab.textContent = on ? (playing ? 'Pause' : 'Resume') : (b.dataset.label || 'Listen');
+      var use = b.querySelector('use'); if (use) use.setAttribute('href', '/assets/icons.svg#' + (on && playing ? 'pause' : 'volume-2'));
     });
   }
   V.refreshButtons = paintButtons;

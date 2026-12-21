@@ -215,12 +215,7 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
 .rm-task-t a:hover{color:var(--text-brand)}
 .rm-task-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;line-height:18px;color:var(--text-quaternary)}
 .rm-task.done .rm-task-t a{color:var(--text-quaternary);text-decoration:line-through}
-.rm-ib{width:36px;height:36px;border-radius:8px;border:0;background:#fff;color:var(--text-quaternary);box-shadow:0 0 0 1px var(--border-primary) inset,var(--shadow-xs);display:grid;place-items:center;cursor:pointer;padding:0;transition:all .15s}
-.rm-ib:hover{color:var(--text-secondary);background:var(--neutral-50)}
-.rm-ib .ic{width:18px;height:18px}
-.rm-ib.done[aria-pressed=true]{background:var(--brand-600);color:#fff;box-shadow:none}
-.rm-ib.save[aria-pressed=true]{background:var(--orange-50);color:var(--orange-600);box-shadow:0 0 0 1px var(--orange-200) inset}
-.rm-ib.save[aria-pressed=true] .ic{fill:currentColor}
+.rm-ib.done[aria-pressed=true]{background:var(--brand-50) !important}
 .rm-task-acts{flex:none;display:flex;gap:8px}
 .rm-empty{font-size:14px;line-height:20px;color:var(--text-tertiary);padding:12px 0}
 

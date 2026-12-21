@@ -28,7 +28,7 @@
   function isDone(card) { var m = marks()[qid(card)]; return !!(m && m.s); }
   function isSaved(card) { var m = marks()[qid(card)]; return !!(m && m.b); }
   var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-  var TICK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var TICK = '<svg class="ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons.svg#check-circle"/></svg>';
 
   /* ---------- 1. cards: slots, code folding, footer ---------- */
   function prepareCards() {
@@ -241,7 +241,7 @@
     var st = $('.qf-status');
     if (st) {
       if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '" across all topics' : 'No questions match "' + state.q + '". Try another word.';
-      else if (state.f !== 'all') st.textContent = shown ? '' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap ☆ Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
+      else if (state.f !== 'all') st.textContent = shown ? '' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
       else st.textContent = '';
     }
   }

@@ -46,10 +46,10 @@
     c.btns.got.title = m.s ? 'Done' : 'Mark as done'; c.btns.got.setAttribute('aria-label', c.btns.got.title);
     c.btns.save.setAttribute('aria-pressed', !!m.b);
     c.btns.save.title = m.b ? 'Saved' : 'Save to revisit later'; c.btns.save.setAttribute('aria-label', c.btns.save.title);
-    c.btns.save.querySelector('path').setAttribute('fill', m.b ? 'currentColor' : 'none');
+    // a saved bookmark is filled by CSS ([aria-pressed=true] svg{fill:currentColor})
     var lbl = c.btns.save.querySelector('.rd-lbl'); if (lbl) lbl.textContent = m.b ? 'Saved' : 'Save';
     var html = '';
-    if (m.s === 'revisit') html += '<span class="rd-chip rev">↻ Revisit</span>';
+    if (m.s === 'revisit') html += '<span class="rd-chip rev">Revisit</span>';
     c.chip.innerHTML = html;
   }
 
@@ -70,7 +70,8 @@
   function icoBtn(cls, path, onClick) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'rd-ic ' + cls; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>';
+    // Feather icons (the "dr" Figma set). The bookmark is inline so it can be filled once saved; the rest come from the shared sprite.
+    b.innerHTML = path === 'bookmark' ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' : '<svg class="ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons.svg#' + path + '"/></svg>';
     b.addEventListener('click', function (e) { e.stopPropagation(); onClick(); });
     return b;
   }
@@ -90,8 +91,8 @@
         var inner = card.querySelector('.q-answer-inner'); var meta = card.querySelector('.q-meta');
         if (!inner || !meta) return;
         var bar = document.createElement('div'); bar.className = 'rd-bar';
-        var got = icoBtn('rd-ic-done', '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }));
-        var save = icoBtn('rd-ic-save', '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/>', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }));
+        var got = icoBtn('rd-ic-done', 'check-circle', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }));
+        var save = icoBtn('rd-ic-save', 'bookmark', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }));
         var right = card.querySelector('.q-right'), tools = card.querySelector('.qa-tools');
         if (right && tools) {                       // redesigned page: check on the row, Save next to the answer
           right.appendChild(got);
