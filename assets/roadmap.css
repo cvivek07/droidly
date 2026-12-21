@@ -52,9 +52,9 @@ body.rm-page .user-dropdown-item.danger{color:var(--red-700)}
 .rm .btn .ic{width:20px;height:20px}
 .rm-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rm-actions.end{justify-content:flex-end}
-.rm-link{background:none;border:0;padding:0;cursor:pointer;font-size:14px;line-height:20px;font-weight:600;color:var(--text-brand);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.rm-link:hover{color:var(--brand-800);text-decoration:underline}
-.rm-link.quiet{color:var(--text-tertiary);font-weight:500}
+.rm .rm-link,.rm-link{background:none;border:0;padding:0;cursor:pointer;font-size:14px;line-height:20px;font-weight:600;color:var(--text-brand);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.rm .rm-link:hover,.rm-link:hover{color:var(--brand-800);text-decoration:underline}
+.rm .rm-link.quiet,.rm-link.quiet{color:var(--text-tertiary);font-weight:500}
 
 /* ---------- Cards, badges, bars ---------- */
 .rm-card{background:#fff;border:1px solid var(--border-secondary);border-radius:12px;box-shadow:var(--shadow-xs);padding:24px}

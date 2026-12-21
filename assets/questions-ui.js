@@ -300,6 +300,7 @@
   }
 
   prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply();
+  document.documentElement.classList.remove('q-loading');   // table built: swap the shimmer for the real list
   function late() {
     wrapSwitch(); moveFooters(); moveListen(); refresh(); apply();
     var r = R(); if (r && r.onChange && !late._sub) { late._sub = true; r.onChange(function () { setTimeout(refresh, 0); }); }

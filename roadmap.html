@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=46bcf8f3"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=7b607d2c"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=3fed475b"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -62,7 +62,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=5799aca2"></script>
+<script src="assets/readiness.js?v=b00fdb47"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script>
 (function () {
@@ -380,6 +380,13 @@
   function savedIds(s) { return Object.keys(s.marks).filter(function (k) { return s.marks[k].b; }); }
   function lastRun(s) { var d = s.diag || {}, runs = d.runs || []; return runs.length ? runs[runs.length - 1] : null; }
 
+  // Says exactly what the score is built from: skill-check and quiz answers, and questions marked done.
+  function basisLine(r) {
+    var parts = [];
+    if (r.quizAnswers) parts.push(plural(r.quizAnswers, 'skill-check and quiz answer') + ' (' + r.quizRight + ' right)');
+    if (r.marked) parts.push(plural(r.marked, 'question') + ' you marked done');
+    return 'Based on ' + (parts.join(' and ') || 'nothing yet') + ', across ' + r.measuredTopics + ' of ' + r.topicCount + ' topics.';
+  }
   function readinessCard(r) {
     var how = '<details><summary>How this is worked out</summary><p>Only what you have shown counts: skill-check and quiz answers, and questions you mark as known. ' +
       'Each topic counts by how much it matters at your level, and a topic you have not touched counts as 0. One right answer is not enough to max out a topic.</p></details>';
@@ -388,12 +395,12 @@
       return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
         '<div class="rm-stat-num pending">Not measured yet</div>' +
         '<div class="rm-bar sm" role="progressbar" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '"><i style="width:' + Math.round(100 * r.attempted / r.minAnswers) + '%"></i></div>' +
-        '<span class="rm-muted">Answer ' + plural(left, 'more question') + ' to get your first score.</span>' + how + '</div>';
+        '<span class="rm-muted">Answer ' + plural(left, 'more question') + ' in the skill check or a topic quiz to get your first score.</span>' + how + '</div>';
     }
     return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
       '<div class="rm-stat-num">' + r.score + '<small>/ 100</small></div>' +
       '<div class="rm-bar sm"><i style="width:' + r.score + '%"></i></div>' +
-      '<span class="rm-muted">From ' + plural(r.attempted, 'answer') + ' across ' + r.measuredTopics + ' of ' + r.topicCount + ' topics. It grows as you answer more.</span>' + how + '</div>';
+      '<span class="rm-muted">' + basisLine(r) + '</span>' + how + '</div>';
   }
   function progressCard(pp) {
     return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Plan progress</span></div>' +
