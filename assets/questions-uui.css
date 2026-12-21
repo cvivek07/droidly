@@ -80,7 +80,9 @@ body.uui-site .q-answer{border-top:0 !important;background:#fff !important}
 body.uui-site .q-answer-inner{padding:0 20px !important}
 body.uui-site .q-card.open .q-answer{border-top:1px solid var(--uui-n200) !important}
 body.uui-site .q-card.open .q-answer-inner{padding:20px !important}
-body.uui-site .qa-bar{margin-bottom:16px !important}
+body.uui-site .qa-bar{padding:0 !important;margin:0 0 4px !important}
+/* the first paragraph sits right under the "Answer" row */
+html body.uui-site .q-answer-inner .qa-bar + .answer-text{padding-top:0 !important}
 body.uui-site .qa-label{font-size:14px !important;line-height:20px !important;font-weight:600 !important;color:var(--uui-brand-700) !important;letter-spacing:0 !important;text-transform:none !important}
 body.uui-site .qa-tools{gap:8px !important}
 body.uui-site .answer-text{font-size:16px !important;line-height:26px !important;color:var(--uui-n700) !important}

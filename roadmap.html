@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=46bcf8f3"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=3fed475b"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=82c755a4"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -289,7 +289,8 @@
         '<div class="rm-field"><span class="rm-label">Your level</span>' + opts('level', LEVELS, false, 'lv') + '</div>' +
         '<div class="rm-field"><span class="rm-label">Where are you interviewing?</span>' + opts('company', COMPANIES, true) + '</div>' +
         '<div class="rm-field"><label class="rm-label" for="dateInput">Interview date <span class="rm-hint">(optional)</span></label>' +
-          '<input class="rm-input" type="date" id="dateInput" min="' + R.ymd(new Date()) + '" value="' + (g.date || '') + '"/></div>' +
+          '<input class="rm-input" type="date" id="dateInput" min="' + R.ymd(new Date()) + '" value="' + (g.date || '') + '" aria-describedby="dateErr"/>' +
+          '<p class="rm-err" id="dateErr" role="alert"' + (g.date && g.date < R.ymd(new Date()) ? '' : ' hidden') + '>The interview date can\'t be in the past. Pick today or a later date, or leave it empty.</p></div>' +
         '<details class="rm-jd"' + (R.get().jd ? ' open' : '') + '><summary>Paste a job description to tailor the plan <span class="rm-hint" style="font-weight:400">(optional)</span>' + ic('chevron-down') + '</summary>' +
           '<textarea class="rm-input" id="jdInput" rows="5" maxlength="8000" placeholder="Paste the job description. It is read in your browser to see which topics it stresses. The text itself is not saved."></textarea>' +
           '<div class="rm-jd-out" id="jdDetect" aria-live="polite">' + jdSavedLine() + '</div></details>' +
@@ -304,7 +305,11 @@
       };
     });
     var dateIn = document.getElementById('dateInput');
-    dateIn.oninput = function () { draft.date = dateIn.value || null; };
+    dateIn.oninput = function () {
+      draft.date = dateIn.value || null;
+      var bad = !!(draft.date && draft.date < R.ymd(new Date()));
+      document.getElementById('dateErr').hidden = !bad; if (bad) dateIn.setAttribute('aria-invalid', 'true'); else dateIn.removeAttribute('aria-invalid');
+    };
     var jdDraft = null, jdIn = document.getElementById('jdInput'), jdOut = document.getElementById('jdDetect');
     jdIn.oninput = function () {
       jdDraft = jdIn.value.trim().length > 20 ? D.analyzeJD(jdIn.value) : null;
@@ -313,7 +318,12 @@
     };
     bindJdOut(jdOut);
     document.getElementById('goalNext').onclick = function () {
-      var goal = Object.assign({}, draft, { date: dateIn.value || null });
+      var picked = dateIn.value || null, err = document.getElementById('dateErr');
+      if (picked && picked < R.ymd(new Date())) {   // an interview date has to be today or later
+        err.hidden = false; dateIn.setAttribute('aria-invalid', 'true'); dateIn.focus(); track('roadmap_goal_past_date');
+        return;
+      }
+      var goal = Object.assign({}, draft, { date: picked });
       draft = null;   // saving redraws the page, so work from a copy
       if (jdDraft && Object.keys(jdDraft.topics).length) { R.setJD(jdDraft); track('roadmap_jd_used', { topics: Object.keys(jdDraft.topics).length, level_hint: jdDraft.level || 'none' }); }
       R.setGoals(goal); R.ensurePlan(index, true);
@@ -387,21 +397,59 @@
     if (r.marked) parts.push(plural(r.marked, 'question') + ' you marked done');
     return 'Based on ' + (parts.join(' and ') || 'nothing yet') + ', across ' + r.measuredTopics + ' of ' + r.topicCount + ' topics.';
   }
+  /* Readiness ring: an SVG circle that fills to the score, coloured by band (red under 40, amber 40-69, green 70+).
+     It animates from the last value shown on this page, so a redraw with the same score does not replay. */
+  var R_CIRC = 2 * Math.PI * 40;
+  function band(score) {
+    return score >= 70 ? { k: 'good', name: 'Interview ready', tip: 'Keep it sharp with daily practice.' }
+      : score >= 40 ? { k: 'mid', name: 'Getting there', tip: 'Work through your weakest topics next.' }
+      : { k: 'low', name: 'Early days', tip: 'Start with the topic at the top of your plan.' };
+  }
+  function ringSvg(cls, frac) {
+    return '<svg class="rm-ring-svg" viewBox="0 0 96 96" aria-hidden="true"><circle class="rm-ring-track" cx="48" cy="48" r="40"/>' +
+      '<circle class="rm-ring-fill ' + cls + '" cx="48" cy="48" r="40" stroke-dasharray="' + R_CIRC.toFixed(1) + '" stroke-dashoffset="' + (R_CIRC * (1 - frac)).toFixed(1) + '" data-frac="' + frac + '"/></svg>';
+  }
   function readinessCard(r) {
     var how = '<details><summary>How this is worked out</summary><p>Only what you have shown counts: skill-check and quiz answers, and questions you mark as known. ' +
       'Each topic counts by how much it matters at your level, and a topic you have not touched counts as 0. One right answer is not enough to max out a topic.</p></details>';
     if (!r.measured) {
       var left = r.minAnswers - r.attempted;
-      return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
-        '<div class="rm-stat-num pending">Not measured yet</div>' +
-        '<div class="rm-bar sm" role="progressbar" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '"><i style="width:' + Math.round(100 * r.attempted / r.minAnswers) + '%"></i></div>' +
-        '<span class="rm-muted">Answer ' + plural(left, 'more question') + ' in the skill check or a topic quiz to get your first score.</span>' + how + '</div>';
+      return '<div class="rm-card rm-stat rm-ready pending"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
+        '<div class="rm-ready-row"><div class="rm-ring" role="progressbar" aria-label="Answers towards your first score" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '">' +
+        ringSvg('wait', r.attempted / r.minAnswers) + '<div class="rm-ring-c"><b>' + r.attempted + '<small>/' + r.minAnswers + '</small></b><span>answers</span></div></div>' +
+        '<div class="rm-ready-t"><span class="rm-badge">Not measured yet</span><span class="rm-muted">Answer ' + plural(left, 'more question') + ' in the skill check or a topic quiz to get your first score.</span></div></div>' + how + '</div>';
     }
-    return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
-      '<div class="rm-stat-num">' + r.score + '<small>/ 100</small></div>' +
-      '<div class="rm-bar sm"><i style="width:' + r.score + '%"></i></div>' +
-      '<span class="rm-muted">' + basisLine(r) + '</span>' + how + '</div>';
+    var b = band(r.score);
+    return '<div class="rm-card rm-stat rm-ready ' + b.k + '"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
+      '<div class="rm-ready-row"><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
+      ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
+      '<div class="rm-ready-t"><span class="rm-badge rm-band ' + b.k + '">' + b.name + '</span><span class="rm-muted">' + b.tip + '</span></div></div>' +
+      '<span class="rm-muted rm-basis">' + basisLine(r) + '</span>' + how + '</div>';
   }
+  // Driven by requestAnimationFrame against whatever ring is on screen, so a redraw mid-way (data loading,
+  // a sync) carries on smoothly instead of restarting or jumping to the end.
+  var ringVal = null, ringAnim = null;
+  function paintRing(v) {
+    var fill = app.querySelector('.rm-ready .rm-ring-fill'), num = app.querySelector('.rm-ready .rm-count');
+    if (fill) fill.style.strokeDashoffset = (R_CIRC * (1 - v)).toFixed(1);
+    if (num) num.textContent = Math.round(v * 100);
+  }
+  function animateRing() {
+    var fill = app.querySelector('.rm-ready .rm-ring-fill'); if (!fill || !app.querySelector('.rm-count')) return;
+    var to = +fill.dataset.frac;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ringVal = to; return; }
+    if (ringAnim && ringAnim.to === to) { paintRing(ringVal); return; }   // already heading there
+    if (ringVal === to) return;
+    ringAnim = { from: ringVal == null ? 0 : ringVal, to: to, t0: performance.now() };
+    paintRing(ringAnim.from);
+    (function tick(now) {
+      if (!ringAnim) return;
+      var k = Math.min((now - ringAnim.t0) / 1200, 1), e = 1 - Math.pow(1 - k, 3);
+      ringVal = ringAnim.from + (ringAnim.to - ringAnim.from) * e; paintRing(ringVal);
+      if (k < 1) requestAnimationFrame(tick); else ringAnim = null;
+    })(performance.now());
+  }
+
   function progressCard(pp) {
     return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Plan progress</span></div>' +
       '<div class="rm-stat-num">' + pp.completed + '<small>of ' + pp.total + ' topics</small></div>' +
@@ -467,7 +515,7 @@
       '<div class="rm-stats">' + readinessCard(r) + progressCard(pp) + dateCard(g) + '</div>' +
       (!user && run ? saveCard('Save your plan and results. It is free.', 'Sign in to keep your progress, open all ' + pp.total + ' topics and practise every day.') : '') +
       '<div class="rm-grid"><div>' + next + list + '</div><div class="rm-side">' + side + '</div></div>');
-    bindGuest();
+    bindGuest(); animateRing();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
     if (!run && !renderPlan.qc) { renderPlan.qc = 1; track('quick_check_offered', { guest: !user }); }
   }
