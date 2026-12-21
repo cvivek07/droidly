@@ -85,7 +85,9 @@ body.uui-site .qa-bar{padding:0 !important;margin:0 0 4px !important}
 html body.uui-site .q-answer-inner .qa-bar + .answer-text{padding-top:0 !important}
 body.uui-site .qa-label{font-size:14px !important;line-height:20px !important;font-weight:600 !important;color:var(--uui-brand-700) !important;letter-spacing:0 !important;text-transform:none !important}
 body.uui-site .qa-tools{gap:8px !important}
-body.uui-site .answer-text{font-size:16px !important;line-height:26px !important;color:var(--uui-n700) !important}
+body.uui-site .answer-text{font-size:14px !important;line-height:22px !important;color:var(--uui-n700) !important}
+/* answer body matches the question text size (14px) */
+html body.uui-site .q-answer-inner :is(.answer-text,.answer-points,li){font-size:14px !important;line-height:22px !important}
 body.uui-site .answer-text strong{color:var(--uui-n900) !important;font-weight:600 !important}
 body.uui-site .q-answer code:not(pre code){background:var(--uui-n100) !important;border:1px solid var(--uui-n200) !important;border-radius:6px !important;color:var(--uui-n800) !important}
 body.uui-site .qcode{border-radius:12px !important;overflow:hidden;border:1px solid #1f2937 !important;box-shadow:none !important}
@@ -162,7 +164,8 @@ html body.uui-site .qtable .q-card:hover .q-card-header{background:var(--uui-n50
 html body.uui-site .qtable .q-card-header>div:first-child,html body.uui-site .qtable .q-meta{display:contents !important}
 html body.uui-site .qtable .q-card-header>*{margin:0 !important}
 html body.uui-site .qtable .q-right{grid-column:4;grid-row:1;justify-self:end;display:flex !important;align-items:center;gap:16px;margin:0 !important;padding:0 !important}
-html body.uui-site .qth .qth-act{justify-self:end;white-space:nowrap}
+html body.uui-site .qth .qth-act{justify-self:end;display:flex;gap:16px}
+html body.uui-site .qth .qth-act i{font-style:normal;width:36px;text-align:center}
 html body.uui-site .qtable .q-number{grid-column:1;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n500) !important;padding:0 !important;min-width:0 !important}
 html body.uui-site .qtable .q-text{grid-column:2;grid-row:1;font-size:14px !important;line-height:20px !important;font-weight:500 !important;color:var(--uui-n900) !important;padding:12px 0 !important;margin:0 !important}
 html body.uui-site .qtable .q-diff{grid-column:3;grid-row:1;justify-self:start;margin:0 !important}

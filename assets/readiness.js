@@ -147,9 +147,10 @@
       else label = 'Not assessed';
       // How much real evidence sits behind the number (so the UI can be honest about it).
       var basis = (attempted === 0 && dg.tested === 0) ? 'Rating only' : (attempted === 0 && wAll < EVIDENCE_FULL) ? 'Quiz-tested' : wAll < 3 ? 'Early signal' : wAll < EVIDENCE_FULL ? 'Building' : 'Solid';
-      // Earned score: only what the person has shown (quiz answers, questions marked known). No starting guess.
-      // Accuracy times how much evidence there is, so one lucky answer cannot max out a topic.
-      var earned = wAll > 0 ? 100 * (wGot / wAll) * Math.min(wAll / EVIDENCE_FULL, 1) : 0;
+      // Earned (knowledge) score: accuracy on graded answers times how much evidence there is,
+      // so one lucky answer cannot max out a topic. No starting guess.
+      // Knowledge counts only graded answers (skill check, topic quizzes); a tick is self-reported and counts as coverage instead.
+      var earned = dg.weight > 0 ? 100 * (dg.credit / dg.weight) * Math.min(dg.weight / EVIDENCE_FULL, 1) : 0;
       out[tid] = { id: tid, name: topic.name, total: total, got: got, revisit: rev, attempted: attempted,
         rated: rated, mastery: Math.round(mastery), earned: Math.round(earned), acc: acc, label: label,
         coverage: total ? Math.round(100 * attempted / total) : 0,
@@ -160,29 +161,44 @@
   }
 
   /**
-   * Interview readiness, earned only: 0 until the person answers questions. Each topic adds its earned score
-   * (accuracy x amount of evidence), weighted by how much the topic matters for the target level and company.
-   * measured is false until MIN_ANSWERS answers exist, so the UI can say "Not measured yet" instead of a number.
+   * Interview readiness (0-100) = 40% coverage + 60% knowledge, per topic, weighted by how much each topic matters
+   * for the target level, company type and job description.
+   *  - Coverage: 100 for a topic marked complete, otherwise the share of its plan questions ticked done.
+   *  - Knowledge: accuracy on graded answers (skill check, topic quizzes) times the amount of evidence (8 weighted answers = full).
+   * A topic with neither counts as 0. measured is false until a topic is complete or MIN_ANSWERS answers exist,
+   * so the UI can say "Not measured yet" instead of a number.
    */
-  var MIN_ANSWERS = 5;
+  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4;
+  function topicCoverage(index, state, tid) {
+    var tp = state.topics && state.topics[tid]; if (tp && tp.c) return 100;
+    var topic = index.topics[tid]; if (!topic) return 0;
+    var steps = stepsFor(topic), done = 0;
+    steps.forEach(function (it) { var m = state.marks[it.id]; if (m && m.s) done++; });
+    return steps.length ? 100 * Math.min(done, steps.length) / steps.length : 0;
+  }
   function readiness(index, state, opts) {
     var g = goalsOf(state.goals);
     var level = (opts && opts.level) || g.level;
     var stats = topicStats(index, state, { level: level });
     var weights = weightsFor(g, level, state.jd);
-    var num = 0, den = 0, measuredTopics = 0, attempts = 0, quiz = 0, quizRight = 0, marked = 0;
+    var num = 0, den = 0, cov = 0, know = 0, measuredTopics = 0, attempts = 0, quiz = 0, quizRight = 0, marked = 0, completed = 0;
     TOPIC_ORDER.forEach(function (t) {
       var s = stats[t]; if (!s) return;
-      num += weights[t] * s.earned; den += weights[t];
-      if (s.attempted + s.tested > 0) measuredTopics++;
+      var c = topicCoverage(index, state, t);
+      s.cover = Math.round(c);
+      num += weights[t] * (COVERAGE_SHARE * c + (1 - COVERAGE_SHARE) * s.earned); den += weights[t];
+      cov += weights[t] * c; know += weights[t] * s.earned;
+      if (c > 0 || s.tested > 0) measuredTopics++;
+      if (state.topics && state.topics[t] && state.topics[t].c) completed++;
       attempts += s.attempted + s.tested; quiz += s.tested; quizRight += s.quizCorrect; marked += s.attempted;
     });
     return {
       score: den ? Math.round(num / den) : 0,
-      measured: attempts >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
+      coverageScore: den ? Math.round(cov / den) : 0, knowledgeScore: den ? Math.round(know / den) : 0,
+      measured: completed > 0 || attempts >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
       level: level, role: g.role,
       measuredTopics: measuredTopics, topicCount: TOPIC_ORDER.length, attempted: attempts,
-      quizAnswers: quiz, quizRight: quizRight, marked: marked,   // what the score is built from, for the UI to say so
+      quizAnswers: quiz, quizRight: quizRight, marked: marked, completedTopics: completed,   // what the score is built from, for the UI
       stats: stats, weights: weights
     };
   }
@@ -264,12 +280,16 @@
     return pick.sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
   }
   function stepMin(it, tid) { return tid === 'sysdesign' ? SYSDESIGN_MIN : (MIN_BY_DIFF[it.d] || 7); }
+  var WHY_TEXT = {
+    'Weak area': 'Your answers show gaps here',
+    'Needs practice': 'Mixed results: worth more practice',
+    'Strong': 'You did well: a quick revision is enough'
+  };
+  // Older saved plans carry the earlier wording; show the current wording instead.
+  var WHY_OLD = { 'Weak area for you': WHY_TEXT['Weak area'], 'Needs practice': WHY_TEXT['Needs practice'], 'Already strong: quick revision': WHY_TEXT.Strong, 'Your job description stresses this': 'Your job description asks for this' };
   function whyFor(st, w, jd, tid) {
-    if (jd && jd.topics && jd.topics[tid] >= 0.34) return 'Your job description stresses this';
-    if (st.label === 'Weak area') return 'Weak area for you';
-    if (st.label === 'Needs practice') return 'Needs practice';
-    if (st.label === 'Strong') return 'Already strong: quick revision';
-    return w >= 1 ? 'Core topic at your level' : 'Good to cover';
+    if (jd && jd.topics && jd.topics[tid] >= 0.34) return 'Your job description asks for this';
+    return WHY_TEXT[st.label] || (w >= 1 ? 'Core topic at your level' : 'Good to cover');
   }
   /**
    * The learning path saved with the plan: every topic once, weakest and most important first.
@@ -315,7 +335,7 @@
       var done = 0, touch = 0;
       e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) { done++; if (m.t > touch) touch = m.t; } });
       var tp = state.topics && state.topics[e.id];
-      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: !!(tp && tp.c), min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
+      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: !!(tp && tp.c), min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
         pct: e.steps.length ? Math.round(100 * Math.min(done, e.steps.length) / e.steps.length) : 0,
         minLeft: e.steps.length ? Math.round(e.min * (e.steps.length - done) / e.steps.length) : 0 };
     });

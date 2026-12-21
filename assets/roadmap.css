@@ -356,7 +356,12 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
 .rm-badge.rm-band.low{background:var(--red-50);color:var(--red-700);box-shadow:0 0 0 1px var(--red-200) inset}
 .rm-badge.rm-band.mid{background:#fffbeb;color:#b45309;box-shadow:0 0 0 1px #fde68a inset}
 .rm-badge.rm-band.good{background:var(--brand-50);color:var(--brand-700);box-shadow:0 0 0 1px var(--brand-200) inset}
-.rm-ready .rm-basis{font-size:13px;line-height:18px;color:var(--text-quaternary);margin-top:4px}
+.rm-basis2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border-secondary)}
+.rm-basis2 > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rm-basis2 span{font-size:12px;line-height:18px;color:var(--text-tertiary)}
+.rm-basis2 b{font-size:18px;line-height:26px;font-weight:600;color:var(--text-primary)}
+.rm-basis2 b small{font-size:12px;font-weight:500;color:var(--text-quaternary);margin-left:2px}
+.rm-basis2 em{font-style:normal;font-size:12px;line-height:16px;color:var(--text-quaternary)}
 
 /* ---------- Building your plan ---------- */
 .rm-build{text-align:left;animation:rm-in .3s ease both}

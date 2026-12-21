@@ -87,12 +87,13 @@ t('mastery: per-difficulty breakdown, coverage and core-left are exposed', () =>
   assert.equal(st.attempted, 3); assert.equal(st.coverage, Math.round(100 * 3 / st.total)); assert(st.unmarkedCore > 0);
 });
 t('readiness by level: five levels, target flagged, senior bar is higher when system design is untouched', () => {
-  const marks = {}; R.TOPIC_ORDER.filter(tid => tid !== 'sysdesign').forEach(tid => index.topics[tid].items.slice(0, 10).forEach(it => marks[it.id] = { s: 'got_it', b: false, t: 1 }));
-  const s = mk({ goals: { level: '2-5', company: 'product', minutes: 60 }, marks });
+  const topics = {}; R.TOPIC_ORDER.filter(tid => tid !== 'sysdesign').forEach(tid => topics[tid] = { c: true, t: 1 });
+  const s = mk({ goals: { level: '2-5', company: 'product', minutes: 60 }, topics });
   const by = R.readinessByLevel(index, s);
   assert.deepEqual(by.map(x => x.level), ['0-2', '2-5', '5+', 'staff', 'architect']);
   assert.deepEqual(by.map(x => x.isTarget), [false, true, false, false, false]);
   assert(by[2].score > by[4].score, 'architect bar is higher still: ' + JSON.stringify(by));
+  assert.equal(by[0].score, Math.round(by[0].score));
   assert(by[0].score > by[2].score, JSON.stringify(by));
   assert.equal(by[1].score, R.readiness(index, s).score);
 });
@@ -119,6 +120,20 @@ t('path order: a missed topic moves up, a right answer moves its topic down, lab
   assert(ids.indexOf('coroutines') > ids.indexOf('android'), ids.join(','));
   const st = R.topicStats(index, s);
   assert.equal(st.coroutines.label, 'Strong'); assert.equal(st.kotlin.label, 'Weak area'); assert.equal(st.android.label, 'Not assessed');
+});
+t('readiness = 40% coverage + 60% knowledge: completing a topic counts, ticks are coverage not knowledge', () => {
+  const g = { level: 'staff', company: 'product', minutes: 60 };
+  const r0 = R.readiness(index, mk({ goals: g }));
+  assert.equal(r0.score, 0); assert.equal(r0.measured, false);
+  const r1 = R.readiness(index, mk({ goals: g, topics: { architecture: { c: true, t: 1 } } }));
+  assert(r1.measured, 'a completed topic gives a first score'); assert(r1.score >= 4 && r1.score <= 6, 'architecture at staff + product is about 4-5 points: ' + r1.score);
+  assert.equal(r1.knowledgeScore, 0); assert(r1.coverageScore > 0);
+  const marks = {}; index.topics.kotlin.items.slice(0, 5).forEach(it => marks[it.id] = { s: 'got_it', b: false, t: 1 });
+  const r2 = R.readiness(index, mk({ goals: g, marks }));
+  assert.equal(r2.knowledgeScore, 0, 'ticks do not count as knowledge'); assert(r2.coverageScore > 0, 'ticks count as coverage');
+  const results = {}; index.topics.architecture.items.slice(0, 10).forEach((it, i) => results['a' + i] = { topic: 'architecture', d: 'hard', c: true, k: 'think', t: 1 });
+  const r3 = R.readiness(index, mk({ goals: g, topics: { architecture: { c: true, t: 1 } }, diag: { results, written: {}, runs: [], last: 1 } }));
+  assert(r3.score > r1.score && r3.knowledgeScore > 0, 'right answers add the knowledge part');
 });
 t('readiness: unknown role falls back to the default weights', () => {
   assert.deepEqual(R.weightsFor({ level: '2-5', company: 'product', role: 'nope' }), R.weightsFor({ level: '2-5', company: 'product', role: 'android' }));
