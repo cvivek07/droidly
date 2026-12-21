@@ -6,9 +6,9 @@ const mk = (o) => Object.assign({ v: 1, owner: null, goals: null, ratings: {}, m
 const now = new Date(2026, 9, 18, 10, 0, 0);
 let pass = 0; const t = (n, f) => { f(); pass++; console.log('ok -', n); };
 
-t('empty state: low confidence, plan fills the daily budget', () => {
+t('empty state: readiness is 0 and not measured, plan fills the daily budget', () => {
   const s = mk({ goals: { level: '2-5', company: 'product', minutes: 60, date: null } });
-  const r = R.readiness(index, s); assert.equal(r.confidence, 'Low'); assert.equal(r.score, 35);
+  const r = R.readiness(index, s); assert.equal(r.measured, false); assert.equal(r.score, 0); assert.equal(r.attempted, 0);
   const p = R.buildPlan(index, s, { today: now }); assert.equal(p.days.length, 7);
   p.days.forEach(d => { assert(d.minutes <= 60 + 0, 'over budget ' + d.minutes); assert(d.minutes >= 45, 'underfilled ' + d.minutes); });
 });
@@ -86,13 +86,39 @@ t('mastery: per-difficulty breakdown, coverage and core-left are exposed', () =>
   assert.equal(st.byDifficulty.hard.revisit, 3); assert.equal(st.byDifficulty.hard.total, itemsOf('kotlin', 'hard').length);
   assert.equal(st.attempted, 3); assert.equal(st.coverage, Math.round(100 * 3 / st.total)); assert(st.unmarkedCore > 0);
 });
-t('readiness by level: three levels, target flagged, senior bar is higher when system design is untouched', () => {
-  const ratings = {}; R.TOPIC_ORDER.forEach(tid => ratings[tid] = { v: tid === 'sysdesign' ? 'new' : 'strong', t: 1 });
-  const by = R.readinessByLevel(index, mk({ goals: { level: '2-5', company: 'product', minutes: 60 }, ratings }));
-  assert.deepEqual(by.map(x => x.level), ['0-2', '2-5', '5+']);
-  assert.deepEqual(by.map(x => x.isTarget), [false, true, false]);
+t('readiness by level: five levels, target flagged, senior bar is higher when system design is untouched', () => {
+  const marks = {}; R.TOPIC_ORDER.filter(tid => tid !== 'sysdesign').forEach(tid => index.topics[tid].items.slice(0, 10).forEach(it => marks[it.id] = { s: 'got_it', b: false, t: 1 }));
+  const s = mk({ goals: { level: '2-5', company: 'product', minutes: 60 }, marks });
+  const by = R.readinessByLevel(index, s);
+  assert.deepEqual(by.map(x => x.level), ['0-2', '2-5', '5+', 'staff', 'architect']);
+  assert.deepEqual(by.map(x => x.isTarget), [false, true, false, false, false]);
+  assert(by[2].score > by[4].score, 'architect bar is higher still: ' + JSON.stringify(by));
   assert(by[0].score > by[2].score, JSON.stringify(by));
-  assert.equal(by[1].score, R.readiness(index, mk({ goals: { level: '2-5', company: 'product', minutes: 60 }, ratings })).score);
+  assert.equal(by[1].score, R.readiness(index, s).score);
+});
+t('readiness is earned: ratings alone give 0, answers raise it, wrong answers raise it less', () => {
+  const ratings = {}; R.TOPIC_ORDER.forEach(tid => ratings[tid] = { v: 'strong', t: 1 });
+  const g = { level: '2-5', company: 'product', minutes: 60 };
+  assert.equal(R.readiness(index, mk({ goals: g, ratings })).score, 0);
+  const res = (c) => { const o = {}; index.topics.kotlin.items.slice(0, 6).forEach((it, i) => o['k' + i] = { topic: 'kotlin', d: it.d, c: c, k: 'think', ref: it.id, t: 1 }); return o; };
+  const right = R.readiness(index, mk({ goals: g, diag: { results: res(true), written: {}, runs: [], last: 1 } }));
+  const wrong = R.readiness(index, mk({ goals: g, diag: { results: res(false), written: {}, runs: [], last: 1 } }));
+  assert(right.measured && right.score > 0, JSON.stringify(right.score));
+  assert.equal(wrong.score, 0); assert.equal(right.measuredTopics, 1);
+  const few = R.readiness(index, mk({ goals: g, diag: { results: { a: { topic: 'kotlin', d: 'easy', c: true, k: 'think', t: 1 } }, written: {}, runs: [], last: 1 } }));
+  assert.equal(few.measured, false);
+});
+t('path order: a missed topic moves up, a right answer moves its topic down, labels come from answers', () => {
+  const g = { level: '2-5', company: 'product', minutes: 60 };
+  const it = (tid) => index.topics[tid].items[0];
+  const results = { a: { topic: 'coroutines', d: it('coroutines').d, c: true, k: 'think', ref: it('coroutines').id, t: 1 },
+                    b: { topic: 'kotlin', d: it('kotlin').d, c: false, k: 'think', ref: it('kotlin').id, t: 1 } };
+  const s = mk({ goals: g, diag: { results, written: {}, runs: [], last: 1 } });
+  const ids = R.buildPath(index, s).path.map(e => e.id);
+  assert.equal(ids[0], 'kotlin', ids.join(','));
+  assert(ids.indexOf('coroutines') > ids.indexOf('android'), ids.join(','));
+  const st = R.topicStats(index, s);
+  assert.equal(st.coroutines.label, 'Strong'); assert.equal(st.kotlin.label, 'Weak area'); assert.equal(st.android.label, 'Not assessed');
 });
 t('readiness: unknown role falls back to the default weights', () => {
   assert.deepEqual(R.weightsFor({ level: '2-5', company: 'product', role: 'nope' }), R.weightsFor({ level: '2-5', company: 'product', role: 'android' }));

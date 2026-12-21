@@ -17,7 +17,7 @@
 
   var CONF = ['sure', 'think', 'guess'];
   var DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
-  var LEVEL_TARGET = { '0-2': 0.5, '2-5': 1, '5+': 1.7 };
+  var LEVEL_TARGET = { '0-2': 0.5, '2-5': 1, '5+': 1.7, staff: 1.85, architect: 1.9 };
   var MIN_WORDS_FULL = 25;   // written answers shorter than this are scaled down; a one-liner cannot cover a rubric
 
   /* Terms that suggest a topic in a job description. Plain words, case-insensitive. */
@@ -64,9 +64,13 @@
     }
     if (yrs !== null) {
       out.years = yrs;
-      out.level = yrs >= 5 ? '5+' : yrs >= 2 ? '2-5' : '0-2';
+      out.level = yrs >= 12 ? 'architect' : yrs >= 8 ? 'staff' : yrs >= 5 ? '5+' : yrs >= 2 ? '2-5' : '0-2';
       out.levelSource = yrs + '+ years of experience mentioned';
-    } else if (/\b(staff|principal|lead|senior|sr\.)\b/.test(t)) {
+    } else if (/\b(architect|principal)\b/.test(t)) {
+      out.level = 'architect'; out.levelSource = 'architect or principal title mentioned';
+    } else if (/\bstaff\b/.test(t)) {
+      out.level = 'staff'; out.levelSource = 'staff title mentioned';
+    } else if (/\b(lead|senior|sr\.)\b/.test(t)) {
       out.level = '5+'; out.levelSource = 'senior title mentioned';
     } else if (/\b(junior|fresher|entry[- ]level|graduate|intern|trainee)\b/.test(t)) {
       out.level = '0-2'; out.levelSource = 'entry-level wording';
