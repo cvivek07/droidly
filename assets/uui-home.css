@@ -47,6 +47,9 @@ body.uui .uui-btn-primary:hover{background:var(--uui-brand-700);color:#fff}
 body.uui .uui-btn-secondary{background:#fff;color:var(--uui-n700);border:0;box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs)}
 body.uui .uui-btn-secondary:hover{background:var(--uui-n50);color:var(--uui-n800)}
 body.uui .uui-btn-xl{font-size:18px;line-height:28px;padding:12px 20px;border-radius:8px}
+/* Buttons on the page itself (not the header) share the hero size: 44px, 15px text, 10px corners */
+html body.uui :is(.auth-submit,.auth-google){min-height:44px;padding:0 20px !important;font-size:15px !important;line-height:24px !important;font-weight:600 !important;border-radius:10px !important;box-sizing:border-box}
+body.uui :is(main,section,footer,.lp-cta) .uui-btn{font-size:15px;line-height:24px;padding:10px 20px;border-radius:10px}
 body.uui .uui-btn:focus-visible,body.uui nav .btn-nav:focus-visible{outline:2px solid var(--uui-brand-500);outline-offset:2px}
 body.uui nav .nav-menu-btn{color:var(--uui-n500)}
 body.uui nav .nav-menu{font-family:var(--uui-font);border-radius:12px;border:1px solid var(--uui-n200);box-shadow:var(--uui-shadow-lg)}

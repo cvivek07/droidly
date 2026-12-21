@@ -29,7 +29,9 @@
   var BASE_WEIGHTS = {
     '0-2': { android: 1.3, kotlin: 1.3, compose: 1.0, coroutines: 1.0, flows: 0.6, architecture: 0.6, di: 0.5, networking: 0.6, storage: 0.7, buildtools: 0.3, performance: 0.3, hr: 0.7, sysdesign: 0.1 },
     '2-5': { android: 1.1, kotlin: 1.1, compose: 1.1, coroutines: 1.2, flows: 0.9, architecture: 1.0, di: 0.8, networking: 0.9, storage: 0.8, buildtools: 0.5, performance: 0.7, hr: 0.7, sysdesign: 0.5 },
-    '5+': { android: 0.8, kotlin: 0.9, compose: 1.0, coroutines: 1.1, flows: 0.9, architecture: 1.3, di: 0.9, networking: 0.9, storage: 0.8, buildtools: 0.7, performance: 1.1, hr: 0.9, sysdesign: 1.4 }
+    '5+': { android: 0.8, kotlin: 0.9, compose: 1.0, coroutines: 1.1, flows: 0.9, architecture: 1.3, di: 0.9, networking: 0.9, storage: 0.8, buildtools: 0.7, performance: 1.1, hr: 0.9, sysdesign: 1.4 },
+    staff: { android: 0.7, kotlin: 0.8, compose: 0.9, coroutines: 1.0, flows: 0.9, architecture: 1.4, di: 0.9, networking: 0.9, storage: 0.8, buildtools: 0.9, performance: 1.2, hr: 1.1, sysdesign: 1.5 },
+    architect: { android: 0.6, kotlin: 0.7, compose: 0.8, coroutines: 0.9, flows: 0.8, architecture: 1.5, di: 1.0, networking: 1.0, storage: 0.9, buildtools: 1.0, performance: 1.2, hr: 1.2, sysdesign: 1.6 }
   };
   var COMPANY_MULT = {
     product: { sysdesign: 1.2, performance: 1.15, coroutines: 1.1, architecture: 1.1 },
@@ -41,13 +43,15 @@
   var MIN_BY_DIFF = { easy: 4, medium: 7, hard: 10 };
   var SYSDESIGN_MIN = 25;
   var DEFAULT_GOALS = { level: '2-5', role: 'android', company: 'product', minutes: 60, date: null };
-  var LEVELS = ['0-2', '2-5', '5+'];
+  var LEVELS = ['0-2', '2-5', '5+', 'staff', 'architect'];
   /* How much one answered question counts as evidence, by target level and difficulty.
      Easy answers prove less for senior targets; hard answers prove more. */
   var DIFF_W = {
     '0-2': { easy: 1.0, medium: 1.0, hard: 0.7 },
     '2-5': { easy: 0.8, medium: 1.1, hard: 1.0 },
-    '5+':  { easy: 0.6, medium: 1.0, hard: 1.3 }
+    '5+':  { easy: 0.6, medium: 1.0, hard: 1.3 },
+    staff: { easy: 0.5, medium: 0.9, hard: 1.4 },
+    architect: { easy: 0.5, medium: 0.9, hard: 1.5 }
   };
   /* Role presets: topic multipliers applied on top of level weights. Only 'android' exists today;
      add a role here (e.g. { kmp: { ... } }) and it flows through weights, readiness and skills. */
@@ -136,15 +140,18 @@
       var w = Math.min(wAll / EVIDENCE_FULL, 1) * EVIDENCE_MAX_SHARE;
       var evidence = wAll > 0 ? (100 * wGot / wAll) : prior;
       var mastery = prior * (1 - w) + evidence * w;
-      var label;
-      if (!rated && attempted === 0 && dg.tested === 0) label = 'Not assessed';
-      else if (mastery >= 75) label = 'Strong';
-      else if (mastery >= 50) label = 'Needs practice';
-      else label = 'Weak area';
+      // Label from what the person showed when there is evidence; their own rating otherwise; never from the starting guess.
+      var acc = wAll > 0 ? wGot / wAll : null, label;
+      if (acc !== null) label = acc >= 0.75 ? 'Strong' : acc >= 0.5 ? 'Needs practice' : 'Weak area';
+      else if (rated) label = prior >= 75 ? 'Strong' : prior >= 50 ? 'Needs practice' : 'Weak area';
+      else label = 'Not assessed';
       // How much real evidence sits behind the number (so the UI can be honest about it).
       var basis = (attempted === 0 && dg.tested === 0) ? 'Rating only' : (attempted === 0 && wAll < EVIDENCE_FULL) ? 'Quiz-tested' : wAll < 3 ? 'Early signal' : wAll < EVIDENCE_FULL ? 'Building' : 'Solid';
+      // Earned score: only what the person has shown (quiz answers, questions marked known). No starting guess.
+      // Accuracy times how much evidence there is, so one lucky answer cannot max out a topic.
+      var earned = wAll > 0 ? 100 * (wGot / wAll) * Math.min(wAll / EVIDENCE_FULL, 1) : 0;
       out[tid] = { id: tid, name: topic.name, total: total, got: got, revisit: rev, attempted: attempted,
-        rated: rated, mastery: Math.round(mastery), label: label,
+        rated: rated, mastery: Math.round(mastery), earned: Math.round(earned), acc: acc, label: label,
         coverage: total ? Math.round(100 * attempted / total) : 0,
         tested: dg.tested, quizCorrect: dg.correct, missedRefs: dg.missedRefs,
         byDifficulty: byDiff, unmarkedCore: unmarkedCore, basis: basis };
@@ -152,24 +159,29 @@
     return out;
   }
 
+  /**
+   * Interview readiness, earned only: 0 until the person answers questions. Each topic adds its earned score
+   * (accuracy x amount of evidence), weighted by how much the topic matters for the target level and company.
+   * measured is false until MIN_ANSWERS answers exist, so the UI can say "Not measured yet" instead of a number.
+   */
+  var MIN_ANSWERS = 5;
   function readiness(index, state, opts) {
     var g = goalsOf(state.goals);
     var level = (opts && opts.level) || g.level;
     var stats = topicStats(index, state, { level: level });
     var weights = weightsFor(g, level, state.jd);
-    var num = 0, den = 0, ratedCount = 0, attempts = 0;
+    var num = 0, den = 0, measuredTopics = 0, attempts = 0;
     TOPIC_ORDER.forEach(function (t) {
       var s = stats[t]; if (!s) return;
-      num += weights[t] * s.mastery; den += weights[t];
-      if (s.rated || s.attempted + s.tested > 0) ratedCount++;   // topics with any evidence behind them
+      num += weights[t] * s.earned; den += weights[t];
+      if (s.attempted + s.tested > 0) measuredTopics++;
       attempts += s.attempted + s.tested;
     });
-    var conf = 0.5 * (ratedCount / TOPIC_ORDER.length) + 0.5 * Math.min(attempts / 60, 1);
     return {
       score: den ? Math.round(num / den) : 0,
-      confidence: conf < 0.3 ? 'Low' : conf < 0.65 ? 'Medium' : 'High',
+      measured: attempts >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
       level: level, role: g.role,
-      ratedTopics: ratedCount, attempted: attempts, stats: stats, weights: weights
+      measuredTopics: measuredTopics, topicCount: TOPIC_ORDER.length, attempted: attempts, stats: stats, weights: weights
     };
   }
 
@@ -178,13 +190,13 @@
     var g = goalsOf(state.goals);
     return LEVELS.map(function (lv) {
       var r = readiness(index, state, { level: lv });
-      return { level: lv, score: r.score, isTarget: lv === g.level, confidence: r.confidence };
+      return { level: lv, score: r.score, isTarget: lv === g.level, measured: r.measured };
     });
   }
 
   /* Order used to pick what to study next inside a topic: core questions first, then closest to the target difficulty. */
   var DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
-  var LEVEL_TARGET_RANK = { '0-2': 0.5, '2-5': 1, '5+': 1.7 };
+  var LEVEL_TARGET_RANK = { '0-2': 0.5, '2-5': 1, '5+': 1.7, staff: 1.85, architect: 1.9 };
   function nextItem(index, state, tid, level) {
     var topic = index.topics[tid]; if (!topic) return null;
     var target = LEVEL_TARGET_RANK[level] != null ? LEVEL_TARGET_RANK[level] : 1;
@@ -217,7 +229,7 @@
       if (st.tested > 0 && st.quizCorrect < st.tested) reasons.push('Quiz: ' + st.quizCorrect + ' of ' + st.tested + ' correct in this topic.');
       if (state.jd && state.jd.topics && state.jd.topics[tid] >= 0.34) reasons.push('Your job description stresses this topic.');
       var hard = st.byDifficulty.hard, hardTried = hard.got + hard.revisit;
-      if (!st.rated && st.attempted === 0) reasons.push('Not assessed yet. Take the skill check or mark questions so your estimate can start.');
+      if (!st.rated && st.attempted === 0 && st.tested === 0) reasons.push('Not assessed yet. Take the skill check or mark questions so your estimate can start.');
       if (st.attempted > 0 && st.revisit / st.attempted >= 0.34) reasons.push(st.revisit + ' of ' + st.attempted + ' answered questions are marked Revisit.');
       if (tid === 'sysdesign') {
         if (st.attempted === 0 && w >= 0.9) reasons.push('No system design walkthroughs completed yet. This topic carries extra weight at your target level.');
@@ -251,7 +263,7 @@
   }
   function stepMin(it, tid) { return tid === 'sysdesign' ? SYSDESIGN_MIN : (MIN_BY_DIFF[it.d] || 7); }
   function whyFor(st, w, jd, tid) {
-    if (st.tested > 0 && st.quizCorrect < st.tested) return 'Quiz: ' + st.quizCorrect + ' of ' + st.tested + ' right';
+    if (st.tested > 0) return 'Quiz: ' + st.quizCorrect + ' of ' + st.tested + ' right';
     if (jd && jd.topics && jd.topics[tid] >= 0.34) return 'Your job description stresses this';
     if (st.label === 'Weak area') return 'Weak area for you';
     if (st.label === 'Needs practice') return 'Needs practice';
@@ -262,6 +274,14 @@
    * The learning path saved with the plan: every topic once, weakest and most important first.
    * Topics already completed keep their earlier place at the front, so numbers do not jump around.
    */
+  /* How far a topic is from interview-ready, for ordering the path (0 = nothing to do, 1 = everything).
+     Answers decide it when there are any, so a missed question moves its topic up and a right one moves it down;
+     the person's own rating comes next; a topic nobody has looked at sits in the middle. */
+  function gapFor(st) {
+    if (st.acc !== null && st.acc !== undefined) return 0.15 + 0.85 * (1 - st.acc);
+    if (st.rated) return (100 - st.mastery) / 100;
+    return 0.6;
+  }
   function buildPath(index, state, now) {
     now = now || new Date();
     var g = goalsOf(state.goals), r = readiness(index, state, { level: g.level });
@@ -272,7 +292,7 @@
       var steps = stepsFor(t), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
       var tp = state.topics && state.topics[tid];
       list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid),
-        pri: r.weights[tid] * (100 - st.mastery) / 100, c: !!(tp && tp.c) });
+        pri: r.weights[tid] * gapFor(st), c: !!(tp && tp.c) });
     });
     list.sort(function (a, b) {
       if (a.c !== b.c) return a.c ? -1 : 1;

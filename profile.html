@@ -161,7 +161,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=a340c005"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=abefe7f3"/>
 <link rel="stylesheet" href="/assets/profile-stats.css?v=fb0fd258">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
@@ -194,7 +194,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/assets/readiness.js?v=7a70c944"></script>
+<script src="/assets/readiness.js?v=97951833"></script>
 <script src="/assets/practice.js?v=d8bf0bfe"></script>
 <script src="/assets/reminder.js?v=883e76c4"></script>
 <script src="/assets/machine-coding-data.js?v=bd1bb13c"></script>
@@ -211,7 +211,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
   var app = document.getElementById('app');
   var user = null, loaded = false, loadErr = null, pdays = null, mcSolved = null, rindex = null;   // pdays: practice_days rows, null if unavailable
 
-  var LEVEL = { '0-2': ['SDE 1', '0–2 years of experience'], '2-5': ['SDE 2', '2–5 years of experience'], '5+': ['SDE 3 / Senior', '5+ years of experience'] };
+  var LEVEL = { '0-2': ['SDE 1', '0–2 years of experience'], '2-5': ['SDE 2', '2–5 years of experience'], '5+': ['SDE 3 / Senior', '5–8 years of experience'], staff: ['Staff engineer', '8–12 years of experience'], architect: ['Architect / Principal', '12+ years of experience'] };
   var COMPANY = { product: 'Product company', startup: 'Startup', service: 'Service company' };
   var SVG = function (p) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var IC = {

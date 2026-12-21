@@ -63,6 +63,10 @@ body.uui-site .auth-box{border-radius:16px !important;box-shadow:var(--uui-shado
 body.uui-site :is(.btn,.mc-go,.qt-continue,.qa-done,.qa-next,.g-no,.g-yes,.link-btn,.hc-book-btn,.form-submit-btn,.btn-primary,.btn-ghost,.modal-btn,.svp-btn,.cl-go,.tp-btn,.diff-btn){
   border-radius:8px !important;font-weight:600 !important;letter-spacing:0 !important}
 body.uui-site :is(.mc-go,.qt-continue,.qa-next,.hc-book-btn,.form-submit-btn,.btn-primary,.cl-go):not(.ghost){box-shadow:var(--uui-skeu),var(--uui-shadow-xs) !important}
+/* One call-to-action size on every page, the same as the homepage hero buttons:
+   44px tall, 15px semibold text, 10px x 20px padding, 10px corners. Icon buttons and text links keep their own size. */
+html body.uui-site :is(.btn,.btn-primary,.btn-ghost,.tp-btn,.mc-go,.qt-continue,.qa-done,.qa-next,.hc-book-btn,.form-submit-btn,.modal-btn,.svp-btn,.auth-submit,.auth-google,.g-yes,.g-no){
+  min-height:44px;padding:0 20px !important;font-size:15px !important;line-height:24px !important;font-weight:600 !important;border-radius:10px !important;box-sizing:border-box}
 body.uui-site .btn:not(.ghost):not(.small){box-shadow:var(--uui-skeu),var(--uui-shadow-xs)}
 /* App pages (questions, roadmap, practice, profile, machine coding): quiet grey canvas */
 body.uui-site.uui-app{background:var(--uui-n50) !important}

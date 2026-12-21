@@ -56,6 +56,8 @@ t('JD: years set the level, topics are detected, nothing is invented from empty 
   ['kotlin','compose','di','networking','coroutines','buildtools'].forEach(k => assert(j.topics[k] > 0, k));
   assert.equal(D.analyzeJD('Android developer, 1-3 years').level, '0-2');
   assert.equal(D.analyzeJD('3 years of Android').level, '2-5');
+  assert.equal(D.analyzeJD('Staff Android engineer').level, 'staff'); assert.equal(D.analyzeJD('Android architect, 14 years').level, 'architect');
+  assert.equal(D.analyzeJD('9+ years building Android apps').level, 'staff');
   const e = D.analyzeJD(''); assert.equal(e.level, null); assert.deepStrictEqual(e.topics, {});
   assert.equal(D.analyzeJD('We are a fun team that likes lunch').level, null);
 });
@@ -142,7 +144,7 @@ t('setJD stores topics but never the pasted text; clearDiag resets quiz and JD',
 });
 t('old saved states without diag/jd still work', () => {
   const old = { v: 1, owner: null, goals: { level: '2-5' }, ratings: {}, marks: {}, plan: null };
-  assert.equal(R.readiness(index, old).score, 35); assert(R.skillsToImprove(index, old).length > 0);
+  assert.equal(R.readiness(index, old).score, 0); assert.equal(R.readiness(index, old).measured, false); assert(R.skillsToImprove(index, old).length > 0);
 });
 console.log(pass + ' passed');
 
