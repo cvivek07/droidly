@@ -558,6 +558,7 @@
   function iso(ms) { return new Date(ms).toISOString(); }
 
   var pushQueue = {};
+  var clearedMarks = {};   // question id -> when it was un-done and un-saved here, until the account has it
   var pushTimer = null;
   function queuePush(kind, key) {
     pushQueue[kind + '|' + key] = [kind, key];
@@ -581,7 +582,10 @@
       if (j) return { user_id: uid, active: true, level: j.level || null, years: j.years == null ? null : j.years, topics: j.topics || {}, updated_at: iso(j.t || Date.now()) };
       return state.jdT ? { user_id: uid, active: false, level: null, years: null, topics: {}, updated_at: iso(state.jdT) } : null;
     }
-    var m = state.marks[key]; return m && { user_id: uid, question_id: key, status: m.s || null, bookmarked: !!m.b, updated_at: iso(m.t) };
+    var m = state.marks[key];
+    if (m) return { user_id: uid, question_id: key, status: m.s || null, bookmarked: !!m.b, updated_at: iso(m.t) };
+    // Cleared on this device (not done, not saved): send an empty row so the account forgets it too.
+    return clearedMarks[key] ? { user_id: uid, question_id: key, status: null, bookmarked: false, updated_at: iso(clearedMarks[key]) } : null;
   }
   function pushRows(sess, items) {
     var by = { goal: [], rating: [], mark: [], dans: [], run: [], jd: [], plan: [], topic: [] };
@@ -673,7 +677,7 @@
         if (state.owner) { state = emptyState(); save(); emit(); }   // signed out: nothing of the previous user may remain
         return { ok: false, reason: 'signed-out' };
       }
-      if (state.owner && state.owner !== sess.uid) { state = emptyState(); }   // different account on this browser
+      if (state.owner && state.owner !== sess.uid) { state = emptyState(); clearedMarks = {}; }   // different account on this browser
       state.owner = sess.uid;
       var q = 'select=*&user_id=eq.' + sess.uid;
       return Promise.all([
@@ -701,8 +705,9 @@
         Object.keys(state.ratings).forEach(function (k) { if (!seenR[k]) push.push(['rating', k]); });
         var seenM = {};
         res[2].forEach(function (r) {
-          seenM[r.question_id] = 1; var t = Date.parse(r.updated_at), l = state.marks[r.question_id];
-          if (!l || l.t < t) state.marks[r.question_id] = { s: r.status, b: !!r.bookmarked, t: t };
+          seenM[r.question_id] = 1; var t = Date.parse(r.updated_at), l = state.marks[r.question_id], gone = clearedMarks[r.question_id];
+          if (gone && gone >= t) { if (gone > t || r.status || r.bookmarked) push.push(['mark', r.question_id]); return; }   // cleared here after the account's copy
+          if (!l || l.t < t) { if (r.status || r.bookmarked) state.marks[r.question_id] = { s: r.status, b: !!r.bookmarked, t: t }; else delete state.marks[r.question_id]; }
           else if (l.t > t) push.push(['mark', r.question_id]);
         });
         Object.keys(state.marks).forEach(function (k) { if (!seenM[k]) push.push(['mark', k]); });
@@ -747,7 +752,7 @@
     if ('s' in patch) m.s = patch.s === m.s ? null : patch.s;      // clicking the active state clears it
     if ('b' in patch) m.b = !!patch.b;
     m.t = Date.now();
-    if (!m.s && !m.b) delete state.marks[id]; else state.marks[id] = m;
+    if (!m.s && !m.b) { delete state.marks[id]; clearedMarks[id] = m.t; } else { state.marks[id] = m; delete clearedMarks[id]; }
     save(); emit(); queuePush('mark', id);
     track('question_marked', { status: patch.s !== undefined ? (state.marks[id] ? state.marks[id].s : 'cleared') : 'save', topic: String(id).split(':')[0] });
     if (!hadMark && state.marks[id] && state.marks[id].s) track('first_task_marked');   // derived from the saved marks, not a browser flag
@@ -791,7 +796,7 @@
       ['diag_answers', 'diag_runs', 'user_jd'].forEach(function (t) { rest('DELETE', t + '?user_id=eq.' + sess.uid, sess.token).catch(function () { /* table may not exist */ }); });
     }).catch(function () { /* ignore */ });
   }
-  function clearLocal() { state = emptyState(); save(); emit(); }
+  function clearLocal() { state = emptyState(); clearedMarks = {}; save(); emit(); }
 
   /** The learning path: reuse the saved one unless the goal, ratings, skill check or job description changed (or force). */
   function ensurePlan(index, force) {
