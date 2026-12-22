@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=c712f7b1"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=63f3145e"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -449,6 +449,20 @@
   }
   /* Plan banner: what the plan is for, where you are, and readiness, in one block. */
   var LEVEL_SHORT = { '0-2': 'SDE 1', '2-5': 'SDE 2', '5+': 'SDE 3', staff: 'Staff', architect: 'Architect' };
+  /* "Good morning, Vivek. Here's your personalised interview roadmap." The name comes from the account's display name
+     (Google name or the one set at sign-up); without one, or for a visitor, the greeting has no name. */
+  function firstName() {
+    var m = (user && user.user_metadata) || {}, full = String(m.full_name || m.name || '').trim();
+    if (!full) return '';
+    var f = full.split(/\s+/)[0];
+    return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase();
+  }
+  function greeting() {
+    var h = new Date().getHours(), hi = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    if (!user) return 'Your personalised interview roadmap';
+    var n = firstName();
+    return '<span><b>' + hi + (n ? ', ' + esc(n) : '') + '.</b> Here\'s your personalised interview roadmap.</span>';
+  }
   function heroHtml(pp, g, r, s, cur) {
     var left = g.date ? R.daysBetween(new Date(), R.parseYmd(g.date)) : null;
     var when = g.date ? R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
@@ -471,7 +485,7 @@
         ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
         '<div class="rm-hero-rt"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span><span class="rm-hero-note">Questions ' + r.coverageScore + ' · Assessments ' + r.knowledgeScore + '</span>' + how + '</div></div>';
     }
-    return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + 'Your personalised interview roadmap</span>' +
+    return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + greeting() + '</span>' +
       '<h1>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '</h1><p class="rm-hero-sub">' + sub + '</p>' +
       '<div class="rm-hero-chips"><span>' + esc(LEVEL_NAME[g.level]) + '</span><span>' + esc(COMPANY_NAME[g.company]) + '</span>' + (s.jd ? '<span>Tailored to a job description</span>' : '') +
         (left == null ? '<a' + goHref('setup') + '>Add interview date</a>' : '<a' + goHref('setup') + '>Interview ' + (left > 0 ? esc(when) : left === 0 ? 'today' : 'date passed') + '</a>') + '</div>' +

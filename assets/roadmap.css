@@ -549,3 +549,5 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 .rmsk-r1{width:min(220px,70%);height:14px}.rmsk-r2{width:min(140px,45%);height:12px}
 .rmsk-side{display:flex;flex-direction:column;gap:24px}.rmsk-side .rm-card{display:flex;flex-direction:column;gap:10px}
 @media (max-width:900px){.rmsk-hero{grid-template-columns:1fr;padding:28px 24px}.rmsk-ring{width:112px;height:112px}.rmsk-grid{grid-template-columns:1fr}.rmsk-side{display:none}}
+.rm-hero-k b{color:#fff;font-weight:600}
+.rm-hero-k{align-items:flex-start}.rm-hero-k .ic{margin-top:2px;flex:none}
