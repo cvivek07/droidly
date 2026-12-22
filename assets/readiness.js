@@ -171,14 +171,21 @@
    * A topic is complete only when every plan question is done AND its quiz is finished (QUIZ_FULL answers, any score).
    * Nobody marks a topic complete by hand. measured is false until something has been done, so the UI can say "Not measured yet".
    */
-  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 5;
+  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 5, DONE_SHARE = 0.8;
+  /** Questions a topic needs ticked before it can complete: 80% of its plan questions, rounded up. */
+  function needDone(total) { return Math.ceil(total * DONE_SHARE - 1e-9); }
+  /** Topic assessments are saved as runs with ids starting "a-"; everything else is the cross-topic skill check. */
+  function isAssessRun(id) { return /^a-/.test(String(id || '')); }
+  function lastCheckT(state) { var d = diagOf(state), t = 0; (d.runs || []).forEach(function (r) { if (!isAssessRun(r.id) && r.t > t) t = r.t; }); return t; }
   // Quiz size where a topic has fewer than QUIZ_FULL questions in assets/diagnostic-items.json (0 = no quiz yet).
   // tests/topic.test.js checks this against the bank.
   var QUIZ_N = { di: 4, storage: 4, hr: 0, sysdesign: 0 };
   function quizSize(tid) { return QUIZ_N[tid] != null ? QUIZ_N[tid] : QUIZ_FULL; }
   function quizOf(state, tid, level) {
     var dg = diagTopic(state, tid, level || goalsOf(state.goals).level), need = quizSize(tid);
-    return { n: dg.tested, need: need, done: need === 0 || dg.tested >= need, pct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null, right: dg.correct };
+    var t = 0, res = diagOf(state).results || {};
+    Object.keys(res).forEach(function (k) { if (res[k].topic === tid && res[k].t > t) t = res[k].t; });
+    return { n: dg.tested, need: need, done: need === 0 || dg.tested >= need, pct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null, right: dg.correct, t: t };
   }
   function topicCoverage(index, state, tid) {
     var topic = index.topics[tid]; if (!topic) return 0;
@@ -200,7 +207,7 @@
       num += weights[t] * (s.hasQuiz ? COVERAGE_SHARE * c + (1 - COVERAGE_SHARE) * s.earned : c); den += weights[t];
       cov += weights[t] * c; if (s.hasQuiz) { know += weights[t] * s.earned; kden += weights[t]; }
       if (c > 0 || s.tested > 0) measuredTopics++;
-      if (s.quizDone && c >= 100) completed++;
+      if (s.quizDone && c >= 100 * DONE_SHARE - 1e-9) completed++;
       attempts += s.attempted + s.tested; quiz += s.tested; quizRight += s.quizCorrect; marked += s.attempted;
     });
     return {
@@ -329,7 +336,7 @@
       var steps = stepsFor(t), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
       var tp = state.topics && state.topics[tid];
       list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid),
-        pri: r.weights[tid] * gapFor(st), c: st.quizDone && steps.length > 0 && steps.every(function (i) { var m = state.marks[i.id]; return m && m.s; }) });
+        pri: r.weights[tid] * gapFor(st), c: st.quizDone && steps.length > 0 && steps.filter(function (i) { var m = state.marks[i.id]; return m && m.s; }).length >= needDone(steps.length) });
     });
     list.sort(function (a, b) {
       if (a.c !== b.c) return a.c ? -1 : 1;
@@ -351,21 +358,24 @@
       var done = 0, touch = 0;
       e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) { done++; if (m.t > touch) touch = m.t; } });
       var q = quizOf(state, e.id);
-      var allDone = e.steps.length > 0 && done >= e.steps.length;
-      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: allDone && q.done, allDone: allDone, quiz: q, min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
+      var need = needDone(e.steps.length), allDone = e.steps.length > 0 && done >= need;
+      if (q.t > touch) touch = q.t;   // an assessment answer counts as working on the topic
+      return { id: e.id, name: e.name, index: i, total: e.steps.length, need: need, done: done, touch: touch, complete: allDone && q.done, allDone: allDone, quiz: q, min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
         pct: e.steps.length ? Math.round(100 * Math.min(done, e.steps.length) / e.steps.length) : 0,
         minLeft: e.steps.length ? Math.round(e.min * (e.steps.length - done) / e.steps.length) : 0 };
     });
     var cur = null;
     items.forEach(function (x) { if (!x.complete && (x.done > 0 || x.quiz.n > 0) && (!cur || x.touch > cur.touch)) cur = x; });
     if (!cur) items.some(function (x) { if (!x.complete) { cur = x; return true; } return false; });
-    var stepsDone = 0, stepsAll = 0, completed = 0;
+    var stepsDone = 0, stepsAll = 0, completed = 0, needLeft = 0, assessLeft = 0;
     items.forEach(function (x) {
       var started = x.done > 0 || x.quiz.n > 0;
+      x.started = started;
       x.status = x.complete ? 'completed' : x === cur ? (started ? 'in_progress' : 'next') : started ? 'in_progress' : 'not_started';
       stepsDone += Math.min(x.done, x.total); stepsAll += x.total; if (x.complete) completed++;
+      needLeft += Math.max(x.need - x.done, 0); if (!x.quiz.done) assessLeft++;
     });
-    return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll,
+    return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll, needLeft: needLeft, assessLeft: assessLeft,
       pct: stepsAll ? Math.round(100 * stepsDone / stepsAll) : 0 };
   }
 
@@ -851,7 +861,7 @@
   /** The learning path: reuse the saved one unless the goal, ratings, skill check or job description changed (or force). */
   function ensurePlan(index, force) {
     var now = new Date();
-    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), diagOf(state).last, state.jd && state.jd.t]);
+    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), lastCheckT(state), state.jd && state.jd.t]);
     var p = state.plan;
     if (!force && p && p.path && p.sig === sig) return p;
     var plan = buildPath(index, state, now);
@@ -866,7 +876,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
     _setState: function (s) { state = s; }                           // tests only
   };
 });
