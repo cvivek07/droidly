@@ -54,10 +54,38 @@
   }
 
   // Marks are saved to the user's account, so a signed-out visitor is asked to sign in instead of marking.
-  function gate(id, action) {
+  // A tap made while signed out is remembered (in memory, and in the address bar so it survives the Google
+  // sign-in redirect) and carried out once the person is signed in, so they do not have to tap again.
+  var pending = null;
+  function setPending(kind, id) {
+    pending = { kind: kind, id: id };
+    try { var u = new URL(location.href); u.searchParams.set('do', kind + ':' + id); history.replaceState(history.state, '', u); } catch (e) { /* ignore */ }
+  }
+  function clearPending() {
+    pending = null;
+    try { var u = new URL(location.href); if (u.searchParams.has('do')) { u.searchParams.delete('do'); history.replaceState(history.state, '', u); } } catch (e) { /* ignore */ }
+  }
+  function pendingFromUrl() {
+    try { var d = new URL(location.href).searchParams.get('do'); var m = d && /^(done|save):([a-z0-9_]+:\w+)$/i.exec(d); return m ? { kind: m[1], id: m[2] } : null; } catch (e) { return null; }
+  }
+  function runPending() {
+    var p = pending || pendingFromUrl(); if (!p) return;
+    clearPending();
+    var m = R.get().marks[p.id] || {};
+    if (p.kind === 'done' && !m.s) R.setMark(p.id, { s: 'got_it' });
+    if (p.kind === 'save' && !m.b) R.setMark(p.id, { b: true });
+    var c = cards[p.id]; if (c) { c.card.classList.add('open'); bringIntoView(c.card); }
+    try { window.gtag && gtag('event', 'marks_pending_done', { kind: p.kind }); } catch (e) { /* ignore */ }
+  }
+  function afterSync(first) {
+    if (signedIn) runPending();
+    else if (first && !loadFailed) clearPending();   // a stale tap from an earlier visit
+  }
+  function gate(id, action, kind) {
     return function () {
       var run = function () {
         if (signedIn) return action();
+        if (!loadFailed && kind) setPending(kind, id);
         var c = cards[id];
         if (loadFailed) { if (c) { c.hint.textContent = 'Could not load your saved progress. Refresh the page to try again.'; c.hint.style.display = ''; c.card.classList.add('open'); } }
         else if (typeof window.openAuthModal === 'function') window.openAuthModal('signin');
@@ -91,8 +119,8 @@
         var inner = card.querySelector('.q-answer-inner'); var meta = card.querySelector('.q-meta');
         if (!inner || !meta) return;
         var bar = document.createElement('div'); bar.className = 'rd-bar';
-        var got = icoBtn('rd-ic-done', 'done', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }));
-        var save = icoBtn('rd-ic-save', 'bookmark', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }));
+        var got = icoBtn('rd-ic-done', 'done', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { s: m && m.s ? m.s : 'got_it' }); }, 'done'));
+        var save = icoBtn('rd-ic-save', 'bookmark', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }, 'save'));
         var right = card.querySelector('.q-right'), tools = card.querySelector('.qa-tools');
         if (right && tools) {                       // redesigned page: Done and Save at the right end of the row
           right.appendChild(got); right.appendChild(save);
@@ -177,9 +205,9 @@
   function start() {
     enhance();
     R.onChange(paintAll);
-    function resync() { return R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); }); }
+    function resync() { return R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); afterSync(false); }); }
     window.addEventListener('droidly:signed-in', function () { setTimeout(resync, 400); });
-    R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); });
+    R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); afterSync(true); });
     // questions.html builds its own UI on load; deep-link after it settles.
     if (document.readyState === 'complete') setTimeout(deepLink, 300);
     else window.addEventListener('load', function () { setTimeout(deepLink, 300); });

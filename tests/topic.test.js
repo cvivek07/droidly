@@ -1,14 +1,21 @@
-// Un-doing a question inside a completed topic marks the topic incomplete again.
+// A topic cannot be completed by hand: it completes when every plan question is done and its quiz is finished.
 const assert = require('assert');
 const R = require('../assets/readiness.js');
-R.setTopicComplete('kotlin', true);
-R.setMark('kotlin:1', { s: 'got_it' });
-assert.strictEqual(R.get().topics.kotlin.c, true);
-R.setMark('kotlin:1', { s: 'got_it' });          // second tap clears it
-assert.strictEqual(R.get().topics.kotlin.c, false, 'topic should be incomplete after un-doing a question');
-R.setTopicComplete('kotlin', true);
-R.setMark('kotlin:2', { b: true });                // saving does not touch completion
-assert.strictEqual(R.get().topics.kotlin.c, true);
-R.setStatuses({ 'kotlin:3': 'got_it' });           // bulk tick (topic complete) keeps it complete
-assert.strictEqual(R.get().topics.kotlin.c, true);
+const index = require('../assets/roadmap-index.json');
+R.setGoals({ level: '2-5', company: 'product', minutes: 60 });
+R.ensurePlan(index, true);
+const e = R.get().plan.path[0], pp = () => R.pathProgress(R.get()).items[0];
+R.setStatuses(Object.fromEntries(e.steps.map(id => [id, 'got_it'])));
+assert.equal(pp().complete, false, 'questions alone do not complete it');
+R.recordDiag([0, 1, 2, 3, 4].map(i => ({ id: e.id + 'x' + i, type: 'mcq', topic: e.id, d: 'medium', c: i < 2, k: 'think' })), { run: 'q1' });
+assert.equal(pp().complete, true, 'all questions + finished quiz completes it');
+R.setMark(e.steps[0], { s: 'got_it' });   // un-done (toggle)
+assert.equal(pp().complete, false, 'un-doing a question re-opens it');
 console.log('3 passed');
+// The quiz sizes readiness.js assumes match the question bank.
+const bank = require('../assets/diagnostic-items.json').items;
+Object.keys(index.topics).forEach(tid => {
+  const n = bank.filter(i => i.type === 'mcq' && i.topic === tid).length;
+  assert.equal(R.quizSize(tid), Math.min(n, R.QUIZ_FULL), 'quiz size for ' + tid);
+});
+console.log('quiz sizes match the bank');

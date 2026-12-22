@@ -53,7 +53,7 @@
     render();
     aIn.addEventListener('click', function () {
       aIn.disabled = true;
-      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=4511b770'); })
+      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=50c569e3'); })
         .then(function () { aIn.disabled = false; window.openAuthModal('signin'); })
         .catch(function () { aIn.disabled = false; location.href = '/roadmap'; });
     });

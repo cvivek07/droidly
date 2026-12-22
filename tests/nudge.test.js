@@ -32,18 +32,22 @@ t('partly done: continues the topic being worked on, with steps and time left', 
   assert(n.detail.startsWith('2 of ' + p1.steps.length + ' steps done')); assert.equal(n.stats.done, 2);
   const pp = R.pathProgress(s); assert.equal(pp.items[1].status, 'in_progress'); assert.equal(pp.items[0].status, 'not_started');
 });
-t('marking complete moves on: nothing is locked, and completion is the person\'s choice', () => {
+const quiz = (s, tid, right) => { for (let i = 0; i < 5; i++) s.diag.results[tid + 'q' + i] = { topic: tid, d: 'medium', c: i < right, k: 'think', t: 1 }; };
+t('a topic completes when every question is done and its quiz is finished (any score)', () => {
   const s = withPath(), path = s.plan.path;
-  mark(s, path[0].steps);            // every step done, but not marked complete
+  mark(s, path[0].steps);            // every question done, quiz not taken
   assert.equal(R.pathProgress(s).items[0].status, 'in_progress');
-  s.topics[path[0].id] = { c: true, t: 1 };
+  quiz(s, path[0].id, 1);            // quiz finished, low score still completes it
   const pp = R.pathProgress(s); assert.equal(pp.items[0].status, 'completed'); assert.equal(pp.current.id, path[1].id); assert.equal(pp.items[1].status, 'next');
   assert.equal(pp.completed, 1);
-  s.topics[path[2].id] = { c: true, t: 1 };   // completing out of order is allowed
-  assert.equal(R.pathProgress(s).completed, 2);
+  quiz(s, path[2].id, 5);            // quiz alone does not complete a topic
+  assert.equal(R.pathProgress(s).completed, 1);
+  mark(s, path[2].steps); assert.equal(R.pathProgress(s).completed, 2);   // out of order is fine
+  delete s.marks[path[0].steps[0]];  // un-doing a question re-opens the topic
+  assert.equal(R.pathProgress(s).items[0].status, 'in_progress');
 });
 t('all topics complete: skill check first, then review', () => {
-  const s = withPath(); s.plan.path.forEach(e => { s.topics[e.id] = { c: true, t: 1 }; });
+  const s = withPath(); s.plan.path.forEach(e => { mark(s, e.steps); quiz(s, e.id, 3); });
   assert.equal(R.nudgeFor(s, now).kind, 'check');
   s.diag.runs.push({ id: 'r1', t: 1, n: 12, ok: 6 }); assert.equal(R.nudgeFor(s, now).kind, 'done');
 });
@@ -61,7 +65,7 @@ t('away 3+ days: welcome back, pointing at the topic to pick up', () => {
 });
 t('a rebuilt path keeps completed topics at the front in their old order', () => {
   const s = withPath(); const a = s.plan.path[4].id, b = s.plan.path[2].id;
-  s.topics[a] = { c: true, t: 1 }; s.topics[b] = { c: true, t: 1 };
+  [s.plan.path[4], s.plan.path[2]].forEach(e => { mark(s, e.steps); quiz(s, e.id, 3); });
   const re = R.buildPath(index, s, now).path.map(x => x.id);
   assert.deepStrictEqual(re.slice(0, 2), [b, a]);
 });

@@ -150,27 +150,37 @@
       // Earned (knowledge) score: accuracy on graded answers times how much evidence there is,
       // so one lucky answer cannot max out a topic. No starting guess.
       // Knowledge counts only graded answers (skill check, topic quizzes); a tick is self-reported and counts as coverage instead.
-      var earned = dg.weight > 0 ? 100 * (dg.credit / dg.weight) * Math.min(dg.weight / EVIDENCE_FULL, 1) : 0;
+      var qn = quizSize(tid);
+      var earned = dg.weight > 0 ? 100 * (dg.credit / dg.weight) * Math.min(dg.tested / (qn || QUIZ_FULL), 1) : 0;
       out[tid] = { id: tid, name: topic.name, total: total, got: got, revisit: rev, attempted: attempted,
         rated: rated, mastery: Math.round(mastery), earned: Math.round(earned), acc: acc, label: label,
         coverage: total ? Math.round(100 * attempted / total) : 0,
         tested: dg.tested, quizCorrect: dg.correct, missedRefs: dg.missedRefs,
+        hasQuiz: qn > 0, quizDone: qn === 0 || dg.tested >= qn, quizPct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null,
         byDifficulty: byDiff, unmarkedCore: unmarkedCore, basis: basis };
     });
     return out;
   }
 
   /**
-   * Interview readiness (0-100) = 40% coverage + 60% knowledge, per topic, weighted by how much each topic matters
-   * for the target level, company type and job description.
-   *  - Coverage: 100 for a topic marked complete, otherwise the share of its plan questions ticked done.
-   *  - Knowledge: accuracy on graded answers (skill check, topic quizzes) times the amount of evidence (8 weighted answers = full).
-   * A topic with neither counts as 0. measured is false until a topic is complete or MIN_ANSWERS answers exist,
-   * so the UI can say "Not measured yet" instead of a number.
+   * Interview readiness (0-100) = 40% questions done + 60% quiz score, per topic, weighted by how much each topic
+   * matters for the target level, company type and job description.
+   *  - Questions done: the share of the topic's plan questions ticked done.
+   *  - Quiz score: accuracy on the topic's graded answers (topic quiz and skill check; latest answer per question),
+   *    scaled up to full once a quiz's worth of answers (QUIZ_FULL) exists.
+   * A topic is complete only when every plan question is done AND its quiz is finished (QUIZ_FULL answers, any score).
+   * Nobody marks a topic complete by hand. measured is false until something has been done, so the UI can say "Not measured yet".
    */
-  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4;
+  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 5;
+  // Quiz size where a topic has fewer than QUIZ_FULL questions in assets/diagnostic-items.json (0 = no quiz yet).
+  // tests/topic.test.js checks this against the bank.
+  var QUIZ_N = { di: 4, storage: 4, hr: 0, sysdesign: 0 };
+  function quizSize(tid) { return QUIZ_N[tid] != null ? QUIZ_N[tid] : QUIZ_FULL; }
+  function quizOf(state, tid, level) {
+    var dg = diagTopic(state, tid, level || goalsOf(state.goals).level), need = quizSize(tid);
+    return { n: dg.tested, need: need, done: need === 0 || dg.tested >= need, pct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null, right: dg.correct };
+  }
   function topicCoverage(index, state, tid) {
-    var tp = state.topics && state.topics[tid]; if (tp && tp.c) return 100;
     var topic = index.topics[tid]; if (!topic) return 0;
     var steps = stepsFor(topic), done = 0;
     steps.forEach(function (it) { var m = state.marks[it.id]; if (m && m.s) done++; });
@@ -181,21 +191,22 @@
     var level = (opts && opts.level) || g.level;
     var stats = topicStats(index, state, { level: level });
     var weights = weightsFor(g, level, state.jd);
-    var num = 0, den = 0, cov = 0, know = 0, measuredTopics = 0, attempts = 0, quiz = 0, quizRight = 0, marked = 0, completed = 0;
+    var num = 0, den = 0, cov = 0, know = 0, kden = 0, measuredTopics = 0, attempts = 0, quiz = 0, quizRight = 0, marked = 0, completed = 0;
     TOPIC_ORDER.forEach(function (t) {
       var s = stats[t]; if (!s) return;
       var c = topicCoverage(index, state, t);
       s.cover = Math.round(c);
-      num += weights[t] * (COVERAGE_SHARE * c + (1 - COVERAGE_SHARE) * s.earned); den += weights[t];
-      cov += weights[t] * c; know += weights[t] * s.earned;
+      // A topic without a quiz yet is scored on its questions alone.
+      num += weights[t] * (s.hasQuiz ? COVERAGE_SHARE * c + (1 - COVERAGE_SHARE) * s.earned : c); den += weights[t];
+      cov += weights[t] * c; if (s.hasQuiz) { know += weights[t] * s.earned; kden += weights[t]; }
       if (c > 0 || s.tested > 0) measuredTopics++;
-      if (state.topics && state.topics[t] && state.topics[t].c) completed++;
+      if (s.quizDone && c >= 100) completed++;
       attempts += s.attempted + s.tested; quiz += s.tested; quizRight += s.quizCorrect; marked += s.attempted;
     });
     return {
       score: den ? Math.round(num / den) : 0,
-      coverageScore: den ? Math.round(cov / den) : 0, knowledgeScore: den ? Math.round(know / den) : 0,
-      measured: completed > 0 || attempts >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
+      coverageScore: den ? Math.round(cov / den) : 0, knowledgeScore: kden ? Math.round(know / kden) : 0,
+      measured: marked > 0 || quiz >= MIN_ANSWERS, minAnswers: MIN_ANSWERS,
       level: level, role: g.role,
       measuredTopics: measuredTopics, topicCount: TOPIC_ORDER.length, attempted: attempts,
       quizAnswers: quiz, quizRight: quizRight, marked: marked, completedTopics: completed,   // what the score is built from, for the UI
@@ -318,7 +329,7 @@
       var steps = stepsFor(t), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
       var tp = state.topics && state.topics[tid];
       list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid),
-        pri: r.weights[tid] * gapFor(st), c: !!(tp && tp.c) });
+        pri: r.weights[tid] * gapFor(st), c: st.quizDone && steps.length > 0 && steps.every(function (i) { var m = state.marks[i.id]; return m && m.s; }) });
     });
     list.sort(function (a, b) {
       if (a.c !== b.c) return a.c ? -1 : 1;
@@ -339,18 +350,20 @@
     var items = path.map(function (e, i) {
       var done = 0, touch = 0;
       e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) { done++; if (m.t > touch) touch = m.t; } });
-      var tp = state.topics && state.topics[e.id];
-      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: !!(tp && tp.c), min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
+      var q = quizOf(state, e.id);
+      var allDone = e.steps.length > 0 && done >= e.steps.length;
+      return { id: e.id, name: e.name, index: i, total: e.steps.length, done: done, touch: touch, complete: allDone && q.done, allDone: allDone, quiz: q, min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
         pct: e.steps.length ? Math.round(100 * Math.min(done, e.steps.length) / e.steps.length) : 0,
         minLeft: e.steps.length ? Math.round(e.min * (e.steps.length - done) / e.steps.length) : 0 };
     });
     var cur = null;
-    items.forEach(function (x) { if (!x.complete && x.done > 0 && (!cur || x.touch > cur.touch)) cur = x; });
+    items.forEach(function (x) { if (!x.complete && (x.done > 0 || x.quiz.n > 0) && (!cur || x.touch > cur.touch)) cur = x; });
     if (!cur) items.some(function (x) { if (!x.complete) { cur = x; return true; } return false; });
     var stepsDone = 0, stepsAll = 0, completed = 0;
     items.forEach(function (x) {
-      x.status = x.complete ? 'completed' : x === cur ? (x.done > 0 ? 'in_progress' : 'next') : x.done > 0 ? 'in_progress' : 'not_started';
-      stepsDone += x.complete ? x.total : Math.min(x.done, x.total); stepsAll += x.total; if (x.complete) completed++;
+      var started = x.done > 0 || x.quiz.n > 0;
+      x.status = x.complete ? 'completed' : x === cur ? (started ? 'in_progress' : 'next') : started ? 'in_progress' : 'not_started';
+      stepsDone += Math.min(x.done, x.total); stepsAll += x.total; if (x.complete) completed++;
     });
     return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll,
       pct: stepsAll ? Math.round(100 * stepsDone / stepsAll) : 0 };
@@ -779,12 +792,6 @@
     if ('b' in patch) m.b = !!patch.b;
     m.t = Date.now();
     if (!m.s && !m.b) { delete state.marks[id]; clearedMarks[id] = m.t; } else { state.marks[id] = m; delete clearedMarks[id]; }
-    // Un-doing a question in a completed topic means the topic is no longer complete.
-    var tid = String(id).split(':')[0];
-    if ('s' in patch && !m.s && state.topics && state.topics[tid] && state.topics[tid].c) {
-      state.topics[tid] = { c: false, t: Date.now() }; queuePush('topic', tid);
-      track('topic_completed', { topic: tid, completed: false, reason: 'question_undone' });
-    }
     save(); emit(); queuePush('mark', id);
     track('question_marked', { status: patch.s !== undefined ? (state.marks[id] ? state.marks[id].s : 'cleared') : 'save', topic: String(id).split(':')[0] });
     if (!hadMark && state.marks[id] && state.marks[id].s) track('first_task_marked');   // derived from the saved marks, not a browser flag
@@ -859,7 +866,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
     _setState: function (s) { state = s; }                           // tests only
   };
 });
