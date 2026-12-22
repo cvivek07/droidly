@@ -144,7 +144,7 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=3688be89"/>
+<link rel="stylesheet" href="/assets/article.css?v=6436e6fe"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is RecyclerView in Android?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView shows long, scrolling lists efficiently. Instead of creating a new view for every row, it reuses (recycles) the views that scroll off screen. It has three main parts: the Adapter supplies the data, the ViewHolder holds one row's views, and the LayoutManager positions the rows."}}, {"@type": "Question", "name": "What is the difference between RecyclerView and ListView?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView makes the ViewHolder pattern mandatory, lets you swap layouts (linear, grid, staggered) through LayoutManagers, adds ItemAnimator and ItemDecoration, and supports precise updates with notifyItem* calls and DiffUtil. ListView is a legacy widget."}}, {"@type": "Question", "name": "What is a ViewHolder?", "acceptedAnswer": {"@type": "Answer", "text": "A ViewHolder keeps references to the views inside one row, so findViewById is not repeated every time the row is bound. onCreateViewHolder inflates the layout once, and onBindViewHolder fills a recycled holder with the data for a new position."}}, {"@type": "Question", "name": "What does DiffUtil do, and why use ListAdapter?", "acceptedAnswer": {"@type": "Answer", "text": "DiffUtil compares the old and new list and works out the smallest set of inserts, removes, moves and changes, so only affected rows rebind and animate. ListAdapter runs DiffUtil on a background thread whenever you call submitList(), so you never need notifyDataSetChanged()."}}, {"@type": "Question", "name": "Why is my RecyclerView slow?", "acceptedAnswer": {"@type": "Answer", "text": "Common causes are heavy work in onBindViewHolder, calling notifyDataSetChanged() for small changes, loading images without a library like Coil or Glide, and nested horizontal lists without a shared RecycledViewPool. Profile with Perfetto or the Layout Inspector to confirm."}}, {"@type": "Question", "name": "What replaces RecyclerView in Jetpack Compose?", "acceptedAnswer": {"@type": "Answer", "text": "LazyColumn, LazyRow and the lazy grids. Give each item a stable key so Compose can keep state and animate changes correctly."}}]}</script>
@@ -250,47 +250,47 @@
       <!-- RecyclerView centre -->
       <rect x="290" y="130" width="220" height="60" rx="8" fill="#1e1e2e" stroke="#4caf70" stroke-width="3" filter="url(#r1)"/>
       <text x="400" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#a6e3a1">RecyclerView</text>
-      <text x="400" y="178" text-anchor="middle" font-size="9" fill="#6c7086">the orchestrator</text>
+      <text x="400" y="178" text-anchor="middle" font-size="10.75" fill="#6c7086">the orchestrator</text>
 
       <!-- LayoutManager top-left -->
       <rect x="30" y="30" width="185" height="70" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r1)"/>
       <text x="122" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">LayoutManager</text>
-      <text x="122" y="76" text-anchor="middle" font-size="8.5" fill="#374151">Decides where each item</text>
-      <text x="122" y="91" text-anchor="middle" font-size="8.5" fill="#374151">is placed on screen</text>
+      <text x="122" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Decides where each item</text>
+      <text x="122" y="91" text-anchor="middle" font-size="10.75" fill="#374151">is placed on screen</text>
       <line x1="215" y1="75" x2="290" y2="148" stroke="#2563eb" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- Adapter top-right -->
       <rect x="585" y="30" width="185" height="70" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r1)"/>
       <text x="677" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e6040">Adapter</text>
-      <text x="677" y="76" text-anchor="middle" font-size="8.5" fill="#374151">Creates ViewHolders,</text>
-      <text x="677" y="91" text-anchor="middle" font-size="9" fill="#374151">binds data to them</text>
+      <text x="677" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Creates ViewHolders,</text>
+      <text x="677" y="91" text-anchor="middle" font-size="10.75" fill="#374151">binds data to them</text>
       <line x1="585" y1="75" x2="510" y2="148" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1g)" stroke-dasharray="5,3"/>
 
       <!-- ViewHolder bottom-left -->
       <rect x="30" y="255" width="185" height="70" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r1)"/>
       <text x="122" y="283" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">ViewHolder</text>
-      <text x="122" y="301" text-anchor="middle" font-size="8.5" fill="#374151">Caches view references.</text>
-      <text x="122" y="316" text-anchor="middle" font-size="8.5" fill="#374151">The unit of recycling.</text>
+      <text x="122" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Caches view references.</text>
+      <text x="122" y="316" text-anchor="middle" font-size="10.75" fill="#374151">The unit of recycling.</text>
       <line x1="215" y1="275" x2="290" y2="215" stroke="#d97706" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- ItemAnimator bottom-right -->
       <rect x="585" y="255" width="185" height="70" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#r1)"/>
       <text x="677" y="283" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">ItemAnimator</text>
-      <text x="677" y="301" text-anchor="middle" font-size="8.5" fill="#374151">Animates add/remove/</text>
-      <text x="677" y="316" text-anchor="middle" font-size="8.5" fill="#374151">move/change events</text>
+      <text x="677" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Animates add/remove/</text>
+      <text x="677" y="316" text-anchor="middle" font-size="10.75" fill="#374151">move/change events</text>
       <line x1="585" y1="275" x2="510" y2="215" stroke="#7c3aed" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- RecycledViewPool bottom-centre -->
       <rect x="275" y="255" width="250" height="70" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r1)"/>
       <text x="400" y="283" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">RecycledViewPool</text>
-      <text x="400" y="301" text-anchor="middle" font-size="8.5" fill="#374151">Stores detached ViewHolders</text>
-      <text x="400" y="316" text-anchor="middle" font-size="8.5" fill="#374151">for reuse across scrolls</text>
+      <text x="400" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Stores detached ViewHolders</text>
+      <text x="400" y="316" text-anchor="middle" font-size="10.75" fill="#374151">for reuse across scrolls</text>
       <line x1="400" y1="255" x2="400" y2="193" stroke="#dc2626" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- ItemDecoration label -->
       <rect x="280" y="30" width="240" height="50" rx="7" fill="#f9fafb" stroke="#aaa" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <text x="400" y="53" text-anchor="middle" font-size="10.5" font-weight="600" fill="#555">ItemDecoration</text>
-      <text x="400" y="70" text-anchor="middle" font-size="8.5" fill="#888">Draws dividers, spacing, badges</text>
+      <text x="400" y="53" text-anchor="middle" font-size="10.75" font-weight="600" fill="#555">ItemDecoration</text>
+      <text x="400" y="70" text-anchor="middle" font-size="10.75" fill="#888">Draws dividers, spacing, badges</text>
       <line x1="400" y1="80" x2="400" y2="130" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a1)"/>
     </svg>
   </div>
@@ -326,45 +326,45 @@
       <!-- Pool 1: Scrap -->
       <rect x="20" y="35" width="165" height="80" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r2)"/>
       <text x="103" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e6040">① Scrap</text>
-      <text x="103" y="76" text-anchor="middle" font-size="8" fill="#374151">Still attached views</text>
-      <text x="103" y="92" text-anchor="middle" font-size="8" fill="#374151">being relaid out.</text>
-      <text x="103" y="108" text-anchor="middle" font-size="9.5" fill="#2e6040">No rebind needed.</text>
+      <text x="103" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Still attached views</text>
+      <text x="103" y="92" text-anchor="middle" font-size="10.75" fill="#374151">being relaid out.</text>
+      <text x="103" y="108" text-anchor="middle" font-size="10.75" fill="#2e6040">No rebind needed.</text>
 
       <line x1="185" y1="75" x2="210" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="197" y="68" text-anchor="middle" font-size="7" fill="#dc2626">miss</text>
+      <text x="197" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
 
       <!-- Pool 2: Cache -->
       <rect x="210" y="35" width="165" height="80" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r2)"/>
       <text x="293" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">② Cache</text>
-      <text x="293" y="76" text-anchor="middle" font-size="8" fill="#374151">Recently detached views</text>
-      <text x="293" y="92" text-anchor="middle" font-size="8" fill="#374151">(default size: 2).</text>
-      <text x="293" y="108" text-anchor="middle" font-size="9.5" fill="#1e40af">No rebind needed.</text>
+      <text x="293" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Recently detached views</text>
+      <text x="293" y="92" text-anchor="middle" font-size="10.75" fill="#374151">(default size: 2).</text>
+      <text x="293" y="108" text-anchor="middle" font-size="10.75" fill="#1e40af">No rebind needed.</text>
 
       <line x1="375" y1="75" x2="400" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="387" y="68" text-anchor="middle" font-size="7" fill="#dc2626">miss</text>
+      <text x="387" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
 
       <!-- Pool 3: ViewCacheExtension -->
       <rect x="400" y="35" width="165" height="80" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r2)"/>
-      <text x="483" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">③ ViewCache</text>
-      <text x="483" y="70" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">Extension</text>
-      <text x="483" y="88" text-anchor="middle" font-size="8" fill="#374151">Custom pool you provide.</text>
-      <text x="483" y="108" text-anchor="middle" font-size="8" fill="#d97706">Rarely used.</text>
+      <text x="483" y="55" text-anchor="middle" font-size="10.75" font-weight="700" fill="#92400e">③ ViewCache</text>
+      <text x="483" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Extension</text>
+      <text x="483" y="88" text-anchor="middle" font-size="10.75" fill="#374151">Custom pool you provide.</text>
+      <text x="483" y="108" text-anchor="middle" font-size="10.75" fill="#d97706">Rarely used.</text>
 
       <line x1="565" y1="75" x2="590" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="577" y="68" text-anchor="middle" font-size="7" fill="#dc2626">miss</text>
+      <text x="577" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
 
       <!-- Pool 4: RecycledViewPool -->
       <rect x="590" y="35" width="185" height="80" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r2)"/>
-      <text x="682" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">④ RecycledViewPool</text>
-      <text x="682" y="76" text-anchor="middle" font-size="8" fill="#374151">Type-bucketed pool of</text>
-      <text x="682" y="92" text-anchor="middle" font-size="8" fill="#374151">detached ViewHolders.</text>
+      <text x="682" y="58" text-anchor="middle" font-size="10.75" font-weight="700" fill="#991b1b">④ RecycledViewPool</text>
+      <text x="682" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Type-bucketed pool of</text>
+      <text x="682" y="92" text-anchor="middle" font-size="10.75" fill="#374151">detached ViewHolders.</text>
       <text x="682" y="108" text-anchor="middle" font-size="11" fill="#dc2626">Must rebind.</text>
 
       <!-- Miss from pool 4 → create new -->
       <line x1="682" y1="115" x2="682" y2="150" stroke="#dc2626" stroke-width="2" marker-end="url(#a2r)"/>
-      <text x="695" y="138" font-size="7" fill="#dc2626">miss</text>
+      <text x="695" y="138" font-size="10.75" fill="#dc2626">miss</text>
       <rect x="610" y="150" width="145" height="36" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2" filter="url(#r2)"/>
-      <text x="682" y="173" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">createViewHolder()</text>
+      <text x="682" y="173" text-anchor="middle" font-size="10.75" font-weight="700" fill="#991b1b">createViewHolder()</text>
 
       <!-- Hit paths — go down to "return" -->
       <line x1="103" y1="115" x2="103" y2="195" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#a2g)"/>
@@ -374,15 +374,15 @@
       <!-- bindViewHolder path from pool -->
       <line x1="483" y1="115" x2="483" y2="168" stroke="#555" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#a2)"/>
       <rect x="400" y="168" width="165" height="32" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-      <text x="483" y="188" text-anchor="middle" font-size="8.5" font-weight="600" fill="#5b21b6">bindViewHolder()</text>
+      <text x="483" y="188" text-anchor="middle" font-size="10.75" font-weight="600" fill="#5b21b6">bindViewHolder()</text>
       <line x1="483" y1="200" x2="483" y2="225" stroke="#16a34a" stroke-width="2" marker-end="url(#a2g)"/>
 
       <!-- Return bar -->
       <rect x="20" y="220" width="760" height="34" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r2)"/>
-      <text x="400" y="242" text-anchor="middle" font-size="10" font-weight="700" fill="#2e6040">ViewHolder returned to LayoutManager → placed on screen</text>
+      <text x="400" y="242" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">ViewHolder returned to LayoutManager → placed on screen</text>
 
-      <text x="400" y="285" text-anchor="middle" font-size="10" fill="#555">Pools ① ② never call onBindViewHolder — fastest path. Pool ④ always rebinds.</text>
-      <text x="400" y="302" text-anchor="middle" font-size="9.5" fill="#555">Scrolling fast? Mostly pool ④. Relayout (e.g. DiffUtil)? Mostly pool ①.</text>
+      <text x="400" y="285" text-anchor="middle" font-size="10.75" fill="#555">Pools ① ② never call onBindViewHolder — fastest path. Pool ④ always rebinds.</text>
+      <text x="400" y="302" text-anchor="middle" font-size="10.75" fill="#555">Scrolling fast? Mostly pool ④. Relayout (e.g. DiffUtil)? Mostly pool ①.</text>
     </svg>
   </div>
 
@@ -578,20 +578,20 @@
       <!-- OLD LIST -->
       <text x="100" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">Old List</text>
       <rect x="20" y="38" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="62" text-anchor="middle" font-size="10.5" fill="#1e40af">A (id=1, price=100)</text>
+      <text x="100" y="62" text-anchor="middle" font-size="10.75" fill="#1e40af">A (id=1, price=100)</text>
       <rect x="20" y="82" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="106" text-anchor="middle" font-size="10" fill="#1e40af">B (id=2, price=200)</text>
+      <text x="100" y="106" text-anchor="middle" font-size="10.75" fill="#1e40af">B (id=2, price=200)</text>
       <rect x="20" y="126" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="150" text-anchor="middle" font-size="10" fill="#1e40af">C (id=3, price=300)</text>
+      <text x="100" y="150" text-anchor="middle" font-size="10.75" fill="#1e40af">C (id=3, price=300)</text>
       <rect x="20" y="170" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="194" text-anchor="middle" font-size="10" fill="#1e40af">D (id=4, price=400)</text>
+      <text x="100" y="194" text-anchor="middle" font-size="10.75" fill="#1e40af">D (id=4, price=400)</text>
 
       <!-- DiffUtil box -->
       <rect x="230" y="80" width="180" height="120" rx="8" fill="#1e1e2e" stroke="#4caf70" stroke-width="2.5" filter="url(#r3)"/>
       <text x="320" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#a6e3a1">DiffUtil</text>
-      <text x="320" y="135" text-anchor="middle" font-size="8.5" fill="#6c7086">Myers diff algorithm</text>
-      <text x="320" y="155" text-anchor="middle" font-size="9" fill="#6c7086">areItemsTheSame()</text>
-      <text x="320" y="172" text-anchor="middle" font-size="8.5" fill="#6c7086">areContentsTheSame()</text>
+      <text x="320" y="135" text-anchor="middle" font-size="10.75" fill="#6c7086">Myers diff algorithm</text>
+      <text x="320" y="155" text-anchor="middle" font-size="10.75" fill="#6c7086">areItemsTheSame()</text>
+      <text x="320" y="172" text-anchor="middle" font-size="10.75" fill="#6c7086">areContentsTheSame()</text>
 
       <line x1="182" y1="140" x2="228" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
       <line x1="412" y1="140" x2="455" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
@@ -599,30 +599,30 @@
       <!-- NEW LIST -->
       <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">New List</text>
       <rect x="458" y="38" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="538" y="62" text-anchor="middle" font-size="10.5" fill="#2e6040">A (id=1, price=100)</text>
+      <text x="538" y="62" text-anchor="middle" font-size="10.75" fill="#2e6040">A (id=1, price=100)</text>
       <rect x="458" y="82" width="160" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r3)"/>
       <text x="538" y="106" text-anchor="middle" font-size="12.5" fill="#92400e">B (id=2, price=250)</text>
       <rect x="458" y="126" width="160" height="36" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" filter="url(#r3)"/>
       <text x="538" y="150" text-anchor="middle" font-size="12" fill="#991b1b" style="text-decoration:line-through">C removed</text>
       <rect x="458" y="170" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="538" y="194" text-anchor="middle" font-size="10" fill="#2e6040">D (id=4, price=400)</text>
+      <text x="538" y="194" text-anchor="middle" font-size="10.75" fill="#2e6040">D (id=4, price=400)</text>
       <rect x="458" y="214" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r3)"/>
       <text x="538" y="238" text-anchor="middle" font-size="12.5" fill="#2e6040">E (id=5) inserted</text>
 
       <!-- Result dispatches -->
       <text x="730" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">Dispatches</text>
       <rect x="650" y="38" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="718" y="58" text-anchor="middle" font-size="8.5" fill="#2e6040">A — no change</text>
+      <text x="718" y="58" text-anchor="middle" font-size="10.75" fill="#2e6040">A — no change</text>
       <rect x="650" y="76" width="135" height="30" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-      <text x="718" y="96" text-anchor="middle" font-size="8.5" fill="#92400e">B — notifyChanged</text>
+      <text x="718" y="96" text-anchor="middle" font-size="10.75" fill="#92400e">B — notifyChanged</text>
       <rect x="650" y="114" width="135" height="30" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="718" y="134" text-anchor="middle" font-size="8.5" fill="#991b1b">C — notifyRemoved</text>
+      <text x="718" y="134" text-anchor="middle" font-size="10.75" fill="#991b1b">C — notifyRemoved</text>
       <rect x="650" y="152" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="718" y="172" text-anchor="middle" font-size="8.5" fill="#2e6040">D — no change</text>
+      <text x="718" y="172" text-anchor="middle" font-size="10.75" fill="#2e6040">D — no change</text>
       <rect x="650" y="190" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2"/>
-      <text x="718" y="210" text-anchor="middle" font-size="9" fill="#2e6040">E — notifyInserted</text>
+      <text x="718" y="210" text-anchor="middle" font-size="10.75" fill="#2e6040">E — notifyInserted</text>
 
-      <text x="400" y="270" text-anchor="middle" font-size="9.5" fill="#2e6040" font-weight="700">Only 3 operations instead of rebinding all 5 items. Animations play correctly.</text>
+      <text x="400" y="270" text-anchor="middle" font-size="10.75" fill="#2e6040" font-weight="700">Only 3 operations instead of rebinding all 5 items. Animations play correctly.</text>
     </svg>
   </div>
 
