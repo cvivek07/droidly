@@ -2,11 +2,13 @@
 """Build assets/answers/<topic>.json from questions.html, for Daily practice (shows one answer at a time
 without downloading the 3.6 MB question bank).
 Usage: python3 tools/build_answers.py questions.html assets/answers
-Re-run whenever answers change. Ids match assets/roadmap-index.json ("<topic>:<Qn>")."""
+Only for a full page: questions.html is slim now (tools/slim_questions.py), so assets/answers/*.json is the source. Ids match assets/roadmap-index.json ("<topic>:<Qn>")."""
 import re, sys, json, os
 
 src, out = sys.argv[1], sys.argv[2]
 t = open(src, encoding='utf-8', errors='ignore').read()
+if 'class="qa-body"' in t:
+    sys.exit('questions.html loads answers on demand now: assets/answers/*.json is the source. Edit those files instead.')
 starts = [(m.group(1), m.start()) for m in re.finditer(r'<div class="topic-section[^"]*" id="topic-(\w+)"', t)]
 os.makedirs(out, exist_ok=True)
 

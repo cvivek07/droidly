@@ -126,8 +126,9 @@ def byline():
 
 def problem_page(p, probs):
     path = f'/machine-coding/{p["slug"]}'
-    title = f'{p["title"]} in Kotlin — Android Machine Coding Interview | Droidly'
-    if len(title) > 70: title = f'{p["title"]} in Kotlin | Droidly Machine Coding'
+    # search results cut titles at about 60 characters: use the longest form that fits
+    title = next(t for t in (f'{p["title"]} in Kotlin: Android Machine Coding | Droidly', f'{p["title"]} in Kotlin | Android Machine Coding',
+                             f'{p["title"]} in Kotlin | Droidly', f'{p["title"]} in Kotlin') if len(t) <= 60 or t.endswith('Kotlin'))
     ld = [crumbs([('Droidly', '/'), ('Machine coding', '/machine-coding/'), (p['title'], path)]),
           {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'{p["title"]} in Kotlin', 'description': p['summary'],
            'mainEntityOfPage': SITE + path, 'dateModified': TODAY.isoformat(),
@@ -159,7 +160,7 @@ def problem_page(p, probs):
 
 def hub_page(probs):
     path = '/machine-coding/'
-    title = 'Android Machine Coding Interview Questions in Kotlin | Droidly'
+    title = 'Android Machine Coding Interview Questions | Droidly'
     desc = f'{len(probs)} Android machine coding round problems in Kotlin: LRU cache, rate limiter, event bus, retry with backoff and more, with tests and solutions.'
     ld = [crumbs([('Droidly', '/'), ('Machine coding', path)])]
     cards = ''.join(f'<a class="tp-sd" href="/machine-coding/{p["slug"]}"><b>{esc(p["title"])}</b><span>{esc(p["summary"].split(". Android")[0].split(". A UI")[0])}.</span>'
