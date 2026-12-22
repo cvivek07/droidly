@@ -154,7 +154,7 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=3688be89"/>
+<link rel="stylesheet" href="/assets/article.css?v=6436e6fe"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
 </head>
@@ -285,28 +285,28 @@
 
       <rect x="120" y="45" width="160" height="50" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r1)"/>
       <text x="200" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">ViewModel</text>
-      <text x="200" y="86" text-anchor="middle" font-size="8.5" fill="#991b1b">creates everything itself</text>
+      <text x="200" y="86" text-anchor="middle" font-size="10.75" fill="#991b1b">creates everything itself</text>
 
       <!-- ViewModel creates repo -->
       <line x1="200" y1="95" x2="200" y2="120" stroke="#dc2626" stroke-width="2" marker-end="url(#a1r)"/>
-      <text x="213" y="112" font-size="8" fill="#dc2626" font-style="italic">new</text>
+      <text x="213" y="112" font-size="10.75" fill="#dc2626" font-style="italic">new</text>
 
       <rect x="100" y="120" width="200" height="40" rx="6" fill="#fecaca" stroke="#dc2626" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="200" y="145" text-anchor="middle" font-size="9.5" fill="#991b1b">ProductRepositoryImpl</text>
+      <text x="200" y="145" text-anchor="middle" font-size="10.75" fill="#991b1b">ProductRepositoryImpl</text>
 
       <line x1="155" y1="160" x2="100" y2="190" stroke="#dc2626" stroke-width="1.5" marker-end="url(#a1r)"/>
-      <text x="98" y="186" font-size="8" fill="#dc2626" font-style="italic">new</text>
+      <text x="114" y="172" text-anchor="end" font-size="10.75" fill="#dc2626" font-style="italic">new</text>
       <line x1="200" y1="160" x2="200" y2="190" stroke="#dc2626" stroke-width="1.5" marker-end="url(#a1r)"/>
-      <text x="204" y="186" font-size="8" fill="#dc2626" font-style="italic">new</text>
+      <text x="204" y="186" font-size="10.75" fill="#dc2626" font-style="italic">new</text>
 
       <rect x="30" y="190" width="120" height="36" rx="6" fill="#fecaca" stroke="#dc2626" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="90" y="213" text-anchor="middle" font-size="9.5" fill="#991b1b">Retrofit</text>
+      <text x="90" y="213" text-anchor="middle" font-size="10.75" fill="#991b1b">Retrofit</text>
 
       <rect x="160" y="190" width="120" height="36" rx="6" fill="#fecaca" stroke="#dc2626" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="220" y="213" text-anchor="middle" font-size="8.5" fill="#991b1b">ProductDao</text>
+      <text x="220" y="213" text-anchor="middle" font-size="10.75" fill="#991b1b">ProductDao</text>
 
-      <text x="200" y="260" text-anchor="middle" font-size="8.5" fill="#dc2626">Tightly coupled. Impossible to test.</text>
-      <text x="200" y="275" text-anchor="middle" font-size="8.5" fill="#dc2626">Changing Retrofit = touching every class.</text>
+      <text x="200" y="260" text-anchor="middle" font-size="10.75" fill="#dc2626">Tightly coupled. Impossible to test.</text>
+      <text x="200" y="275" text-anchor="middle" font-size="10.75" fill="#dc2626">Changing Retrofit = touching every class.</text>
 
       <!-- RIGHT: With DI -->
       <text x="600" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#3d7a4f">With DI (Hilt)</text>
@@ -314,32 +314,32 @@
       <!-- Hilt container at top -->
       <rect x="460" y="40" width="280" height="50" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2.5" filter="url(#r1)"/>
       <text x="600" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#2e6040">Hilt Container</text>
-      <text x="600" y="81" text-anchor="middle" font-size="8.5" fill="#374151">builds &amp; owns all dependencies</text>
+      <text x="600" y="81" text-anchor="middle" font-size="10.75" fill="#374151">builds &amp; owns all dependencies</text>
 
       <!-- arrows FROM hilt DOWN to classes -->
       <line x1="530" y1="90" x2="510" y2="135" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1g)"/>
       <line x1="600" y1="90" x2="600" y2="135" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1g)"/>
       <line x1="670" y1="90" x2="690" y2="135" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1g)"/>
 
-      <text x="480" y="118" font-size="8" fill="#3d7a4f" font-style="italic">inject</text>
-      <text x="605" y="118" font-size="8" fill="#3d7a4f" font-style="italic">inject</text>
-      <text x="645" y="118" font-size="8" fill="#3d7a4f" font-style="italic">inject</text>
+      <text x="480" y="118" font-size="10.75" fill="#3d7a4f" font-style="italic">inject</text>
+      <text x="605" y="118" font-size="10.75" fill="#3d7a4f" font-style="italic">inject</text>
+      <text x="645" y="118" font-size="10.75" fill="#3d7a4f" font-style="italic">inject</text>
 
       <rect x="460" y="135" width="120" height="38" rx="6" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="520" y="159" text-anchor="middle" font-size="9.5" fill="#2e6040">ViewModel</text>
+      <text x="520" y="159" text-anchor="middle" font-size="10.75" fill="#2e6040">ViewModel</text>
 
       <rect x="590" y="135" width="80" height="38" rx="6" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="630" y="153" text-anchor="middle" font-size="8.5" fill="#2e6040">Repo</text>
-      <text x="630" y="168" text-anchor="middle" font-size="8.5" fill="#374151">Interface</text>
+      <text x="630" y="153" text-anchor="middle" font-size="10.75" fill="#2e6040">Repo</text>
+      <text x="630" y="168" text-anchor="middle" font-size="10.75" fill="#374151">Interface</text>
 
       <rect x="680" y="135" width="70" height="38" rx="6" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r1)"/>
-      <text x="715" y="153" text-anchor="middle" font-size="9.5" fill="#2e6040">Retrofit</text>
-      <text x="715" y="168" text-anchor="middle" font-size="8" fill="#374151">singleton</text>
+      <text x="715" y="153" text-anchor="middle" font-size="10.75" fill="#2e6040">Retrofit</text>
+      <text x="715" y="168" text-anchor="middle" font-size="10.75" fill="#374151">singleton</text>
 
-      <text x="600" y="210" text-anchor="middle" font-size="8.5" fill="#3d7a4f">Each class just declares what it needs.</text>
-      <text x="600" y="225" text-anchor="middle" font-size="8.5" fill="#3d7a4f">Hilt figures out how to provide it.</text>
-      <text x="600" y="245" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2e6040">Swap any implementation in tests</text>
-      <text x="600" y="260" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2e6040">with zero changes to the class itself.</text>
+      <text x="600" y="210" text-anchor="middle" font-size="10.75" fill="#3d7a4f">Each class just declares what it needs.</text>
+      <text x="600" y="225" text-anchor="middle" font-size="10.75" fill="#3d7a4f">Hilt figures out how to provide it.</text>
+      <text x="600" y="245" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">Swap any implementation in tests</text>
+      <text x="600" y="260" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">with zero changes to the class itself.</text>
     </svg>
   </div>
 
@@ -528,16 +528,16 @@
       <!-- SINGLETON COMPONENT -->
       <rect x="230" y="18" width="340" height="58" rx="8" fill="#dcfce7" stroke="#3d7a4f" stroke-width="3" filter="url(#r2)"/>
       <text x="400" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#2e6040">SingletonComponent</text>
-      <text x="400" y="62" text-anchor="middle" font-size="9.5" fill="#374151">@Singleton • Application lifetime</text>
-      <text x="80" y="48" font-size="9" fill="#3d7a4f" font-style="italic">Retrofit, OkHttp,</text>
-      <text x="80" y="63" font-size="8.5" fill="#3d7a4f" font-style="italic">Room DB, Repo impls</text>
+      <text x="400" y="62" text-anchor="middle" font-size="10.75" fill="#374151">@Singleton • Application lifetime</text>
+      <text x="80" y="48" font-size="10.75" fill="#3d7a4f" font-style="italic">Retrofit, OkHttp,</text>
+      <text x="80" y="63" font-size="10.75" fill="#3d7a4f" font-style="italic">Room DB, Repo impls</text>
 
       <line x1="400" y1="76" x2="400" y2="105" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
 
       <!-- ACTIVITY RETAINED COMPONENT -->
       <rect x="240" y="105" width="320" height="52" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" filter="url(#r2)"/>
       <text x="400" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">ActivityRetainedComponent</text>
-      <text x="400" y="146" text-anchor="middle" font-size="8.5" fill="#374151">@ActivityRetainedScoped • survives rotation</text>
+      <text x="400" y="146" text-anchor="middle" font-size="10.75" fill="#374151">@ActivityRetainedScoped • survives rotation</text>
 
       <line x1="320" y1="157" x2="270" y2="183" stroke="#555" stroke-width="1.5" marker-end="url(#a2)"/>
       <line x1="480" y1="157" x2="530" y2="183" stroke="#555" stroke-width="1.5" marker-end="url(#a2)"/>
@@ -545,12 +545,12 @@
       <!-- VIEWMODEL COMPONENT -->
       <rect x="130" y="183" width="190" height="52" rx="7" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="2" filter="url(#r2)"/>
       <text x="225" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#2e6040">ViewModelComponent</text>
-      <text x="225" y="224" text-anchor="middle" font-size="8.5" fill="#374151">@ViewModelScoped</text>
+      <text x="225" y="224" text-anchor="middle" font-size="10.75" fill="#374151">@ViewModelScoped</text>
 
       <!-- ACTIVITY COMPONENT -->
       <rect x="480" y="183" width="190" height="52" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r2)"/>
       <text x="575" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">ActivityComponent</text>
-      <text x="575" y="224" text-anchor="middle" font-size="8.5" fill="#374151">@ActivityScoped</text>
+      <text x="575" y="224" text-anchor="middle" font-size="10.75" fill="#374151">@ActivityScoped</text>
 
       <line x1="575" y1="235" x2="575" y2="262" stroke="#555" stroke-width="1.5" marker-end="url(#a2)"/>
       <line x1="530" y1="235" x2="370" y2="262" stroke="#555" stroke-width="1.5" marker-end="url(#a2)"/>
@@ -558,24 +558,24 @@
       <!-- FRAGMENT COMPONENT -->
       <rect x="290" y="262" width="190" height="52" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r2)"/>
       <text x="385" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">FragmentComponent</text>
-      <text x="385" y="303" text-anchor="middle" font-size="8.5" fill="#374151">@FragmentScoped</text>
+      <text x="385" y="303" text-anchor="middle" font-size="10.75" fill="#374151">@FragmentScoped</text>
 
       <!-- SERVICE COMPONENT -->
       <rect x="500" y="262" width="180" height="52" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#r2)"/>
       <text x="590" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">ServiceComponent</text>
-      <text x="590" y="303" text-anchor="middle" font-size="8.5" fill="#374151">@ServiceScoped</text>
+      <text x="590" y="303" text-anchor="middle" font-size="10.75" fill="#374151">@ServiceScoped</text>
 
       <!-- VIEW COMPONENT -->
       <line x1="385" y1="314" x2="385" y2="343" stroke="#555" stroke-width="1.5" marker-end="url(#a2)"/>
       <rect x="290" y="343" width="190" height="42" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="1.5" filter="url(#r2)"/>
-      <text x="385" y="362" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">ViewComponent</text>
-      <text x="385" y="378" text-anchor="middle" font-size="8" fill="#374151">@ViewScoped</text>
+      <text x="385" y="362" text-anchor="middle" font-size="10.75" font-weight="700" fill="#991b1b">ViewComponent</text>
+      <text x="385" y="378" text-anchor="middle" font-size="10.75" fill="#374151">@ViewScoped</text>
 
       <!-- Legend -->
-      <text x="30" y="330" font-size="9.5" fill="#555" font-weight="600">Child inherits parent bindings.</text>
-      <text x="30" y="347" font-size="9.5" fill="#555" font-weight="600">Parent cannot access child bindings.</text>
-      <text x="30" y="368" font-size="8.5" fill="#3d7a4f" font-style="italic">Unscoped = new instance</text>
-      <text x="30" y="383" font-size="8.5" fill="#3d7a4f" font-style="italic">every time it's requested.</text>
+      <text x="30" y="330" font-size="10.75" fill="#555" font-weight="600">Child inherits parent bindings.</text>
+      <text x="30" y="347" font-size="10.75" fill="#555" font-weight="600">Parent cannot access child bindings.</text>
+      <text x="30" y="368" font-size="10.75" fill="#3d7a4f" font-style="italic">Unscoped = new instance</text>
+      <text x="30" y="383" font-size="10.75" fill="#3d7a4f" font-style="italic">every time it's requested.</text>
     </svg>
   </div>
 
@@ -734,36 +734,36 @@
 
       <!-- PRODUCTION -->
       <text x="200" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">Production</text>
-      <rect x="30" y="42" width="160" height="44" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r3)"/>
-      <text x="110" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#2e6040">RepositoryModule</text>
-      <text x="110" y="78" text-anchor="middle" font-size="8.5" fill="#374151">@Binds ProductRepositoryImpl</text>
+      <rect x="18" y="42" width="190" height="44" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r3)"/>
+      <text x="113" y="62" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">RepositoryModule</text>
+      <text x="113" y="78" text-anchor="middle" font-size="10.75" fill="#374151">@Binds ProductRepositoryImpl</text>
       <line x1="110" y1="86" x2="110" y2="115" stroke="#555" stroke-width="1.5" marker-end="url(#a3)"/>
       <rect x="30" y="115" width="160" height="44" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r3)"/>
-      <text x="110" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">ViewModel</text>
-      <text x="110" y="152" text-anchor="middle" font-size="8.5" fill="#374151">gets real Repo impl</text>
-      <text x="110" y="200" text-anchor="middle" font-size="9.5" fill="#555">real network calls ← real DB</text>
+      <text x="110" y="135" text-anchor="middle" font-size="10.75" font-weight="700" fill="#1e40af">ViewModel</text>
+      <text x="110" y="152" text-anchor="middle" font-size="10.75" fill="#374151">gets real Repo impl</text>
+      <text x="110" y="200" text-anchor="middle" font-size="10.75" fill="#555">real network calls ← real DB</text>
 
       <!-- arrows between -->
       <text x="250" y="90" text-anchor="middle" font-size="28" fill="#d97706">⇄</text>
-      <text x="250" y="112" text-anchor="middle" font-size="9.5" fill="#d97706" font-style="italic">swap module</text>
-      <text x="250" y="128" text-anchor="middle" font-size="10" fill="#d97706" font-style="italic">in tests</text>
+      <text x="250" y="112" text-anchor="middle" font-size="10.75" fill="#d97706" font-style="italic">swap module</text>
+      <text x="250" y="128" text-anchor="middle" font-size="10.75" fill="#d97706" font-style="italic">in tests</text>
 
       <!-- TEST -->
       <text x="610" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">Test</text>
       <rect x="430" y="42" width="185" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r3)"/>
-      <text x="523" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">TestRepositoryModule</text>
-      <text x="523" y="78" text-anchor="middle" font-size="8.5" fill="#374151">@Binds FakeProductRepository</text>
+      <text x="523" y="62" text-anchor="middle" font-size="10.75" font-weight="700" fill="#92400e">TestRepositoryModule</text>
+      <text x="523" y="78" text-anchor="middle" font-size="10.75" fill="#374151">@Binds FakeProductRepository</text>
       <line x1="523" y1="86" x2="523" y2="115" stroke="#555" stroke-width="1.5" marker-end="url(#a3)"/>
       <rect x="430" y="115" width="185" height="44" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r3)"/>
-      <text x="523" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">ViewModel</text>
-      <text x="523" y="152" text-anchor="middle" font-size="8.5" fill="#374151">gets fake Repo impl</text>
-      <text x="523" y="200" text-anchor="middle" font-size="9.5" fill="#3d7a4f">instant responses ← no network</text>
+      <text x="523" y="135" text-anchor="middle" font-size="10.75" font-weight="700" fill="#1e40af">ViewModel</text>
+      <text x="523" y="152" text-anchor="middle" font-size="10.75" fill="#374151">gets fake Repo impl</text>
+      <text x="523" y="200" text-anchor="middle" font-size="10.75" fill="#3d7a4f">instant responses ← no network</text>
 
       <rect x="620" y="42" width="155" height="80" rx="7" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <text x="698" y="65" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2e6040">FakeProductRepository</text>
-      <text x="698" y="83" text-anchor="middle" font-size="8.5" fill="#374151">returns hardcoded</text>
-      <text x="698" y="99" text-anchor="middle" font-size="9" fill="#374151">data instantly</text>
-      <text x="698" y="115" text-anchor="middle" font-size="8.5" fill="#374151">no network needed</text>
+      <text x="698" y="65" text-anchor="middle" font-size="10.75" font-weight="600" fill="#2e6040">FakeProductRepository</text>
+      <text x="698" y="83" text-anchor="middle" font-size="10.75" fill="#374151">returns hardcoded</text>
+      <text x="698" y="99" text-anchor="middle" font-size="10.75" fill="#374151">data instantly</text>
+      <text x="698" y="115" text-anchor="middle" font-size="10.75" fill="#374151">no network needed</text>
     </svg>
   </div>
 

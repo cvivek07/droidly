@@ -137,7 +137,7 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
-<link rel="stylesheet" href="/assets/article.css?v=3688be89"/>
+<link rel="stylesheet" href="/assets/article.css?v=6436e6fe"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Room in Android?", "acceptedAnswer": {"@type": "Answer", "text": "Room is the Jetpack persistence library that sits on top of SQLite. You describe tables as @Entity classes, queries in @Dao interfaces and the database in a @Database class. Room checks your SQL at compile time, maps rows to Kotlin objects and supports suspend functions and Flow."}}, {"@type": "Question", "name": "What is the difference between Room and SQLite?", "acceptedAnswer": {"@type": "Answer", "text": "Room still uses SQLite underneath. It removes the Cursor and ContentValues boilerplate, verifies queries when you build, gives you reactive Flow queries and makes migrations testable. Use raw SQLiteOpenHelper only for something Room cannot express."}}, {"@type": "Question", "name": "How do I migrate an existing SQLite database to Room?", "acceptedAnswer": {"@type": "Answer", "text": "Write entities that match the existing schema exactly: table and column names, types, nullability and primary keys. Increase the database version and add a Migration from the old version; it can be empty if the schema already matches, and Room validates it on open. Test the upgrade with MigrationTestHelper before shipping."}}, {"@type": "Question", "name": "How do Room migrations work?", "acceptedAnswer": {"@type": "Answer", "text": "When the version goes up, Room runs the Migration(startVersion, endVersion) objects you add, which contain plain SQL. For simple changes such as a new table or column you can use AutoMigration with exported schemas. fallbackToDestructiveMigration() deletes all data, so avoid it for anything the user cares about."}}, {"@type": "Question", "name": "How do I add Room to a project?", "acceptedAnswer": {"@type": "Answer", "text": "Add androidx.room:room-runtime and room-ktx, and run the compiler with KSP: ksp(\"androidx.room:room-compiler:<version>\"). KSP is faster than kapt. Keep the KSP plugin version in line with your Kotlin version, because a mismatch causes confusing build errors."}}, {"@type": "Question", "name": "Should I use Room or DataStore?", "acceptedAnswer": {"@type": "Answer", "text": "Use DataStore for small key-value settings, as the replacement for SharedPreferences. Use Room for structured data you query, filter, join or page through."}}]}</script>
@@ -210,7 +210,7 @@
       <!-- Your App layer -->
       <rect x="60" y="28" width="700" height="64" rx="10" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
       <text x="410" y="52" text-anchor="middle" font-size="12.5" fill="#2e6040" font-weight="700" font-family="Inter, system-ui, sans-serif">Your App Code</text>
-      <text x="410" y="70" text-anchor="middle" font-size="8.5" fill="#3d7a4f">ViewModel / Repository calls DAO methods</text>
+      <text x="410" y="70" text-anchor="middle" font-size="11" fill="#3d7a4f">ViewModel / Repository calls DAO methods</text>
 
       <!-- Arrow down -->
       <line x1="410" y1="94" x2="410" y2="116" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,3"/>
@@ -219,9 +219,9 @@
       <!-- DAO layer -->
       <rect x="60" y="122" width="700" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
       <text x="200" y="146" text-anchor="middle" font-size="12.5" fill="#1e40af" font-weight="700" font-family="Inter, system-ui, sans-serif">@Dao interface</text>
-      <text x="200" y="164" text-anchor="middle" font-size="9" fill="#2563eb">fun getUserById(id: Int): Flow&lt;User&gt;</text>
+      <text x="200" y="164" text-anchor="middle" font-size="11" fill="#2563eb">fun getUserById(id: Int): Flow&lt;User&gt;</text>
       <text x="560" y="146" text-anchor="middle" font-size="13" fill="#1e40af" font-weight="700" font-family="Inter, system-ui, sans-serif">Room generates</text>
-      <text x="560" y="164" text-anchor="middle" font-size="8.5" fill="#2563eb">the implementation at compile time</text>
+      <text x="560" y="164" text-anchor="middle" font-size="11" fill="#2563eb">the implementation at compile time</text>
 
       <!-- Arrow down -->
       <line x1="410" y1="188" x2="410" y2="208" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,3"/>
@@ -230,8 +230,8 @@
       <!-- Database layer -->
       <rect x="60" y="214" width="700" height="54" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
       <text x="200" y="237" text-anchor="middle" font-size="12.5" fill="#5b21b6" font-weight="700" font-family="Inter, system-ui, sans-serif">@Database (RoomDatabase)</text>
-      <text x="200" y="254" text-anchor="middle" font-size="9" fill="#7c3aed">abstract class &amp; version registry</text>
-      <text x="560" y="245" text-anchor="middle" font-size="8.5" fill="#7c3aed">entities = [User::class, Order::class, ...]</text>
+      <text x="200" y="254" text-anchor="middle" font-size="11" fill="#7c3aed">abstract class &amp; version registry</text>
+      <text x="560" y="245" text-anchor="middle" font-size="11" fill="#7c3aed">entities = [User::class, Order::class, ...]</text>
 
       <!-- Arrow down -->
       <line x1="410" y1="270" x2="410" y2="290" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,3"/>
@@ -473,25 +473,25 @@
       <text x="205" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626" font-family="Inter, system-ui, sans-serif">DELETE journal (old default)</text>
 
       <rect x="40" y="52" width="120" height="34" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="100" y="73" text-anchor="middle" font-size="9.5" fill="#991b1b">Writer</text>
+      <text x="100" y="73" text-anchor="middle" font-size="11" fill="#991b1b">Writer</text>
 
       <rect x="40" y="100" width="120" height="34" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="1.5"/>
-      <text x="100" y="121" text-anchor="middle" font-size="9" fill="#92400e">Reader 1</text>
+      <text x="100" y="121" text-anchor="middle" font-size="11" fill="#92400e">Reader 1</text>
 
       <rect x="40" y="148" width="120" height="34" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="1.5"/>
-      <text x="100" y="169" text-anchor="middle" font-size="8.5" fill="#92400e">Reader 2</text>
+      <text x="100" y="169" text-anchor="middle" font-size="11" fill="#92400e">Reader 2</text>
 
       <!-- Lock bar -->
       <rect x="176" y="52" width="200" height="130" rx="6" fill="#fca5a5" stroke="#dc2626" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
-      <text x="276" y="110" text-anchor="middle" font-size="9.5" fill="#991b1b" font-weight="700">LOCKED</text>
-      <text x="276" y="128" text-anchor="middle" font-size="8" fill="#dc2626">Readers block</text>
-      <text x="276" y="144" text-anchor="middle" font-size="8" fill="#dc2626">while writer runs</text>
+      <text x="276" y="110" text-anchor="middle" font-size="11" fill="#991b1b" font-weight="700">LOCKED</text>
+      <text x="276" y="128" text-anchor="middle" font-size="11" fill="#dc2626">Readers block</text>
+      <text x="276" y="144" text-anchor="middle" font-size="11" fill="#dc2626">while writer runs</text>
 
       <!-- db file -->
       <rect x="168" y="202" width="80" height="32" rx="6" fill="#374151" stroke="#111827" stroke-width="1"/>
-      <text x="208" y="222" text-anchor="middle" font-size="8" fill="#f9e2af">db file</text>
+      <text x="208" y="222" text-anchor="middle" font-size="11" fill="#f9e2af">db file</text>
       <rect x="268" y="202" width="100" height="32" rx="6" fill="#6b7280" stroke="#374151" stroke-width="1"/>
-      <text x="318" y="222" text-anchor="middle" font-size="8" fill="#f3f4f6">journal file</text>
+      <text x="318" y="222" text-anchor="middle" font-size="11" fill="#f3f4f6">journal file</text>
 
       <!-- Divider -->
       <line x1="410" y1="30" x2="410" y2="285" stroke="#e0ddd5" stroke-width="1.5" stroke-dasharray="5,4"/>
@@ -500,13 +500,13 @@
       <text x="615" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#3d7a4f" font-family="Inter, system-ui, sans-serif">WAL mode (Room 2.1+ default)</text>
 
       <rect x="450" y="52" width="120" height="34" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="510" y="73" text-anchor="middle" font-size="9.5" fill="#2e6040">Writer</text>
+      <text x="510" y="73" text-anchor="middle" font-size="11" fill="#2e6040">Writer</text>
 
       <rect x="450" y="100" width="120" height="34" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="510" y="121" text-anchor="middle" font-size="9" fill="#2e6040">Reader 1</text>
+      <text x="510" y="121" text-anchor="middle" font-size="11" fill="#2e6040">Reader 1</text>
 
       <rect x="450" y="148" width="120" height="34" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="510" y="169" text-anchor="middle" font-size="8.5" fill="#2e6040">Reader 2</text>
+      <text x="510" y="169" text-anchor="middle" font-size="11" fill="#2e6040">Reader 2</text>
 
       <!-- Arrows to files -->
       <line x1="572" y1="70" x2="610" y2="95" stroke="#3d7a4f" stroke-width="1.5"/>
@@ -515,14 +515,14 @@
 
       <!-- WAL file -->
       <rect x="610" y="82" width="90" height="28" rx="5" fill="#374151" stroke="#111827" stroke-width="1"/>
-      <text x="655" y="100" text-anchor="middle" font-size="8" fill="#f9e2af">db file</text>
+      <text x="655" y="100" text-anchor="middle" font-size="11" fill="#f9e2af">db file</text>
 
       <rect x="610" y="122" width="90" height="28" rx="5" fill="#7c3aed" stroke="#5b21b6" stroke-width="1"/>
-      <text x="655" y="140" text-anchor="middle" font-size="8" fill="white">WAL file</text>
+      <text x="655" y="140" text-anchor="middle" font-size="11" fill="white">WAL file</text>
 
-      <text x="615" y="195" text-anchor="middle" font-size="8" fill="#3d7a4f">Writer appends to WAL</text>
-      <text x="615" y="210" text-anchor="middle" font-size="8" fill="#3d7a4f">Readers read db directly</text>
-      <text x="615" y="228" text-anchor="middle" font-size="8.5" fill="#2e6040" font-weight="700">No blocking!</text>
+      <text x="615" y="195" text-anchor="middle" font-size="11" fill="#3d7a4f">Writer appends to WAL</text>
+      <text x="615" y="210" text-anchor="middle" font-size="11" fill="#3d7a4f">Readers read db directly</text>
+      <text x="615" y="228" text-anchor="middle" font-size="11" fill="#2e6040" font-weight="700">No blocking!</text>
     </svg>
   </div>
 
@@ -740,38 +740,38 @@
 
       <!-- Boxes -->
       <rect x="20" y="68" width="120" height="44" rx="8" fill="#374151" stroke="#111827" stroke-width="1.5"/>
-      <text x="80" y="88" text-anchor="middle" font-size="9" fill="#f9e2af" font-weight="600">SQLite Write</text>
-      <text x="80" y="104" text-anchor="middle" font-size="9" fill="#9ca3af">INSERT / UPDATE</text>
+      <text x="80" y="88" text-anchor="middle" font-size="11" fill="#f9e2af" font-weight="600">SQLite Write</text>
+      <text x="80" y="104" text-anchor="middle" font-size="11" fill="#9ca3af">INSERT / UPDATE</text>
 
       <line x1="142" y1="90" x2="172" y2="90" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="172,90 165,86 165,94" fill="#6b7280"/>
 
       <rect x="174" y="68" width="130" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="239" y="88" text-anchor="middle" font-size="8.5" fill="#1e40af" font-weight="600">Room notifies</text>
-      <text x="239" y="104" text-anchor="middle" font-size="8" fill="#2563eb">re-runs query</text>
+      <text x="239" y="88" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="600">Room notifies</text>
+      <text x="239" y="104" text-anchor="middle" font-size="11" fill="#2563eb">re-runs query</text>
 
       <line x1="306" y1="90" x2="336" y2="90" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="336,90 329,86 329,94" fill="#6b7280"/>
 
       <rect x="338" y="68" width="130" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-      <text x="403" y="88" text-anchor="middle" font-size="8.5" fill="#5b21b6" font-weight="600">Flow emits</text>
-      <text x="403" y="104" text-anchor="middle" font-size="8" fill="#7c3aed">new List&lt;User&gt;</text>
+      <text x="403" y="88" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="600">Flow emits</text>
+      <text x="403" y="104" text-anchor="middle" font-size="11" fill="#7c3aed">new List&lt;User&gt;</text>
 
       <line x1="470" y1="90" x2="500" y2="90" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="500,90 493,86 493,94" fill="#6b7280"/>
 
       <rect x="502" y="68" width="130" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="567" y="88" text-anchor="middle" font-size="8.5" fill="#2e6040" font-weight="600">ViewModel</text>
-      <text x="567" y="104" text-anchor="middle" font-size="8.5" fill="#3d7a4f">StateFlow / LiveData</text>
+      <text x="567" y="88" text-anchor="middle" font-size="11" fill="#2e6040" font-weight="600">ViewModel</text>
+      <text x="567" y="104" text-anchor="middle" font-size="11" fill="#3d7a4f">StateFlow / LiveData</text>
 
       <line x1="634" y1="90" x2="664" y2="90" stroke="#6b7280" stroke-width="1.5"/>
       <polygon points="664,90 657,86 657,94" fill="#6b7280"/>
 
       <rect x="666" y="68" width="130" height="44" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-      <text x="731" y="88" text-anchor="middle" font-size="8.5" fill="#92400e" font-weight="600">UI recomposes</text>
-      <text x="731" y="104" text-anchor="middle" font-size="8" fill="#d97706">Compose / RecyclerView</text>
+      <text x="731" y="88" text-anchor="middle" font-size="11" fill="#92400e" font-weight="600">UI recomposes</text>
+      <text x="731" y="104" text-anchor="middle" font-size="10.5" fill="#d97706">Compose / RecyclerView</text>
 
-      <text x="410" y="148" text-anchor="middle" font-size="9.5" fill="#6b7280">No polling. No manual refresh. Zero boilerplate.</text>
+      <text x="410" y="148" text-anchor="middle" font-size="11" fill="#6b7280">No polling. No manual refresh. Zero boilerplate.</text>
     </svg>
   </div>
 
