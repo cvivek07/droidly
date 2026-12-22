@@ -467,3 +467,55 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
   .ln-toc{flex-wrap:nowrap;overflow-x:auto}
   .ln-toc button{flex:none}
 }
+/* Plan banner (Dec 2026): personalised roadmap, progress and readiness in one block */
+.rm-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;padding:36px 40px;margin-bottom:24px;border-radius:16px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#2e6040 0%,#0f2a1d 60%)}
+.rm-hero-k{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:#a6d8b8}
+.rm .rm-hero h1{color:#fff;font-size:30px;line-height:38px;margin:8px 0}
+.rm-hero-sub{font-size:16px;line-height:24px;color:#cfe3d6;margin:0}
+.rm-hero-sub b{color:#fff;font-weight:600}
+.rm-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rm-hero-chips>*{font-size:13px;line-height:18px;font-weight:500;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.25);color:#e6f1ea;text-decoration:none}
+.rm-hero-chips a:hover{background:rgba(255,255,255,.1)}
+.rm-hero-stats{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:28px}
+.rm-hero-stats>div{display:flex;flex-direction:column;gap:2px}
+.rm-hero-stats span{font-size:14px;line-height:20px;color:#a6d8b8}
+.rm-hero-stats b{font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.02em;color:#fff}
+.rm-hero-stats b small{font-size:16px;font-weight:500;letter-spacing:0;color:#a6d8b8;margin-left:2px}
+.rm-hero-stats b.na{font-size:20px;line-height:38px;color:#cfe3d6}
+.rm-hero-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+html body .rm-hero .btn.rm-hero-go{background:#fff !important;color:#0f2a1d !important;border:1px solid #fff !important;box-shadow:none !important}
+html body .rm-hero .btn.rm-hero-go:hover{background:#eef6f1 !important}
+html body .rm-hero .btn.rm-hero-edit{background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.35) !important;box-shadow:none !important}
+html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !important}
+.rm-hero-r{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:220px;text-align:center}
+.rm-hero-l{font-size:14px;line-height:20px;color:#a6d8b8;font-weight:500}
+.rm-hero .rm-ring,.rm-hero .rm-ring-svg{width:160px;height:160px}
+.rm-hero .rm-ring-track{stroke:rgba(255,255,255,.12)}
+.rm-hero .rm-ready.pending .rm-ring-fill,.rm-hero .rm-ring-fill.wait{stroke:#a6d8b8}
+.rm-hero .rm-ring-c b{color:#fff;font-size:40px;line-height:44px}
+.rm-hero .rm-ring-c b small{color:#a6d8b8}
+.rm-hero .rm-ring-c span{color:#cfe3d6}
+.rm-hero-pill{font-size:13px;line-height:18px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff}
+.rm-hero-pill.low{background:#fef3f2;color:#b42318}.rm-hero-pill.mid{background:#fef3c7;color:#92400e}.rm-hero-pill.good{background:#dcfae6;color:#085d3a}
+.rm-hero-rt{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rm-hero-note{font-size:13px;line-height:18px;color:#cfe3d6;max-width:240px}
+.rm-hero-how summary{list-style:none;cursor:pointer;font-size:13px;line-height:18px;font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px}
+.rm-hero-how summary::-webkit-details-marker{display:none}
+.rm-hero-how p{margin-top:8px;max-width:260px;font-size:13px;line-height:18px;color:#cfe3d6;text-align:left}
+.rm-hero-how p b{color:#fff}
+@media (max-width:900px){
+  .rm-hero{grid-template-columns:1fr;gap:28px;padding:28px 24px}
+  .rm-hero-r{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:8px 20px;min-width:0;padding-top:24px;border-top:1px solid rgba(255,255,255,.15)}
+  .rm-hero-r .rm-hero-l{grid-column:1/-1}
+  .rm-hero-rt{align-items:flex-start !important}
+  .rm-hero .rm-ring,.rm-hero .rm-ring-svg{width:112px;height:112px}
+  .rm-hero .rm-ring-c b{font-size:30px;line-height:34px}
+}
+@media (max-width:767px){
+  .rm .rm-hero h1{font-size:24px;line-height:32px}
+  .rm-hero-stats{gap:12px 28px}.rm-hero-stats b{font-size:24px;line-height:32px}
+  .rm-hero-acts .btn{flex:1 1 auto;justify-content:center}
+}
+.rm-toast-btn{margin-left:12px;font:inherit;font-weight:600;color:#a6d8b8;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;pointer-events:auto}
+.rm-toast.show{pointer-events:auto}

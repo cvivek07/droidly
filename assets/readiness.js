@@ -784,6 +784,17 @@
     if (!hadMark && state.marks[id] && state.marks[id].s) track('first_task_marked');   // derived from the saved marks, not a browser flag
     return state.marks[id] || null;
   }
+  /** Set question statuses directly (no toggling): map of id -> 'got_it' | null. Used when a whole topic is marked complete, and to undo that. */
+  function setStatuses(map) {
+    Object.keys(map).forEach(function (id) {
+      var m = state.marks[id] || { s: null, b: false, t: 0 };
+      m.s = map[id] || null; m.t = Date.now();
+      if (!m.s && !m.b) { if (state.marks[id]) { delete state.marks[id]; clearedMarks[id] = m.t; } }
+      else { state.marks[id] = m; delete clearedMarks[id]; }
+      queuePush('mark', id);
+    });
+    save(); emit();
+  }
   /** Mark a topic complete (or undo). The person decides: nothing is locked and nothing completes by itself. */
   function setTopicComplete(tid, on) {
     state.topics = state.topics || {};
@@ -842,7 +853,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
     _setState: function (s) { state = s; }                           // tests only
   };
 });
