@@ -281,12 +281,17 @@
   }
   function stepMin(it, tid) { return tid === 'sysdesign' ? SYSDESIGN_MIN : (MIN_BY_DIFF[it.d] || 7); }
   var WHY_TEXT = {
-    'Weak area': 'Your answers show gaps here',
-    'Needs practice': 'Mixed results: worth more practice',
-    'Strong': 'You did well: a quick revision is enough'
+    'Weak area': 'Focus here first',
+    'Needs practice': 'Worth more practice',
+    'Strong': 'Quick revision is enough'
   };
-  // Older saved plans carry the earlier wording; show the current wording instead.
-  var WHY_OLD = { 'Weak area for you': WHY_TEXT['Weak area'], 'Needs practice': WHY_TEXT['Needs practice'], 'Already strong: quick revision': WHY_TEXT.Strong, 'Your job description stresses this': 'Your job description asks for this' };
+  // Older saved plans carry earlier wording; show the current wording instead.
+  var WHY_OLD = {
+    'Weak area for you': WHY_TEXT['Weak area'], 'Your answers show gaps here': WHY_TEXT['Weak area'],
+    'Needs practice': WHY_TEXT['Needs practice'], 'Mixed results: worth more practice': WHY_TEXT['Needs practice'],
+    'Already strong: quick revision': WHY_TEXT.Strong, 'You did well: a quick revision is enough': WHY_TEXT.Strong,
+    'Your job description stresses this': 'Your job description asks for this'
+  };
   function whyFor(st, w, jd, tid) {
     if (jd && jd.topics && jd.topics[tid] >= 0.34) return 'Your job description asks for this';
     return WHY_TEXT[st.label] || (w >= 1 ? 'Core topic at your level' : 'Good to cover');
