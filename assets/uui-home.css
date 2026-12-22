@@ -47,10 +47,10 @@ body.uui .uui-btn-primary:hover{background:var(--uui-brand-700);color:#fff}
 body.uui .uui-btn-secondary{background:#fff;color:var(--uui-n700);border:0;box-shadow:0 0 0 1px var(--uui-n300) inset,var(--uui-shadow-xs)}
 body.uui .uui-btn-secondary:hover{background:var(--uui-n50);color:var(--uui-n800)}
 body.uui .uui-btn-xl{font-size:18px;line-height:28px;padding:12px 20px;border-radius:8px}
-/* Every call-to-action, the header's "Start free" included, shares the hero size: 44px, 15px text, 10px corners */
-body.uui nav .uui-btn-primary{font-size:15px;line-height:24px;padding:10px 20px;border-radius:10px}
-html body.uui :is(.auth-submit,.auth-google){min-height:44px;padding:0 20px !important;font-size:15px !important;line-height:24px !important;font-weight:600 !important;border-radius:10px !important;box-sizing:border-box}
-body.uui :is(main,section,footer,.lp-cta) .uui-btn{font-size:15px;line-height:24px;padding:10px 20px;border-radius:10px}
+/* Every call-to-action, the header's "Start free" included: 40px tall, 14px semibold text, 8px corners (Untitled UI md) */
+body.uui nav .uui-btn-primary{font-size:14px;line-height:20px;padding:10px 16px;border-radius:8px}
+html body.uui :is(.auth-submit,.auth-google){min-height:40px;padding:0 16px !important;font-size:14px !important;line-height:20px !important;font-weight:600 !important;border-radius:8px !important;box-sizing:border-box}
+body.uui :is(main,section,footer,.lp-cta) .uui-btn{font-size:14px;line-height:20px;padding:10px 16px;border-radius:8px}
 body.uui .uui-btn:focus-visible,body.uui nav .btn-nav:focus-visible{outline:2px solid var(--uui-brand-500);outline-offset:2px}
 body.uui nav .nav-menu-btn{color:var(--uui-n500)}
 body.uui nav .nav-menu{font-family:var(--uui-font);border-radius:12px;border:1px solid var(--uui-n200);box-shadow:var(--uui-shadow-lg)}
@@ -91,7 +91,7 @@ body.uui .lp-promise li{display:flex;align-items:center;gap:8px;font-size:16px;l
 body.uui .lp-check{width:24px;height:24px;border-radius:50%;background:var(--uui-brand-50);color:var(--uui-brand-600);display:grid;place-items:center;flex:none}
 body.uui .lp-actions{display:flex;gap:12px;margin-top:48px;flex-wrap:wrap;justify-content:center}
 /* Hero and closing CTAs: 44px tall, 15px text, side by side on every screen. "Start my plan" gets a small arrow that nudges on hover. */
-body.uui .lp-actions .uui-btn{font-size:15px;line-height:24px;padding:10px 20px;border-radius:10px;letter-spacing:-.1px}
+body.uui .lp-actions .uui-btn{font-size:14px;line-height:20px;padding:10px 16px;border-radius:8px;letter-spacing:0}
 body.uui .lp-actions .uui-btn-primary::after{content:"";width:16px;height:16px;margin-right:-2px;background:currentColor;transition:transform .2s ease;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8h9M8.5 4l4 4-4 4'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8h9M8.5 4l4 4-4 4'/%3E%3C/svg%3E") center/contain no-repeat}
