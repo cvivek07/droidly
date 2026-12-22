@@ -24,6 +24,14 @@
 
   var TOPIC_ORDER = ['android', 'kotlin', 'compose', 'coroutines', 'flows', 'architecture', 'di',
     'networking', 'storage', 'buildtools', 'performance', 'hr', 'sysdesign'];
+  /**
+   * The roadmap order. Every plan lists topics in exactly this order, for every level and company type, and it never
+   * changes on its own: not after a skill check, an assessment, a completed topic or a job description.
+   * Only edit this list to change the order; saved plans pick the new order up the next time they load.
+   */
+  var PLAN_ORDER = ['kotlin', 'android', 'coroutines', 'flows', 'compose', 'architecture', 'di',
+    'networking', 'storage', 'performance', 'buildtools', 'sysdesign', 'hr'];
+  function byPlanOrder(a, b) { return PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b); }
 
   /* ---------- Rules: how much each topic matters, by experience level ---------- */
   var BASE_WEIGHTS = {
@@ -329,24 +337,18 @@
   function buildPath(index, state, now) {
     now = now || new Date();
     var g = goalsOf(state.goals), r = readiness(index, state, { level: g.level });
-    var prev = state.plan && state.plan.path ? state.plan.path.map(function (e) { return e.id; }) : [];
     var list = [];
-    TOPIC_ORDER.forEach(function (tid) {
+    PLAN_ORDER.forEach(function (tid) {
       var t = index.topics[tid], st = r.stats[tid]; if (!t || !st) return;
       var steps = stepsFor(t), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
-      var tp = state.topics && state.topics[tid];
-      list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid),
-        pri: r.weights[tid] * gapFor(st), c: st.quizDone && steps.length > 0 && steps.filter(function (i) { var m = state.marks[i.id]; return m && m.s; }).length >= needDone(steps.length) });
+      list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid) });
     });
-    list.sort(function (a, b) {
-      if (a.c !== b.c) return a.c ? -1 : 1;
-      if (a.c) return prev.indexOf(a.id) - prev.indexOf(b.id);
-      return b.pri - a.pri || TOPIC_ORDER.indexOf(a.id) - TOPIC_ORDER.indexOf(b.id);
-    });
-    list.forEach(function (e) { delete e.pri; delete e.c; });
     return { on: ymd(now), at: now.getTime(), path: list };
   }
-  function pathOf(state) { var p = state && state.plan; return p && p.path && p.path.length ? p.path : null; }
+  function pathOf(state) {
+    var p = state && state.plan; if (!(p && p.path && p.path.length)) return null;
+    return p.path.slice().sort(function (a, b) { return byPlanOrder(a.id, b.id); });
+  }
   /**
    * Where the person stands on their path. Pure: depends on the saved path, marks and completions.
    * status per topic: completed | in_progress | next | not_started. "current" is the topic to work on now:
@@ -861,7 +863,7 @@
   /** The learning path: reuse the saved one unless the goal, ratings, skill check or job description changed (or force). */
   function ensurePlan(index, force) {
     var now = new Date();
-    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), lastCheckT(state), state.jd && state.jd.t]);
+    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), lastCheckT(state), state.jd && state.jd.t, PLAN_ORDER.join()]);
     var p = state.plan;
     if (!force && p && p.path && p.sig === sig) return p;
     var plan = buildPath(index, state, now);
@@ -876,7 +878,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, PLAN_ORDER: PLAN_ORDER, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
     _setState: function (s) { state = s; }                           // tests only
   };
 });

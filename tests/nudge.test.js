@@ -12,10 +12,10 @@ t('no path yet (or an old day-by-day plan): says the roadmap is ready', () => {
   assert.equal(R.nudgeFor(mk(), now).kind, 'plan_ready');
   assert.equal(R.nudgeFor(mk({ plan: { on: '2026-10-19', days: [{ tasks: [] }] } }), now).kind, 'plan_ready');
 });
-t('path: every topic once, weakest first, each with steps', () => {
+t('path: every topic once, always in the fixed PLAN_ORDER, each with steps', () => {
   const s = withPath({ ratings: { coroutines: { v: 'new', t: 1 }, kotlin: { v: 'strong', t: 1 } } }), ids = s.plan.path.map(x => x.id);
   assert.equal(new Set(ids).size, Object.keys(index.topics).length);
-  assert(ids.indexOf('coroutines') < ids.indexOf('kotlin'), 'a weak topic comes before a strong one');
+  assert.deepStrictEqual(ids, R.PLAN_ORDER, 'ratings do not change the order');
   s.plan.path.forEach(e => { assert(e.steps.length >= 4 && e.steps.length <= 36, e.id + ' steps ' + e.steps.length); assert(e.min > 0); });
   assert.deepStrictEqual(JSON.stringify(R.buildPath(index, s, now).path), JSON.stringify(s.plan.path), 'deterministic');
 });
@@ -67,10 +67,15 @@ t('away 3+ days: welcome back, pointing at the topic to pick up', () => {
   assert.equal(n.kind, 'welcome_back'); assert.equal(n.href, '/roadmap#topic/' + p.id); assert(n.detail.includes(p.name));
   mark(s, p.steps.slice(0, 3), now.getTime() - 86400000); assert.equal(R.nudgeFor(s, now).kind, 'continue');
 });
-t('a rebuilt path keeps completed topics at the front in their old order', () => {
-  const s = withPath(); const a = s.plan.path[4].id, b = s.plan.path[2].id;
-  [s.plan.path[4], s.plan.path[2]].forEach(e => { mark(s, e.steps); quiz(s, e.id, 3); });
-  const re = R.buildPath(index, s, now).path.map(x => x.id);
-  assert.deepStrictEqual(re.slice(0, 2), [b, a]);
+t('the order never changes: not for level, company, completed topics, answers or a job description', () => {
+  const s = withPath();
+  [s.plan.path[4], s.plan.path[2]].forEach(e => { mark(s, e.steps); quiz(s, e.id, 1); });
+  for (const level of ['0-2', '2-5', '5+', 'staff', 'architect']) for (const company of ['product', 'startup', 'service']) {
+    s.goals = Object.assign({}, s.goals, { level, company }); s.jd = { text: 'compose performance', t: 1 };
+    assert.deepStrictEqual(R.buildPath(index, s, now).path.map(x => x.id), R.PLAN_ORDER, level + '/' + company);
+  }
+  // an old saved plan in another order is shown in the fixed order
+  s.plan.path = s.plan.path.slice().reverse();
+  assert.deepStrictEqual(R.pathProgress(s).items.map(x => x.id), R.PLAN_ORDER);
 });
 console.log(pass + ' passed');
