@@ -43,7 +43,11 @@ t('a topic completes when every question is done and its quiz is finished (any s
   quiz(s, path[2].id, 5);            // quiz alone does not complete a topic
   assert.equal(R.pathProgress(s).completed, 1);
   mark(s, path[2].steps); assert.equal(R.pathProgress(s).completed, 2);   // out of order is fine
-  delete s.marks[path[0].steps[0]];  // un-doing a question re-opens the topic
+  // 80% of its questions is enough; dropping below that re-opens the topic
+  const st0 = path[0].steps, need = R.needDone(st0.length);
+  st0.slice(0, st0.length - need).forEach(id => delete s.marks[id]);
+  assert.equal(R.pathProgress(s).items[0].status, 'completed', 'exactly 80% still complete');
+  delete s.marks[st0[st0.length - 1]];
   assert.equal(R.pathProgress(s).items[0].status, 'in_progress');
 });
 t('all topics complete: skill check first, then review', () => {
