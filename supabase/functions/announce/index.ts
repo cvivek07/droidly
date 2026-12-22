@@ -14,23 +14,22 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const RESEND = 'https://api.resend.com'
-const FROM = Deno.env.get('ANNOUNCE_FROM') || 'Vivek from Droidly <vivek@droidly.io>'
-const REPLY_TO = Deno.env.get('ANNOUNCE_REPLY_TO') || 'cvivek07@gmail.com'
+const FROM = Deno.env.get('ANNOUNCE_FROM') || 'Droidly <support@droidly.io>'
+const REPLY_TO = Deno.env.get('ANNOUNCE_REPLY_TO') || 'support@droidly.io'
 const SEGMENT = 'Droidly users'
-const CAMPAIGN = 'Product update, December 2026'
+const CAMPAIGN = 'Roadmap update, December 2026'
 // the owner's own and test accounts
 const EXCLUDE = new Set(['cvivek07@gmail.com', 'testandroid075@gmail.com', 'testmobile5576@gmail.com',
   'vivektesting66@gmail.com', 'vivek.choudhary2@nykaa.com', 'vivek.choudharyr2@nykaa.com'])
 
-const SUBJECT = 'New on Droidly: your interview roadmap, daily practice and in-depth system design'
+const SUBJECT = 'Droidly now builds your Android interview plan for you'
 const ITEMS: [string, string][] = [
-  ['Your interview roadmap', 'pick your level (SDE 1, 2 or 3), the type of company and your interview date, and Droidly puts the 13 topics in order for you. A 2-minute skill check shows where you\'re weakest.'],
-  ['Daily practice', '5 questions a day. The ones you miss come back later, and streaks keep you going.'],
-  ['A new question bank', '600+ questions in a clean table. Filter by difficulty, most asked, not done or saved, and track what you\'ve finished.'],
-  ['System design, rewritten', '13 in-depth mobile system design chapters with diagrams, from an analytics SDK to video streaming and payments.'],
-  ['Machine coding', '9 Kotlin problems such as an LRU cache, an event bus and a rate limiter, with an in-browser editor.'],
-  ['Your profile', 'solved questions by difficulty and topic, an activity heatmap and streaks.'],
-  ['Discussions', 'like and comment on lessons and system design chapters to ask questions.'],
+  ['Your interview roadmap', 'tell it your level (SDE 1 to Architect), the type of company and your interview date. You get the 13 topics in the order that matters for you, and a readiness score that grows as you work through them.'],
+  ['Learn, practise, then check yourself', 'each topic has a short lesson, its practice questions with answers right there, and a 5-question assessment. Finish both and the topic is complete.'],
+  ['The question bank', '600+ questions with Kotlin answers. Tick Done or Save on any question and it stays in your account on every device.'],
+  ['Daily practice', '5 questions a day from your plan. The ones you miss come back until they stick.'],
+  ['System design', '13 in-depth mobile system design chapters with clear diagrams, from an analytics SDK to payments and video streaming.'],
+  ['Concept lessons', 'Compose, coroutines, MVVM, DI, Room and more, rewritten to be easier to read.'],
 ]
 const CTA = 'https://droidly.io/roadmap'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -48,11 +47,11 @@ function html(unsub: string) {
 </td></tr>
 <tr><td style="padding:16px 32px 0;font:16px/24px Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#404040">
   <p style="margin:0 0 16px">Hi,</p>
-  <p style="margin:0 0 20px">You have a Droidly account, so here's what's new since you signed up.</p>
+  <p style="margin:0 0 20px">Droidly has grown a lot since you signed up. It now builds an interview plan around your level, the kind of company you're aiming for and your interview date, then shows how ready you are as you work through it. Here's what's new:</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${li}</table>
 </td></tr>
 <tr><td style="padding:8px 32px 8px">
-  <a href="${CTA}" style="display:inline-block;background:#2e6040;color:#ffffff;text-decoration:none;font:600 16px/24px Inter,Segoe UI,Helvetica,Arial,sans-serif;padding:12px 20px;border-radius:8px">Start your roadmap</a>
+  <a href="${CTA}" style="display:inline-block;background:#2e6040;color:#ffffff;text-decoration:none;font:600 16px/24px Inter,Segoe UI,Helvetica,Arial,sans-serif;padding:12px 20px;border-radius:8px">Build your plan</a>
 </td></tr>
 <tr><td style="padding:20px 32px 32px;font:16px/24px Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#404040">
   <p style="margin:0 0 20px">What should we cover next? Just reply to this email.</p>
@@ -66,11 +65,11 @@ You're getting this because you have a Droidly account. <a href="${unsub}" style
 function text(unsub: string) {
   return `Hi,
 
-You have a Droidly account, so here's what's new since you signed up.
+Droidly has grown a lot since you signed up. It now builds an interview plan around your level, the kind of company you're aiming for and your interview date, then shows how ready you are as you work through it. Here's what's new:
 
 ${ITEMS.map(([h, t]) => `• ${h}: ${t}`).join('\n\n')}
 
-Start your roadmap: ${CTA}
+Build your plan: ${CTA}
 
 What should we cover next? Just reply to this email.
 
