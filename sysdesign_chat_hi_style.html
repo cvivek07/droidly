@@ -10,9 +10,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
   <link rel="manifest" href="/site.webmanifest"/>
   <meta name="theme-color" content="#3d7a4f"/>
-  <title>Design a Chat App — Android System Design | Droidly</title>
+  <title>Design a Chat App: Android System Design | Droidly</title>
   <link rel="canonical" href="https://droidly.io/sysdesign_chat_hi_style"/>
-  <meta name="description" content="An in-depth Android system design walkthrough: design a WhatsApp-style chat app. Scope, WebSocket and REST APIs, client architecture, and deep dives on the connection, reliable sending, sync, storage, receipts, push, media, presence and end-to-end encryption."/>
+  <meta name="description" content="Design a WhatsApp-style chat app for Android: WebSocket connection, reliable sending, sync, Room storage, delivery receipts, push, media and encryption."/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:url" content="https://droidly.io/sysdesign_chat_hi_style"/>
+  <meta property="og:title" content="Design a Chat App: Android System Design | Droidly"/>
+  <meta property="og:description" content="Design a WhatsApp-style chat app for Android: WebSocket connection, reliable sending, sync, Room storage, delivery receipts, push, media and encryption."/>
+  <meta property="og:site_name" content="Droidly"/>
+  <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android System Design", "item": "https://droidly.io/android-system-design-interview-questions"}, {"@type": "ListItem", "position": 3, "name": "Design a Chat App: Android System Design", "item": "https://droidly.io/sysdesign_chat_hi_style"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "Design a Chat App: Android System Design", "description": "Design a WhatsApp-style chat app for Android: WebSocket connection, reliable sending, sync, Room storage, delivery receipts, push, media and encryption.", "image": "https://droidly.io/assets/og-image.png", "mainEntityOfPage": "https://droidly.io/sysdesign_chat_hi_style", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477"}, "publisher": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io/", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Patrick+Hand&display=swap" rel="stylesheet"/>
   
   <!-- Google Analytics 4 — replace G-61G11MD574 with your Measurement ID -->
@@ -681,7 +691,7 @@ figure.diagram-wrap { margin: 22px 0 0; }
 <!-- TOP NAV -->
 <nav>
   <a href="/" class="logo">
-    <div class="logo-mark"><img src="assets/logo.png?v=30cf46d2" alt="Droidly"/></div>
+    <div class="logo-mark"><img src="assets/logo.png?v=30cf46d2" alt="" width="92" height="105" /></div>
     Droidly
   </a>
   <div class="nav-right" id="navRight">

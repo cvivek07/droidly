@@ -14,7 +14,7 @@
         key: card.dataset.ttsKey, title: label, titleEl: qt,
         speakTitle: 'Question. ' + (qt ? qt.textContent : ''),
         root: inner,
-        onStart: function () { if (!card.classList.contains('open')) card.classList.add('open'); }
+        onStart: function () { if (window.QAnswers) window.QAnswers.fill(card); if (!card.classList.contains('open')) card.classList.add('open'); }
       };
     }
     function shown(c) { return c.offsetParent !== null; }
@@ -23,6 +23,11 @@
       var i = sib.indexOf(card); if (i < 0) { sib = [card]; i = 0; }
       return sib.slice(i).map(item);
     }
+    // Answers load on demand (questions-ui.js): fetch the topic's answers before reading any of them.
+    function whenReady(card, go) {
+      var Q = window.QAnswers; if (!Q || Q.has(Q.topicOf(card))) return go();   // usually loaded already: play inside the tap
+      Q.ready(Q.topicOf(card)).then(go, go);
+    }
     function track(name, p) { try { if (typeof gtag === 'function') gtag('event', name, p || {}); } catch (e) { /* ignore */ } }
 
     all.forEach(function (card) {
@@ -30,7 +35,7 @@
       if ((tools && tools.querySelector('.tts-btn')) || (!tools && (!meta || meta.querySelector('.tts-btn')))) return;
       var b = V.button('Listen', function () {
         track('voice_play', { from: 'question' });
-        V.play(queueFrom(card));
+        whenReady(card, function () { V.play(queueFrom(card)); });
       }, card.dataset.ttsKey, true);   // icon only, next to "Answer" and in older layouts
       if (tools) { tools.insertBefore(b, tools.firstChild); return; }   // redesigned page: next to "Answer"
       var side = meta.querySelector('.rd-side');
@@ -43,7 +48,7 @@
         var sec = h.parentElement, first = [].slice.call(sec.querySelectorAll('.q-card')).filter(shown)[0];
         if (!first) return;
         track('voice_play', { from: 'topic' });
-        V.play(queueFrom(first));
+        whenReady(first, function () { V.play(queueFrom(first)); });
       }, null, false);
       b.classList.add('tts-topic');
       h.appendChild(b);

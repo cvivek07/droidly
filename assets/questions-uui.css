@@ -82,7 +82,17 @@ body.uui-site .q-card.open .q-answer{border-top:1px solid var(--uui-n200) !impor
 body.uui-site .q-card.open .q-answer-inner{padding:20px !important}
 body.uui-site .qa-bar{padding:0 !important;margin:0 0 4px !important}
 /* the first paragraph sits right under the "Answer" row */
-html body.uui-site .q-answer-inner .qa-bar + .answer-text{padding-top:0 !important}
+html body.uui-site .q-answer-inner .qa-bar + .answer-text,html body.uui-site .q-answer-inner .qa-bar + .qa-body > .answer-text:first-child{padding-top:0 !important}
+/* answers load when a card opens (questions-ui.js): shimmer while waiting, a retry line if it fails */
+body.uui-site .qa-body.qa-wait{display:flex;flex-direction:column;gap:10px;padding:8px 0 4px}
+body.uui-site .qa-sk{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--uui-n100,#f2f4f7) 25%,var(--uui-n200,#eaecf0) 37%,var(--uui-n100,#f2f4f7) 63%);background-size:400% 100%;animation:qaSk 1.3s ease infinite}
+body.uui-site .qa-sk-s{width:60%}
+@keyframes qaSk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){body.uui-site .qa-sk{animation:none}}
+body.uui-site .qa-errmsg{font-size:14px;line-height:22px;color:var(--uui-n700);margin:4px 0 8px}
+body.uui-site .qa-retry{font:inherit;font-weight:600;color:var(--uui-brand-700,#2e6040);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+body.uui-site .qa-fallback{font-size:14px;line-height:22px}
+
 body.uui-site .qa-label{font-size:14px !important;line-height:20px !important;font-weight:600 !important;color:var(--uui-brand-700) !important;letter-spacing:0 !important;text-transform:none !important}
 body.uui-site .qa-tools{gap:8px !important}
 body.uui-site .answer-text{font-size:14px !important;line-height:22px !important;color:var(--uui-n700) !important}

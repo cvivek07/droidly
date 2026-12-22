@@ -5,7 +5,7 @@
  *   .qa-tools  (in each answer)       -> Listen and Save
  * Adds: search across all topics, filter chips, topic progress with Continue, phone topic chips,
  *       code folding with Copy, and an answer footer with Mark done / Next question.
- * The question content itself is not changed.
+ * The question content itself is not changed. Answers load when a card opens (see QAnswers below).
  */
 (function () {
   'use strict';
@@ -54,31 +54,7 @@
         var tools = el('div', 'qa-tools'); tools.setAttribute('data-tts-skip', ''); bar.appendChild(lab); bar.appendChild(tools);
         if (label) label.replaceWith(bar); else inner.insertBefore(bar, inner.firstChild);
 
-        $$('pre.code-block', inner).forEach(function (pre) {
-          if (pre.parentElement.classList.contains('qcode')) return;
-          var wrap = el('div', 'qcode'); wrap.setAttribute('data-tts-code', ''); pre.parentNode.insertBefore(wrap, pre);
-          var top = el('div', 'qcode-bar', '<span>Kotlin</span>'); top.setAttribute('data-tts-skip', '');
-          if (/^\s*</.test(pre.textContent) && !/fun |val |class /.test(pre.textContent)) top.firstChild.textContent = 'Code';
-          var copy = el('button', 'qcode-copy', 'Copy'); copy.type = 'button';
-          copy.addEventListener('click', function (e) {
-            e.stopPropagation();
-            try { navigator.clipboard.writeText(pre.textContent).then(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1500); }); } catch (x) { /* ignore */ }
-            track('question_code_copy');
-          });
-          top.appendChild(copy); wrap.appendChild(top); wrap.appendChild(pre);
-          var lines = pre.textContent.replace(/\n+$/, '').split('\n').length;
-          if (lines > FOLD_LINES + 4) {
-            wrap.classList.add('folded');
-            var more = el('button', 'qcode-more', 'Show full code (' + (lines - FOLD_LINES) + ' more lines) ▾'); more.type = 'button';
-            more.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var open = wrap.classList.toggle('folded');
-              more.textContent = open ? 'Show full code (' + (lines - FOLD_LINES) + ' more lines) ▾' : 'Show less ▴';
-              if (open) wrap.scrollIntoView({ block: 'nearest' });
-            });
-            wrap.appendChild(more);
-          }
-        });
+        decorateCode(inner);
 
         var foot = el('div', 'qa-foot');
         var done = el('button', 'qa-done', TICK + '<span>Mark done</span>'); done.type = 'button';
@@ -93,6 +69,97 @@
         inner.appendChild(foot);
       });
     });
+  }
+  function decorateCode(root) {
+    $$('pre.code-block', root).forEach(function (pre) {
+      if (pre.parentElement.classList.contains('qcode')) return;
+      var wrap = el('div', 'qcode'); wrap.setAttribute('data-tts-code', ''); pre.parentNode.insertBefore(wrap, pre);
+      var top = el('div', 'qcode-bar', '<span>Kotlin</span>'); top.setAttribute('data-tts-skip', '');
+      if (/^\s*</.test(pre.textContent) && !/fun |val |class /.test(pre.textContent)) top.firstChild.textContent = 'Code';
+      var copy = el('button', 'qcode-copy', 'Copy'); copy.type = 'button';
+      copy.addEventListener('click', function (e) {
+        e.stopPropagation();
+        try { navigator.clipboard.writeText(pre.textContent).then(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1500); }); } catch (x) { /* ignore */ }
+        track('question_code_copy');
+      });
+      top.appendChild(copy); wrap.appendChild(top); wrap.appendChild(pre);
+      var lines = pre.textContent.replace(/\n+$/, '').split('\n').length;
+      if (lines > FOLD_LINES + 4) {
+        wrap.classList.add('folded');
+        var more = el('button', 'qcode-more', 'Show full code (' + (lines - FOLD_LINES) + ' more lines) ▾'); more.type = 'button';
+        more.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = wrap.classList.toggle('folded');
+          more.textContent = open ? 'Show full code (' + (lines - FOLD_LINES) + ' more lines) ▾' : 'Show less ▴';
+          if (open) wrap.scrollIntoView({ block: 'nearest' });
+        });
+        wrap.appendChild(more);
+      }
+    });
+  }
+
+  /* ---------- answers load when opened ----------
+     The page holds only the questions. Each answer sits in assets/answers/<topic>.json (shared with the topic
+     pages, Daily practice and the roadmap) and is put into its card's .qa-body when the card opens. The topic
+     on screen is fetched in the background after load, so opening is instant. window.QAnswers lets
+     voice-questions.js wait for a topic before reading it aloud. */
+  var QA = (function () {
+    var cache = {}, pending = {};
+    function topicOf(card) { var s = card.closest('.topic-section'); return s ? s.id.replace('topic-', '') : ''; }
+    function get(t, attempt) {
+      return fetch('/assets/answers/' + t + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .catch(function (e) {
+          if (attempt >= 2) throw e;
+          return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1)); }).then(function () { return get(t, attempt + 1); });
+        });
+    }
+    function load(t) {
+      if (cache[t]) return Promise.resolve(cache[t]);
+      if (!pending[t]) pending[t] = get(t, 0).then(function (d) { cache[t] = d.answers || {}; return cache[t]; },
+        function (e) { delete pending[t]; track('answers_load_failed', { topic: t }); throw e; });
+      return pending[t];
+    }
+    function body(card) { return card.querySelector('.qa-body[data-a]'); }
+    function fill(card) {                               // true when the answer is in place
+      var b = body(card); if (!b) return true;
+      var a = cache[topicOf(card)], h = a && a[b.getAttribute('data-a')];
+      if (h == null) return false;
+      b.innerHTML = h; b.removeAttribute('data-a'); b.classList.remove('qa-wait', 'qa-err');
+      decorateCode(b);
+      return true;
+    }
+    function ensure(card) {
+      if (fill(card)) return Promise.resolve();
+      var b = body(card), t = topicOf(card);
+      if (!b.classList.contains('qa-wait')) {
+        b.classList.add('qa-wait'); b.classList.remove('qa-err');
+        b.setAttribute('data-fb', b.getAttribute('data-fb') || b.innerHTML);
+        b.innerHTML = '<span class="qa-sk"></span><span class="qa-sk"></span><span class="qa-sk qa-sk-s"></span>';
+      }
+      return load(t).then(function () { fill(card); }, function () {
+        b.classList.remove('qa-wait'); b.classList.add('qa-err');
+        b.innerHTML = '<p class="qa-errmsg">This answer didn\'t load. <button type="button" class="qa-retry">Try again</button></p>' + b.getAttribute('data-fb');
+        var r = b.querySelector('.qa-retry');
+        r.addEventListener('click', function (e) { e.stopPropagation(); ensure(card); });
+      });
+    }
+    function ready(t) { return load(t).then(function () {
+      $$('#topic-' + t + ' .q-card.open').forEach(fill);
+    }); }
+    function has(t) { return !!cache[t]; }
+    return { ensure: ensure, fill: fill, ready: ready, load: load, has: has, topicOf: topicOf };
+  })();
+  window.QAnswers = QA;
+  function watchOpen() {
+    $$('.q-card.open').forEach(QA.ensure);
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { var c = m.target; if (c.classList && c.classList.contains('q-card') && c.classList.contains('open')) QA.ensure(c); });
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+  function preload() {
+    var go = function () { var t = activeTopic(); if (t !== 'sysdesign') QA.load(t).catch(function () {}); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
   }
   function visibleCards(sec) { return qCards(sec).filter(function (c) { return !c.classList.contains('qf-hide'); }); }
   function openCard(card) {
@@ -283,7 +350,7 @@
     var wrapped = function (t, e) {
       var r = orig.apply(this, arguments);
       state.f = 'all'; state.q = ''; var inp = $('#qfSearch'); if (inp) inp.value = ''; var c = $('.qf-clear'); if (c) c.hidden = true;
-      apply(); refresh();
+      apply(); refresh(); preload();
       var chip = $('.qm-topic[data-t="' + t + '"]'); if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
       window.scrollTo({ top: 0 });
       return r;
@@ -299,10 +366,10 @@
     });
   }
 
-  prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply();
+  prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply(); watchOpen();
   document.documentElement.classList.remove('q-loading');   // table built: swap the shimmer for the real list
   function late() {
-    wrapSwitch(); moveFooters(); moveListen(); refresh(); apply();
+    preload(); wrapSwitch(); moveFooters(); moveListen(); refresh(); apply();
     var r = R(); if (r && r.onChange && !late._sub) { late._sub = true; r.onChange(function () { setTimeout(refresh, 0); }); }
   }
   if (document.readyState === 'complete') late(); else window.addEventListener('load', late);

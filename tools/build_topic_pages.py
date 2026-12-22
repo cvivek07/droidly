@@ -57,12 +57,12 @@ SEO_TITLES = {
  "flows": "{n} Kotlin Flow Interview Questions and Answers (2026)",
  "compose": "{n} Jetpack Compose Interview Questions and Answers (2026)",
  "android": "{n} Android Fundamentals Interview Questions and Answers",
- "architecture": "{n} Android Architecture Interview Questions: MVVM, MVI, Clean",
+ "architecture": "{n} Android Architecture Interview Questions: MVVM, MVI",
  "di": "{n} Hilt and Dagger Interview Questions and Answers (2026)",
  "networking": "{n} Android Networking Interview Questions: Retrofit, OkHttp",
  "storage": "{n} Room and DataStore Interview Questions and Answers",
  "buildtools": "{n} Gradle and Android Build Interview Questions (2026)",
- "performance": "{n} Android Performance Interview Questions: Leaks, Jank, Startup",
+ "performance": "{n} Android Performance Interview Questions and Answers",
  "hr": "{n} Behavioral Interview Questions for Android Developers"
 }
 SEO_LABEL = {
@@ -211,12 +211,14 @@ def topic_page(tid, d):
     cnt = {k: sum(1 for q in qs if q['d'] == k) for k in ('easy', 'medium', 'hard')}
     most = sum(q['m'] for q in qs)
     title = f'{h1} and Answers | Droidly'
-    if len(title) > 65: title = f'{h1} | Droidly'
+    if len(title) > 60: title = f'{h1} | Droidly'
+    if len(title) > 60: title = h1
     desc = f'{n} {h1.replace(" Interview Questions", "")} interview questions with answers and Kotlin code: {covers}. Free.'
     if tid == 'hr': desc = f'{n} behavioral interview questions for Android developers, with sample answers: {covers}. Free.'
     if len(desc) > 160: desc = desc[:-len(' Free.')]
     if tid in SEO_TITLES: title, desc = SEO_TITLES[tid].format(n=n), seo_desc(tid, n, covers)
     assert len(desc) <= 160, desc
+    assert len(title) <= 60, title
     diff = ''.join(f'<span class="tp-d {k}">{cnt[k]} {k}</span>' for k in ('easy', 'medium', 'hard') if cnt[k])
     toc = ''.join(f'<li><a href="#q{q["n"]}">{esc(q["q"])}</a>{" <em>Most asked</em>" if q["m"] else ""}</li>' for q in qs)
     body = []
@@ -293,7 +295,7 @@ def _scen(q): return q['q'].startswith('Scenario') or q['q'].startswith('Final c
 LEVELS = [
  {'key': '0-2', 'slug': 'android-interview-questions-for-freshers', 'n': 40, 'short': 'Freshers and 0–2 years (SDE 1)',
   'h1': 'Android Interview Questions for Freshers',
-  'title': 'Android Interview Questions for Freshers (0–2 Years) | Droidly',
+  'title': 'Android Interview Questions for Freshers (0–2 Years)',
   'desc': '40 Android interview questions for freshers and SDE 1 roles, with short answers and full Kotlin examples: lifecycle, Kotlin basics, coroutines, Compose.',
   'intro': 'If this is your first Android role, or you have up to two years of experience, interviewers mostly check that your fundamentals are solid: how the Android platform works, how well you know Kotlin, and whether you can explain your own projects clearly. These are the questions to be comfortable with first.',
   'expect': ['How the Activity and Fragment lifecycle works, and what happens on rotation or when the app goes to the background',
@@ -304,7 +306,7 @@ LEVELS = [
   'pick': lambda q: q['d'] in ('easy', 'medium'), 'score': lambda q: (q['m'] * 3 + (q['d'] == 'easy') * 1)},
  {'key': '2-5', 'slug': 'android-interview-questions-for-experienced', 'n': 45, 'short': 'Experienced, 2–5 years (SDE 2)',
   'h1': 'Android Interview Questions for Experienced Developers',
-  'title': 'Android Interview Questions for Experienced (2–5 Years) | Droidly',
+  'title': 'Android Interview Questions for Experienced (2–5 Years)',
   'desc': '45 Android interview questions for 2 to 5 years of experience (SDE 2): coroutines and Flow, Compose, architecture, Hilt and testing, with answers.',
   'intro': 'With two to five years of experience, knowing the definitions is not enough. Interviewers go deeper: why you chose an approach, what goes wrong in production, and how you would structure a real feature. Expect follow-up questions on everything you say.',
   'expect': ['Coroutines and Flow in depth: structured concurrency, cancellation, exceptions, StateFlow vs SharedFlow',
@@ -315,7 +317,7 @@ LEVELS = [
   'pick': lambda q: q['d'] in ('medium', 'hard'), 'score': lambda q: (q['m'] * 2 + (q['d'] == 'hard') * 1.5 + _scen(q) * 0.5)},
  {'key': '5+', 'slug': 'senior-android-interview-questions', 'n': 40, 'short': 'Senior, 5+ years (SDE 3 / lead)',
   'h1': 'Senior Android Developer Interview Questions',
-  'title': 'Senior Android Developer Interview Questions (5+ Years) | Droidly',
+  'title': 'Senior Android Interview Questions (5+ Years) | Droidly',
   'desc': 'Senior Android interview questions for 5+ years (SDE 3 / lead): architecture, performance, offline-first and real scenarios, plus system design walkthroughs.',
   'intro': 'Senior Android interviews test judgement more than knowledge. You will be asked to design systems, defend architecture decisions, diagnose performance problems and explain how you lead technical work. Most questions here are scenarios: there is no single right answer, but there are clearly better ones.',
   'expect': ['Android system design: designing the client for a chat app, a feed, payments or offline sync',
