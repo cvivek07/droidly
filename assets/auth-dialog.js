@@ -77,7 +77,7 @@ async function handleForgot(e){
 }
 
 async function handleGoogleAuth(){
-  const{error}=await __adb().auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href.split('?')[0].split('#')[0]}});
+  const{error}=await __adb().auth.signInWithOAuth({provider:'google',options:{redirectTo:(function(){const d=new URL(window.location.href).searchParams.get('do');return window.location.origin+window.location.pathname+(d?'?do='+encodeURIComponent(d):'')})()}});
   if(error)showToast('Google sign-in failed: '+error.message,'error-toast');
 }
 

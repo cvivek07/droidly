@@ -15,7 +15,7 @@
 <meta property="og:title" content="Your Android Interview Roadmap — Droidly"/>
 <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/auth-dialog.js?v=4511b770" defer></script>
+<script src="/assets/auth-dialog.js?v=50c569e3" defer></script>
 <script src="/assets/voice.js?v=7e998d08" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=0b40470b"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=c712f7b1"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -58,11 +58,11 @@
   </div>
 </nav>
 
-<main class="rm" id="app" aria-live="polite"><noscript>This page needs JavaScript.</noscript></main>
+<main class="rm" id="app" aria-live="polite"><div class="rm-skel" aria-busy="true" aria-label="Loading your plan"><div class="rmsk-hero"><div class="rmsk-hl"><i class="rmsk rmsk-k"></i><i class="rmsk rmsk-h"></i><i class="rmsk rmsk-l"></i><i class="rmsk rmsk-l2"></i><div class="rmsk-stats"><i class="rmsk"></i><i class="rmsk"></i><i class="rmsk"></i></div><i class="rmsk rmsk-btn"></i></div><i class="rmsk rmsk-ring"></i></div><div class="rmsk-grid"><div class="rm-card rmsk-list"><i class="rmsk rmsk-t"></i><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div></div><div class="rmsk-side"><div class="rm-card"><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></div><div class="rm-card"><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></div></div></div></div><noscript>This page needs JavaScript.</noscript></main>
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=007f31e8"></script>
+<script src="assets/readiness.js?v=eb082d48"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script>
 (function () {
@@ -230,21 +230,25 @@
   function saveCard(title, text) { return '<div class="rm-save"><b>' + title + '</b><span class="rm-muted">' + text + '</span>' + GBTN + '</div>'; }
 
   /* ---------- render ---------- */
+  // Shimmer placeholder in the shape of the plan page, shown until the plan is ready (the same markup ships in the page).
+  var SKELETON = '<div class="rm-skel" aria-busy="true" aria-label="Loading your plan"><div class="rmsk-hero"><div class="rmsk-hl"><i class="rmsk rmsk-k"></i><i class="rmsk rmsk-h"></i><i class="rmsk rmsk-l"></i><i class="rmsk rmsk-l2"></i><div class="rmsk-stats"><i class="rmsk"></i><i class="rmsk"></i><i class="rmsk"></i></div><i class="rmsk rmsk-btn"></i></div><i class="rmsk rmsk-ring"></i></div><div class="rmsk-grid"><div class="rm-card rmsk-list"><i class="rmsk rmsk-t"></i><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div><div class="rmsk-row"><i class="rmsk rmsk-dot"></i><span><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></span></div></div><div class="rmsk-side"><div class="rm-card"><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></div><div class="rm-card"><i class="rmsk rmsk-r1"></i><i class="rmsk rmsk-r2"></i></div></div></div></div>';
   function shell(inner) { app.innerHTML = inner; }
   var building = null;        // the "building your plan" sequence is on screen; nothing else may redraw it
   function render() {
     if (!index || building) return;
-    if (!authReady) return shell('<div class="rm-card rm-narrow"><p class="rm-muted">Loading your plan…</p></div>');
+    if (!authReady) return shell(SKELETON);
     if (loadErr) return renderLoadErr();
     var r = route(), s = R.get();
     if (r.v !== 'check' && r.v !== 'results') dg = null;   // leaving a check midway: answers so far are already saved
     if (r.v !== 'setup') draft = null;
     if (r.v === 'setup' || !s.goals) return renderSetup(r.v === 'setup' && !!s.goals);
+    var ppNow = R.pathProgress(s); if (ppNow) noteCompletions(ppNow);   // a quiz answer can be what completes a topic
     if (r.v === 'check') return renderCheck(r);
     if (r.v === 'results') return renderResultsRoute();
     R.ensurePlan(index, false);
     var pp = R.pathProgress(R.get());
-    if (!pp) return shell('<div class="rm-card rm-narrow"><p class="rm-muted">Building your plan…</p></div>');
+    if (!pp) return shell(SKELETON);
+    noteCompletions(pp);
     if (r.v === 'saved') return user ? renderSaved() : renderGate();
     if (r.v === 'topic') {
       var x = pp.items.filter(function (i) { return i.id === r.id; })[0];
@@ -398,13 +402,6 @@
   function lastRun(s) { var d = s.diag || {}, runs = d.runs || []; return runs.length ? runs[runs.length - 1] : null; }
 
   // Says exactly what the score is built from: topics covered (40%) and graded answers (60%).
-  function basisHtml(r) {
-    var cov = r.completedTopics ? plural(r.completedTopics, 'topic') + ' complete' : 'No topic complete yet';
-    if (r.marked) cov += ', ' + plural(r.marked, 'question') + ' ticked';
-    var know = r.quizAnswers ? r.quizRight + ' of ' + plural(r.quizAnswers, 'answer') + ' right' : 'No quiz answers yet';
-    return '<div class="rm-basis2"><div><span>Coverage (40%)</span><b>' + r.coverageScore + '<small>/100</small></b><em>' + cov + '</em></div>' +
-      '<div><span>Knowledge (60%)</span><b>' + r.knowledgeScore + '<small>/100</small></b><em>' + know + '</em></div></div>';
-  }
   /* Readiness ring: an SVG circle that fills to the score, coloured by band (red under 40, amber 40-69, green 70+).
      It animates from the last value shown on this page, so a redraw with the same score does not replay. */
   var R_CIRC = 2 * Math.PI * 40;
@@ -416,24 +413,6 @@
   function ringSvg(cls, frac) {
     return '<svg class="rm-ring-svg" viewBox="0 0 96 96" aria-hidden="true"><circle class="rm-ring-track" cx="48" cy="48" r="40"/>' +
       '<circle class="rm-ring-fill ' + cls + '" cx="48" cy="48" r="40" stroke-dasharray="' + R_CIRC.toFixed(1) + '" stroke-dashoffset="' + (R_CIRC * (1 - frac)).toFixed(1) + '" data-frac="' + frac + '"/></svg>';
-  }
-  function readinessCard(r) {
-    var how = '<details><summary>How this is worked out</summary><p><b>Coverage (40%)</b>: topics you mark complete, or the share of a topic\'s questions you tick done. ' +
-      '<b>Knowledge (60%)</b>: how many skill-check and topic-quiz answers you get right; about 8 answers per topic are needed for full marks. ' +
-      'Each topic counts by how much it matters at your level and company type. A topic you have not touched counts as 0.</p></details>';
-    if (!r.measured) {
-      var left = r.minAnswers - r.attempted;
-      return '<div class="rm-card rm-stat rm-ready pending"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
-        '<div class="rm-ready-row"><div class="rm-ring" role="progressbar" aria-label="Answers towards your first score" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '">' +
-        ringSvg('wait', r.attempted / r.minAnswers) + '<div class="rm-ring-c"><b>' + r.attempted + '<small>/' + r.minAnswers + '</small></b><span>answers</span></div></div>' +
-        '<div class="rm-ready-t"><span class="rm-badge">Not measured yet</span><span class="rm-muted">Mark a topic complete, or answer ' + plural(left, 'more question') + ' in the skill check or a topic quiz, to get your first score.</span></div></div>' + how + '</div>';
-    }
-    var b = band(r.score);
-    return '<div class="rm-card rm-stat rm-ready ' + b.k + '"><div class="rm-stat-top"><span class="rm-label">Interview readiness</span></div>' +
-      '<div class="rm-ready-row"><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
-      ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
-      '<div class="rm-ready-t"><span class="rm-badge rm-band ' + b.k + '">' + b.name + '</span><span class="rm-muted">' + b.tip + '</span></div></div>' +
-      basisHtml(r) + how + '</div>';
   }
   // Driven by requestAnimationFrame against whatever ring is on screen, so a redraw mid-way (data loading,
   // a sync) carries on smoothly instead of restarting or jumping to the end.
@@ -459,23 +438,6 @@
     })(performance.now());
   }
 
-  function progressCard(pp) {
-    return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Plan progress</span></div>' +
-      '<div class="rm-stat-num">' + pp.completed + '<small>of ' + pp.total + ' topics</small></div>' +
-      '<div class="rm-bar sm" role="progressbar" aria-valuenow="' + pp.pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Plan progress"><i style="width:' + pp.pct + '%"></i></div>' +
-      '<span class="rm-muted">' + pp.stepsDone + ' of ' + pp.stepsAll + ' questions done</span></div>';
-  }
-  function dateCard(g) {
-    if (!g.date) {
-      return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview date</span></div><div class="rm-stat-num pending">Not set</div>' +
-        '<span class="rm-muted">Add a date to see how many days you have left.</span><a class="rm-link"' + goHref('setup') + '>Add a date</a></div>';
-    }
-    var left = R.daysBetween(new Date(), R.parseYmd(g.date));
-    var when = R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    return '<div class="rm-card rm-stat"><div class="rm-stat-top"><span class="rm-label">Interview date</span></div>' +
-      (left > 0 ? '<div class="rm-stat-num">' + left + '<small>' + (left === 1 ? 'day' : 'days') + ' to go</small></div>' : left === 0 ? '<div class="rm-stat-num pending">Today</div>' : '<div class="rm-stat-num pending">Date passed</div>') +
-      '<span class="rm-muted">' + esc(when) + '</span><a class="rm-link"' + goHref('setup') + '>' + (left < 0 ? 'Set a new date' : 'Change') + '</a></div>';
-  }
   function rowHtml(x, locked) {
     var shown = x.complete ? x.total : Math.min(x.done, x.total);
     return '<a class="rm-row ' + x.status + (x.status === 'next' || (x.status === 'in_progress' && x.isCurrent) ? ' is-current' : '') + (locked ? ' locked' : '') + '"' +
@@ -496,18 +458,18 @@
       (cur ? ' ' + (cur.done > 0 ? 'Next up' : 'Start with') + ': <b>' + esc(cur.name) + '</b>, ' + plural(Math.max(cur.total - cur.done, 0), 'question') + ' left.' : ' Every topic is done.');
     var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.done > 0 ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
       : '<a class="btn rm-hero-go"' + goHref('check/full') + '>Take the full skill check' + ic('arrow-right') + '</a>';
-    var how = '<details class="rm-hero-how"><summary>How this is worked out</summary><p><b>Coverage (40%)</b>: topics you mark complete, or the share of a topic\'s questions you tick done. ' +
-      '<b>Knowledge (60%)</b>: skill-check and topic-quiz answers you get right; about 8 per topic for full marks. Each topic counts by how much it matters at your level and company type.</p></details>';
+    var how = '<details class="rm-hero-how"><summary>How this is worked out</summary><p>Each topic scores 40% for the share of its questions you mark done and 60% for its assessment score (topic assessment and skill-check answers on it). ' +
+      'Topics are weighted by how much they matter at your level and company type. A topic completes when all its questions are done and its assessment is finished.</p></details>';
     var ring;
     if (!r.measured) {
       ring = '<div class="rm-hero-r rm-ready pending"><div class="rm-ring" role="progressbar" aria-label="Answers towards your first score" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '">' +
         ringSvg('wait', r.attempted / r.minAnswers) + '<div class="rm-ring-c"><b>' + r.attempted + '<small>/' + r.minAnswers + '</small></b><span>answers</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-pill">Readiness not measured yet</span><span class="rm-hero-note">Complete a topic or answer ' + plural(r.minAnswers - r.attempted, 'more question') + ' to get a score.</span>' + how + '</div></div>';
+        '<div class="rm-hero-rt"><span class="rm-hero-pill">Readiness not measured yet</span><span class="rm-hero-note">Mark a question done or take a topic assessment to get your first score.</span>' + how + '</div></div>';
     } else {
       var b = band(r.score);
       ring = '<div class="rm-hero-r rm-ready ' + b.k + '"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
         ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span><span class="rm-hero-note">Coverage ' + r.coverageScore + ' · Knowledge ' + r.knowledgeScore + '</span>' + how + '</div></div>';
+        '<div class="rm-hero-rt"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span><span class="rm-hero-note">Questions ' + r.coverageScore + ' · Assessments ' + r.knowledgeScore + '</span>' + how + '</div></div>';
     }
     return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + 'Your personalised interview roadmap</span>' +
       '<h1>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '</h1><p class="rm-hero-sub">' + sub + '</p>' +
@@ -673,11 +635,41 @@
     bindTasks();
   }
 
+  /* ---------- topic completion ----------
+     A topic is complete when every question in its Practice tab is done and its quiz is finished (any score).
+     Nobody marks it by hand; the page says what is left and announces the moment it completes. */
+  function reqHtml(x) {
+    var q = x.quiz, qLine;
+    if (q.need === 0) qLine = '<li class="ok">' + ic('check-circle', 'ic-16') + '<span>No assessment for this topic yet</span></li>';
+    else qLine = '<li class="' + (q.done ? 'ok' : '') + '">' + ic(q.done ? 'check-circle' : 'circle', 'ic-16') + '<span>' +
+      (q.done ? 'Assessment finished' + (q.pct != null ? ': ' + q.pct + '% score' : '') : 'Finish the assessment: ' + Math.min(q.n, q.need) + ' of ' + q.need + ' answered') + '</span>' +
+      (q.done ? '' : '<a class="rm-link"' + goHref('topic/' + x.id + '/quiz') + '>Open assessment</a>') + '</li>';
+    var done = Math.min(x.done, x.total);
+    return '<div class="rm-req"><span class="rm-req-h">' + (x.complete ? 'Topic complete' : 'To complete this topic') + '</span><ul>' +
+      '<li class="' + (x.allDone ? 'ok' : '') + '">' + ic(x.allDone ? 'check-circle' : 'circle', 'ic-16') + '<span>' + (x.allDone ? 'All ' + x.total + ' questions done' : 'Mark every question done: ' + done + ' of ' + x.total) + '</span>' +
+        '<span class="rm-bar sm"><i style="width:' + x.pct + '%"></i></span>' + (x.allDone ? '' : '<a class="rm-link"' + goHref('topic/' + x.id + '/practice') + '>Open practice</a>') + '</li>' +
+      qLine + '</ul></div>';
+  }
+  var seenComplete = null, lastScore = null;
+  function noteCompletions(pp) {
+    var now = {}; pp.items.forEach(function (x) { if (x.complete) now[x.id] = 1; });
+    var score = R.readiness(index, R.get()).score;
+    if (seenComplete) {
+      pp.items.forEach(function (x) {
+        if (now[x.id] && !seenComplete[x.id]) {
+          track('roadmap_topic_complete', { topic: x.id, auto: true });
+          toast('Topic complete: ' + x.name + '. Readiness ' + (score !== lastScore ? lastScore + ' → ' + score : 'now ' + score) + '.' + (pp.current ? ' Next up: ' + pp.current.name + '.' : ' Every topic done.'));
+        }
+      });
+    }
+    seenComplete = now; lastScore = score;
+  }
+
   /* ---------- topic page ---------- */
   function renderTopic(pp, id, tab) {
     var s = R.get(), x = pp.items.filter(function (i) { return i.id === id; })[0];
     if (!x) return go('', true);
-    var topic = index.topics[id], shown = x.complete ? x.total : Math.min(x.done, x.total), pct = x.complete ? 100 : x.pct;
+    var topic = index.topics[id], shown = Math.min(x.done, x.total), pct = x.pct;
     var prev = pp.items[x.index - 1], next = pp.items[x.index + 1];
     var body;
     if (tab === 'practice') {
@@ -692,28 +684,14 @@
     shell(crumb('', 'Your plan') +
       '<div class="rm-card rm-topic-card"><div class="rm-topic-head"><div style="min-width:0;flex:1"><span class="rm-kicker">Topic ' + (x.index + 1) + ' of ' + pp.total + '</span>' +
         '<h1 style="margin-top:4px">' + esc(x.name) + '</h1><p class="rm-sub">' + esc(TOPIC_DESC[id] || '') + '</p></div>' +
-        '<div class="rm-actions"><button type="button" class="btn' + (x.complete ? ' btn-secondary' : '') + '" id="markDone">' + (x.complete ? ic('check') + 'Completed' : 'Mark topic complete') + '</button></div></div>' +
-        '<div class="rm-topic-prog"><span class="rm-bar sm"><i style="width:' + pct + '%"></i></span><span>' + shown + ' of ' + x.total + ' questions</span>' + statusBadge(x.status) + '</div>' +
-        '<nav class="rm-tabs" role="tablist" aria-label="Topic sections">' + [['learn', 'Learn', 'book-open'], ['practice', 'Practice', 'check-square'], ['quiz', 'Quiz', 'help-circle']].map(function (t) {
+        statusBadge(x.status) + '</div>' + reqHtml(x) +
+        '<nav class="rm-tabs" role="tablist" aria-label="Topic sections">' + [['learn', 'Learn', 'book-open'], ['practice', 'Practice', 'check-square'], ['quiz', 'Assessment', 'help-circle']].map(function (t) {
           return '<a class="rm-tab" role="tab" aria-selected="' + (tab === t[0]) + '"' + goHref('topic/' + id + (t[0] === 'learn' ? '' : '/' + t[0])) + '>' + ic(t[2], 'ic-16') + t[1] + '</a>'; }).join('') + '</nav></div>' +
       banner +
       '<div class="rm-card rm-topic-body">' + body + '</div>' +
       '<div class="rm-pager">' + (prev ? '<a' + goHref('topic/' + prev.id) + '><small>Previous topic</small><b>' + esc(prev.name) + '</b></a>' : '<span></span>') +
         (next ? '<a class="r"' + goHref('topic/' + next.id) + '><small>Next topic</small><b>' + esc(next.name) + '</b></a>' : '') + '</div>');
     bindTasks();
-    document.getElementById('markDone').onclick = function () {
-      var on = !x.complete, before = R.readiness(index, R.get()).score;
-      if (!on) { R.setTopicComplete(id, false); track('roadmap_topic_complete', { topic: id, on: false }); return; }
-      // Completing a topic ticks every question in it; Undo puts the ticks back as they were.
-      var marks = R.get().marks, prev = {}, all = {};
-      x.steps.forEach(function (q) { var m = marks[q] || {}; if (m.s !== 'got_it') { prev[q] = m.s || null; all[q] = 'got_it'; } });
-      R.setStatuses(all); R.setTopicComplete(id, true);
-      track('roadmap_topic_complete', { topic: id, on: true, ticked: Object.keys(all).length });
-      var np = R.pathProgress(R.get()), after = R.readiness(index, R.get()).score;
-      toast('Topic complete, all ' + x.steps.length + ' questions ticked. Readiness ' + before + ' → ' + after + '.', {
-        label: 'Undo', run: function () { R.setStatuses(prev); R.setTopicComplete(id, false); track('roadmap_topic_complete_undo', { topic: id }); }
-      });
-    };
     if (tab === 'learn') bindLearn(id);
   }
 
@@ -825,18 +803,18 @@
 
   function quizPanel(x) {
     if (!bankItems) {
-      if (bankErr) return '<p class="rm-empty">Could not load the quiz. Please refresh and try again.</p>';
+      if (bankErr) return '<p class="rm-empty">Could not load the assessment. Please refresh and try again.</p>';
       loadBank().then(function () { var r = route(); if (r.v === 'topic' && r.tab === 'quiz') render(); }).catch(function (e) { bankErr = e.message; render(); });
-      return '<p class="rm-empty">Loading quiz…</p>';
+      return '<p class="rm-empty">Loading assessment…</p>';
     }
     var all = bankItems.filter(function (i) { return i.type === 'mcq' && i.topic === x.id; });
-    if (!all.length) return '<p class="rm-empty">There is no quiz for this topic yet. The Practice tab is the best way to check yourself here.</p>';
+    if (!all.length) return '<p class="rm-empty">There is no assessment for this topic yet. The Practice tab is the best way to check yourself here.</p>';
     var d = R.get().diag || {}, tested = 0, ok = 0;
     Object.keys(d.results || {}).forEach(function (k) { var r = d.results[k]; if (r.topic === x.id) { tested++; if (r.c) ok++; } });
-    return '<div class="rm-narrow" style="margin:0;max-width:640px"><h2>Check what you learned</h2><p class="rm-muted" style="margin-top:4px">' + Math.min(5, all.length) + ' multiple-choice questions on ' + esc(x.name) +
-      ', about 3 minutes. You see the explanation after each one, and every answer counts towards your readiness score.</p>' +
+    return '<div class="rm-narrow" style="margin:0;max-width:640px"><h2>Topic assessment</h2><p class="rm-muted" style="margin-top:4px">' + Math.min(5, all.length) + ' multiple-choice questions on ' + esc(x.name) +
+      ', about 3 minutes. You see the explanation after each one. Finishing it is one of the two steps that complete this topic, and your score is 60% of its readiness.</p>' +
       (tested ? '<p class="rm-muted" style="margin-top:12px">So far in this topic: <b style="color:var(--text-primary)">' + ok + ' of ' + tested + '</b> correct.</p>' : '') +
-      '<div class="rm-actions" style="margin-top:20px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Take another quiz' : 'Start quiz') + ic('arrow-right') + '</a></div></div>';
+      '<div class="rm-actions" style="margin-top:20px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>';
   }
 
   /* ---------- skill check (diagnostic) ---------- */
@@ -907,7 +885,7 @@
   function progressHtml(i, n, left, right) {
     return '<div class="rm-qprog"><div class="rm-qprog-t"><b>' + left + '</b><span>' + right + '</span></div><div class="rm-bar sm"><i style="width:' + Math.round(100 * i / n) + '%"></i></div></div>';
   }
-  function checkTitle() { return dg.topic ? 'Quiz · ' + esc(topicName(dg.topic)) : dg.quick ? '2-minute check' : 'Skill check'; }
+  function checkTitle() { return dg.topic ? 'Assessment · ' + esc(topicName(dg.topic)) : dg.quick ? '2-minute check' : 'Skill check'; }
   var KEYS = 'ABCDEFG';
   function diagQuestionHtml() {
     var it = dg.items[dg.i], n = dg.items.length, ans = dg.answered;
@@ -922,7 +900,7 @@
       fb = '<div class="rm-fb ' + (ok ? 'ok' : 'bad') + '"><b>' + ic(ok ? 'check-circle' : 'x-circle') + (ok ? 'Correct' : dg.picked == null ? 'Here is the answer' : 'Not quite') + '</b><p>' + esc(it.why) + '</p>' +
         (href ? '<p><a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the full answer' + ic('external-link', 'ic-16') + '</a></p>' : '') + '</div>';
     }
-    var report = 'mailto:support@droidly.io?subject=' + encodeURIComponent('Droidly quiz issue: ' + it.id);
+    var report = 'mailto:support@droidly.io?subject=' + encodeURIComponent('Droidly assessment issue: ' + it.id);
     return crumb(backFromCheck(), 'Stop and go back', 'x', true) +
       '<div class="rm-card rm-narrow">' + progressHtml(dg.i + (ans ? 1 : 0), n, checkTitle(), 'Question ' + (dg.i + 1) + ' of ' + n + ' · ' + esc(topicName(it.topic))) +
       '<h2 class="rm-q">' + esc(it.q) + '</h2><div class="rm-opts" role="group" aria-label="Answers">' + opts + '</div>' + fb +
@@ -1026,7 +1004,7 @@
   function diagResultsHtml() {
     var sum = D.summarize(dg.results), tn = dg.topic ? topicName(dg.topic) : '';
     var head = crumb(dg.topic ? 'topic/' + dg.topic : '', dg.topic ? esc(tn) : 'Your plan', 'arrow-left', true) + '<div class="rm-card rm-narrow">' +
-      '<span class="rm-badge brand">' + (dg.fromHistory ? 'Latest answers across your checks' : dg.topic ? 'Quiz complete · ' + esc(tn) : dg.quick ? '2-minute check complete' : 'Skill check complete') + '</span>' +
+      '<span class="rm-badge brand">' + (dg.fromHistory ? 'Latest answers across your checks' : dg.topic ? 'Assessment complete · ' + esc(tn) : dg.quick ? '2-minute check complete' : 'Skill check complete') + '</span>' +
       '<div class="rm-big">' + sum.correct + ' of ' + sum.answered + ' correct</div>' + deltaHtml();
     var foot = '<p class="rm-report">' + (user ? 'Saved to your account.' : 'Not saved yet. Sign in free to keep it.') + '</p></div>';
     if (dg.topic) {
@@ -1036,7 +1014,7 @@
       }).join('');
       return head + (missed ? '<div class="rm-sect"><span class="rm-label">Worth another look</span><ul class="rm-checklist sm">' + missed + '</ul></div>' : '<p class="rm-muted" style="margin-top:16px">Clean sweep. Mark the topic complete when you feel ready.</p>') +
         (user ? '' : '<div class="rm-sect">' + saveCard('Save your results. It is free.', 'Sign in to keep your answers and your plan on any device.') + '</div>') +
-        '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Take another quiz</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' + foot;
+        '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Retake assessment</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' + foot;
     }
     var weak = sum.topics.filter(function (o) { return o.pct < 60; }).map(function (o) { return topicName(o.topic); });
     var line = weak.length ? '<p class="rm-sub" style="margin-top:16px">Your weakest ' + (weak.length > 1 ? 'topics are' : 'topic is') + ' <b style="color:var(--text-primary)">' + weak.slice(0, 3).map(esc).join(', ') + '</b>. ' + (weak.length > 1 ? 'They have' : 'It has') + ' moved up your plan.</p>'
@@ -1091,7 +1069,7 @@
 })();
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=6dfb2a26" defer></script>
+<script src="/assets/site-nav.js?v=169cb992" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">
