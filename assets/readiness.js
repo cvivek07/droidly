@@ -779,6 +779,12 @@
     if ('b' in patch) m.b = !!patch.b;
     m.t = Date.now();
     if (!m.s && !m.b) { delete state.marks[id]; clearedMarks[id] = m.t; } else { state.marks[id] = m; delete clearedMarks[id]; }
+    // Un-doing a question in a completed topic means the topic is no longer complete.
+    var tid = String(id).split(':')[0];
+    if ('s' in patch && !m.s && state.topics && state.topics[tid] && state.topics[tid].c) {
+      state.topics[tid] = { c: false, t: Date.now() }; queuePush('topic', tid);
+      track('topic_completed', { topic: tid, completed: false, reason: 'question_undone' });
+    }
     save(); emit(); queuePush('mark', id);
     track('question_marked', { status: patch.s !== undefined ? (state.marks[id] ? state.marks[id].s : 'cleared') : 'save', topic: String(id).split(':')[0] });
     if (!hadMark && state.marks[id] && state.marks[id].s) track('first_task_marked');   // derived from the saved marks, not a browser flag
