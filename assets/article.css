@@ -313,3 +313,22 @@ body.ar-min .ar-practice .ic{flex:none;width:20px;height:20px;margin-top:2px;col
 body.ar-min .ar-practice a{color:var(--uui-brand-700,#254f35);font-weight:600}
 body.ar-min .ar-faq h3{margin:28px 0 8px}
 body.ar-min .ar-faq h3:first-child{margin-top:8px}
+
+/* Content text matches the question bank answers: 14px on 22px everywhere in the article body (Dec 2026) */
+html body.ar .content p:not(.dz *,.dz-finish *,.dz-bar *),html body.ar .content li:not(.dz *,.dz-finish *,.dz-bar *),
+html body.ar :is(.callout p,.callout li,.sol p,.level-block p,.iq-answer p,.refs li,.dialog > div,.ar-practice),
+html body.ar .ar-lead{font-size:14px !important;line-height:22px !important}
+html body.ar .ar-lead{margin-bottom:var(--sp-6) !important}
+html body.ar .iq-text{font-size:14px;line-height:22px;font-weight:600}
+html body.ar .content code:not(.dz *,.dz-finish *,.dz-bar *,pre code){font-size:13px;line-height:20px}
+html body.ar .code-block{font-size:13px;line-height:22px}
+html body.ar .ar-desc{font-size:16px;line-height:24px}
+/* headings scaled to sit with 14px text */
+html body.ar .sec-h1,html body.ar.ar-co .content > h2{font-size:24px;line-height:32px;margin:var(--sp-12) 0 var(--sp-4)}
+html body.ar .sec-h2,html body.ar.ar-co .content > h3{font-size:18px;line-height:28px;margin:var(--sp-8) 0 var(--sp-3)}
+html body.ar .sec-h2.sub{font-size:16px;line-height:24px}
+html body.ar-min .ar-faq h3{font-size:16px;line-height:24px}
+@media (max-width:767px){
+  html body.ar .sec-h1,html body.ar.ar-co .content > h2{font-size:20px;line-height:30px;margin-top:var(--sp-10)}
+  html body.ar .sec-h2,html body.ar.ar-co .content > h3{font-size:16px;line-height:24px}
+}
