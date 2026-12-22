@@ -213,14 +213,36 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
 
 /* Practice tab: question rows */
 .rm-prac-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px}
-.rm-task{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--border-secondary)}
+.rm-task{border-top:1px solid var(--border-secondary)}
 .rm-task:first-of-type{border-top:0}
+.rm-task-row{display:flex;align-items:center;gap:16px;padding:14px 0}
+.rm-task.can-open .rm-task-row{cursor:pointer}
 .rm-task-t{flex:1;min-width:0}
-.rm-task-t a{font-size:14px;line-height:20px;font-weight:600;text-decoration:none;color:var(--text-primary)}
-.rm-task-t a:hover{color:var(--text-brand)}
+.rm-task-q{display:block;padding:0;margin:0;border:0;background:none;text-align:left;font:inherit;font-size:14px;line-height:20px;font-weight:600;text-decoration:none;color:var(--text-primary);cursor:pointer}
+.rm-task-q:focus-visible{outline:2px solid var(--brand-600);outline-offset:2px;border-radius:4px}
+@media (hover:hover){.rm-task-row:hover .rm-task-q{color:var(--text-brand)}}
+.rm-task.open .rm-task-q{color:var(--text-brand)}
 .rm-task-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;line-height:18px;color:var(--text-quaternary)}
-.rm-task.done .rm-task-t a{color:var(--text-quaternary);text-decoration:line-through}
+.rm-task.done .rm-task-q{color:var(--text-quaternary);text-decoration:line-through}
 .rm-task-acts{flex:none;display:flex;gap:8px}
+/* answer, opened in place (same content and look as the question bank) */
+.rm-qa{margin:0 0 16px;padding:20px;border-radius:12px;background:var(--bg-primary,#fff);box-shadow:0 0 0 1px var(--border-secondary) inset}
+.rm-qa-label{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--brand-700);margin-bottom:8px}
+.rm-qa-body{font-size:14px;line-height:22px;color:var(--text-tertiary)}
+.rm-qa-body .answer-text{margin:0 0 12px;font-size:14px;line-height:22px;color:var(--text-tertiary)}
+.rm-qa-body .answer-text strong,.rm-qa-body strong{color:var(--text-primary);font-weight:600}
+.rm-qa-body code{font-family:var(--font-mono);font-size:13px;background:var(--bg-secondary,#fafafa);box-shadow:0 0 0 1px var(--border-secondary) inset;border-radius:6px;padding:1px 5px;color:var(--text-secondary)}
+.rm-qa-body .answer-points{list-style:none;margin:0 0 12px;padding:0}
+.rm-qa-body .answer-points li{position:relative;padding:4px 0 4px 18px;font-size:14px;line-height:22px}
+.rm-qa-body .answer-points li::before{content:"";position:absolute;left:4px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--brand-600)}
+.rm-qa-code{margin:16px 0}
+.rm-qa-code pre.code-block{margin:0;padding:16px;overflow-x:auto;font:13px/1.65 var(--font-mono);color:#e6edf3;white-space:pre;tab-size:4;background:none;border:0}
+.rm-qa-code pre code{background:none;box-shadow:none;padding:0;color:inherit;font-size:inherit}
+.rm-qa-code .kw{color:#ff8fa3}.rm-qa-code .str{color:#a5e3a0}.rm-qa-code .cm{color:#7f93a6;font-style:italic}.rm-qa-code .tp{color:#82c7ff}.rm-qa-code .fn{color:#f6c177}.rm-qa-code .nm{color:#f6c177}.rm-qa-code .st{color:#a5e3a0}
+.rm-qa-body .tip-box{margin:16px 0 0;padding:16px;border-radius:12px;background:var(--brand-25);box-shadow:0 0 0 1px var(--brand-200) inset}
+.rm-qa-body .tip-label{display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:var(--brand-700);margin-bottom:4px}
+.rm-qa-body .tip-box p{margin:0;font-size:14px;line-height:20px;color:var(--brand-800)}
+.rm-qa-foot{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-secondary)}
 .rm-empty{font-size:14px;line-height:20px;color:var(--text-tertiary);padding:12px 0}
 
 /* ---------- Skill check ---------- */
@@ -399,6 +421,8 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
   .rm-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:767px){
+  .rm-qa{padding:16px}
+  .rm-qa-foot{flex-wrap:wrap}
   .rm{padding-top:24px;padding-bottom:64px}
   :where(.rm) h1{font-size:24px;line-height:32px}
   .rm-card{padding:20px 16px}

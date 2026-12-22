@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=00f4e0d1"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=81a6fe5e"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -527,24 +527,117 @@
     var tid = String(id).split(':')[0], t = index.topics[tid], hit = null;
     if (t) t.items.forEach(function (it) { if (it.id === id) hit = it; });
     if (!hit) return null;
-    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), href: hit.href ? hit.href : ('/questions?topic=' + tid + '&q=' + hit.n + '#' + tid) };
+    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), ext: !!hit.href, href: hit.href ? hit.href : ('/questions?topic=' + tid + '&q=' + hit.n + '#' + tid) };
   }
   var DIFF_BADGE = { easy: 'success', medium: 'warning', hard: 'error' };
+
+  /* Answers open in place, like the question bank. They come from assets/answers/<topic>.json (built by tools/build_answers.py). */
+  var openQ = {}, ansCache = {}, ansLoading = {}, ansErr = {};
+  function loadTopicAnswers(tid) {
+    if (ansCache[tid]) return Promise.resolve(ansCache[tid]);
+    if (!ansLoading[tid]) ansLoading[tid] = fetch('/assets/answers/' + tid + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { ansCache[tid] = j.answers || {}; delete ansErr[tid]; return ansCache[tid]; })
+      .catch(function (e) { ansErr[tid] = 1; delete ansLoading[tid]; throw e; });
+    return ansLoading[tid];
+  }
+  function answerHtml(raw) {
+    return raw.replace(/<pre class="code-block">([\s\S]*?)<\/pre>/g, function (m, code) {
+      var plain = code.replace(/<[^>]+>/g, '');
+      var lang = /^\s*&lt;/.test(plain) && !/fun |val |class /.test(plain) ? 'Code' : 'Kotlin';
+      return '<div class="ln-code rm-qa-code"><div class="ln-bar"><span>' + lang + '</span><button type="button" class="ln-copy" data-qa-copy>Copy</button></div><pre class="code-block">' + code.replace(/^\s*\n/, '').replace(/\s+$/, '') + '</pre></div>';
+    });
+  }
+  function answerBody(t) {
+    var a = ansCache[t.topic];
+    if (a && a[t.id]) return '<div class="rm-qa-body">' + answerHtml(a[t.id]) + '</div>';
+    if (a || ansErr[t.topic]) return '<p class="rm-muted">Could not load this answer. <a class="rm-link" href="' + esc(t.href) + '">Open it in the question bank</a></p>';
+    return '<p class="rm-muted rm-qa-loading">Loading the answer…</p>';
+  }
+  function qaPanel(t, isDone) {
+    return '<div class="rm-qa" id="qa-' + esc(t.id.replace(/\W/g, '-')) + '"><span class="rm-qa-label">Answer</span>' + answerBody(t) +
+      '<div class="rm-qa-foot"><button type="button" class="btn btn-secondary" data-act="done">' + (isDone ? ic('check') + 'Done' : 'Mark done') + '</button>' +
+      '<button type="button" class="btn btn-tertiary" data-qa-next>Next question' + ic('arrow-right') + '</button></div></div>';
+  }
   function taskHtml(t, state, showTopic) {
-    var m = state.marks[t.id] || {}, isDone = !!m.s;
-    return '<div class="rm-task' + (isDone ? ' done' : '') + '" data-id="' + esc(t.id) + '"><div class="rm-task-t"><a href="' + esc(t.href) + '">' + esc(t.title) + '</a>' +
+    var m = state.marks[t.id] || {}, isDone = !!m.s, open = !t.ext && !!openQ[t.id];
+    var title = t.ext ? '<a class="rm-task-q" href="' + esc(t.href) + '">' + esc(t.title) + '</a>'
+      : '<button type="button" class="rm-task-q" aria-expanded="' + open + '" aria-controls="qa-' + esc(t.id.replace(/\W/g, '-')) + '">' + esc(t.title) + '</button>';
+    return '<div class="rm-task' + (isDone ? ' done' : '') + (open ? ' open' : '') + (t.ext ? '' : ' can-open') + '" data-id="' + esc(t.id) + '"><div class="rm-task-row"><div class="rm-task-t">' + title +
       '<div class="rm-task-meta"><span class="rm-badge ' + (DIFF_BADGE[t.diff] || '') + '">' + esc(t.diff.charAt(0).toUpperCase() + t.diff.slice(1)) + '</span><span>' + t.min + ' min</span>' + (showTopic ? '<span>· ' + esc(topicName(t.topic)) + '</span>' : '') + '</div></div>' +
       '<div class="rm-task-acts"><button type="button" class="rm-ib done" data-act="done" aria-pressed="' + isDone + '" aria-label="' + (isDone ? 'Mark as not done' : 'Mark as done') + '" title="' + (isDone ? 'Done' : 'Mark as done') + '">' + DONE_IC + '</button>' +
-      '<button type="button" class="rm-ib save" data-act="save" aria-pressed="' + (!!m.b) + '" aria-label="' + (m.b ? 'Remove from saved' : 'Save to revisit later') + '" title="' + (m.b ? 'Saved' : 'Save to revisit later') + '">' + BOOKMARK + '</button></div></div>';
+      '<button type="button" class="rm-ib save" data-act="save" aria-pressed="' + (!!m.b) + '" aria-label="' + (m.b ? 'Remove from saved' : 'Save to revisit later') + '" title="' + (m.b ? 'Saved' : 'Save to revisit later') + '">' + BOOKMARK + '</button></div></div>' +
+      (open ? qaPanel(t, isDone) : '') + '</div>';
   }
-  function bindTasks() {
-    app.querySelectorAll('[data-act]').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.closest('.rm-task').dataset.id, m = R.get().marks[id] || {};
+  function fillAnswer(row) {
+    var t = itemTask(row.dataset.id), qa = row.querySelector('.rm-qa');
+    if (!t || !qa || !qa.querySelector('.rm-qa-loading')) return;
+    loadTopicAnswers(t.topic).catch(function () { /* the panel shows the fallback link */ }).then(function () {
+      var cur = app.querySelector('.rm-task[data-id="' + t.id + '"] .rm-qa');
+      if (!cur) return;
+      var holder = cur.querySelector('.rm-qa-loading'); if (!holder) return;
+      var tmp = document.createElement('div'); tmp.innerHTML = answerBody(t);
+      holder.replaceWith(tmp.firstChild);
+    });
+  }
+  function setOpen(row, on, scroll) {
+    var id = row.dataset.id, t = itemTask(id);
+    if (!t || t.ext) return;
+    if (on) openQ[id] = 1; else delete openQ[id];
+    row.classList.toggle('open', on);
+    var q = row.querySelector('.rm-task-q'); if (q) q.setAttribute('aria-expanded', on);
+    var qa = row.querySelector('.rm-qa');
+    if (!on) { if (qa) qa.remove(); return; }
+    if (!qa) {
+      var tmp = document.createElement('div'); tmp.innerHTML = qaPanel(t, !!(R.get().marks[id] || {}).s);
+      row.appendChild(tmp.firstChild);
+      bindTaskRow(row);
+    }
+    fillAnswer(row);
+    track('roadmap_answer_opened', { topic: t.topic });
+    if (scroll) setTimeout(function () { window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' }); }, 30);
+  }
+  function bindTaskRow(row) {
+    row.querySelectorAll('[data-act]').forEach(function (b) {
+      if (b._bound) return; b._bound = 1;
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = row.dataset.id, m = R.get().marks[id] || {};
         if (b.dataset.act === 'save') { R.setMark(id, { b: !m.b }); track('roadmap_task_saved', { on: !m.b, topic: id.split(':')[0] }); }
-        else { R.setMark(id, { s: 'got_it' }); track('roadmap_task_marked', { status: m.s === 'got_it' ? 'cleared' : 'got_it', topic: id.split(':')[0] }); }
+        else { R.setMark(id, { s: 'got_it' }); track('roadmap_task_marked', { status: m.s === 'got_it' ? 'cleared' : 'got_it', topic: id.split(':')[0], from: b.closest('.rm-qa') ? 'answer' : 'row' }); }
       };
     });
+    row.querySelectorAll('[data-qa-copy]').forEach(function (b) {
+      if (b._bound) return; b._bound = 1;
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var pre = b.closest('.ln-code').querySelector('pre');
+        try { navigator.clipboard.writeText(pre.textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }); } catch (x) { /* ignore */ }
+        track('roadmap_code_copy');
+      };
+    });
+    var nx = row.querySelector('[data-qa-next]');
+    if (nx && !nx._bound) {
+      nx._bound = 1;
+      nx.onclick = function (e) {
+        e.stopPropagation();
+        var rows = [].slice.call(app.querySelectorAll('.rm-task.can-open')), i = rows.indexOf(row);
+        setOpen(row, false);
+        if (rows[i + 1]) setOpen(rows[i + 1], true, true);
+        else window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' });
+      };
+    }
+    var head = row.querySelector('.rm-task-row');
+    if (row.classList.contains('can-open') && !head._bound) {
+      head._bound = 1;
+      head.onclick = function (e) {
+        if (e.target.closest('[data-act]')) return;
+        if (window.getSelection && String(window.getSelection()).length) return;   // let people select the question text
+        setOpen(row, !row.classList.contains('open'));
+      };
+    }
+  }
+  function bindTasks() {
+    app.querySelectorAll('.rm-task').forEach(function (row) { bindTaskRow(row); if (row.classList.contains('open')) fillAnswer(row); });
   }
   function renderSaved() {
     var s = R.get(), saved = savedIds(s);
