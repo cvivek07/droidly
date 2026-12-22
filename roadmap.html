@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=586612ca"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=0b40470b"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -62,7 +62,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=e9e1a0bb"></script>
+<script src="assets/readiness.js?v=f6ba119e"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script>
 (function () {
@@ -104,7 +104,14 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function track(name, params) { try { window.gtag && gtag('event', name, params || {}); } catch (e) { /* analytics must never break the page */ } }
-  function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  function toast(msg, action) {
+    var t = document.getElementById('toast'); t.textContent = msg;
+    if (action) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rm-toast-btn'; b.textContent = action.label;
+      b.onclick = function () { t.classList.remove('show'); action.run(); }; t.appendChild(b);
+    }
+    t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, action ? 7000 : 3500);
+  }
   function ic(name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="/assets/icons.svg#' + name + '"/></svg>'; }
   var CHEV = ic('chevron-right', 'rm-chev');
   // Feather bookmark drawn inline (not from the sprite) so a saved question can show it filled
@@ -474,30 +481,49 @@
     return '<a class="rm-row ' + x.status + (x.status === 'next' || (x.status === 'in_progress' && x.isCurrent) ? ' is-current' : '') + (locked ? ' locked' : '') + '"' +
       (locked ? ' tabindex="-1" aria-hidden="true"' : goHref('topic/' + x.id)) + '>' +
       '<span class="rm-num">' + (x.complete ? ic('check') : pad2(x.index + 1)) + '</span>' +
-      '<span class="rm-rb"><b>' + esc(x.name) + '</b><small>' + (x.why ? '<span class="why">' + esc(x.why) + ' · </span>' : '') + shown + ' of ' + x.total + ' questions</small>' +
+      '<span class="rm-rb"><b>' + esc(x.name) + '</b><small>' + shown + ' of ' + x.total + ' questions</small>' +
       (shown > 0 && !x.complete ? '<span class="rm-bar sm"><i style="width:' + x.pct + '%"></i></span>' : '') + '</span>' +
       statusBadge(x.status) + CHEV + '</a>';
+  }
+  /* Plan banner: what the plan is for, where you are, and readiness, in one block. */
+  var LEVEL_SHORT = { '0-2': 'SDE 1', '2-5': 'SDE 2', '5+': 'SDE 3', staff: 'Staff', architect: 'Architect' };
+  function heroHtml(pp, g, r, s, cur) {
+    var left = g.date ? R.daysBetween(new Date(), R.parseYmd(g.date)) : null;
+    var when = g.date ? R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+    var dateStat = left == null ? '<b class="na">Not set</b>' : left > 0 ? '<b>' + left + '<small>' + (left === 1 ? 'day' : 'days') + '</small></b>' : left === 0 ? '<b>Today</b>' : '<b class="na">Passed</b>';
+    var company = (COMPANY_NAME[g.company] || '').toLowerCase();
+    var sub = plural(pp.total, 'topic') + ' in the order that matters for you.' +
+      (cur ? ' ' + (cur.done > 0 ? 'Next up' : 'Start with') + ': <b>' + esc(cur.name) + '</b>, ' + plural(Math.max(cur.total - cur.done, 0), 'question') + ' left.' : ' Every topic is done.');
+    var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.done > 0 ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
+      : '<a class="btn rm-hero-go"' + goHref('check/full') + '>Take the full skill check' + ic('arrow-right') + '</a>';
+    var how = '<details class="rm-hero-how"><summary>How this is worked out</summary><p><b>Coverage (40%)</b>: topics you mark complete, or the share of a topic\'s questions you tick done. ' +
+      '<b>Knowledge (60%)</b>: skill-check and topic-quiz answers you get right; about 8 per topic for full marks. Each topic counts by how much it matters at your level and company type.</p></details>';
+    var ring;
+    if (!r.measured) {
+      ring = '<div class="rm-hero-r rm-ready pending"><div class="rm-ring" role="progressbar" aria-label="Answers towards your first score" aria-valuenow="' + r.attempted + '" aria-valuemin="0" aria-valuemax="' + r.minAnswers + '">' +
+        ringSvg('wait', r.attempted / r.minAnswers) + '<div class="rm-ring-c"><b>' + r.attempted + '<small>/' + r.minAnswers + '</small></b><span>answers</span></div></div>' +
+        '<div class="rm-hero-rt"><span class="rm-hero-pill">Readiness not measured yet</span><span class="rm-hero-note">Complete a topic or answer ' + plural(r.minAnswers - r.attempted, 'more question') + ' to get a score.</span>' + how + '</div></div>';
+    } else {
+      var b = band(r.score);
+      ring = '<div class="rm-hero-r rm-ready ' + b.k + '"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
+        ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
+        '<div class="rm-hero-rt"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span><span class="rm-hero-note">Coverage ' + r.coverageScore + ' · Knowledge ' + r.knowledgeScore + '</span>' + how + '</div></div>';
+    }
+    return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + 'Your personalised interview roadmap</span>' +
+      '<h1>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '</h1><p class="rm-hero-sub">' + sub + '</p>' +
+      '<div class="rm-hero-chips"><span>' + esc(LEVEL_NAME[g.level]) + '</span><span>' + esc(COMPANY_NAME[g.company]) + '</span>' + (s.jd ? '<span>Tailored to a job description</span>' : '') +
+        (left == null ? '<a' + goHref('setup') + '>Add interview date</a>' : '<a' + goHref('setup') + '>Interview ' + (left > 0 ? esc(when) : left === 0 ? 'today' : 'date passed') + '</a>') + '</div>' +
+      '<div class="rm-hero-stats"><div><span>Topics done</span><b>' + pp.completed + '<small>/' + pp.total + '</small></b></div>' +
+        '<div><span>Questions done</span><b>' + pp.stepsDone + '<small>/' + pp.stepsAll + '</small></b></div><div><span>Interview in</span>' + dateStat + '</div></div>' +
+      '<div class="rm-hero-acts">' + cta + '<a class="btn rm-hero-edit"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></div></div>' + ring + '</section>';
   }
   function renderPlan(pp) {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), r = R.readiness(index, s);
     var cur = pp.current, saved = savedIds(s), run = lastRun(s);
     if (cur) cur.isCurrent = true;
-    var head = '<div class="rm-head"><div><h1>Your interview plan</h1>' +
-      '<div class="rm-head-meta"><span class="rm-badge brand">' + esc(LEVEL_NAME[g.level]) + '</span><span class="rm-badge">' + esc(COMPANY_NAME[g.company]) + '</span>' + (s.jd ? '<span class="rm-badge">Tailored to a job description</span>' : '') + '</div></div>' +
-      '<a class="btn btn-secondary"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></div>';
     var callout = run ? '' : '<div class="rm-callout"><span class="rm-featured-ic">' + ic('zap') + '</span><div class="rm-callout-t"><b>Find your weak topics in 2 minutes</b>' +
       '<span>5 questions, one from each key topic for your level. Your plan is re-ordered around what you miss, and you get your first readiness score.</span></div>' +
       '<div class="rm-actions"><a class="btn"' + goHref('check') + '>Take the 2-minute check</a></div></div>';
-    var next;
-    if (cur) {
-      next = '<div class="rm-card rm-next"><span class="rm-featured-ic">' + ic('book-open') + '</span><div class="rm-next-t"><span class="rm-kicker">' + (cur.done > 0 ? 'Continue where you left off' : 'Start here') + ' · Topic ' + (cur.index + 1) + ' of ' + pp.total + '</span>' +
-        '<h2>' + esc(cur.name) + '</h2><span class="rm-muted">' + esc(cur.why || TOPIC_DESC[cur.id] || '') + '</span>' +
-        '<div class="rm-next-prog"><span class="rm-bar sm"><i style="width:' + cur.pct + '%"></i></span><span>' + cur.done + ' of ' + cur.total + ' questions · about ' + cur.minLeft + ' min left</span></div></div>' +
-        '<a class="btn"' + goHref('topic/' + cur.id) + '>' + (cur.done > 0 ? 'Continue' : 'Start topic') + ic('arrow-right') + '</a></div>';
-    } else {
-      next = '<div class="rm-card rm-next"><span class="rm-featured-ic">' + ic('award') + '</span><div class="rm-next-t"><span class="rm-kicker">Plan complete</span><h2>All ' + pp.total + ' topics done</h2>' +
-        '<span class="rm-muted">Take the full skill check to see what to revise before the interview.</span></div><a class="btn"' + goHref('check/full') + '>Take the full check</a></div>';
-    }
     var rows = pp.items.map(function (x) { return rowHtml(x, !user && x.index >= GUEST_OPEN); });
     if (!user && rows.length > GUEST_OPEN + 3) rows = rows.slice(0, GUEST_OPEN + 3).concat(['']);   // guests: a short blurred preview, not ten empty rows
     if (!user && pp.items.length > GUEST_OPEN) {
@@ -513,10 +539,9 @@
     }
     side += '<a class="rm-card rm-linkcard" href="/practice"><span class="rm-sic">' + ic('calendar') + '</span><span class="rm-linkcard-t"><b>Daily practice</b><small>5 questions a day from your plan. Missed ones come back until they stick.</small></span>' + CHEV + '</a>';
     side += '<a class="rm-card rm-linkcard"' + goHref('saved') + '><span class="rm-sic">' + ic('bookmark') + '</span><span class="rm-linkcard-t"><b>Saved questions</b><small>' + (saved.length ? plural(saved.length, 'question') + ' to revisit' : 'Save any question to keep it here') + '</small></span>' + CHEV + '</a>';
-    shell(head + callout +
-      '<div class="rm-stats">' + readinessCard(r) + progressCard(pp) + dateCard(g) + '</div>' +
+    shell(heroHtml(pp, g, r, s, cur) + callout +
       (!user && run ? saveCard('Save your plan and results. It is free.', 'Sign in to keep your progress, open all ' + pp.total + ' topics and practise every day.') : '') +
-      '<div class="rm-grid"><div>' + next + list + '</div><div class="rm-side">' + side + '</div></div>');
+      '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
     bindGuest(); animateRing();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
     if (!run && !renderPlan.qc) { renderPlan.qc = 1; track('quick_check_offered', { guest: !user }); }
@@ -678,11 +703,16 @@
     bindTasks();
     document.getElementById('markDone').onclick = function () {
       var on = !x.complete, before = R.readiness(index, R.get()).score;
-      R.setTopicComplete(id, on); track('roadmap_topic_complete', { topic: id, on: on });
-      if (on) {
-        var np = R.pathProgress(R.get()), after = R.readiness(index, R.get()).score;
-        toast('Topic complete. Readiness ' + before + ' → ' + after + '.' + (np.current ? ' Next up: ' + np.current.name : ' Every topic done.'));
-      }
+      if (!on) { R.setTopicComplete(id, false); track('roadmap_topic_complete', { topic: id, on: false }); return; }
+      // Completing a topic ticks every question in it; Undo puts the ticks back as they were.
+      var marks = R.get().marks, prev = {}, all = {};
+      x.steps.forEach(function (q) { var m = marks[q] || {}; if (m.s !== 'got_it') { prev[q] = m.s || null; all[q] = 'got_it'; } });
+      R.setStatuses(all); R.setTopicComplete(id, true);
+      track('roadmap_topic_complete', { topic: id, on: true, ticked: Object.keys(all).length });
+      var np = R.pathProgress(R.get()), after = R.readiness(index, R.get()).score;
+      toast('Topic complete, all ' + x.steps.length + ' questions ticked. Readiness ' + before + ' → ' + after + '.', {
+        label: 'Undo', run: function () { R.setStatuses(prev); R.setTopicComplete(id, false); track('roadmap_topic_complete_undo', { topic: id }); }
+      });
     };
     if (tab === 'learn') bindLearn(id);
   }
