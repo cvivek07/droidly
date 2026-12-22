@@ -62,7 +62,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=62dd13f9"></script>
+<script src="assets/readiness.js?v=683976ca"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script>
 (function () {
@@ -295,7 +295,7 @@
       '<div class="rm-card rm-narrow">' +
       '<span class="rm-badge brand">' + (editing ? 'Edit your goal' : 'Free · takes a minute') + '</span>' +
       '<h1 style="margin-top:16px">' + (editing ? 'Update your interview goal' : 'Build your Android interview plan') + '</h1>' +
-      '<p class="rm-sub">' + (editing ? 'Change anything below and your topic order is worked out again. Your progress stays.' : 'Tell us what you are preparing for. You get the 13 interview topics in the order that matters most for you.') + '</p>' +
+      '<p class="rm-sub">' + (editing ? 'Change anything below and your plan is updated. Your progress stays.' : 'Tell us what you are preparing for. You get all 13 interview topics in one clear order, from Kotlin basics to system design.') + '</p>' +
       '<div class="rm-form">' +
         '<div class="rm-field"><span class="rm-label">Your level</span>' + opts('level', LEVELS, false, 'lv') + '</div>' +
         '<div class="rm-field"><span class="rm-label">Where are you interviewing?</span>' + opts('company', COMPANIES, true) + '</div>' +
@@ -350,14 +350,14 @@
     var lines = [
       'Reading your goal: ' + esc(LEVEL_NAME[goal.level]) + (goal.date ? ', interview on ' + esc(R.parseYmd(goal.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''),
       'Weighting ' + (pp ? pp.total : 13) + ' topics for a ' + esc(COMPANY_NAME[goal.company].toLowerCase()) + (jd ? ' and your job description' : ''),
-      'Ordering ' + (pp ? pp.stepsAll : '') + ' practice questions, most important first',
+      'Lining up ' + (pp ? pp.stepsAll : '') + ' practice questions, topic by topic',
       first ? 'Picking where to start: <b>' + esc(first.name) + '</b>' : 'Picking where to start'
     ];
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, step = reduce ? 250 : 650;
     building = true; scrollTop();
     app.innerHTML = '<div class="rm-card rm-narrow rm-build" role="status" aria-live="polite">' +
       '<div class="rm-build-ic"><span class="rm-spin" aria-hidden="true"></span>' + ic('map') + '</div>' +
-      '<h1>' + (editing ? 'Updating your plan' : 'Building your plan') + '</h1><p class="rm-sub">Ordering the 13 interview topics around your goal.</p>' +
+      '<h1>' + (editing ? 'Updating your plan' : 'Building your plan') + '</h1><p class="rm-sub">Setting up the 13 interview topics for your goal.</p>' +
       '<div class="rm-bar sm rm-build-bar"><i style="width:0"></i></div>' +
       '<ul class="rm-build-list">' + lines.map(function (t) { return '<li><span class="ck">' + ic('check') + '</span><span>' + t + '</span></li>'; }).join('') + '</ul></div>';
     var items = app.querySelectorAll('.rm-build-list li'), bar = app.querySelector('.rm-build-bar i'), k = 0;
@@ -469,7 +469,7 @@
     var dateStat = left == null ? '<b class="na">Not set</b>' : left > 0 ? '<b>' + left + '<small>' + (left === 1 ? 'day' : 'days') + '</small></b>' : left === 0 ? '<b>Today</b>' : '<b class="na">Passed</b>';
     var company = (COMPANY_NAME[g.company] || '').toLowerCase();
     var curLeft = cur ? Math.max(cur.need - cur.done, 0) : 0;
-    var sub = plural(pp.total, 'topic') + ' in the order that matters for you.' +
+    var sub = plural(pp.total, 'topic') + ', from Kotlin basics to system design.' +
       (cur ? ' ' + (cur.started ? 'Next up' : 'Start with') + ': <b>' + esc(cur.name) + '</b>' +
         (curLeft ? ', ' + plural(curLeft, 'question') + ' to go' : '') + (cur.quiz.need && !cur.quiz.done ? (curLeft ? ' and its assessment' : ', just its assessment left') : '') + '.' : ' Every topic is done.');
     // Pace: what a day looks like if they want to finish before the interview
@@ -508,14 +508,14 @@
     var cur = pp.current, saved = savedIds(s), run = lastRun(s);
     if (cur) cur.isCurrent = true;
     var callout = run ? '' : '<div class="rm-callout"><span class="rm-featured-ic">' + ic('zap') + '</span><div class="rm-callout-t"><b>Find your weak topics in 2 minutes</b>' +
-      '<span>5 questions, one from each key topic for your level. Your plan is re-ordered around what you miss' + (r.measured ? '.' : ', and you get your first readiness score.') + '</span></div>' +
+      '<span>5 questions, one from each key topic for your level. You see which topics need the most work' + (r.measured ? '.' : ', and you get your first readiness score.') + '</span></div>' +
       '<div class="rm-actions"><a class="btn"' + goHref('check') + '>Take the skill check</a></div></div>';
     var rows = pp.items.map(function (x) { return rowHtml(x, !user && x.index >= GUEST_OPEN); });
     if (!user && rows.length > GUEST_OPEN + 3) rows = rows.slice(0, GUEST_OPEN + 3).concat(['']);   // guests: a short blurred preview, not ten empty rows
     if (!user && pp.items.length > GUEST_OPEN) {
       rows.splice(GUEST_OPEN, 0, '<div class="rm-lock"><b>' + (pp.items.length - GUEST_OPEN) + ' more topics in your plan</b><span class="rm-muted">Sign in free to open every topic and keep your progress on any device.</span>' + GBTN + '</div>');
     }
-    var list = '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Most important for you first. Open any topic, nothing is locked in order.</p></div>' +
+    var list = '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Work top to bottom, or open any topic. Nothing is locked.</p></div>' +
       '</div><div class="rm-list">' + rows.join('') + '</div></div>';
     var side = '';
     if (run) {
