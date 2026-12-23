@@ -142,7 +142,7 @@
 <link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is WorkManager in Android?", "acceptedAnswer": {"@type": "Answer", "text": "WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device."}}, {"@type": "Question", "name": "What is the minimum interval for periodic work in WorkManager?", "acceptedAnswer": {"@type": "Answer", "text": "A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager."}}, {"@type": "Question", "name": "When should I use WorkManager, coroutines or AlarmManager?", "acceptedAnswer": {"@type": "Answer", "text": "Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind."}}, {"@type": "Question", "name": "How do constraints and chaining work?", "acceptedAnswer": {"@type": "Answer", "text": "Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice."}}, {"@type": "Question", "name": "What is expedited work?", "acceptedAnswer": {"@type": "Answer", "text": "setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo()."}}]}</script>
 </head>
-<body class="ar ar-min ar-co uui-site">
+<body class="ar ar-min ar-co ar-wide code-v2 uui-site">
 <nav>
   <a href="/" class="logo">
     <div class="logo-mark"><img src="assets/logo.png?v=30cf46d2" alt="" width="92" height="105" /></div>
@@ -1300,5 +1300,6 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
   </div>
 </footer>
 <script src="/assets/discuss.js?v=2da40753" data-page="concept_workmanager" defer></script>
+<script src="/assets/code-blocks.js?v=90b3ba0b" defer></script>
 </body>
 </html>
