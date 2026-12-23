@@ -848,3 +848,43 @@ body.rm-page{--rd-bg:#fafaf7;--rd-fg:#1b2520;--rd-muted:#6b7570;--rd-border:#e6e
   .rd-topic-b{padding:16px 20px 0}
   .rd-topic-f{margin:14px 20px 0;padding:14px 0 16px}
 }
+
+/* ===== Build-roadmap flow and shared controls in the new design (23 Dec 2026) ===== */
+body.rm-page .rm .btn{height:48px;padding:0 22px;border-radius:var(--rd-r-md);background:var(--rd-primary);font-size:16px;font-weight:500;box-shadow:none}
+body.rm-page .rm .btn:hover{background:var(--rd-dark)}
+body.rm-page .rm .btn.btn-secondary{background:#fff;color:var(--rd-fg);box-shadow:inset 0 0 0 1px var(--rd-border) !important}
+body.rm-page .rm .btn.btn-secondary:hover{background:#fff;box-shadow:inset 0 0 0 1px #cfd4cb !important}
+body.rm-page .rm .btn.btn-tertiary{color:var(--rd-primary)}
+body.rm-page .rm .btn.btn-tertiary:hover{background:var(--rd-mint);color:var(--rd-dark)}
+body.rm-page .rm .btn:focus-visible{box-shadow:0 0 0 4px var(--rd-sage-l) !important}
+body.rm-page .rm-card{border-radius:var(--rd-r-xl)}
+body.rm-page .rm-narrow{max-width:760px;padding:40px}
+body.rm-page .rm-narrow h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.02em;color:var(--rd-fg)}
+body.rm-page .rm-sub{color:var(--rd-muted);line-height:26px}
+body.rm-page .rm-badge.brand{background:var(--rd-sage-l);color:var(--rd-primary);box-shadow:none;font-size:13px;padding:4px 12px}
+body.rm-page .rm-label{font-size:15px;font-weight:600;color:var(--rd-fg)}
+body.rm-page .rm-hint{color:var(--rd-muted)}
+body.rm-page .rm-opt{border-radius:var(--rd-r-lg);background:#fff;box-shadow:0 0 0 1px var(--rd-border) inset;transition:box-shadow .15s,background .15s}
+body.rm-page .rm-opt:hover{box-shadow:0 0 0 1px #cfd4cb inset}
+body.rm-page .rm-opt b{color:var(--rd-fg);font-size:15px}
+body.rm-page .rm-opt em{color:var(--rd-muted)}
+body.rm-page .rm-opt::after{box-shadow:0 0 0 1.5px #cfd4cb inset}
+body.rm-page .rm-opt[aria-checked=true]{background:var(--rd-mint);box-shadow:0 0 0 2px var(--rd-primary) inset}
+body.rm-page .rm-opt[aria-checked=true]::after{background-color:var(--rd-primary)}
+body.rm-page .rm-opt:focus-visible{box-shadow:0 0 0 2px var(--rd-primary) inset,0 0 0 4px var(--rd-sage-l)}
+body.rm-page .rm-input{height:48px;border-radius:var(--rd-r-md);box-shadow:0 0 0 1px var(--rd-border) inset}
+body.rm-page textarea.rm-input{height:auto}
+body.rm-page .rm-input:focus{box-shadow:0 0 0 1px var(--rd-sage) inset,0 0 0 4px var(--rd-sage-l)}
+body.rm-page .rm-jd{border-radius:var(--rd-r-lg);box-shadow:0 0 0 1px var(--rd-border) inset;background:var(--rd-soft);padding:18px 20px}
+body.rm-page .rm-jd summary{color:var(--rd-fg)}
+body.rm-page .rm-form-foot{border-top-color:var(--rd-border)}
+/* building your plan */
+body.rm-page .rm-build h1{margin-top:20px}
+body.rm-page .rm-build-ic{color:var(--rd-primary)}
+body.rm-page .rm-build-bar{height:8px;background:var(--rd-sage-l)}
+body.rm-page .rm-build-bar i{background:var(--rd-amber)}
+body.rm-page .rm-build-list .ck{box-shadow:0 0 0 1.5px var(--rd-sage-l) inset}
+@media (max-width:767px){body.rm-page .rm-narrow{padding:24px 20px;border-radius:var(--rd-r-lg)}body.rm-page .rm-narrow h1{font-size:26px;line-height:34px}}
+body.rm-page .rm-build-list li.on{color:var(--rd-fg)}
+body.rm-page .rm-build-list li.on:not(.done) .ck{box-shadow:0 0 0 2px var(--rd-primary) inset}
+body.rm-page .rm-build-list li.done .ck{background:var(--rd-primary)}

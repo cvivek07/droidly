@@ -192,6 +192,84 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
   .grade p{flex-basis:100%}
   .g-no,.g-yes{flex:1;justify-content:center;padding:12px 10px}
 }
+
+/* ===== Redesign (23 Dec 2026): the new design system (warm canvas, sage greens, cream, amber, DM Sans, 10/16/24px corners) ===== */
+:root{--g:#2f5d46;--g2:#1e3d2e;--g-dark:#1e3d2e;--g-tint:#e3ece5;--bg:#fafaf7;--line:#e6e8e1;--ink:#1b2520;--ink2:#3b4540;--muted:#6b7570;
+  --sage:#5b8a72;--mint:#eef4ef;--soft:#f7f8f5;--cream:#f6f1e7;--amber:#e9c46a}
+body{background:var(--bg) !important;color:var(--ink)}
+h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
+.wrap{max-width:860px;padding:40px 24px 120px;gap:24px}
+.card{border-radius:24px;border-color:var(--line)}
+.kick{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sage)}
+.btn{border-radius:10px;font-weight:500;padding:0 22px;height:48px;font-size:16px}
+.btn.ghost{border:0;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.btn.ghost:hover{background:#fff;box-shadow:inset 0 0 0 1px #cfd4cb}
+.link{color:var(--g);font-weight:500}
+/* header: same dark green as the roadmap hero, amber for "come back to it" */
+.head{background:var(--g-dark);border-radius:24px;padding:32px 36px;gap:24px}
+.head .kick{color:#a9c7b6}
+.head h1{font-size:36px;line-height:44px;font-weight:600;margin-top:6px}
+.head-date{color:#d2d8d5;font-size:15px}
+.streak{background:rgba(255,255,255,.12);border:0;font-weight:500;padding:8px 14px}
+.streak svg{color:var(--amber)}
+.wk{gap:10px}
+.wk div{color:#a9c7b6;font-weight:500}
+.wk i{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.08)}
+.wk .done i{background:var(--amber);color:var(--g-dark)}
+.wk .started i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--amber)}
+.wk .today i{box-shadow:inset 0 0 0 2px #fff}
+.wk .today.done i{box-shadow:none}
+.segs{gap:8px}
+.segs span{height:8px;background:#4b6458}
+.segs span.ok{background:#8fc0a4}.segs span.no{background:var(--amber)}.segs span.cur{background:#fff}
+.segs b{font-weight:500;color:#fff}
+/* question */
+.q-top{padding:28px 32px 24px}
+.chip{font-weight:500;font-size:13px;padding:4px 12px}
+.chip.topic{color:var(--g);background:var(--g-tint)}
+.chip.why{background:var(--soft);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.chip.why.rev{background:#fbf3df;color:#8a6412;box-shadow:none}
+.q-n{font-weight:500;color:var(--sage)}
+.q-text{font-size:24px;line-height:34px;font-weight:600;letter-spacing:-.01em}
+.think{background:var(--soft);border-color:var(--line);border-radius:16px;padding:16px 18px;font-size:15px}
+.ans{padding:8px 32px 28px}
+.ans-h b{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sage)}
+.answer-text{color:var(--ink2)}
+.answer-points li{border-bottom-color:var(--line)}
+.answer-points li::before{background:var(--sage)}
+.code-block{border-radius:16px}
+.tip-box{background:var(--cream);border-color:#ece4d3;border-radius:16px}
+.tip-box .tip-label{color:#8a6412;font-weight:600;letter-spacing:.06em}
+/* grade bar */
+.grade{border-radius:16px;border-color:var(--line)}
+.grade p{font-weight:600}
+.g-no,.g-yes{border-radius:10px;font-weight:500;height:48px;padding:0 18px}
+.g-no{color:#8a6412;border:0;box-shadow:inset 0 0 0 1.5px var(--amber);background:#fff}
+.g-no:hover{background:#fbf3df}
+.g-yes{background:var(--g);border:0}
+.g-yes:hover{background:var(--g2)}
+/* done, empty, lists */
+.done-ic{background:var(--g-tint);color:var(--g)}
+.done-card h2,.empty h1{font-weight:600}
+.list li+li{border-top-color:var(--line)}
+.res{font-weight:500}
+.res.got_it{color:var(--g);background:var(--g-tint)}.res.revisit{color:#8a6412;background:#fbf3df}.res.todo{color:var(--muted);background:var(--soft)}
+.guest-bar{background:var(--g-tint);color:var(--g-dark);border-radius:16px}
+.guest-bar .link-btn{border-radius:10px;font-weight:500;color:var(--g)}
+.notice{background:var(--g-tint);border-color:#cfe0d4;color:var(--g-dark);border-radius:16px;font-weight:500}
+.ticks li::before{background-color:var(--g-tint)}
+.sk{background:linear-gradient(90deg,#eef0ea 25%,#f6f7f3 50%,#eef0ea 75%);background-size:200% 100%}
+.toast{background:var(--g-dark)}
+@media(max-width:640px){
+  .wrap{padding:20px 16px 110px;gap:16px}
+  .card{border-radius:16px}
+  .head{padding:22px 20px;border-radius:16px;gap:18px}
+  .head h1{font-size:28px;line-height:36px}
+  .wk{gap:4px}.wk i{width:32px;height:32px;border-radius:8px}
+  .q-top{padding:20px 18px 18px}.ans{padding:4px 18px 20px}
+  .q-text{font-size:20px;line-height:28px}
+  .g-no,.g-yes{height:46px}
+}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
