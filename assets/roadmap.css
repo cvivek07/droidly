@@ -123,6 +123,9 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
 .rm-callout-t{flex:1;min-width:0}
 .rm-callout-t b{display:block;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
 .rm-callout-t span{font-size:14px;line-height:20px;color:var(--text-tertiary)}
+/* daily reminder offer (under the banner) */
+.rm-remind .rm-remind-time{width:auto;max-width:none;padding:8px 12px;font-size:14px;line-height:20px;cursor:pointer}
+.rm-remind.ok{background:#fff;box-shadow:0 0 0 1px var(--border-secondary) inset}
 .rm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:24px}
 .rm-stat{display:flex;flex-direction:column;gap:8px}
 .rm-stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -437,6 +440,7 @@ textarea.rm-input{max-width:none;resize:vertical;min-height:120px}
   .rm-form-foot{flex-direction:column-reverse;align-items:stretch}
   .rm-callout{flex-direction:column;align-items:stretch;padding:20px 16px}
   .rm-callout .rm-featured-ic{display:none}
+  .rm-remind .rm-remind-time{width:100%}
   .rm-stats{grid-template-columns:minmax(0,1fr);gap:16px}
   .rm-side{grid-template-columns:minmax(0,1fr);gap:16px}
   .rm-next{flex-direction:column;align-items:stretch;gap:16px}

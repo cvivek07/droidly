@@ -4,6 +4,9 @@
  *
  *   DroidlyReminder.mount(el, { compact })   -> draws the setting into el (hides el if reminders are not set up yet)
  *   DroidlyReminder.unsubscribe(token)       -> Promise<boolean> (from the link in the email)
+ *   DroidlyReminder.status()                 -> Promise<{enabled, hour} | null>  (null: never chosen)
+ *   DroidlyReminder.set(enabled, hour)       -> Promise   (saving enabled=false records "not now")
+ *   DroidlyReminder.HOURS, DroidlyReminder.label(hour)
  */
 (function () {
   'use strict';
@@ -78,5 +81,15 @@
       .then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
-  window.DroidlyReminder = { mount: mount, unsubscribe: unsubscribe };
+  function status() {
+    return rest('GET', 'practice_reminders?select=enabled,hour').then(function (res) { return (res.data && res.data[0]) || null; });
+  }
+  function set(enabled, hour) {
+    return sess().then(function (s) {
+      if (!s) throw new Error('signed-out');
+      return rest('POST', 'practice_reminders?on_conflict=user_id', { user_id: s.user.id, enabled: !!enabled, hour: hour, tz: tz(), updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal');
+    }).then(function () { track('practice_reminder_set', { on: !!enabled, hour: hour }); });
+  }
+
+  window.DroidlyReminder = { mount: mount, unsubscribe: unsubscribe, status: status, set: set, HOURS: HOURS, label: label };
 })();
