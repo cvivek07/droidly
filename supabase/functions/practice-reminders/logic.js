@@ -69,7 +69,7 @@ export function emailFor({ name, streak: st, todayRow, site, unsubUrl }) {
   const lead = done > 0 ? `You have done ${done} of ${of} questions today. A few minutes more and today is complete.`
     : st > 0 ? `You have practised ${st} day${st > 1 ? 's' : ''} in a row. Today's 5 questions are ready, picked from your weak topics.`
     : `Today's 5 questions are ready, picked from your weak topics and your learning path. Answer each one out loud, then check the model answer.`;
-  const text = `Hi ${first},\n\n${lead}\n\nStart: ${url}\n\nAbout 10 minutes. Questions you mark "Not yet" come back tomorrow.\n\n— Droidly\n\nStop these reminders: ${unsubUrl}`;
+  const text = `Hi ${first},\n\n${lead}\n\nStart: ${url}\n\nAbout 10 minutes. Questions you mark "Not yet" come back tomorrow.\n\nVivek from Droidly\n\nStop these reminders: ${unsubUrl}`;
   const html = `<!doctype html><html><body style="margin:0;background:#f4f7f5;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f1117">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7f5;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e3e8e5;border-radius:18px">

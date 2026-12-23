@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=e071d5a3"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=267a09ca"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -66,6 +66,7 @@
 
 <script src="assets/readiness.js?v=683976ca"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
+<script src="assets/reminder.js?v=4109fbde"></script>
 <script>
 (function () {
   'use strict';
@@ -505,6 +506,51 @@
         '<div><span>Questions done</span><b>' + pp.stepsDone + '<small>/' + pp.stepsAll + '</small></b></div><div><span>Interview in</span>' + dateStat + '</div></div>' +
       '<div class="rm-hero-acts">' + cta + '<a class="btn rm-hero-edit"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></div></div>' + ring + '</section>';
   }
+  /* ---------- daily reminder offer ----------
+     Signed-in people who have a plan but never chose about the reminder email see one card under the banner.
+     "Remind me" turns it on; "Not now" saves enabled=false so the card does not come back (both in Supabase,
+     practice_reminders). It can be changed later on the profile and practice pages. */
+  var rmd = { st: null, loading: false, uid: null };   // st: null unknown, 'none' never chosen, 'set' chosen
+  function remindSlot() {
+    if (!user) return '';
+    if (rmd.uid !== user.id) { rmd.uid = user.id; rmd.st = null; }
+    return rmd.st !== 'set' ? '<div id="rmRemind"></div>' : '';
+  }
+  function fillRemind() {
+    var el = document.getElementById('rmRemind'), D = window.DroidlyReminder;
+    if (!el || !D) return;
+    if (rmd.st === null) {
+      if (rmd.loading) return;
+      rmd.loading = true;
+      D.status().then(function (row) { rmd.st = row ? 'set' : 'none'; }, function () { rmd.st = 'set'; })   // table missing or signed out: never offer
+        .then(function () { rmd.loading = false; fillRemind(); });
+      return;
+    }
+    if (rmd.st !== 'none') return;
+    var hour = 19, opts = D.HOURS.map(function (h) { return '<option value="' + h + '"' + (h === hour ? ' selected' : '') + '>' + D.label(h) + '</option>'; }).join('');
+    el.innerHTML = '<div class="rm-callout rm-remind"><span class="rm-featured-ic">' + ic('bell') + '</span><div class="rm-callout-t"><b>Get a nudge to keep going</b>' +
+      '<span>One short email a day, only if you have not done your 5 practice questions yet. Turn it off any time.</span></div>' +
+      '<div class="rm-actions"><select class="rm-input rm-remind-time" aria-label="Reminder time">' + opts + '</select>' +
+      '<button type="button" class="btn" id="rmdOn">Remind me</button><button type="button" class="btn btn-tertiary" id="rmdNo">Not now</button></div></div>';
+    if (!fillRemind.shown) { fillRemind.shown = 1; track('reminder_offer_shown'); }
+    var sel = el.querySelector('select');
+    function pick(on) {
+      var h = +sel.value;
+      el.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      D.set(on, h).then(function () {
+        rmd.st = 'set';
+        track(on ? 'reminder_offer_on' : 'reminder_offer_dismissed', { hour: h });
+        el.innerHTML = on ? '<div class="rm-callout rm-remind ok"><span class="rm-featured-ic">' + ic('check-circle') + '</span><div class="rm-callout-t"><b>Reminder on for ' + D.label(h) + '</b>' +
+          '<span>We will email ' + esc(user.email || 'you') + ' on days your practice is not done by then. Change it any time on your profile.</span></div></div>' : '';
+      }, function () {
+        el.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+        toast('Could not save. Try again.');
+      });
+    }
+    el.querySelector('#rmdOn').onclick = function () { pick(true); };
+    el.querySelector('#rmdNo').onclick = function () { pick(false); };
+  }
+
   function renderPlan(pp) {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), r = R.readiness(index, s);
     var cur = pp.current, saved = savedIds(s), run = lastRun(s);
@@ -527,10 +573,10 @@
     }
     side += '<a class="rm-card rm-linkcard" href="/practice"><span class="rm-sic">' + ic('calendar') + '</span><span class="rm-linkcard-t"><b>Daily practice</b><small>5 questions a day from your plan. Missed ones come back until they stick.</small></span>' + CHEV + '</a>';
     side += '<a class="rm-card rm-linkcard"' + goHref('saved') + '><span class="rm-sic">' + ic('bookmark') + '</span><span class="rm-linkcard-t"><b>Saved questions</b><small>' + (saved.length ? plural(saved.length, 'question') + ' to revisit' : 'Save any question to keep it here') + '</small></span>' + CHEV + '</a>';
-    shell(heroHtml(pp, g, r, s, cur) + callout +
+    shell(heroHtml(pp, g, r, s, cur) + remindSlot() + callout +
       (!user && run ? saveCard('Save your plan and results. It is free.', 'Sign in to keep your progress, open all ' + pp.total + ' topics and practise every day.') : '') +
       '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
-    bindGuest(); animateRing();
+    bindGuest(); animateRing(); fillRemind();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
     if (!run && !renderPlan.qc) { renderPlan.qc = 1; track('quick_check_offered', { guest: !user }); }
   }

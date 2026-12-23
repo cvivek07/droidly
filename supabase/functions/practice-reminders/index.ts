@@ -2,19 +2,19 @@
 //
 // Called two ways:
 //   1. Every hour by pg_cron (header x-cron-secret) -> sends the reminders that are due.
+//   1b. {"test": "you@example.com"} with the same header -> one sample reminder to that address (nothing saved).
 //   2. Unsubscribe: POST ?unsub=<token> (one-click from the mail app) or POST {"unsub": "<token>"} (from droidly.io/practice).
 //
-// Secrets (supabase secrets set ...):
-//   RESEND_API_KEY   from resend.com (free tier: 3,000 emails/month)
-//   REMINDER_FROM    e.g. "Droidly <practice@droidly.io>" (domain verified in Resend)
-//   CRON_SECRET      any long random string; the cron job sends it
+// Secrets (Supabase dashboard > Edge Functions > Secrets):
+//   RESEND_API_KEY   from resend.com (the same key the announce function uses)
+//   REMINDER_FROM    optional, default "Droidly <support@droidly.io>" (droidly.io is verified in Resend)
 //   SITE_URL         optional, default https://droidly.io
-// Deploy: supabase functions deploy practice-reminders --no-verify-jwt
-// Schedule: see supabase/migrations/20261023010000_practice_reminders.sql
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { corsHeaders } from '../_shared/cors.ts'
+// The hourly pg_cron job sends x-cron-secret = private.reminder_key, checked through reminder_key_ok
+// (migration 20261223080000). Deploy with verify_jwt off.
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { decide, emailFor, addDays, localParts, validTz } from './logic.js'
 
+const corsHeaders = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -37,13 +37,24 @@ Deno.serve(async (req) => {
   }
 
   // ---- Hourly run ----
-  const secret = Deno.env.get('CRON_SECRET')
-  if (!secret || req.headers.get('x-cron-secret') !== secret) return json({ error: 'forbidden' }, 403)
-  const key = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('REMINDER_FROM')
-  if (!key || !from) return json({ error: 'email_not_configured' }, 500)
+  const given = req.headers.get('x-cron-secret') || ''
+  const { data: allowed } = given ? await db.rpc('reminder_key_ok', { s: given }) : { data: false }
+  if (allowed !== true) return json({ error: 'forbidden' }, 403)
+  const key = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('REMINDER_FROM') || 'Droidly <support@droidly.io>'
+  if (!key) return json({ error: 'email_not_configured', missing: 'RESEND_API_KEY secret' }, 500)
   const site = (Deno.env.get('SITE_URL') || 'https://droidly.io').replace(/\/$/, '')
   const fnUrl = Deno.env.get('SUPABASE_URL')! + '/functions/v1/practice-reminders'
   const now = new Date()
+
+  const body = await req.json().catch(() => ({})) as { test?: string }
+  if (body && body.test) {
+    const mail = emailFor({ name: 'Vivek', streak: 3, todayRow: null, site, unsubUrl: `${site}/practice` })
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [body.test], reply_to: 'support@droidly.io', subject: '[Test] ' + mail.subject, html: mail.html, text: mail.text }),
+    })
+    return json({ test: true, status: r.status, body: await r.json().catch(() => ({})) }, r.ok ? 200 : 502)
+  }
 
   const { data: rems, error } = await db.from('practice_reminders')
     .select('user_id,enabled,hour,tz,token,last_sent,updated_at').eq('enabled', true).limit(5000)
@@ -77,7 +88,7 @@ Deno.serve(async (req) => {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from, to: [email], subject: mail.subject, html: mail.html, text: mail.text,
+          from, to: [email], reply_to: 'support@droidly.io', subject: mail.subject, html: mail.html, text: mail.text,
           headers: { 'List-Unsubscribe': `<${fnUrl}?unsub=${r.token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
         }),
       })
