@@ -64,7 +64,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=3c7a2a5c"></script>
+<script src="assets/readiness.js?v=78cd9403"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -531,7 +531,6 @@
     var fx = pp.focus;   // short on time: each topic keeps only the questions that fit (R.focusFor)
     if (fx && fx.mode === 'today') pace = paceLine('<b>Interview today.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b>, most asked first. Good luck!');
     else if (fx && fx.mode === 'tomorrow') pace = paceLine('<b>Interview tomorrow.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b> to go through today, most asked first.');
-    else if (fx) pace = paceLine('Interview on ' + esc(when) + '. There is not enough time for every question, so each topic below has only its most important ones: about <b>' + R.SHORT_PER_DAY + ' questions a day</b>, top topics first.');
     else if (left === 0 && cur) pace = paceLine('<b>Interview today.</b> Skip new topics: skim the first few questions of each topic, where the most asked ones are. Good luck!');
     else if (left != null && left > 0 && cur) {
       var perDay = Math.ceil(pp.needLeft / left), aPer = pp.assessLeft / left;
@@ -841,8 +840,7 @@
     if (tab === 'practice') {
       var steps = x.steps.map(itemTask).filter(Boolean);
       var part = x.allTotal > x.total ? ' The top ' + (x.total === 1 ? 'one' : x.total) + ' of ' + x.allTotal + ', for the time left before your interview.' : '';
-      body = !x.total ? '<p class="rm-empty">No questions from this topic for now: there is not enough time before your interview, so your plan spends it on higher topics. All ' + topic.items.length + ' questions are on the <a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">Questions page</a>.</p>' :
-        '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + plural(x.total, 'question') + ' done, most asked first.' + part + ' Tick the ones you can answer well.</span>' +
+      body = '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + plural(x.total, 'question') + ' done, most asked first.' + part + ' Tick the ones you can answer well.</span>' +
         '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>' +
         steps.map(function (t) { return taskHtml(t, s, false); }).join('');
     } else if (tab === 'quiz') body = quizPanel(x);
