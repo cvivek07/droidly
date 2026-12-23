@@ -350,3 +350,43 @@ html body.ar-min.ar-wide .page{grid-template-columns:minmax(0,1040px)}
   html body.ar.ar-wide :is(figure.diagram-wrap,.wb-wrap){--dgw:100%;width:100%;max-width:100%;margin-left:0;margin-right:0}
   html body.ar-min.ar-wide .wb-wrap .wb-title{width:100%}
 }
+
+/* Lesson code blocks, editor style (body class "code-v2", built by assets/code-blocks.js): dark panel, macOS
+   window dots, file name or title, language, Copy, line numbers, long blocks folded. Code is always monospace:
+   uui-site.css puts Inter on every element that is not pre or code, and these blocks are divs. */
+html body.code-v2 .content .code-wrap.cb2{margin:var(--sp-8) 0;border-radius:12px;overflow:hidden;background:#0d1117;border:1px solid #1f2630;box-shadow:none}
+html body.code-v2 .cb2-head{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px 10px 16px;background:#0d1117;border-bottom:1px solid #1f2630}
+html body.code-v2 .cb2-dots{display:inline-flex;gap:8px;flex:none}
+html body.code-v2 .cb2-dots i{display:block;width:12px;height:12px;border-radius:50%;background:#ff5f57}
+html body.code-v2 .cb2-dots i:nth-child(2){background:#febc2e}
+html body.code-v2 .cb2-dots i:nth-child(3){background:#28c840}
+html body.uui-site.code-v2 .cb2-file{flex:none;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace !important;font-size:12.5px;line-height:18px;color:#d6dde6}
+html body.code-v2 .cb2-desc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;color:#8b949e}
+html body.code-v2 .cb2-lang{flex:none;margin-left:auto;padding:1px 8px;border-radius:6px;background:#1b222c;color:#8fd3a6;font-size:12px;line-height:18px;font-weight:500}
+html body.code-v2 .cb2-copy{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:0;border-radius:6px;background:none;color:#c3ccd7;font-size:13px;line-height:18px;font-weight:500;cursor:pointer}
+html body.code-v2 .cb2-copy:hover{background:#1b222c;color:#fff}
+html body.code-v2 .cb2-copy.ok{color:#8fd3a6}
+html body.code-v2 .cb2-copy:focus-visible,html body.code-v2 .cb2-more:focus-visible{outline:2px solid #8fd3a6;outline-offset:-2px}
+html body.code-v2 .cb2-body{display:flex;position:relative;background:#0d1117}
+html body.uui-site.code-v2 .cb2-gut{flex:none;min-width:2ch;padding:14px 0 14px 16px;text-align:right;white-space:pre;user-select:none;color:#4b5563;
+  font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace !important;font-size:13px;line-height:22px}
+html body.uui-site.code-v2 .content .cb2 .code-block,html body.uui-site.code-v2 .content .cb2 .code-block *{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace !important}
+html body.code-v2 .content .cb2 .code-block{flex:1;min-width:0;margin:0;border:0;border-radius:0;background:none;padding:14px 20px 14px 16px;color:#d6dde6;
+  font-size:13px;line-height:22px;white-space:pre;overflow-x:auto;tab-size:4}
+html body.code-v2 .cb2 .code-block .an{color:#f2b866}
+html body.code-v2 .cb2 .code-block .kw{color:#ff7b72}
+html body.code-v2 .cb2 .code-block .fn{color:#79c0ff}
+html body.code-v2 .cb2 .code-block .cl{color:#8fd3a6}
+html body.code-v2 .cb2 .code-block .st{color:#a5d6ff}
+html body.code-v2 .cb2 .code-block .nm{color:#ffa657}
+html body.code-v2 .cb2 .code-block .cm{color:#8b949e;font-style:italic}
+html body.code-v2 .cb2-folded .cb2-body{max-height:calc(14 * 22px + 14px);overflow:hidden}
+html body.code-v2 .cb2-folded .cb2-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(13,17,23,0),#0d1117);pointer-events:none}
+html body.code-v2 .cb2-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:0;border-top:1px solid #1f2630;background:#0d1117;color:#8fd3a6;font-size:13px;line-height:20px;font-weight:500;cursor:pointer}
+html body.code-v2 .cb2-more:hover{background:#111823}
+@media (max-width:767px){
+  html body.code-v2 .cb2-head{gap:10px;padding:10px 8px 10px 12px}
+  html body.code-v2 .cb2-desc{display:none}
+  html body.code-v2 .content .cb2 .code-block,html body.uui-site.code-v2 .cb2-gut{font-size:12px;line-height:20px}
+  html body.code-v2 .cb2-folded .cb2-body{max-height:calc(14 * 20px + 14px)}
+}
