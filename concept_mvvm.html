@@ -166,7 +166,7 @@
 <link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "MVVM (Model-View-ViewModel) splits a screen into three parts. The View (an Activity, Fragment or composable) draws the UI state and forwards user events. The ViewModel holds that state, survives configuration changes like rotation and talks to the data layer. The Model is the data layer itself: repositories, Room and the network."}}, {"@type": "Question", "name": "What are the components of MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "In a typical Jetpack app: the screen (View), a ViewModel that exposes state as StateFlow or LiveData, a Repository that is the single source of truth, and data sources such as Room and Retrofit. Larger apps add use cases in a domain layer and wire everything with Hilt."}}, {"@type": "Question", "name": "What is the difference between MVVM and MVP?", "acceptedAnswer": {"@type": "Answer", "text": "In MVP the Presenter holds a reference to the View and calls it directly, so you must attach and detach it around lifecycle changes. In MVVM the ViewModel never references the View: it exposes observable state and the View observes it. Jetpack's ViewModel also survives rotation, so there is much less lifecycle code."}}, {"@type": "Question", "name": "What is the difference between ViewModel and AndroidViewModel?", "acceptedAnswer": {"@type": "Answer", "text": "AndroidViewModel receives the Application, so use it only when you truly need an application Context. Prefer a plain ViewModel with its dependencies injected: it is easier to test. Never keep an Activity Context in either one, because the ViewModel outlives the Activity."}}, {"@type": "Question", "name": "Do I still need a ViewModelProvider.Factory?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Hilt: annotate the class with @HiltViewModel and get it with hiltViewModel() or by viewModels(). Without dependency injection you need a factory whenever the constructor takes parameters; the viewModelFactory { initializer { } } helper keeps that short."}}, {"@type": "Question", "name": "How should an MVVM project be structured?", "acceptedAnswer": {"@type": "Answer", "text": "Group code by feature, and inside each feature keep ui (screens and ViewModels), optional domain (use cases) and data (repository and data sources). As the app grows, move these into Gradle modules such as :feature:home, :core:data and :core:network."}}]}</script>
 </head>
-<body class="ar ar-min ar-co uui-site">
+<body class="ar ar-min ar-co ar-wide code-v2 uui-site">
 
 <nav>
   <a href="/" class="logo">
@@ -1172,5 +1172,6 @@
   </div>
 </footer>
 <script src="/assets/discuss.js?v=2da40753" data-page="concept_mvvm" defer></script>
+<script src="/assets/code-blocks.js?v=90b3ba0b" defer></script>
 </body>
 </html>
