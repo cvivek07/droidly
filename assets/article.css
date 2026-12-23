@@ -240,7 +240,7 @@ body.ar .ar-author a{margin-left:auto;display:inline-flex;align-items:center;gap
 
 /* ---------- Minimal variant (body.ar-min): the kit's second free blog post frame ----------
    Centred header with plain tags, no cover image, one 720px column, author row at the end. */
-body.ar-min .ar-head{padding-top:var(--sp-24)}
+body.ar-min .ar-head{padding-top:40px}
 body.ar-min .ar-badges{margin-top:var(--sp-10);gap:var(--sp-2)}
 body.ar-min .ar-tag{display:inline-flex;align-items:center;font-size:14px;line-height:20px;font-weight:500;padding:2px 10px;border-radius:var(--r-full);white-space:nowrap}
 body.ar-min .ar-tag.brand{background:var(--brand-50);color:var(--brand-700)}
@@ -279,7 +279,7 @@ body.ar-min .ar-author .dz-btn{height:36px;padding:var(--sp-2) var(--sp-3);font-
 body.ar-min .ar-author .dz-btn svg{width:16px;height:16px}
 body.ar-min .ar-author .dz-stat{display:none}
 @media (max-width:767px){
-  body.ar-min .ar-head{padding-top:var(--sp-16)}
+  body.ar-min .ar-head{padding-top:24px}
   body.ar-min .ar-badges{margin-top:var(--sp-8)}
   body.ar-min .page{padding-top:var(--sp-12)}
   body.ar-min .callout{padding:var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-12)}

@@ -77,11 +77,12 @@
     ['/practice', 'Practice', '5 questions a day from your weak topics', /^\/practice/],
     ['/machine-coding/', 'Machine coding', 'Kotlin problems with tests you can run', /^\/machine[-_]coding/]
   ];
+  // Browse > Topics open the question bank on that topic (/questions?topic=<id>), not the topic landing pages
   var TOPICS = [
-    ['kotlin', 'Kotlin'], ['kotlin-coroutines', 'Coroutines'], ['kotlin-flow', 'Flow'], ['jetpack-compose', 'Jetpack Compose'],
-    ['android-fundamentals', 'Android fundamentals'], ['android-architecture', 'Architecture'], ['hilt-dagger', 'Hilt and Dagger'],
-    ['android-room-datastore', 'Room and DataStore'], ['android-networking', 'Networking'], ['android-performance', 'Performance'],
-    ['gradle-android-build', 'Gradle and build'], ['android-system-design', 'System design'], ['android-developer-behavioral', 'Behavioral']
+    ['kotlin', 'Kotlin'], ['coroutines', 'Coroutines'], ['flows', 'Flow'], ['compose', 'Jetpack Compose'],
+    ['android', 'Android fundamentals'], ['architecture', 'Architecture'], ['di', 'Hilt and Dagger'],
+    ['storage', 'Room and DataStore'], ['networking', 'Networking'], ['performance', 'Performance'],
+    ['buildtools', 'Gradle and build'], ['sysdesign', 'System design'], ['hr', 'Behavioral']
   ];
   var CONCEPTS = [
     ['/concept_kotlin', 'Kotlin'],
@@ -147,7 +148,7 @@
     '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}.snav-panel{left:12px !important;right:12px;width:auto !important}.snav-panel .snav-cols{padding:0 12px 12px}.snav-panel .snav-col{padding:12px 12px 4px;border-top:1px solid #f5f5f5}}' +
     '@media (max-width:420px){.snav-panel .snav-list{grid-template-columns:1fr}}' +
     // one header for every page (Untitled UI header navigation): full width, 72px tall, logo left, links centred, account right
-    'html body nav.snav-bar{height:72px !important;min-height:72px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:0 40px !important;background:#fff !important;border:0 !important;border-bottom:1px solid #f5f5f5 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;display:flex !important;align-items:center !important;gap:12px !important;font-family:Inter,system-ui,sans-serif}' +
+    'html body nav.snav-bar{height:72px !important;min-height:72px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:0 40px !important;background:rgba(250,250,247,.94) !important;border:0 !important;border-bottom:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;display:flex !important;align-items:center !important;gap:12px !important;font-family:Inter,system-ui,sans-serif}' +
     'html body nav.snav-bar::before{display:none !important}' +
     'html body nav.snav-bar .logo,html body nav.snav-bar .tp-logo{display:inline-flex !important;align-items:baseline !important;gap:10px;margin:0 !important;font-family:\'Plus Jakarta Sans\',Inter,system-ui,sans-serif !important;font-size:24px !important;font-weight:800 !important;letter-spacing:-.04em !important;color:#171717 !important;text-decoration:none !important;white-space:nowrap}' +
     'html body nav.snav-bar .logo .logo-mark{display:contents !important}html body nav.snav-bar .logo img,html body nav.snav-bar .tp-logo img{height:29px !important;width:auto !important;flex:none;position:relative;top:2px}' +
@@ -246,7 +247,7 @@
     }).join('') + '</div>' +
     '<div class="snav-cols">' +
       '<section class="snav-col">' + head('help-circle', 'Interview questions', 'Questions with model answers, by topic') +
-        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/' + t[0] + '-interview-questions', t[1]); }).join('') + '</div></section>' +
+        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/questions?topic=' + t[0], t[1]); }).join('') + '</div></section>' +
       '<section class="snav-col">' + head('layers', 'Concept lessons', 'In-depth lessons with diagrams and code') +
         '<div class="snav-list">' + CONCEPTS.map(function (c) { return link(c[0], c[1]); }).join('') + '</div></section>' +
       '<section class="snav-col">' + head('trending-up', 'By experience', 'Questions picked for your level') +

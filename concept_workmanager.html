@@ -135,9 +135,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=385d7465"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d5333c4c"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
-<link rel="stylesheet" href="/assets/article.css?v=d1946189"/>
+<link rel="stylesheet" href="/assets/article.css?v=723d5929"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is WorkManager in Android?", "acceptedAnswer": {"@type": "Answer", "text": "WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device."}}, {"@type": "Question", "name": "What is the minimum interval for periodic work in WorkManager?", "acceptedAnswer": {"@type": "Answer", "text": "A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager."}}, {"@type": "Question", "name": "When should I use WorkManager, coroutines or AlarmManager?", "acceptedAnswer": {"@type": "Answer", "text": "Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind."}}, {"@type": "Question", "name": "How do constraints and chaining work?", "acceptedAnswer": {"@type": "Answer", "text": "Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice."}}, {"@type": "Question", "name": "What is expedited work?", "acceptedAnswer": {"@type": "Answer", "text": "setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo()."}}]}</script>
@@ -1282,7 +1282,7 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
   function openAuthModal(tab) { window.location.href = '/?auth=' + (tab === 'signup' ? 'signup' : 'signin') + '&return=concept_workmanager'; }
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=90560011" defer></script>
+<script src="/assets/site-nav.js?v=ed819874" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">
