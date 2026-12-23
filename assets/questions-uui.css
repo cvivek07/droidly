@@ -181,7 +181,7 @@ html body.uui-site .qtable .q-text{grid-column:2;grid-row:1;font-size:14px !impo
 html body.uui-site .qtable .q-diff{grid-column:3;grid-row:1;justify-self:start;margin:0 !important}
 html body.uui-site .qtable .q-tag,html body.uui-site .qtable .rd-chips,html body.uui-site .qtable .q-toggle,html body.uui-site .qtable .q-meta .tts-ic{display:none !important}
 html body.uui-site .qtable .q-card.open .q-card-header{background:var(--uui-brand-25) !important}
-html body.uui-site .qtable .q-card.open .q-text{font-weight:600 !important}
+
 html body.uui-site .qtable .q-card.open .q-answer{border-top:1px solid var(--uui-n200) !important}
 html body.uui-site .qtable .q-card.open .q-answer-inner{padding:24px !important}
 

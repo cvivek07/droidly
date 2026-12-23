@@ -123,3 +123,9 @@ body.uui-site .uui-footer-bottom p{font-size:16px;line-height:24px;color:var(--u
 }
 @media (max-width:480px){body.uui-site .uui-start{display:none !important}}
 @media (max-width:1200px) and (min-width:901px){body.uui-site nav .snav-links,body.uui-site nav .nav-center,body.uui-site nav .qn-links,body.uui-site nav .tp-links{gap:24px !important}body.uui-site > nav,body.uui-site nav.tp-nav,body.uui-site nav.top{padding-left:24px !important;padding-right:24px !important}}
+
+/* Phones: no grey flash when tapping links and buttons. Everywhere: no text cursor on text that is not
+   editable (Chrome shows one when Caret Browsing, F7, is on); fields keep theirs. */
+html{-webkit-tap-highlight-color:transparent}
+body{caret-color:transparent}
+input,textarea,select,[contenteditable]:not([contenteditable=false]){caret-color:auto}

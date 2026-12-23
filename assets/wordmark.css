@@ -18,3 +18,9 @@ html body .auth-logo:not(#wm){display:flex !important;align-items:baseline !impo
   font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif !important;font-weight:800 !important;letter-spacing:-.04em !important}
 html body .auth-logo .auth-logo-mark{display:contents !important}
 html body .auth-logo img{height:25px !important;width:auto !important;flex:none;position:relative;top:2px}
+
+/* Phones: no grey flash when tapping links and buttons. Everywhere: no text cursor on text that is not
+   editable (Chrome shows one when Caret Browsing, F7, is on); fields keep theirs. */
+html{-webkit-tap-highlight-color:transparent}
+body{caret-color:transparent}
+input,textarea,select,[contenteditable]:not([contenteditable=false]){caret-color:auto}
