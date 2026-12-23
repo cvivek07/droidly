@@ -298,12 +298,44 @@
   }
 
   /* ---------- Learning path: a topic-by-topic route, ordered for this person ---------- */
-  var STEPS_CAP = 10, CORE_MIN = 8;
-  /** The "steps" of a topic: its core questions, or (for thin topics) the first questions up to a sensible size. */
-  function stepsFor(topic) {
-    var core = topic.items.filter(function (i) { return i.m; }), rest = topic.items.filter(function (i) { return !i.m; });
-    var pick = core.length >= CORE_MIN ? core : core.concat(rest).slice(0, Math.max(STEPS_CAP, core.length));
-    return pick.sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
+  /* ---------- question scores ----------
+   * Every question in a topic is in the plan, highest score first. The score:
+   *   +100  marked "most asked" by an admin (Supabase question_meta, loaded with loadMostAsked)
+   *   + 20  the bank's ⭐ Most Asked tag
+   *   +0..10 fits the target level (freshers: easy first; SDE 2: medium; SDE 3 and up: hard)
+   *   +  5  🎯 Scenario tag, + 5 🔥 2025-26 tag
+   * Ties keep the bank's order. The interview date never changes the order, only the daily pace. */
+  var SCORE_V = 1;   // bump when the scoring changes, so saved plans re-order
+  var ADMIN_MOST = {}, ADMIN_SIG = '';
+  var LEVEL_FIT = { '0-2': { easy: 10, medium: 6, hard: 0 }, '2-5': { easy: 4, medium: 10, hard: 6 }, senior: { easy: 0, medium: 6, hard: 10 } };
+  function levelFit(d, level) { var row = LEVEL_FIT[level] || LEVEL_FIT.senior; return row[d] != null ? row[d] : row.medium; }
+  function questionScore(it, level) {
+    return (ADMIN_MOST[it.id] ? 100 : 0) + (it.m ? 20 : 0) + levelFit(it.d, level || '2-5') + (it.sc ? 5 : 0) + (it.r ? 5 : 0);
+  }
+  function isMostAsked(id) { return !!ADMIN_MOST[id]; }
+  /** The "steps" of a topic: all its questions, highest score first. */
+  function stepsFor(topic, level) {
+    return topic.items.map(function (it, i) { return { it: it, s: questionScore(it, level), i: i }; })
+      .sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (x) { return x.it; });
+  }
+  /** ids: question ids an admin marked most asked. Plans built before re-order on their next load. */
+  function setMostAsked(ids) {
+    var m = {}; (ids || []).forEach(function (id) { m[id] = true; });
+    var sig = Object.keys(m).sort().join(',');
+    if (sig === ADMIN_SIG) return false;
+    ADMIN_MOST = m; ADMIN_SIG = sig; emit(); return true;
+  }
+  /** Loads the admin marks (public read) once per page. Resolves with the number of marks; never rejects. */
+  var mostAskedP = null;
+  function loadMostAsked() {
+    if (mostAskedP) return mostAskedP;
+    if (typeof fetch !== 'function') return Promise.resolve(0);
+    mostAskedP = fetch(SUPABASE_URL + '/rest/v1/question_meta?select=question_id&most_asked=eq.true&limit=5000',
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rows) { setMostAsked(rows.map(function (r) { return r.question_id; })); return rows.length; })
+      .catch(function () { mostAskedP = null; return 0; });   // table not there yet or offline: plain scores
+    return mostAskedP;
   }
   function stepMin(it, tid) { return tid === 'sysdesign' ? SYSDESIGN_MIN : (MIN_BY_DIFF[it.d] || 7); }
   var WHY_TEXT = {
@@ -340,7 +372,7 @@
     var list = [];
     PLAN_ORDER.forEach(function (tid) {
       var t = index.topics[tid], st = r.stats[tid]; if (!t || !st) return;
-      var steps = stepsFor(t), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
+      var steps = stepsFor(t, g.level), min = 0; steps.forEach(function (it) { min += stepMin(it, tid); });
       list.push({ id: tid, name: t.name, steps: steps.map(function (i) { return i.id; }), min: min, why: whyFor(st, r.weights[tid], state.jd, tid) });
     });
     return { on: ymd(now), at: now.getTime(), path: list };
@@ -720,6 +752,7 @@
   }
 
   function sync() {
+    loadMostAsked();   // admin marks shape the plan on every page that syncs
     return cfg.getSession().then(function (sess) {
       if (!sess) {
         if (state.owner) { state = emptyState(); save(); emit(); }   // signed out: nothing of the previous user may remain
@@ -877,10 +910,10 @@
     });
   }
 
-  /** The learning path: reuse the saved one unless the goal, ratings or job description changed (or force). */
+  /** The learning path: reuse the saved one unless the goal, ratings, job description, scoring or admin marks changed (or force). */
   function ensurePlan(index, force) {
     var now = new Date();
-    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), state.jd && state.jd.t, PLAN_ORDER.join()]);
+    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), state.jd && state.jd.t, PLAN_ORDER.join(), SCORE_V, ADMIN_SIG]);
     var p = state.plan;
     if (!force && p && p.path && p.sig === sig) return p;
     var plan = buildPath(index, state, now);
@@ -895,7 +928,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, PLAN_ORDER: PLAN_ORDER, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, resetRoadmap: resetRoadmap, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, PLAN_ORDER: PLAN_ORDER, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, resetRoadmap: resetRoadmap, ensurePlan: ensurePlan, questionScore: questionScore, stepsFor: stepsFor, isMostAsked: isMostAsked, setMostAsked: setMostAsked, loadMostAsked: loadMostAsked,
     _setState: function (s) { state = s; }                           // tests only
   };
 });

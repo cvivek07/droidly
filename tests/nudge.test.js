@@ -16,7 +16,7 @@ t('path: every topic once, always in the fixed PLAN_ORDER, each with steps', () 
   const s = withPath({ ratings: { coroutines: { v: 'new', t: 1 }, kotlin: { v: 'strong', t: 1 } } }), ids = s.plan.path.map(x => x.id);
   assert.equal(new Set(ids).size, Object.keys(index.topics).length);
   assert.deepStrictEqual(ids, R.PLAN_ORDER, 'ratings do not change the order');
-  s.plan.path.forEach(e => { assert(e.steps.length >= 4 && e.steps.length <= 36, e.id + ' steps ' + e.steps.length); assert(e.min > 0); });
+  s.plan.path.forEach(e => { assert.equal(e.steps.length, index.topics[e.id].items.length, e.id + ': every question is in the plan'); assert(e.min > 0); });
   assert.deepStrictEqual(JSON.stringify(R.buildPath(index, s, now).path), JSON.stringify(s.plan.path), 'deterministic');
 });
 t('nothing done: names the first topic and links to it', () => {
@@ -79,3 +79,23 @@ t('the order never changes: not for level, company, completed topics, answers or
   assert.deepStrictEqual(R.pathProgress(s).items.map(x => x.id), R.PLAN_ORDER);
 });
 console.log(pass + ' passed');
+
+// Question scores: admin "most asked" marks first, then the bank's star tag, level fit and tags; the date never re-orders.
+t('scores: admin most-asked first, then star tag, then level fit', () => {
+  const k = index.topics.kotlin, easy = { id: 'x:1', d: 'easy' }, hard = { id: 'x:2', d: 'hard' };
+  assert(R.questionScore(hard, '5+') > R.questionScore(easy, '5+'), 'seniors: hard before easy');
+  assert(R.questionScore(easy, '0-2') > R.questionScore(hard, '0-2'), 'freshers: easy before hard');
+  const starred = { id: 'x:3', d: 'easy', m: 1 };
+  assert(R.questionScore(starred, '5+') > R.questionScore(hard, '5+'), 'star tag outweighs level fit');
+  const last = R.stepsFor(k, '2-5').slice(-1)[0];
+  R.setMostAsked([last.id]);
+  assert.equal(R.stepsFor(k, '2-5')[0].id, last.id, 'an admin mark moves a question to the top');
+  assert(R.isMostAsked(last.id));
+  R.setMostAsked([]); assert.equal(R.isMostAsked(last.id), false);
+});
+t('scores: the interview date does not change the order', () => {
+  const a = withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: '2026-10-21', t: 1 } }).plan.path;
+  const b = withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: '2027-06-01', t: 1 } }).plan.path;
+  assert.deepStrictEqual(a.map(e => e.steps.join()), b.map(e => e.steps.join()));
+});
+console.log('scoring tests ok');
