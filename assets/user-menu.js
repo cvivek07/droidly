@@ -64,8 +64,26 @@
       if (!nm || !av || av.querySelector('img')) return;
       var i = nm.textContent.trim().split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase();
       if (i && av.textContent !== i) av.textContent = i;
+      navPhoto(av);
     });
   }
+  // the account's photo (Google sign-in gives one) in the header avatar; the initials stay when there is none or it fails to load
+  var badPic = {};
+  function navPhoto(av) {
+    var u = session(), m = (u && u.user_metadata) || {}, pic = m.avatar_url || m.picture || '';
+    if (!/^https:\/\//.test(pic) || badPic[pic] || av.querySelector('img') || av.dataset.picLoading === pic) return;
+    av.dataset.picLoading = pic;
+    var img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.decoding = 'async';
+    img.onload = function () { delete av.dataset.picLoading; if (!av.querySelector('img')) { av.textContent = ''; av.appendChild(img); av.classList.add('has-photo'); } };
+    img.onerror = function () { delete av.dataset.picLoading; badPic[pic] = 1; };
+    img.src = pic;
+  }
+  (function () {   // photo styles, here so they reach every page that loads this script
+    var st = document.createElement('style');
+    st.textContent = '.nav-avatar.has-photo{overflow:hidden;padding:0 !important;background:#e3ece5 !important}' +
+      '.nav-avatar.has-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
   function session() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user ? j.user : null; } catch (e) { return null; } }
 
   function fillHead(dd) {

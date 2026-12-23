@@ -377,3 +377,36 @@ html body.uui-site .q-diff{border-radius:9999px !important}
 /* search mode stacks the topics in a flex column: keep each section (and its sticky filter row) inside the screen */
 html body.uui-site .content.qf-searching .topic-section,html body.uui-site .topic-section>.content-toolbar,html body.uui-site .content-toolbar .qf{min-width:0 !important;max-width:100% !important}
 html body.uui-site .content-toolbar .qf-chips{max-width:100% !important}
+
+/* System design cards (23 Dec 2026): tinted header with an icon and number, title, three-line summary, topic pills, footer link */
+html body.uui-site .sd-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:24px !important;margin-top:24px !important}
+html body.uui-site .sd-card{display:flex !important;flex-direction:column !important;padding:0 !important;gap:0 !important;background:#fff !important;border:1px solid var(--q-border) !important;
+  border-radius:24px !important;box-shadow:var(--q-shadow) !important;overflow:hidden !important;text-decoration:none !important;color:inherit !important;transform:none;
+  transition:box-shadow .15s,transform .15s !important}
+html body.uui-site .sd-card:hover{box-shadow:0 14px 36px rgba(30,40,60,.11) !important;transform:translateY(-2px) !important;border-color:var(--q-border) !important}
+html body.uui-site .sdx-top{position:relative;display:flex;align-items:center;justify-content:center;height:112px;overflow:hidden}
+html body.uui-site .sdx-top.t-sage{background:var(--q-sage-l)}html body.uui-site .sdx-top.t-cream{background:#f6f1e7}html body.uui-site .sdx-top.t-mint{background:var(--q-mint)}
+html body.uui-site .sdx-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#fff;color:var(--q-primary);box-shadow:0 6px 16px rgba(30,61,46,.10)}
+html body.uui-site .sdx-ic .ic{width:26px;height:26px}
+html body.uui-site .sdx-n{position:absolute;right:14px;bottom:-12px;font-size:64px;line-height:1;font-weight:700;letter-spacing:-.04em;color:rgba(30,61,46,.07)}
+html body.uui-site .sdx-top .sd-difficulty{position:absolute;top:12px;left:12px;margin:0 !important;padding:3px 10px !important;border-radius:9999px !important;background:#fff !important;
+  font-size:13px !important;line-height:18px !important;font-weight:500 !important;border:0 !important}
+html body.uui-site .sdx-top .sd-diff-hard{color:#a3352a !important}
+html body.uui-site .sdx-top .sd-diff-medium{color:#8a6412 !important}
+html body.uui-site .sdx-b{flex:1;display:flex;flex-direction:column;gap:8px;padding:20px 22px 0}
+html body.uui-site .sd-card .sd-card-title{font-size:18px !important;line-height:26px !important;font-weight:600 !important;color:var(--q-fg) !important;margin:0 !important}
+html body.uui-site .sd-card .sd-card-desc{font-size:14px !important;line-height:22px !important;color:var(--q-muted) !important;margin:0 !important;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html body.uui-site .sd-card .sd-tags{display:flex !important;flex-wrap:wrap;gap:6px !important;margin:4px 0 0 !important}
+html body.uui-site .sd-card .sd-tag{padding:2px 10px !important;border-radius:9999px !important;background:var(--q-soft) !important;border:1px solid var(--q-border) !important;
+  font-size:12px !important;line-height:18px !important;font-weight:500 !important;color:var(--q-muted) !important}
+html body.uui-site .sdx-f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 22px 0;padding:14px 0 18px;border-top:1px solid var(--q-border)}
+html body.uui-site .sdx-meta{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--q-muted)}
+html body.uui-site .sdx-meta .ic{width:15px;height:15px}
+html body.uui-site .sdx-go{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;color:var(--q-primary)}
+html body.uui-site .sdx-go .ic{width:17px;height:17px;transition:transform .15s}
+html body.uui-site .sd-card:hover .sdx-go .ic{transform:translateX(3px)}
+@media (max-width:1100px){html body.uui-site .sd-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width:640px){html body.uui-site .sd-grid{grid-template-columns:minmax(0,1fr) !important;gap:16px !important}
+  html body.uui-site .sd-card{border-radius:16px !important}
+  html body.uui-site .sdx-top{height:88px}}
