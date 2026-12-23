@@ -113,16 +113,7 @@ if __name__ == '__main__':
         open(os.path.join(ROOT, S['slug'] + '.html'), 'w', encoding='utf-8').write(page(S, picked, data, admin)); made.append(S['slug'])
         print(S['slug'], len(picked), {t: sum(1 for x, _ in picked if x == t) for t in TECH})
     open(os.path.join(ROOT, SD_SET['slug'] + '.html'), 'w', encoding='utf-8').write(sd_page(SD_SET, data, admin)); made.append(SD_SET['slug'])
-    # the cards at the top of the Questions page, between the bk-sets markers
-    icons = {50: 'list', 20: 'zap', 5: 'layers'}
-    cards = ''.join(f'<a class="bk-card" role="listitem" href="/{x["slug"]}"><span class="bk-ic">{ic(icons.get(x["n"], "list"))}</span>'
-                    f'<span class="bk-t"><b>{esc(x["name"])}</b><small>{esc(x["card"])}</small></span>{ic("chevron-right", 16)}</a>' for x in SETS + [SD_SET])
-    block = f'<!-- bk-sets -->\n    <div class="bk-sets" role="list" aria-label="Ready-made question sets">{cards}</div>\n    <!-- /bk-sets -->'
-    qp = os.path.join(ROOT, 'questions.html'); q = open(qp, encoding='utf-8').read()
-    if '<!-- bk-sets -->' in q:
-        q = q[:q.index('<!-- bk-sets -->')] + block + q[q.index('<!-- /bk-sets -->') + len('<!-- /bk-sets -->'):]
-    else:
-        q = q.replace('    <!-- ANDROID DOMAIN -->', '    ' + block + '\n\n    <!-- ANDROID DOMAIN -->', 1)
-    open(qp, 'w', encoding='utf-8').write(q)
+    # No cards on the Questions page for now (V, 23 Dec): the pages are linked from the sitemap only,
+    # until they get a better home.
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'apply_site.py'), ROOT] + [s + '.html' for s in made], check=True)
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'version_assets.py')], check=True)
