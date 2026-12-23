@@ -114,15 +114,14 @@ t('readiness is earned: ratings alone give 0, answers raise it, wrong answers ra
   const few = R.readiness(index, mk({ goals: g, diag: { results: { a: { topic: 'kotlin', d: 'easy', c: true, k: 'think', t: 1 } }, written: {}, runs: [], last: 1 } }));
   assert.equal(few.measured, false);
 });
-t('path order: a missed topic moves up, a right answer moves its topic down, labels come from answers', () => {
+t('path order: answers never move topics (fixed PLAN_ORDER); labels come from answers', () => {
   const g = { level: '2-5', company: 'product', minutes: 60 };
   const it = (tid) => index.topics[tid].items[0];
   const results = { a: { topic: 'coroutines', d: it('coroutines').d, c: true, k: 'think', ref: it('coroutines').id, t: 1 },
                     b: { topic: 'kotlin', d: it('kotlin').d, c: false, k: 'think', ref: it('kotlin').id, t: 1 } };
   const s = mk({ goals: g, diag: { results, written: {}, runs: [], last: 1 } });
   const ids = R.buildPath(index, s).path.map(e => e.id);
-  assert.equal(ids[0], 'kotlin', ids.join(','));
-  assert(ids.indexOf('coroutines') > ids.indexOf('android'), ids.join(','));
+  assert.deepStrictEqual(ids, R.PLAN_ORDER, ids.join(','));
   const st = R.topicStats(index, s);
   assert.equal(st.coroutines.label, 'Strong'); assert.equal(st.kotlin.label, 'Weak area'); assert.equal(st.android.label, 'Not assessed');
 });

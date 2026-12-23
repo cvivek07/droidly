@@ -29,8 +29,10 @@
    * changes on its own: not after an assessment, a completed topic or a job description.
    * Only edit this list to change the order; saved plans pick the new order up the next time they load.
    */
-  var PLAN_ORDER = ['kotlin', 'android', 'coroutines', 'flows', 'compose', 'architecture', 'di',
-    'networking', 'storage', 'performance', 'buildtools', 'sysdesign', 'hr'];
+  // Topic priority, set by the admin (V, 23 Dec 2026). The roadmap lists topics in this order and the short plan
+  // (planDays) gives higher topics a bigger share. It only changes when this list is edited.
+  var PLAN_ORDER = ['coroutines', 'compose', 'flows', 'android', 'kotlin', 'performance', 'sysdesign',
+    'architecture', 'di', 'networking', 'storage', 'buildtools', 'hr'];
   function byPlanOrder(a, b) { return PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b); }
 
   /* ---------- Rules: how much each topic matters, by experience level ---------- */
@@ -300,17 +302,18 @@
   /* ---------- Learning path: a topic-by-topic route, ordered for this person ---------- */
   /* ---------- question scores ----------
    * Every question in a topic is in the plan, highest score first. The score:
-   *   +100  marked "most asked" by an admin (Supabase question_meta, loaded with loadMostAsked)
-   *   + 20  the bank's ⭐ Most Asked tag
+   *   +100  most asked: marked by an admin (Supabase question_meta, loaded with loadMostAsked); in a topic
+   *         with no admin marks yet, the bank's ⭐ Most Asked tag counts instead
    *   +0..10 fits the target level (freshers: easy first; SDE 2: medium; SDE 3 and up: hard)
    *   +  5  🎯 Scenario tag, + 5 🔥 2025-26 tag
    * Ties keep the bank's order. The interview date never changes the order, only the daily pace. */
-  var SCORE_V = 1;   // bump when the scoring changes, so saved plans re-order
-  var ADMIN_MOST = {}, ADMIN_SIG = '';
+  var SCORE_V = 2;   // bump when the scoring changes, so saved plans re-order
+  var ADMIN_MOST = {}, ADMIN_TOPICS = {}, ADMIN_SIG = '';
   var LEVEL_FIT = { '0-2': { easy: 10, medium: 6, hard: 0 }, '2-5': { easy: 4, medium: 10, hard: 6 }, senior: { easy: 0, medium: 6, hard: 10 } };
   function levelFit(d, level) { var row = LEVEL_FIT[level] || LEVEL_FIT.senior; return row[d] != null ? row[d] : row.medium; }
   function questionScore(it, level) {
-    return (ADMIN_MOST[it.id] ? 100 : 0) + (it.m ? 20 : 0) + levelFit(it.d, level || '2-5') + (it.sc ? 5 : 0) + (it.r ? 5 : 0);
+    var most = ADMIN_TOPICS[String(it.id).split(':')[0]] ? ADMIN_MOST[it.id] : it.m;
+    return (most ? 100 : 0) + levelFit(it.d, level || '2-5') + (it.sc ? 5 : 0) + (it.r ? 5 : 0);
   }
   function isMostAsked(id) { return !!ADMIN_MOST[id]; }
   /** The "steps" of a topic: all its questions, highest score first. */
@@ -320,10 +323,10 @@
   }
   /** ids: question ids an admin marked most asked. Plans built before re-order on their next load. */
   function setMostAsked(ids) {
-    var m = {}; (ids || []).forEach(function (id) { m[id] = true; });
+    var m = {}, t = {}; (ids || []).forEach(function (id) { m[id] = true; t[String(id).split(':')[0]] = true; });
     var sig = Object.keys(m).sort().join(',');
     if (sig === ADMIN_SIG) return false;
-    ADMIN_MOST = m; ADMIN_SIG = sig; emit(); return true;
+    ADMIN_MOST = m; ADMIN_TOPICS = t; ADMIN_SIG = sig; emit(); return true;
   }
   /** Loads the admin marks (public read) once per page. Resolves with the number of marks; never rejects. */
   var mostAskedP = null;
@@ -411,6 +414,53 @@
     });
     return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll, needLeft: needLeft, assessLeft: assessLeft,
       pct: stepsAll ? Math.round(100 * stepsDone / stepsAll) : 0 };
+  }
+
+  /**
+   * Short plan: when the questions left do not fit before the interview at SHORT_PER_DAY a day, the person gets an
+   * exact list for each day. Every question in the plan gets a slot: the topic at position k of PLAN_ORDER (n topics)
+   * has weight n - k, and its j-th question (plan order, most asked first) sits at (j + 0.5) / weight. Sorted by
+   * slot, any number of questions is shared across topics by weight: top topics get more, and with very little
+   * time the bottom topics get none. A system design counts as one slot.
+   * Questions finished before today drop out; ones ticked today stay on today's list. So today's list stays put
+   * while it is worked through, missed ones come back tomorrow, and the days after do not shift.
+   * The last two days are fixed per topic instead (V, 23 Dec): interview today = the top 10 of every topic,
+   * interview tomorrow = the top 20 of every topic, as one list for today.
+   * Returns null when the whole plan fits (or there is no date), else
+   * { days, perDay, perTopic (0 when split by rank), today: bool (interview is today), lists: [[id, ...] per day], picked, left }.
+   */
+  var SHORT_PER_DAY = 30, LAST_DAYS_PER_TOPIC = { 0: 10, 1: 20 };
+  function planDays(state, now) {
+    now = now || new Date();
+    var g = state && state.goals; if (!g || !g.date) return null;
+    var pp = pathProgress(state); if (!pp) return null;
+    var left = daysBetween(startOfDay(now), parseYmd(g.date)); if (left < 0) return null;
+    var days = Math.max(left, 1), today0 = startOfDay(now).getTime(), marks = state.marks || {};
+    function doneBefore(id) { var m = marks[id]; return !!(m && m.s && (m.t || 0) < today0); }
+    function doneAny(id) { var m = marks[id]; return !!(m && m.s); }
+    var perTopic = LAST_DAYS_PER_TOPIC[left];
+    if (perTopic) {   // interview today or tomorrow: the top N of every topic, one list for today
+      var one = [];
+      pp.items.forEach(function (x) { one = one.concat(x.steps.filter(function (id) { return !doneBefore(id); }).slice(0, perTopic)); });
+      if (!one.length) return null;
+      return { days: 1, perDay: one.length, perTopic: perTopic, today: left === 0, lists: [one], picked: one.length, left: pp.needLeft };
+    }
+    if (pp.needLeft <= SHORT_PER_DAY * days) return null;   // the full plan fits: the normal pace line covers it
+    var n = PLAN_ORDER.length, slots = [];
+    pp.items.forEach(function (x) {
+      var w = n - Math.max(PLAN_ORDER.indexOf(x.id), 0);
+      x.steps.forEach(function (id, j) { slots.push({ id: id, k: (j + 0.5) / w, r: PLAN_ORDER.indexOf(x.id), j: j }); });
+    });
+    slots.sort(function (a, b) { return a.k - b.k || a.r - b.r || a.j - b.j; });
+    var lists = [], cur = [], picked = 0;
+    for (var i = 0; i < slots.length && lists.length < days; i++) {
+      var id = slots[i].id;
+      if (lists.length === 0 ? doneBefore(id) : doneAny(id)) continue;   // today keeps what was ticked today
+      cur.push(id); picked++;
+      if (cur.length === SHORT_PER_DAY) { lists.push(cur); cur = []; }
+    }
+    if (cur.length && lists.length < days) lists.push(cur);
+    return { days: days, perDay: SHORT_PER_DAY, perTopic: 0, today: false, lists: lists, picked: picked, left: pp.needLeft };
   }
 
   /**
@@ -924,7 +974,7 @@
   return {
     TOPIC_ORDER: TOPIC_ORDER, DEFAULT_GOALS: DEFAULT_GOALS, RATING_PRIOR: RATING_PRIOR,
     LEVELS: LEVELS, weightsFor: weightsFor, topicStats: topicStats, readiness: readiness, readinessByLevel: readinessByLevel,
-    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, isDone: isDone, nudgeFor: nudgeFor,
+    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, planDays: planDays, SHORT_PER_DAY: SHORT_PER_DAY, isDone: isDone, nudgeFor: nudgeFor,
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
