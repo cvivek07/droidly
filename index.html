@@ -618,7 +618,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 .ha .ha-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ha .ha-plan ul{margin-bottom:0}
 </style>
-<link rel="stylesheet" href="/assets/uui-home.css?v=22da8f6b"/>
+<link rel="stylesheet" href="/assets/uui-home.css?v=89215b7e"/>
 <script src="/assets/user-menu.js?v=3b158286" defer></script>
 <link rel="stylesheet" href="/assets/home-motion.css?v=93f7746d">
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
@@ -661,140 +661,148 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   </div>
 </nav>
 
-<!-- ===== HOMEPAGE (Untitled UI landing layout) ===== -->
-<main class="lp">
+<!-- ===== HOMEPAGE (redesign 23 Dec 2026, from V's Banani prototype: sage, cream, amber, DM Sans) ===== -->
+<main class="lp hm">
 
 <!-- 1. HERO -->
-<section class="lp-hero">
-  <div class="lp-wrap lp-center">
-    <a class="lp-badge" href="/android-system-design-interview-questions" onclick="try{gtag('event','home_badge')}catch(e){}"><span class="lp-badge-in">New</span>13 in-depth system design chapters<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <h1 class="lp-h1">Be ready for your next big opportunity.</h1>
-    <p class="lp-sub">An adaptive interview preparation platform built exclusively for Android engineers.</p>
-    <ul class="lp-promise" aria-label="What Droidly helps you do">
-      <li><span class="lp-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Identify your weaknesses</li>
-      <li><span class="lp-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Practise realistic questions</li>
-      <li><span class="lp-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Improve your answers</li>
-      <li><span class="lp-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Track your readiness</li>
-    </ul>
-    <div class="lp-actions">
-      <a href="/questions" class="uui-btn uui-btn-secondary uui-btn-xl" onclick="try{gtag('event','hero_browse_questions')}catch(e){}">Browse questions</a>
-      <a href="/roadmap" id="heroPrimaryCta" class="uui-btn uui-btn-primary uui-btn-xl" onclick="try{gtag('event','hero_cta_roadmap')}catch(e){}"><span class="lbl">Start my plan</span></a>
+<section class="hm-hero">
+  <div class="hm-wrap hm-hero-grid">
+    <div class="hm-hero-t">
+      <a class="hm-pill" href="/android-system-design-interview-questions" onclick="try{gtag('event','home_badge')}catch(e){}"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg>New: 13 in-depth system design chapters</a>
+      <h1 class="hm-h1">Be ready for your <span>next Android interview.</span></h1>
+      <p class="hm-sub">An adaptive interview preparation platform built exclusively for Android engineers. Practise the most asked questions, learn how each topic really works, and see how ready you are.</p>
+      <div class="hm-actions">
+        <a href="/roadmap" id="heroPrimaryCta" class="hm-btn hm-btn-p" onclick="try{gtag('event','hero_cta_roadmap')}catch(e){}"><span class="lbl">Start my plan</span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+        <a href="/questions" class="hm-btn hm-btn-s" onclick="try{gtag('event','hero_browse_questions')}catch(e){}">Browse questions</a>
+      </div>
+      <p class="hm-note">Free account · Takes about 2 minutes to set up</p>
+      <dl class="hm-stats">
+        <div><dt>600+</dt><dd>interview questions</dd></div>
+        <div><dt>13</dt><dd>topics, most asked first</dd></div>
+        <div><dt>66</dt><dd>in-depth lessons</dd></div>
+      </dl>
     </div>
-    <p class="lp-note">Free account · Takes about 2 minutes to set up</p>
-  </div>
-  <div class="lp-wrap">
-    <div class="lp-laptop">
-      <div class="lp-screen"><img src="/assets/img/home/questions-desktop.webp" width="2880" height="1800" alt="The Droidly question bank: 13 topics on the left, Android interview questions with difficulty tags, and Done and Save on each row" fetchpriority="high"></div>
+    <div class="hm-hero-v">
+      <div class="hm-hero-img"><img src="/assets/img/home/home-hero.webp" srcset="/assets/img/home/home-hero-sm.webp 605w, /assets/img/home/home-hero.webp 1211w" sizes="(max-width: 1023px) 100vw, 560px" width="1211" height="807" alt="An engineer studying at a desk with a laptop and a notebook" fetchpriority="high"></div>
+      <span class="hm-float-pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 22a5 5 0 0 1-5-5.2c0-2.2 1.1-3.6 2.3-4.8.2 1.6 1 2.7 2.2 3.1C11 12 10.3 6 12 2z"/></svg>5 questions a day</span>
+      <div class="hm-float-card" aria-hidden="true"><span class="hm-float-ic"><svg class="ic"><use href="/assets/icons.svg#play"/></svg></span><span class="hm-float-t"><b>Coroutines &amp; Flow</b><small>Topic 1 · most asked first</small><i class="hm-float-bar"><i></i></i></span></div>
     </div>
   </div>
 </section>
 
 <!-- 2. TOPICS STRIP -->
-<section class="lp-logos">
-  <div class="lp-wrap">
-    <p class="lp-logos-title">Covers every round of the Android interview</p>
-    <div class="lp-logo-row">
-      <a href="/kotlin-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16L4 20h16"/></svg>Kotlin</a>
-      <a href="/kotlin-coroutines-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7c3 0 3 4 6 4s3-4 6-4 3 4 6 4M3 15c3 0 3 4 6 4s3-4 6-4 3 4 6 4"/></svg>Coroutines</a>
-      <a href="/jetpack-compose-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Compose</a>
-      <a href="/android-architecture-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Architecture</a>
-      <a href="/android-system-design-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><path d="M10 6h4M17.5 9v6"/></svg>System design</a>
-      <a href="/android-performance-interview-questions"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Performance</a>
+<section class="hm-logos">
+  <div class="hm-wrap">
+    <p class="hm-logos-t">Covers every round of the Android interview</p>
+    <div class="hm-logo-row">
+      <a href="/kotlin-interview-questions">Kotlin</a>
+      <a href="/kotlin-coroutines-interview-questions">Coroutines</a>
+      <a href="/jetpack-compose-interview-questions">Compose</a>
+      <a href="/android-architecture-interview-questions">Architecture</a>
+      <a href="/android-system-design-interview-questions">System design</a>
+      <a href="/android-performance-interview-questions">Performance</a>
     </div>
   </div>
 </section>
 
-<!-- 3. FEATURES -->
-<section class="lp-sec" id="features">
-  <div class="lp-wrap">
-    <div class="lp-head lp-center">
-      <span class="lp-kick">Features</span>
-      <h2 class="lp-h2">Everything for the Android rounds, in one place</h2>
-      <p class="lp-lead">Practise the questions, learn how each concept really works, and see exactly where you stand.</p>
-    </div>
-    <div class="lp-features">
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg></span><h3>Question bank</h3><p>600+ questions across 13 topics, each with a clear answer, Kotlin code and an interview tip.</p></div>
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2zM22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/></svg></span><h3>Concept lessons</h3><p>How each concept really works, common mistakes and a model interview answer. Read it or listen to it.</p></div>
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span><h3>Your interview roadmap</h3><p>All 13 topics in priority order, with the most asked questions first. A short assessment at the end of each topic shows what you really know.</p></div>
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span><h3>Daily practice</h3><p>Five questions a day from your weak topics. The ones you miss come back until they stick.</p></div>
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></span><h3>Machine coding</h3><p>Kotlin problems like an LRU cache or a rate limiter, with tests you can run.</p></div>
-      <div class="lp-feature"><span class="lp-ficon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 013 3V14"/></svg></span><h3>System design</h3><p>13 in-depth chapters with hand-drawn diagrams, from an analytics SDK to a ride-sharing app.</p></div>
+<!-- 3. WHY DROIDLY -->
+<section class="hm-sec" id="features">
+  <div class="hm-wrap">
+    <span class="hm-kick">Why Droidly</span>
+    <h2 class="hm-h2">Built for Android interviews, not generic prep</h2>
+    <div class="hm-features">
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg></span><h3>Question bank</h3><p>600+ questions across 13 topics, each with a clear answer, Kotlin code and an interview tip.</p></div>
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><h3>Your interview roadmap</h3><p>All 13 topics in priority order, with the most asked questions first. Interview tomorrow? Each topic trims to its top 20.</p></div>
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book-open"/></svg></span><h3>Concept lessons</h3><p>How each concept really works, common mistakes and a model interview answer. Read it or listen to it.</p></div>
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#calendar"/></svg></span><h3>Daily practice</h3><p>Five questions a day from your plan. The ones you miss come back until they stick.</p></div>
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#code"/></svg></span><h3>Machine coding</h3><p>Kotlin problems like an LRU cache or a rate limiter, with tests you can run.</p></div>
+      <div class="hm-feature"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg></span><h3>System design</h3><p>13 in-depth chapters with hand-drawn diagrams, from an analytics SDK to a ride-sharing app.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 4. QUOTE -->
-<section class="lp-sec lp-gray lp-quote-sec">
-  <div class="lp-wrap lp-center">
-    <a href="/" class="lp-quote-logo"><img src="assets/logo.png?v=30cf46d2" alt="" width="32" height="32">Droidly</a>
-    <blockquote class="lp-quote">“You shouldn't have to guess what to study next. Droidly shows you where you're weak and what to cover before your Android interview.”</blockquote>
-    <span class="lp-avatar">VC<img src="/assets/founder.jpg" alt="" width="64" height="64" loading="lazy" onerror="this.remove()"></span>
-    <p class="lp-by"><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></p>
-    <a class="lp-textlink" href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener" onclick="try{gtag('event','founder_linkedin_click')}catch(e){}">Connect on LinkedIn</a>
+<!-- 4. READY-MADE SETS -->
+<section class="hm-sec hm-sec-tight">
+  <div class="hm-wrap">
+    <div class="hm-sec-h">
+      <div><span class="hm-kick">Popular right now</span><h2 class="hm-h2">Start with a ready-made set</h2></div>
+      <a class="hm-link" href="/questions">Browse all questions<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+    </div>
+    <div class="hm-sets">
+      <a class="hm-set" href="/top-50-android-interview-questions" onclick="try{gtag('event','home_set',{s:'top50'})}catch(e){}">
+        <span class="hm-set-img"><img src="/assets/img/home/set-top50.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">Popular</span></span>
+        <span class="hm-set-b"><span class="hm-set-k">All levels</span><b>Top 50 Android interview questions</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>50 questions · every topic</small></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#star"/></svg>Most asked first</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+      </a>
+      <a class="hm-set" href="/top-20-android-interview-questions" onclick="try{gtag('event','home_set',{s:'top20'})}catch(e){}">
+        <span class="hm-set-img"><img src="/assets/img/home/set-top20.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">Quick</span></span>
+        <span class="hm-set-b"><span class="hm-set-k">Short on time</span><b>Top 20 Android interview questions</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>20 questions · every topic</small></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#star"/></svg>Most asked first</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+      </a>
+      <a class="hm-set" href="/top-5-android-system-design-interview-questions" onclick="try{gtag('event','home_set',{s:'top5sd'})}catch(e){}">
+        <span class="hm-set-img"><img src="/assets/img/home/set-sysdesign.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">System design</span></span>
+        <span class="hm-set-b"><span class="hm-set-k">SDE 2 and up</span><b>Top 5 Android system design questions</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>5 designs · with diagrams</small></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#star"/></svg>Most asked first</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+      </a>
+    </div>
   </div>
 </section>
 
 <!-- 5. HOW IT WORKS -->
-<section class="lp-sec" id="how-it-works">
-  <div class="lp-wrap">
-    <div class="lp-head lp-center">
-      <span class="lp-kick">How it works</span>
-      <h2 class="lp-h2">Three steps from “where do I start?” to a clear plan</h2>
-      <p class="lp-lead">Set a goal, find your gaps, then learn one topic at a time, on your laptop or your phone.</p>
-    </div>
-    <div class="lp-devices">
-      <div class="lp-desktop"><div class="lp-desktop-bar"><i></i><i></i><i></i></div><video class="lp-demo" autoplay muted loop playsinline preload="metadata" width="1440" height="900" poster="/assets/img/home/roadmap-start-poster.jpg" aria-label="Starting a Droidly roadmap: pick your level and company type, add your interview date, press Build my plan and your personalised roadmap appears"><source src="/assets/img/home/roadmap-start.webm" type="video/webm"><source src="/assets/img/home/roadmap-start.mp4" type="video/mp4"></video></div>
-      <div class="lp-phone"><div class="iphone">
-        <i class="iphone-btn iphone-btn-action"></i><i class="iphone-btn iphone-btn-volup"></i><i class="iphone-btn iphone-btn-voldown"></i><i class="iphone-btn iphone-btn-power"></i>
-        <div class="iphone-screen">
-          <div class="iphone-status" aria-hidden="true"><span class="iphone-time">9:41</span><span class="iphone-island"></span><svg class="iphone-icons" viewBox="0 0 68 12"><g fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M29 2.2c2.6 0 5 1 6.8 2.7l1.3-1.3C34.9 1.4 32 .2 29 .2s-5.9 1.2-8.1 3.4l1.3 1.3C24 3.2 26.4 2.2 29 2.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.3C33.1 4.8 31.1 4 29 4s-4.1.8-5.5 2.2l1.3 1.3c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.6c.6 0 1.2.2 1.6.7L29 11.7l-1.6-1.6c.4-.5 1-.7 1.6-.7z"/><rect x="42.5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#111" stroke-opacity=".4"/><rect x="44.5" y="2.5" width="18" height="7" rx="2"/><path d="M66 4v4c.8-.3 1.3-1.1 1.3-2S66.8 4.3 66 4z" fill-opacity=".45"/></g></svg></div>
-          <div class="iphone-view">
-            <img class="iphone-page" src="/assets/img/home/analytics-sdk-scroll.webp" width="780" height="4400" alt="The Analytics SDK system design lesson on a phone, scrolling from the title down to its first flow diagram" loading="lazy">
-            <img class="iphone-nav" src="/assets/img/home/analytics-sdk-nav.webp" width="780" height="144" alt="" aria-hidden="true">
-          </div>
-          <span class="iphone-home" aria-hidden="true"></span>
-        </div>
-      </div></div>
-    </div>
-    <div class="lp-steps">
-      <div class="lp-step"><span class="lp-ficon" aria-hidden="true"><b>1</b></span><h3>Set your goal</h3><p>Pick SDE 1, 2 or 3, the type of company and your interview date. Paste a job description if you have one.</p><a class="lp-textlink" href="/roadmap">Start my plan <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-      <div class="lp-step"><span class="lp-ficon" aria-hidden="true"><b>2</b></span><h3>Learn one topic at a time</h3><p>Each topic has an in-depth lesson and practice questions, in the order your roadmap sets.</p><a class="lp-textlink" href="/questions">Browse topics <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-      <div class="lp-step"><span class="lp-ficon" aria-hidden="true"><b>3</b></span><h3>Check yourself, topic by topic</h3><p>A short assessment ends each topic. Mark most of its questions done and finish it, and the topic completes itself while your readiness score climbs.</p><a class="lp-textlink" href="/roadmap">Open my roadmap <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<section class="hm-sec hm-sec-tight" id="how-it-works">
+  <div class="hm-wrap">
+    <span class="hm-kick">How it works</span>
+    <h2 class="hm-h2">Three steps from “where do I start?” to a clear plan</h2>
+    <div class="hm-steps">
+      <div class="hm-step"><span class="hm-n">1</span><h3>Set your goal</h3><p>Pick SDE 1, 2 or 3, the type of company and your interview date. Paste a job description if you have one.</p><a class="hm-link" href="/roadmap">Start my plan<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div>
+      <div class="hm-step"><span class="hm-n">2</span><h3>Learn one topic at a time</h3><p>Each topic has an in-depth lesson and practice questions, in the order your roadmap sets.</p><a class="hm-link" href="/questions">Browse topics<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div>
+      <div class="hm-step"><span class="hm-n">3</span><h3>Check yourself, topic by topic</h3><p>A short assessment ends each topic. Finish it and mark most questions done, and your readiness score climbs.</p><a class="hm-link" href="/roadmap">Open my roadmap<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div>
     </div>
   </div>
 </section>
 
-<!-- 6. CONCEPT LESSONS -->
-<section class="lp-sec lp-gray" id="concepts">
-  <div class="lp-wrap">
-    <div class="lp-head">
-      <span class="lp-kick">Concept lessons</span>
-      <h2 class="lp-h2">Learn how each topic really works</h2>
-      <p class="lp-lead">Short, in-depth lessons you can read or listen to, each ending with a model interview answer.</p>
-    </div>
-    <div class="lp-lessons">
-      <a href="/concept_kotlin" onclick="gtag('event','home_concept',{c:'kotlin'})"><b>Kotlin</b><small>Sealed, data and inline classes</small></a>
-      <a href="/concept_coroutines" onclick="gtag('event','home_concept',{c:'coroutines'})"><b>Coroutines and Flow</b><small>Scopes, StateFlow, SharedFlow</small></a>
-      <a href="/concept_compose" onclick="gtag('event','home_concept',{c:'compose'})"><b>Jetpack Compose</b><small>Recomposition, state, side effects</small></a>
-      <a href="/concept_mvvm" onclick="gtag('event','home_concept',{c:'mvvm'})"><b>MVVM</b><small>ViewModel, repository, layers</small></a>
-      <a href="/concept_di" onclick="gtag('event','home_concept',{c:'di'})"><b>Hilt and DI</b><small>Scopes, components, bindings</small></a>
-      <a href="/concept_room" onclick="gtag('event','home_concept',{c:'room'})"><b>Room and SQLite</b><small>Entities, DAOs, migrations</small></a>
-      <a href="/concept_networking" onclick="gtag('event','home_concept',{c:'networking'})"><b>Networking</b><small>OkHttp, Retrofit, caching</small></a>
-      <a href="/concept_recyclerview" onclick="gtag('event','home_concept',{c:'recyclerview'})"><b>RecyclerView</b><small>DiffUtil, ListAdapter, view types</small></a>
-      <a href="/concept_workmanager" onclick="gtag('event','home_concept',{c:'workmanager'})"><b>WorkManager</b><small>Constraints, chaining, Doze</small></a>
-      <a href="/concept_android_fundamentals" onclick="gtag('event','home_concept',{c:'android_fundamentals'})"><b>Android fundamentals</b><small>Lifecycle, intents, context</small></a>
+<!-- 6. FOUNDER NOTE -->
+<section class="hm-sec hm-sec-tight">
+  <div class="hm-wrap">
+    <div class="hm-quote">
+      <div class="hm-quote-t">
+        <svg class="hm-qmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 7.2 4.5 9.9 4.5 13.3V18h5.5v-5.5H7.2c.2-2 1.4-3.6 3.3-4.5L9.5 6zm9 0c-3 1.2-5 3.9-5 7.3V18H19v-5.5h-2.8c.2-2 1.4-3.6 3.3-4.5L18.5 6z"/></svg>
+        <blockquote>“You shouldn't have to guess what to study next. Droidly shows you where you're weak and what to cover before your Android interview.”</blockquote>
+        <div class="hm-by"><span class="hm-avatar">VC<img src="/assets/founder.jpg" alt="" width="48" height="48" loading="lazy" onerror="this.remove()"></span><span><b>Vivek Choudhary</b><small>Android engineer, founder of Droidly · <a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener" onclick="try{gtag('event','founder_linkedin_click')}catch(e){}">LinkedIn</a></small></span></div>
+      </div>
+      <div class="hm-quote-s">
+        <div><b>Free</b><span>every question, lesson and assessment</span></div>
+        <div><b>13</b><span>system design chapters with diagrams</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 7. FAQ -->
-<section class="lp-sec" id="faq">
-  <div class="lp-wrap lp-narrow">
-    <div class="lp-head lp-center">
-      <h2 class="lp-h2">Frequently asked questions</h2>
-      <p class="lp-lead">Everything you need to know about Droidly.</p>
+<!-- 7. CONCEPT LESSONS -->
+<section class="hm-sec hm-sec-tight" id="concepts">
+  <div class="hm-wrap">
+    <span class="hm-kick">Concept lessons</span>
+    <h2 class="hm-h2">Learn how each topic really works</h2>
+    <div class="hm-lessons">
+      <a href="/concept_kotlin" onclick="try{gtag('event','home_concept',{c:'kotlin'})}catch(e){}"><b>Kotlin</b><small>Sealed, data and inline classes</small></a>
+      <a href="/concept_coroutines" onclick="try{gtag('event','home_concept',{c:'coroutines'})}catch(e){}"><b>Coroutines and Flow</b><small>Scopes, StateFlow, SharedFlow</small></a>
+      <a href="/concept_compose" onclick="try{gtag('event','home_concept',{c:'compose'})}catch(e){}"><b>Jetpack Compose</b><small>Recomposition, state, side effects</small></a>
+      <a href="/concept_mvvm" onclick="try{gtag('event','home_concept',{c:'mvvm'})}catch(e){}"><b>MVVM</b><small>ViewModel, repository, layers</small></a>
+      <a href="/concept_di" onclick="try{gtag('event','home_concept',{c:'di'})}catch(e){}"><b>Hilt and DI</b><small>Scopes, components, bindings</small></a>
+      <a href="/concept_room" onclick="try{gtag('event','home_concept',{c:'room'})}catch(e){}"><b>Room and SQLite</b><small>Entities, DAOs, migrations</small></a>
+      <a href="/concept_networking" onclick="try{gtag('event','home_concept',{c:'networking'})}catch(e){}"><b>Networking</b><small>OkHttp, Retrofit, caching</small></a>
+      <a href="/concept_recyclerview" onclick="try{gtag('event','home_concept',{c:'recyclerview'})}catch(e){}"><b>RecyclerView</b><small>DiffUtil, ListAdapter, view types</small></a>
+      <a href="/concept_workmanager" onclick="try{gtag('event','home_concept',{c:'workmanager'})}catch(e){}"><b>WorkManager</b><small>Constraints, chaining, Doze</small></a>
+      <a href="/concept_android_fundamentals" onclick="try{gtag('event','home_concept',{c:'android_fundamentals'})}catch(e){}"><b>Android fundamentals</b><small>Lifecycle, intents, context</small></a>
     </div>
-    <div class="lp-faq">
+  </div>
+</section>
+
+<!-- 8. FAQ -->
+<section class="hm-sec hm-sec-tight" id="faq">
+  <div class="hm-wrap hm-faq-grid">
+    <div><span class="hm-kick">FAQ</span><h2 class="hm-h2">Frequently asked questions</h2><p class="hm-lead">Can't find what you're looking for? <a href="mailto:support@droidly.io">Email us</a> and we'll get back to you.</p></div>
+    <div class="hm-faq">
       <details open><summary>Is Droidly free?</summary><p>Yes. Everything on Droidly is free to use: all 600+ questions with Kotlin answers, the interview roadmap, lessons and assessments. A free account saves your progress across devices.</p></details>
       <details><summary>Who is Droidly for?</summary><p>Android engineers preparing for interviews, from freshers to seniors. Questions are tagged by topic and level, so you can focus on what your target role asks.</p></details>
       <details><summary>Do I need to sign in?</summary><p>No. You can read every question and lesson without an account. Sign in to build a personal plan, save questions and track your progress.</p></details>
@@ -802,43 +810,18 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
       <details><summary>Does it cover Android system design?</summary><p>Yes. There are 13 in-depth system design chapters with hand-drawn diagrams, a sample interview, deep dives and follow-up questions.</p></details>
       <details><summary>Can I practise with a real person?</summary><p>Yes. You can <a href="/mock_interview">book a 1:1 mock interview</a> with an Android engineer for ₹1,499 per session.</p></details>
     </div>
-    <div class="lp-ask">
-      <span class="lp-avatar lp-avatar-sm">VC</span>
-      <h3>Still have questions?</h3>
-      <p>Can't find the answer you're looking for? Email us and we'll get back to you.</p>
-      <a class="uui-btn uui-btn-primary" href="mailto:support@droidly.io">Get in touch</a>
-    </div>
-  </div>
-</section>
-
-<!-- 8. NUMBERS + IMAGE -->
-<section class="lp-sec lp-gray">
-  <div class="lp-wrap">
-    <div class="lp-head">
-      <span class="lp-kick">Built for Android</span>
-      <h2 class="lp-h2">Deep prep, not a generic question dump</h2>
-      <p class="lp-lead">Every question, lesson and diagram on Droidly is written for Android interviews.</p>
-    </div>
-    <div class="lp-stats-grid">
-      <div class="lp-stats">
-        <div><b>600+</b><h3>Interview questions</h3><p>With Kotlin answers and an interview tip.</p></div>
-        <div><b>13</b><h3>Topics</h3><p>From SDE 1 basics to SDE 3 system design.</p></div>
-        <div><b>66</b><h3>In-depth lessons</h3><p>Read them, or listen on the go.</p></div>
-        <div><b>13</b><h3>System design chapters</h3><p>Each with hand-drawn diagrams.</p></div>
-      </div>
-      <figure class="lp-figure"><img src="/assets/img/home/sdk-architecture.webp" width="1720" height="1204" alt="Architecture diagram of an Android analytics SDK from the Droidly system design chapter" loading="lazy"><figcaption>From the Analytics SDK system design chapter</figcaption></figure>
-    </div>
   </div>
 </section>
 
 <!-- 9. FINAL CTA -->
-<section class="lp-sec lp-cta">
-  <div class="lp-wrap lp-center">
-    <h2 class="lp-h2">Your interview is coming. Know what to study tonight.</h2>
-    <p class="lp-lead">Free account. No credit card.</p>
-    <div class="lp-actions">
-      <a href="/questions" class="uui-btn uui-btn-secondary uui-btn-xl">Browse questions</a>
-      <a href="/roadmap" class="uui-btn uui-btn-primary uui-btn-xl" onclick="gtag('event','cta_click',{button:'final_start_plan'})">Start my plan</a>
+<section class="hm-sec hm-sec-tight hm-sec-last">
+  <div class="hm-wrap">
+    <div class="hm-cta">
+      <div><h2>Your interview is coming. Know what to study tonight.</h2><p>Free account. No credit card. Your plan is ready in about 2 minutes.</p></div>
+      <div class="hm-cta-b">
+        <a href="/roadmap" class="hm-btn hm-btn-w" onclick="try{gtag('event','cta_click',{button:'final_start_plan'})}catch(e){}">Start my plan<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+        <a href="/questions" class="hm-btn hm-btn-o">Browse questions</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1521,7 +1504,7 @@ window.addEventListener('load', function () {
 })();
 </script>
 <script src="/assets/site-nav.js?v=169cb992" defer></script>
-<script src="/assets/home-motion.js?v=88bdfadd" defer></script>
+<script src="/assets/home-motion.js?v=ddd43011" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>
 </html>

@@ -8,16 +8,15 @@
 
   // [selector, variant, stagger step in seconds]
   var GROUPS = [
-    ['.lp-logos .lp-logos-title', '', 0], ['.lp-logos .lp-logo-row a', '', .06],
-    ['.lp-sec .lp-head > *', '', .08],
-    ['.lp-features .lp-feature', '', .08],
-    ['.lp-quote-sec .lp-center > *', 's', .07],
-    ['.lp-devices .lp-desktop', 'l', 0], ['.lp-devices .lp-phone', 'r', 0],
-    ['.lp-steps .lp-step', '', .12],
-    ['.lp-lessons a', '', .04],
-    ['.lp-faq details', '', .05], ['.lp-ask', '', 0],
-    ['.lp-stats > div', '', .1], ['.lp-figure', 's', .1],
-    ['.lp-cta .lp-center > *', '', .08]
+    ['.hm-logos .hm-logos-t', '', 0], ['.hm-logos .hm-logo-row a', '', .06],
+    ['.hm-sec .hm-kick, .hm-sec .hm-h2, .hm-sec .hm-link', '', .06],
+    ['.hm-features .hm-feature', '', .08],
+    ['.hm-sets .hm-set', '', .1],
+    ['.hm-steps .hm-step', '', .12],
+    ['.hm-quote', 's', 0],
+    ['.hm-lessons a', '', .04],
+    ['.hm-faq details', '', .05],
+    ['.hm-cta', 's', 0]
   ];
   var vh = window.innerHeight;
   GROUPS.forEach(function (g) {
