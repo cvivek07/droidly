@@ -151,8 +151,8 @@ def minimal(path):
     s = s.replace('\n<div class="ar-slot"></div>\n', '\n', 1)
     s = s.replace('LinkedIn</a></div>\n', 'LinkedIn</a><div class="ar-slot"></div></div>\n', 1)
     # diagrams in Inter
-    s = re.sub(r'font-family="(?:Caveat|\'?Patrick Hand|Plus Jakarta Sans)[^"]*"', 'font-family="Inter, system-ui, sans-serif"', s)
-    s = s.replace("font-family: 'Patrick Hand', 'Comic Sans MS', cursive;", 'font-family: Inter, system-ui, sans-serif;')
+    s = re.sub(r'font-family="(?:Caveat|\'?Patrick Hand|Plus Jakarta Sans)[^"]*"', 'font-family="DM Sans, system-ui, sans-serif"', s)
+    s = s.replace("font-family: 'Patrick Hand', 'Comic Sans MS', cursive;", "font-family: 'DM Sans', system-ui, sans-serif;")
     # no emoji inside diagram labels either
     s = re.sub(r'(<text[^>]*>)([^<]*)(</text>)', lambda m: m.group(1) + ' '.join(EMOJI.sub('', m.group(2)).split()) + m.group(3), s)
     b = re.search(r'<body([^>]*)>', s)

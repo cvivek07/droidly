@@ -37,7 +37,7 @@
     }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   
   <!-- Google Analytics 4 — replace G-61G11MD574 with your Measurement ID -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
@@ -59,7 +59,7 @@
       --purple: #7c3aed; --purple-light: #ede9fe;
     }
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--ink); font-family: 'Inter', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
+    body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
 
     nav { position: fixed; top: 0; left: 0; right: 0; z-index: 900; height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: rgba(255,255,255,0.90); backdrop-filter: blur(20px) saturate(1.6); border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 var(--border), 0 2px 12px rgba(0,0,0,0.04); }
     nav::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #2e6040, #4caf70, #3d7a4f); z-index: 1; }
@@ -157,13 +157,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/user-menu.js?v=3b158286" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
-<link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=385d7465"/>
+<link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
 <link rel="stylesheet" href="/assets/article.css?v=86bcc548"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "MVVM (Model-View-ViewModel) splits a screen into three parts. The View (an Activity, Fragment or composable) draws the UI state and forwards user events. The ViewModel holds that state, survives configuration changes like rotation and talks to the data layer. The Model is the data layer itself: repositories, Room and the network."}}, {"@type": "Question", "name": "What are the components of MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "In a typical Jetpack app: the screen (View), a ViewModel that exposes state as StateFlow or LiveData, a Repository that is the single source of truth, and data sources such as Room and Retrofit. Larger apps add use cases in a domain layer and wire everything with Hilt."}}, {"@type": "Question", "name": "What is the difference between MVVM and MVP?", "acceptedAnswer": {"@type": "Answer", "text": "In MVP the Presenter holds a reference to the View and calls it directly, so you must attach and detach it around lifecycle changes. In MVVM the ViewModel never references the View: it exposes observable state and the View observes it. Jetpack's ViewModel also survives rotation, so there is much less lifecycle code."}}, {"@type": "Question", "name": "What is the difference between ViewModel and AndroidViewModel?", "acceptedAnswer": {"@type": "Answer", "text": "AndroidViewModel receives the Application, so use it only when you truly need an application Context. Prefer a plain ViewModel with its dependencies injected: it is easier to test. Never keep an Activity Context in either one, because the ViewModel outlives the Activity."}}, {"@type": "Question", "name": "Do I still need a ViewModelProvider.Factory?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Hilt: annotate the class with @HiltViewModel and get it with hiltViewModel() or by viewModels(). Without dependency injection you need a factory whenever the constructor takes parameters; the viewModelFactory { initializer { } } helper keeps that short."}}, {"@type": "Question", "name": "How should an MVVM project be structured?", "acceptedAnswer": {"@type": "Answer", "text": "Group code by feature, and inside each feature keep ui (screens and ViewModels), optional domain (use cases) and data (repository and data sources). As the app grows, move these into Gradle modules such as :feature:home, :core:data and :core:network."}}]}</script>
 </head>
 <body class="ar ar-min ar-co ar-wide code-v2 uui-site">
@@ -256,7 +256,7 @@
   <!-- WHITEBOARD DIAGRAM 1: MVVM Overview -->
   <div class="wb-wrap">
     <div class="wb-title">MVVM — the three layers</div>
-    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <marker id="arr1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
           <polygon points="0 0, 10 3.5, 0 7" fill="#555"/>
@@ -286,7 +286,7 @@
 
       <!-- VIEW BOX -->
       <rect x="30" y="60" width="180" height="200" rx="8" ry="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" filter="url(#rough)"/>
-      <text x="120" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="Inter, system-ui, sans-serif">Layer 1</text>
+      <text x="120" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="DM Sans, system-ui, sans-serif">Layer 1</text>
       <text x="120" y="95" text-anchor="middle" font-size="21" font-weight="700" fill="#1e40af">VIEW</text>
       <text x="120" y="120" text-anchor="middle" font-size="10.75" fill="#1e40af">Activity / Fragment</text>
       <text x="120" y="138" text-anchor="middle" font-size="10.75" fill="#1e40af">Jetpack Compose</text>
@@ -298,7 +298,7 @@
 
       <!-- VIEWMODEL BOX -->
       <rect x="310" y="60" width="180" height="200" rx="8" ry="8" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="2.5" filter="url(#rough)"/>
-      <text x="400" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="Inter, system-ui, sans-serif">Layer 2</text>
+      <text x="400" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="DM Sans, system-ui, sans-serif">Layer 2</text>
       <text x="400" y="95" text-anchor="middle" font-size="17.5" font-weight="700" fill="#2e6040">VIEW MODEL</text>
       <text x="400" y="118" text-anchor="middle" font-size="10.75" fill="#2e6040">androidx.lifecycle</text>
       <line x1="330" y1="130" x2="470" y2="130" stroke="#86efac" stroke-width="1" stroke-dasharray="4,3"/>
@@ -310,7 +310,7 @@
 
       <!-- MODEL BOX -->
       <rect x="590" y="60" width="180" height="200" rx="8" ry="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" filter="url(#rough)"/>
-      <text x="680" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="Inter, system-ui, sans-serif">Layer 3</text>
+      <text x="680" y="48" text-anchor="middle" font-size="10.75" fill="#555" font-family="DM Sans, system-ui, sans-serif">Layer 3</text>
       <text x="680" y="95" text-anchor="middle" font-size="20" font-weight="700" fill="#92400e">MODEL</text>
       <text x="680" y="118" text-anchor="middle" font-size="10.75" fill="#92400e">Repository + Sources</text>
       <line x1="610" y1="130" x2="750" y2="130" stroke="#fcd34d" stroke-width="1" stroke-dasharray="4,3"/>
@@ -399,7 +399,7 @@
   <!-- WHITEBOARD DIAGRAM 2: ViewModel Lifecycle -->
   <div class="wb-wrap">
     <div class="wb-title">ViewModel survives configuration changes</div>
-    <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <marker id="arr2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
           <polygon points="0 0, 10 3.5, 0 7" fill="#555"/>
@@ -574,7 +574,7 @@
   <!-- WHITEBOARD DIAGRAM 3: UDF Cycle -->
   <div class="wb-wrap">
     <div class="wb-title">Unidirectional Data Flow — the event-state cycle</div>
-    <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <marker id="udf-arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
           <polygon points="0 0, 10 3.5, 0 7" fill="#374151"/>
@@ -653,7 +653,7 @@
   <!-- WHITEBOARD DIAGRAM 4: Repository Pattern -->
   <div class="wb-wrap">
     <div class="wb-title">Repository pattern — single source of truth</div>
-    <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <marker id="rarr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
           <polygon points="0 0, 10 3.5, 0 7" fill="#555"/>
@@ -786,7 +786,7 @@
   <!-- WHITEBOARD DIAGRAM 5: Clean Architecture Layers -->
   <div class="wb-wrap">
     <div class="wb-title">Full Clean Architecture — concentric dependency rings</div>
-    <svg viewBox="0 0 760 404" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 760 404" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="rough5" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" seed="7" result="noise"/>

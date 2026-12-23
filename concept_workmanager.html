@@ -33,7 +33,7 @@
     }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   
   <!-- Google Analytics 4 — replace G-61G11MD574 with your Measurement ID -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
@@ -51,7 +51,7 @@
       --accent: #3d7a4f; --accent-dark: #2e6040; --blue: #2563eb; --red: #dc2626; --purple: #7c3aed; --amber: #d97706;
     }
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--ink); font-family: 'Inter', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
+    body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
     nav { position: fixed; top: 0; left: 0; right: 0; z-index: 900; height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: rgba(255,255,255,0.90); backdrop-filter: blur(20px) saturate(1.6); border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 var(--border), 0 2px 12px rgba(0,0,0,0.04); }
     nav::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #2e6040, #4caf70, #3d7a4f); z-index: 1; }
     .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
@@ -133,13 +133,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/user-menu.js?v=3b158286" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
-<link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=385d7465"/>
+<link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
 <link rel="stylesheet" href="/assets/article.css?v=86bcc548"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is WorkManager in Android?", "acceptedAnswer": {"@type": "Answer", "text": "WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device."}}, {"@type": "Question", "name": "What is the minimum interval for periodic work in WorkManager?", "acceptedAnswer": {"@type": "Answer", "text": "A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager."}}, {"@type": "Question", "name": "When should I use WorkManager, coroutines or AlarmManager?", "acceptedAnswer": {"@type": "Answer", "text": "Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind."}}, {"@type": "Question", "name": "How do constraints and chaining work?", "acceptedAnswer": {"@type": "Answer", "text": "Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice."}}, {"@type": "Question", "name": "What is expedited work?", "acceptedAnswer": {"@type": "Answer", "text": "setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo()."}}]}</script>
 </head>
 <body class="ar ar-min ar-co ar-wide code-v2 uui-site">
@@ -213,10 +213,10 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> Background scheduling APIs &mdash; pick by problem, not by familiarity</div>
-    <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <rect width="820" height="320" fill="#f7f6f1" rx="12"/>
       <rect x="30" y="36" width="234" height="258" rx="12" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="2"/>
-      <text x="147" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6040" font-family="Inter, system-ui, sans-serif">WorkManager</text>
+      <text x="147" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#2e6040" font-family="DM Sans, system-ui, sans-serif">WorkManager</text>
       <text x="147" y="88" text-anchor="middle" font-size="11" fill="#3d7a4f">Deferrable + Guaranteed</text>
       <line x1="56" y1="100" x2="238" y2="100" stroke="#3d7a4f" stroke-width="0.5" opacity="0.4"/>
       <text x="147" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Survives process death</text>
@@ -231,7 +231,7 @@
       <text x="147" y="284" text-anchor="middle" font-size="11" fill="#6b7280" font-style="italic">Uses JobScheduler internally (API 23+)</text>
 
       <rect x="293" y="36" width="234" height="258" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-      <text x="410" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e40af" font-family="Inter, system-ui, sans-serif">JobScheduler</text>
+      <text x="410" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e40af" font-family="DM Sans, system-ui, sans-serif">JobScheduler</text>
       <text x="410" y="88" text-anchor="middle" font-size="11" fill="#2563eb">System-managed, no guarantee</text>
       <line x1="319" y1="100" x2="501" y2="100" stroke="#2563eb" stroke-width="0.5" opacity="0.4"/>
       <text x="410" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Battery &amp; network aware</text>
@@ -246,7 +246,7 @@
       <text x="410" y="284" text-anchor="middle" font-size="11" fill="#6b7280" font-style="italic">Direct OS scheduling API (API 21+)</text>
 
       <rect x="556" y="36" width="234" height="258" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-      <text x="673" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#92400e" font-family="Inter, system-ui, sans-serif">AlarmManager</text>
+      <text x="673" y="66" text-anchor="middle" font-size="15.5" font-weight="700" fill="#92400e" font-family="DM Sans, system-ui, sans-serif">AlarmManager</text>
       <text x="673" y="88" text-anchor="middle" font-size="11" fill="#d97706">Time-based, exact timing</text>
       <line x1="582" y1="100" x2="764" y2="100" stroke="#d97706" stroke-width="0.5" opacity="0.4"/>
       <text x="673" y="118" text-anchor="middle" font-size="11" fill="#374151">&#x2705; Fires at exact wall-clock time</text>
@@ -278,7 +278,7 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> WorkManager internal architecture &mdash; from enqueue to execution</div>
-    <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <rect width="820" height="260" fill="#f7f6f1" rx="12"/>
       <!-- Your code -->
       <rect x="20" y="80" width="130" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
@@ -492,7 +492,7 @@
 
   <div class="wb-wrap">
     <div class="wb-title"> Work chain &mdash; sequential steps, parallel fan-out, and merged fan-in</div>
-    <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <rect width="820" height="240" fill="#f7f6f1" rx="12"/>
       <rect x="20" y="98" width="120" height="44" rx="8" fill="#e8f2ec" stroke="#3d7a4f" stroke-width="1.5"/>
       <text x="80" y="117" text-anchor="middle" font-size="11" fill="#2e6040" font-weight="600">FilterWorker</text>
@@ -1032,7 +1032,7 @@ scheduler.<span class="fn">cancelAll</span>()</div>
 
   <div class="wb-wrap">
     <div class="wb-title"> Full Doze timeline &mdash; restrictions and maintenance windows</div>
-    <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <rect width="820" height="220" fill="#f7f6f1" rx="12"/>
       <!-- Timeline bar -->
       <rect x="30" y="80" width="760" height="14" rx="7" fill="#e5e7eb"/>

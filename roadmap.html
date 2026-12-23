@@ -28,12 +28,12 @@
 </script>
 <script src="/assets/user-menu.js?v=3b158286" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=385d7465"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=3a9172f6"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=1aa3fae8"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -515,54 +515,154 @@
     var n = firstName();
     return '<span><b>' + hi + (n ? ', ' + esc(n) : '') + '.</b> Here\'s your personalised interview roadmap.</span>';
   }
-  function heroHtml(pp, g, r, s, cur) {
-    var left = g.date ? R.daysBetween(new Date(), R.parseYmd(g.date)) : null;
+  /* ---------- dashboard (redesign, 23 Dec 2026: header, dark hero with photo, today's questions, readiness, topic cards) ---------- */
+  var FLAME = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 22a5 5 0 0 1-5-5.2c0-2.2 1.1-3.6 2.3-4.8.2 1.6 1 2.7 2.2 3.1C11 12 10.3 6 12 2z"/></svg>';
+  var SPARK = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+  var TOPIC_IC = { coroutines: 'git-branch', compose: 'layout', flows: 'activity', android: 'smartphone', kotlin: 'code', performance: 'zap', sysdesign: 'layers',
+    architecture: 'grid', di: 'link', networking: 'wifi', storage: 'database', buildtools: 'tool', hr: 'users' };
+  var TOPIC_TINT = ['sage', 'cream', 'mint'];
+  /** What a day looks like until the interview, or null without a date. */
+  function paceText(pp, g, cur) {
+    var left = g.date ? R.daysBetween(new Date(), R.parseYmd(g.date)) : null, PACE_MAX = 30;
     var when = g.date ? R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-    var dateStat = left == null ? '<b class="na">Not set</b>' : left > 0 ? '<b>' + left + '<small>' + (left === 1 ? 'day' : 'days') + '</small></b>' : left === 0 ? '<b>Today</b>' : '<b class="na">Passed</b>';
-    var company = (COMPANY_NAME[g.company] || '').toLowerCase();
-    var curLeft = cur ? Math.max(cur.need - cur.done, 0) : 0;
-    var sub = plural(pp.total, 'topic') + ' in priority order.' +
-      (cur ? ' ' + (cur.started ? 'Next up' : 'Start with') + ': <b>' + esc(cur.name) + '</b>' +
-        (curLeft ? ', ' + plural(curLeft, 'question') + ' to go' : '') + (cur.quiz.need && !cur.quiz.done ? (curLeft ? ' and its assessment' : ', just its assessment left') : '') + '.' : ' Every topic is done.');
-    // Pace: what a day looks like if they want to finish before the interview
-    // Pace to the interview date. Questions are ordered most asked first in every topic, so when there is not enough
-    // time for everything the line says how much is realistic and to work from the top of each topic.
-    var pace = '', PACE_MAX = 30, paceLine = function (t) { return '<p class="rm-hero-pace">' + ic('clock', 'ic-16') + '<span>' + t + '</span></p>'; };
-    var fx = pp.focus;   // short on time: each topic keeps only the questions that fit (R.focusFor)
-    if (fx && fx.mode === 'today') pace = paceLine('<b>Interview today.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b>, most asked first. Good luck!');
-    else if (fx && fx.mode === 'tomorrow') pace = paceLine('<b>Interview tomorrow.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b> to go through today, most asked first.');
-    else if (left === 0 && cur) pace = paceLine('<b>Interview today.</b> Skip new topics: skim the first few questions of each topic, where the most asked ones are. Good luck!');
-    else if (left != null && left > 0 && cur) {
-      var perDay = Math.ceil(pp.needLeft / left), aPer = pp.assessLeft / left;
-      if (perDay > PACE_MAX) pace = paceLine((left === 1 ? '<b>Interview tomorrow.</b> ' : 'Interview on ' + esc(when) + '. ') +
-        'There is not enough time for everything, so do about <b>' + PACE_MAX + ' questions a day</b> from the top of each topic: the most asked come first.');
-      else pace = paceLine('To finish by ' + esc(when) + ': about <b>' + plural(perDay, 'question') + ' a day</b>' +
-        (pp.assessLeft ? (aPer >= 1 ? ' and ' + plural(Math.ceil(aPer), 'assessment') + ' a day' : ', plus an assessment every ' + (Math.floor(1 / aPer) > 1 ? Math.floor(1 / aPer) + ' days' : 'day')) : '') + '.' +
-        (perDay > 20 ? ' Go top to bottom: the most asked questions come first.' : ''));
-    }
-    var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
-      : '<a class="btn rm-hero-go" href="/practice">Keep it fresh with Daily practice' + ic('arrow-right') + '</a>';
+    var fx = pp.focus;   // interview today or tomorrow: each topic keeps only its top questions (R.focusFor)
+    if (fx && fx.mode === 'today') return '<b>Interview today.</b> Each topic below has its top ' + fx.perTopic + ' questions, most asked first. Good luck!';
+    if (fx && fx.mode === 'tomorrow') return '<b>Interview tomorrow.</b> Each topic below has its top ' + fx.perTopic + ' questions to go through today, most asked first.';
+    if (left === 0 && cur) return '<b>Interview today.</b> Skim the first few questions of each topic, where the most asked ones are. Good luck!';
+    if (left == null || left < 0 || !cur) return null;
+    var perDay = Math.ceil(pp.needLeft / left), aPer = pp.assessLeft / left;
+    if (perDay > PACE_MAX) return 'Interview on ' + esc(when) + '. There is not enough time for everything, so do about <b>' + PACE_MAX + ' questions a day</b> from the top of each topic: the most asked come first.';
+    return 'To finish by ' + esc(when) + ': about <b>' + plural(perDay, 'question') + ' a day</b>' +
+      (pp.assessLeft ? (aPer >= 1 ? ' and ' + plural(Math.ceil(aPer), 'assessment') + ' a day' : ', plus an assessment every ' + (Math.floor(1 / aPer) > 1 ? Math.floor(1 / aPer) + ' days' : 'day')) : '') + '.';
+  }
+  /** Days with any activity (a ticked question or an assessment answer), as yyyy-mm-dd. */
+  function activeDays(s) {
+    var d = {};
+    Object.keys(s.marks || {}).forEach(function (k) { var t = s.marks[k] && s.marks[k].t; if (t) d[R.ymd(new Date(t))] = 1; });
+    var res = (s.diag && s.diag.results) || {};
+    Object.keys(res).forEach(function (k) { if (res[k].t) d[R.ymd(new Date(res[k].t))] = 1; });
+    return d;
+  }
+  function streakOf(days) {
+    var day = new Date(), n = 0;
+    if (!days[R.ymd(day)]) day.setDate(day.getDate() - 1);   // today still open: yesterday's streak stands
+    while (days[R.ymd(day)]) { n++; day.setDate(day.getDate() - 1); }
+    return n;
+  }
+  function headHtml(pp, g, cur) {
+    var h = new Date().getHours(), hi = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', n = user ? firstName() : '';
+    var date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    var company = (COMPANY_NAME[g.company] || '').toLowerCase(), pace = paceText(pp, g, cur);
+    return '<header class="rd-head"><div class="rd-head-t"><span class="rd-date">' + esc(date) + '</span>' +
+      '<h1>' + (user ? hi + (n ? ', ' + esc(n) : '') : 'Your interview roadmap') + '</h1>' +
+      '<p>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '. ' + (pace || plural(pp.total, 'topic') + ' in priority order, most asked questions first.') + '</p></div>' +
+      '<a class="rd-btn rd-btn-ghost"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></header>';
+  }
+  function heroCard(pp, cur) {
+    var img = '<div class="rd-hero-img"><img src="/assets/img/roadmap-hero.webp" srcset="/assets/img/roadmap-hero-sm.webp 515w, /assets/img/roadmap-hero.webp 1029w" sizes="(max-width: 1023px) 0px, 440px" alt="" width="1029" height="1258" decoding="async"></div>';
+    if (!cur) return '<section class="rd-hero"><div class="rd-hero-main"><div class="rd-hero-tags"><span class="rd-pill">All done</span></div>' +
+      '<h2>Every topic is complete</h2><p class="rd-hero-sub">Keep it fresh with Daily practice until the interview.</p>' +
+      '<div class="rd-acts"><a class="rd-btn rd-btn-w" href="/practice">' + ic('play') + 'Daily practice</a></div></div>' + img + '</section>';
+    var s = R.get(), next = null;
+    cur.steps.some(function (id) { if (!(s.marks[id] && s.marks[id].s)) { next = itemTask(id); return true; } return false; });
+    var shown = Math.min(cur.done, cur.total), left = Math.max(cur.total - shown, 0);
+    var nextLine = next ? 'Next up: ' + esc(next.title) : cur.quiz.need && !cur.quiz.done ? 'Next up: the ' + esc(cur.name) + ' assessment.' : 'Every question here is done.';
+    var go = !next && cur.quiz.need && !cur.quiz.done ? 'topic/' + cur.id + '/quiz' : 'topic/' + cur.id + '/practice';
+    return '<section class="rd-hero"><div class="rd-hero-main">' +
+      '<div class="rd-hero-tags"><span class="rd-pill">' + (cur.started ? 'Continue learning' : 'Start here') + '</span><span>Topic ' + (cur.index + 1) + ' of ' + pp.total + '</span></div>' +
+      '<h2>' + esc(cur.name) + '</h2><p class="rd-hero-sub">' + nextLine + '</p>' +
+      '<div class="rd-prog"><div class="rd-prog-l"><span>' + cur.pct + '% complete</span><span>' + (left ? plural(left, 'question') + ' left' : 'Questions done') + (cur.quiz.need && !cur.quiz.done ? ', then the assessment' : '') + '</span></div>' +
+        '<span class="rd-bar"><i style="width:' + cur.pct + '%"></i></span></div>' +
+      '<div class="rd-acts"><a class="rd-btn rd-btn-w"' + goHref(go) + (next ? ' data-openq="' + esc(next.id) + '"' : '') + '>' + ic('play') + (cur.started ? 'Continue' : 'Start') + ' topic</a>' +
+        '<a class="rd-btn rd-btn-o"' + goHref('topic/' + cur.id) + '>Read the lesson</a></div></div>' + img + '</section>';
+  }
+  function todayCard(cur) {
+    if (!cur) return '';
+    var s = R.get(), done = [], todo = [];
+    cur.steps.forEach(function (id) { var m = s.marks[id]; if (m && m.s) done.push({ id: id, t: m.t }); else todo.push(id); });
+    done.sort(function (a, b) { return b.t - a.t; });
+    var ids = (done.length ? [done[0].id] : []).concat(todo.slice(0, done.length ? 2 : 3)), mins = 0;
+    var rows = ids.map(itemTask).filter(Boolean).map(function (t, k) {
+      var isDone = !!(s.marks[t.id] && s.marks[t.id].s), up = !isDone && (k === 0 || (k === 1 && done.length));
+      if (!isDone) mins += t.min;
+      return '<a class="rd-q' + (isDone ? ' done' : up ? ' up' : '') + '"' + goHref('topic/' + t.topic + '/practice') + ' data-openq="' + esc(t.id) + '">' +
+        '<span class="rd-q-ic">' + ic(isDone ? 'check' : up ? 'play' : 'file-text') + '</span>' +
+        '<span class="rd-q-t"><b>' + esc(t.title) + '</b><small>' + esc(t.diff.charAt(0).toUpperCase() + t.diff.slice(1)) + ' · ' + t.min + ' min' + (R.isMostAsked(t.id) ? ' · Most asked' : '') + '</small></span>' +
+        (isDone ? '<span class="rd-q-done">Done</span>' : up ? '<span class="rd-q-up">Up next</span>' : ic('chevron-right', 'rd-q-chev')) + '</a>';
+    }).join('');
+    var tip = cur.quiz.need && !cur.quiz.done ? 'Tip: finish the <b>' + esc(cur.name) + '</b> assessment to complete the topic.' : 'Tip: tick a question only when you can answer it out loud.';
+    return '<section class="rd-card rd-today" aria-labelledby="rdTodayT"><div class="rd-card-h"><div><h2 id="rdTodayT">Today\'s plan</h2>' +
+      '<p>' + plural(ids.length - (done.length ? 1 : 0), 'question') + ' next in ' + esc(cur.name) + (mins ? ' · about ' + mins + ' minutes' : '') + '</p></div>' +
+      '<a class="rd-link"' + goHref('topic/' + cur.id + '/practice') + '>View all' + ic('arrow-right') + '</a></div>' +
+      '<div class="rd-qs">' + (rows || '<p class="rd-empty">Every question in this topic is done.</p>') + '</div>' +
+      '<p class="rd-tip">' + SPARK + '<span>' + tip + '</span></p></section>';
+  }
+  function readyCard(pp, r, streak) {
+    var b = band(r.score), scored = pp.items.filter(function (x) { return x.quiz.done && x.quiz.pct != null; });
+    var avg = scored.length ? Math.round(scored.reduce(function (a, x) { return a + x.quiz.pct; }, 0) / scored.length) : null;
     var how = '<button type="button" class="rm-info" id="rmHowBtn" aria-label="How interview readiness is worked out" aria-expanded="false" aria-controls="rmHowPop">' + ic('info') + '</button>';
     var pop = '<div class="rm-pop" id="rmHowPop" role="dialog" aria-labelledby="rmHowT" hidden><b id="rmHowT">How this is worked out</b><p>Each topic scores 40% for the share of its questions you mark done and 60% for its topic assessment score. ' +
       'Topics are weighted by how much they matter at your level and company type. A topic completes when at least 80% of its questions are done and its assessment is finished.</p></div>';
-    var ring;
-    if (!r.measured) {
-      ring = '<div class="rm-hero-r rm-ready pending"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness not measured yet">' +
-        ringSvg('wait', 0) + '<div class="rm-ring-c"><b>–</b><span>of 100</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-prow"><span class="rm-hero-pill">Not measured yet</span>' + how + '</span><span class="rm-hero-note">Tick a question you can answer, or take a topic assessment, to get your first score.</span></div>' + pop + '</div>';
-    } else {
-      var b = band(r.score);
-      ring = '<div class="rm-hero-r rm-ready ' + b.k + '"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
-        ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-prow"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span>' + how + '</span><span class="rm-hero-note">Questions ' + r.coverageScore + ' · Assessments ' + r.knowledgeScore + '</span></div>' + pop + '</div>';
+    var ring = r.measured
+      ? '<div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' + ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>'
+      : '<div class="rm-ring" role="img" aria-label="Interview readiness not measured yet">' + ringSvg('wait', 0) + '<div class="rm-ring-c"><b>–</b><span>of 100</span></div></div>';
+    return '<section class="rd-card rd-ready rm-ready' + (r.measured ? ' ' + b.k : ' pending') + '" aria-labelledby="rdReadyT"><div class="rd-card-h"><div><h2 id="rdReadyT">Interview readiness</h2><p>Questions and assessments</p></div>' +
+      '<span class="rd-badge ' + (r.measured ? b.k : '') + '">' + (r.measured ? b.name : 'Not measured yet') + '</span></div>' +
+      '<div class="rd-ready-m">' + ring + '<div class="rd-ready-n"><div><b>' + pp.stepsDone + '<small> / ' + pp.stepsAll + '</small></b><span>questions done</span></div>' +
+        '<div><b>' + pp.completed + '<small> / ' + pp.total + '</small></b><span>topics complete</span></div></div>' + how + pop + '</div>' +
+      '<div class="rd-stats"><div><b>' + (r.measured ? r.coverageScore : 0) + '</b><span>questions score</span></div><div><b>' + (avg == null ? '–' : avg + '%') + '</b><span>assessment avg</span></div>' +
+        '<div><b>' + FLAME + streak + '</b><span>day streak</span></div></div>' +
+      '<a class="rd-btn rd-btn-p" href="/practice">' + ic('target') + 'Start today\'s 5 practice questions</a></section>';
+  }
+  function topicCard(x, locked) {
+    var shown = x.complete ? x.total : Math.min(x.done, x.total), skip = !x.total && x.allTotal > 0 && !x.started;
+    var st = x.complete ? ['done', 'Done'] : x.isCurrent ? ['next', x.started ? 'In progress' : 'Up next'] : x.started ? ['prog', 'In progress'] : skip ? ['opt', 'Optional'] : ['new', 'Not started'];
+    var act = x.complete ? 'Review' : x.started ? 'Continue' : 'Start', mins = Math.max(Math.round(x.minLeft / 60 * 10) / 10, 0);
+    return '<a class="rd-topic t-' + TOPIC_TINT[x.index % 3] + (locked ? ' locked' : '') + '" data-st="' + st[0] + '"' + (locked ? ' tabindex="-1" aria-hidden="true"' : goHref('topic/' + x.id)) + '>' +
+      '<span class="rd-topic-top"><span class="rd-topic-st ' + st[0] + '">' + st[1] + '</span><span class="rd-topic-n">' + pad2(x.index + 1) + '</span>' +
+        '<span class="rd-topic-ic">' + ic(TOPIC_IC[x.id] || 'book-open') + '</span></span>' +
+      '<span class="rd-topic-b"><span class="rd-topic-k">Topic ' + (x.index + 1) + (x.quiz.need && x.quiz.done ? ' · Assessed' : '') + '</span><b>' + esc(x.name) + '</b>' +
+        '<small>' + ic('clock') + (skip ? 'Skip for now' : plural(x.total, 'question') + (x.allTotal > x.total ? ' of ' + x.allTotal : '') + (mins && !x.complete ? ' · ' + mins + ' h left' : '')) + '</small></span>' +
+      '<span class="rd-topic-f"><span class="rd-topic-p"><span class="rd-bar sm"><i style="width:' + x.pct + '%"></i></span>' + shown + '/' + x.total + '</span>' +
+        '<span class="rd-topic-go">' + act + ic('arrow-right') + '</span></span></a>';
+  }
+  function topicsSection(pp) {
+    var cards = pp.items.map(function (x) { return topicCard(x, !user && x.index >= GUEST_OPEN); });
+    if (!user && cards.length > GUEST_OPEN) {
+      cards = cards.slice(0, GUEST_OPEN).concat(['<div class="rm-lock rd-lock"><b>' + (pp.items.length - GUEST_OPEN) + ' more topics in your plan</b><span class="rm-muted">Sign in free to open every topic and keep your progress on any device.</span>' + GBTN + '</div>']);
     }
-    return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + greeting() + '</span>' +
-      '<h1>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '</h1><p class="rm-hero-sub">' + sub + '</p>' + pace +
-      '<div class="rm-hero-chips"><span>' + esc(LEVEL_NAME[g.level]) + '</span><span>' + esc(COMPANY_NAME[g.company]) + '</span>' + (s.jd ? '<span>Tailored to a job description</span>' : '') +
-        (left == null ? '<a' + goHref('setup') + '>Add interview date</a>' : '<a' + goHref('setup') + '>Interview ' + (left > 0 ? esc(when) : left === 0 ? 'today' : 'date passed') + '</a>') + '</div>' +
-      '<div class="rm-hero-stats"><div><span>Topics done</span><b>' + pp.completed + '<small>/' + pp.total + '</small></b></div>' +
-        '<div><span>Questions done</span><b>' + pp.stepsDone + '<small>/' + pp.stepsAll + '</small></b></div><div><span>Interview in</span>' + dateStat + '</div></div>' +
-      '<div class="rm-hero-acts">' + cta + '<a class="btn rm-hero-edit"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></div></div>' + ring + '</section>';
+    var count = function (f) { return pp.items.filter(f).length; };
+    var chips = [['all', 'All', pp.items.length], ['prog', 'In progress', count(function (x) { return x.started && !x.complete; })],
+      ['new', 'Not started', count(function (x) { return !x.started && !x.complete; })], ['done', 'Done', count(function (x) { return x.complete; })]];
+    return '<section class="rd-topics" aria-labelledby="rdTopicsT"><div class="rd-sec-h"><div><h2 id="rdTopicsT">All topics</h2><p>In priority order, most asked questions first. Nothing is locked.</p></div>' +
+      (user ? '<div class="rd-chips" role="group" aria-label="Filter topics">' + chips.map(function (c, k) {
+        return '<button type="button" class="rd-chip" data-f="' + c[0] + '" aria-pressed="' + (k === 0) + '">' + c[1] + ' <span>' + c[2] + '</span></button>'; }).join('') + '</div>' : '') +
+      '</div><div class="rd-grid3">' + cards.join('') + '</div></section>';
+  }
+  function bindDash() {
+    app.querySelectorAll('[data-openq]').forEach(function (a) { a.addEventListener('click', function () { openQ[a.dataset.openq] = true; }); });
+    var chips = app.querySelectorAll('.rd-chip');
+    chips.forEach(function (c) {
+      c.onclick = function () {
+        var f = c.dataset.f; chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c); });
+        app.querySelectorAll('.rd-topic').forEach(function (t) {
+          var st = t.dataset.st, show = f === 'all' || (f === 'done' ? st === 'done' : f === 'prog' ? st === 'prog' || (st === 'next' && /In progress/.test(t.textContent)) : st === 'new' || st === 'opt' || (st === 'next' && /Up next/.test(t.textContent)));
+          t.hidden = !show;
+        });
+        track('roadmap_topic_filter', { f: f });
+      };
+    });
+  }
+  function streakCard(days, streak) {
+    var mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    var today = R.ymd(new Date()), dots = '';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(mon); d.setDate(mon.getDate() + i); var k = R.ymd(d);
+      dots += '<span class="' + (days[k] ? 'on' : '') + (k === today ? ' today' : '') + '" title="' + esc(d.toLocaleDateString(undefined, { weekday: 'long' })) + '">' + 'MTWTFSS'.charAt(i) + '</span>';
+    }
+    return '<section class="rd-card rd-streak" aria-label="Day streak"><div class="rd-streak-n">' + FLAME + '<b>' + streak + '</b><span>day streak</span></div>' +
+      '<p>' + (days[today] ? 'Nice, today counts. Come back tomorrow to keep it going.' : streak ? 'Tick one question today to keep your streak alive.' : 'Tick a question today to start a streak.') + '</p>' +
+      '<div class="rd-week">' + dots + '</div></section>';
   }
   /* ---------- daily reminder (in the Daily practice card) ----------
      Lives at the bottom of the Daily practice card on the right. Never chosen: a short offer ("Remind me" /
@@ -652,25 +752,19 @@
 
   function renderPlan(pp) {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), r = R.readiness(index, s);
-    var cur = pp.current, saved = savedIds(s);
+    var cur = pp.current, saved = savedIds(s), days = activeDays(s), streak = streakOf(days);
     if (cur) cur.isCurrent = true;
-    var rows = pp.items.map(function (x) { return rowHtml(x, !user && x.index >= GUEST_OPEN); });
-    if (!user && rows.length > GUEST_OPEN + 3) rows = rows.slice(0, GUEST_OPEN + 3).concat(['']);   // guests: a short blurred preview, not ten empty rows
-    if (!user && pp.items.length > GUEST_OPEN) {
-      rows.splice(GUEST_OPEN, 0, '<div class="rm-lock"><b>' + (pp.items.length - GUEST_OPEN) + ' more topics in your plan</b><span class="rm-muted">Sign in free to open every topic and keep your progress on any device.</span>' + GBTN + '</div>');
-    }
-    var list = '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Work top to bottom, or open any topic. Nothing is locked.</p></div>' +
-      '</div><div class="rm-list">' + rows.join('') + '</div></div>';
-    var side = '<section class="rm-card rm-sc" aria-labelledby="rmPracT">' +
+    var side = '<section class="rd-card rm-sc" aria-labelledby="rmPracT">' +
         '<div class="rm-sc-head"><span class="rm-sc-ic">' + ic('calendar') + '</span><div class="rm-sc-t"><h2 id="rmPracT">Daily practice</h2>' +
-        '<p>5 questions a day from your plan. Missed ones come back until they stick.</p></div></div>' +
-        '<a class="btn btn-secondary rm-sc-btn" href="/practice">Start today\'s 5' + ic('arrow-right') + '</a>' + remindSlot() + '</section>' +
-      '<a class="rm-card rm-sc rm-sc-link"' + goHref('saved') + '><span class="rm-sc-ic">' + ic('bookmark') + '</span>' +
+        '<p>5 questions a day from your plan. Missed ones come back until they stick.</p></div></div>' + remindSlot() + '</section>' +
+      '<a class="rd-card rm-sc rm-sc-link"' + goHref('saved') + '><span class="rm-sc-ic">' + ic('bookmark') + '</span>' +
         '<span class="rm-sc-t"><b>Saved questions</b><small>' + (saved.length ? 'To revisit before your interview' : 'Save any question to keep it here') + '</small></span>' +
         (saved.length ? '<span class="rm-sc-count">' + saved.length + '</span>' : '') + CHEV + '</a>';
-    shell(heroHtml(pp, g, r, s, cur) +
-      '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
-    bindGuest(); animateRing(); fillRemind(); bindHow();
+    shell('<div class="rd">' + headHtml(pp, g, cur) + heroCard(pp, cur) +
+      '<div class="rd-grid2">' + todayCard(cur) + readyCard(pp, r, streak) + '</div>' +
+      topicsSection(pp) +
+      (user ? '<div class="rd-grid3 rd-bottom">' + streakCard(days, streak) + side + '</div>' : '') + '</div>');
+    bindGuest(); animateRing(); fillRemind(); bindHow(); bindDash();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
   }
 

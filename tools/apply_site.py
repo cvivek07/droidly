@@ -22,7 +22,7 @@ FOOTER = ('<footer class="uui-footer">\n  <div class="uui-wrap">\n    <div class
   + '    </div>\n    <div class="uui-footer-bottom">\n      <a href="/" class="uui-flogo"><img src="/assets/logo.png" alt="Droidly" width="32" height="32"/>Droidly</a>\n'
   + '      <p>© 2025–26 Droidly. Built for Android engineers.</p>\n    </div>\n  </div>\n</footer>')
 HEAD = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>\n'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>\n'
+        '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>\n'
         '<link rel="stylesheet" href="/assets/uui-tokens.css"/>\n'
         '<link rel="stylesheet" href="/assets/uui-site.css"/>\n')
 

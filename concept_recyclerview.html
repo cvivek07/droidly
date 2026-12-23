@@ -37,7 +37,7 @@
     }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   
   <!-- Google Analytics 4 — replace G-61G11MD574 with your Measurement ID -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
@@ -57,7 +57,7 @@
       --blue: #2563eb; --red: #dc2626; --purple: #7c3aed; --amber: #d97706;
     }
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--ink); font-family: 'Inter', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
+    body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', -apple-system, sans-serif; font-size: 16px; line-height: 1.8; -webkit-font-smoothing: antialiased; padding-top: 68px; }
     nav { position: fixed; top: 0; left: 0; right: 0; z-index: 900; height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: rgba(255,255,255,0.90); backdrop-filter: blur(20px) saturate(1.6); border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 var(--border), 0 2px 12px rgba(0,0,0,0.04); }
     nav::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #2e6040, #4caf70, #3d7a4f); z-index: 1; }
     .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
@@ -140,13 +140,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/user-menu.js?v=3b158286" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
-<link rel="stylesheet" href="/assets/discuss.css?v=179bdde4">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=385d7465"/>
+<link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
 <link rel="stylesheet" href="/assets/article.css?v=86bcc548"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is RecyclerView in Android?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView shows long, scrolling lists efficiently. Instead of creating a new view for every row, it reuses (recycles) the views that scroll off screen. It has three main parts: the Adapter supplies the data, the ViewHolder holds one row's views, and the LayoutManager positions the rows."}}, {"@type": "Question", "name": "What is the difference between RecyclerView and ListView?", "acceptedAnswer": {"@type": "Answer", "text": "RecyclerView makes the ViewHolder pattern mandatory, lets you swap layouts (linear, grid, staggered) through LayoutManagers, adds ItemAnimator and ItemDecoration, and supports precise updates with notifyItem* calls and DiffUtil. ListView is a legacy widget."}}, {"@type": "Question", "name": "What is a ViewHolder?", "acceptedAnswer": {"@type": "Answer", "text": "A ViewHolder keeps references to the views inside one row, so findViewById is not repeated every time the row is bound. onCreateViewHolder inflates the layout once, and onBindViewHolder fills a recycled holder with the data for a new position."}}, {"@type": "Question", "name": "What does DiffUtil do, and why use ListAdapter?", "acceptedAnswer": {"@type": "Answer", "text": "DiffUtil compares the old and new list and works out the smallest set of inserts, removes, moves and changes, so only affected rows rebind and animate. ListAdapter runs DiffUtil on a background thread whenever you call submitList(), so you never need notifyDataSetChanged()."}}, {"@type": "Question", "name": "Why is my RecyclerView slow?", "acceptedAnswer": {"@type": "Answer", "text": "Common causes are heavy work in onBindViewHolder, calling notifyDataSetChanged() for small changes, loading images without a library like Coil or Glide, and nested horizontal lists without a shared RecycledViewPool. Profile with Perfetto or the Layout Inspector to confirm."}}, {"@type": "Question", "name": "What replaces RecyclerView in Jetpack Compose?", "acceptedAnswer": {"@type": "Answer", "text": "LazyColumn, LazyRow and the lazy grids. Give each item a stable key so Compose can keep state and animate changes correctly."}}]}</script>
 </head>
 <body class="ar ar-min ar-co ar-wide code-v2 uui-site">
@@ -231,7 +231,7 @@
   <!-- WHITEBOARD DIAGRAM 1: Architecture Overview -->
   <div class="wb-wrap">
     <div class="wb-title">RecyclerView architecture — five components, one pipeline</div>
-    <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="4"/>
@@ -303,7 +303,7 @@
   <!-- WHITEBOARD DIAGRAM 2: Recycling Pipeline -->
   <div class="wb-wrap">
     <div class="wb-title">The four recycling pools — checked in order on every item request</div>
-    <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="9"/>
@@ -561,7 +561,7 @@
   <!-- WHITEBOARD DIAGRAM 3: DiffUtil Flow -->
   <div class="wb-wrap">
     <div class="wb-title">DiffUtil — computing the minimal diff between two lists</div>
-    <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="13"/>
