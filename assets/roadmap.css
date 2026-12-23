@@ -57,7 +57,8 @@ body.rm-page .user-dropdown-item.danger{color:var(--red-700)}
 .rm .rm-link.quiet,.rm-link.quiet{color:var(--text-tertiary);font-weight:500}
 
 /* ---------- Cards, badges, bars ---------- */
-.rm-card{background:#fff;border:1px solid var(--border-secondary);border-radius:12px;box-shadow:var(--shadow-xs);padding:24px}
+/* same soft card shadow as the Practice page */
+.rm-card{background:#fff;border:1px solid #e3e8e5;border-radius:12px;box-shadow:0 10px 30px rgba(30,40,60,.07);padding:24px}
 .rm-narrow{max-width:680px;margin:0 auto}
 .rm-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:18px;font-weight:500;padding:2px 8px;border-radius:9999px;white-space:nowrap;
   background:var(--neutral-50);color:var(--text-secondary);box-shadow:0 0 0 1px var(--border-secondary) inset}
@@ -662,7 +663,7 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 .rm-remline-link.sm{font-size:14px;line-height:20px}
 .rm-rem > .rm-remline-link{margin-top:8px}
 .rm-sc-link{display:flex;align-items:flex-start;gap:12px;text-decoration:none;color:inherit;transition:box-shadow .15s,border-color .15s}
-.rm-sc-link:hover{box-shadow:var(--shadow-md);border-color:var(--border-primary)}
+.rm-sc-link:hover{box-shadow:0 14px 36px rgba(30,40,60,.11);border-color:#d6ddd9}
 .rm-sc-count{flex:none;font-size:12px;line-height:18px;font-weight:600;padding:2px 8px;border-radius:16px;background:var(--brand-50);color:var(--brand-700);box-shadow:0 0 0 1px var(--brand-200) inset}
 .rm-sc-link .rm-chev{flex:none;align-self:center;color:var(--text-quaternary)}
 .rm-sc-link .rm-sc-count{align-self:center}

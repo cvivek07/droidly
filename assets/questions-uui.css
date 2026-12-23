@@ -309,17 +309,3 @@ html body.uui-site .adm-star:focus-visible{outline:none;box-shadow:0 0 0 4px rgb
 html body.uui-site .adm-banner{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#fefbe8;box-shadow:0 0 0 1px #fde272 inset;font-size:14px;line-height:20px;color:#713b12}
 html body.uui-site .adm-banner svg{flex:none;width:18px;height:18px;color:#eaaa08;fill:currentColor}
 html body.uui-site .adm-tag{font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;background:#fef7c3;color:#854a0e;margin-right:2px}
-
-/* Ready-made sets (tools/build_baskets.py): three cards above the question table */
-html body.uui-site .bk-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:32px 32px 0}
-html body.uui-site .bk-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:#fff;text-decoration:none;color:inherit;
-  box-shadow:0 0 0 1px var(--uui-n200) inset,0 1px 2px rgba(16,24,40,.05);transition:box-shadow .15s}
-html body.uui-site .bk-card:hover{box-shadow:0 0 0 1px var(--uui-n300) inset,0 4px 8px -2px rgba(16,24,40,.08)}
-html body.uui-site .bk-ic{flex:none;display:grid;place-items:center;color:var(--uui-brand-600,#2e6040)}
-html body.uui-site .bk-ic svg{width:22px;height:22px}
-html body.uui-site .bk-t{flex:1;min-width:0;display:flex;flex-direction:column}
-html body.uui-site .bk-t b{font-size:14px;line-height:20px;font-weight:600;color:var(--uui-n900)}
-html body.uui-site .bk-t small{font-size:13px;line-height:18px;color:var(--uui-n600)}
-html body.uui-site .bk-card > svg:last-child{flex:none;color:var(--uui-n400)}
-@media (max-width:1023px){html body.uui-site .bk-sets{padding:20px 16px 0}}
-@media (max-width:767px){html body.uui-site .bk-sets{grid-template-columns:minmax(0,1fr);gap:8px}}
