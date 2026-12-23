@@ -93,9 +93,62 @@ t('scores: admin most-asked first, then star tag, then level fit', () => {
   assert(R.isMostAsked(last.id));
   R.setMostAsked([]); assert.equal(R.isMostAsked(last.id), false);
 });
+t('scores: once a topic has admin marks, the bank tag stops counting there', () => {
+  const k = index.topics.kotlin, plain = k.items.find(it => !it.m), tagged = { id: 'kotlin:999', d: plain.d, m: 1 };
+  assert(R.questionScore(tagged, '2-5') > R.questionScore(plain, '2-5'), 'no marks yet: the tag counts');
+  R.setMostAsked([plain.id]);
+  assert(R.questionScore(plain, '2-5') > R.questionScore(tagged, '2-5'), 'the mark wins');
+  assert.equal(R.questionScore(tagged, '2-5') < 100, true, 'the tag alone no longer lifts it');
+  assert(R.questionScore({ id: 'android:1', d: 'medium', m: 1 }, '2-5') >= 100, 'other topics keep their tag');
+  R.setMostAsked([]);
+});
 t('scores: the interview date does not change the order', () => {
   const a = withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: '2026-10-21', t: 1 } }).plan.path;
   const b = withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: '2027-06-01', t: 1 } }).plan.path;
   assert.deepStrictEqual(a.map(e => e.steps.join()), b.map(e => e.steps.join()));
 });
 console.log('scoring tests ok');
+
+// Short plan: an exact list per day when the plan does not fit before the interview.
+const dated = (days) => withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: R.ymd(new Date(2026, 9, 20 + days)), t: 1 } });
+const byTopic = (ids) => ids.reduce((o, id) => { const k = id.split(':')[0]; o[k] = (o[k] || 0) + 1; return o; }, {});
+t('short plan: none when the whole plan fits, or with no date', () => {
+  assert.equal(R.planDays(dated(60), now), null);
+  assert.equal(R.planDays(withPath({}), now), null);
+});
+t('short plan: 2 days = two lists of 30, top topics get the most, bottom ones little or none', () => {
+  const d = R.planDays(dated(2), now);
+  assert.equal(d.days, 2); assert.equal(d.lists.length, 2); assert(d.lists.every(l => l.length === 30));
+  const all = d.lists[0].concat(d.lists[1]); assert.equal(new Set(all).size, 60, 'no repeats');
+  const c = byTopic(all), top = R.PLAN_ORDER[0], last = R.PLAN_ORDER[R.PLAN_ORDER.length - 1];
+  assert(c[top] >= 8, JSON.stringify(c)); assert((c[last] || 0) <= 1, JSON.stringify(c));
+  R.PLAN_ORDER.forEach((tid, k) => { if (k) assert((c[tid] || 0) <= (c[R.PLAN_ORDER[k - 1]] || 0) + 1, 'roughly by rank ' + JSON.stringify(c)); });
+});
+t('short plan: interview tomorrow = top 20 of every topic today; interview today = top 10 of every topic', () => {
+  const s1 = dated(1), d = R.planDays(s1, now); assert.equal(d.lists.length, 1); assert.equal(d.perTopic, 20); assert.equal(d.today, false);
+  const c = byTopic(d.lists[0]);
+  R.PLAN_ORDER.forEach(tid => assert.equal(c[tid], Math.min(20, index.topics[tid].items.length), tid + ' ' + JSON.stringify(c)));
+  s1.plan.path.forEach(e => assert.deepStrictEqual(d.lists[0].filter(id => id.startsWith(e.id + ':')), e.steps.slice(0, 20), 'top of each topic'));
+  const z = R.planDays(dated(0), now); assert.equal(z.today, true); assert.equal(z.perTopic, 10);
+  R.PLAN_ORDER.forEach(tid => assert.equal(byTopic(z.lists[0])[tid], 10, tid));
+  const s0 = dated(0), first = R.planDays(s0, now).lists[0];   // ticking keeps the list; done before today drops out
+  mark(s0, first.slice(0, 5)); assert.deepStrictEqual(R.planDays(s0, now).lists[0], first);
+  mark(s0, first.slice(0, 5), now.getTime() - 2 * 86400000);   // done on an earlier day: replaced by the next ones
+  const again = R.planDays(s0, now).lists[0]; assert.equal(again.length, 130); assert(first.slice(0, 5).every(id => !again.includes(id)));
+});
+t('short plan: within a topic the plan order (most asked first) is kept', () => {
+  const s = dated(2), d = R.planDays(s, now), top = R.PLAN_ORDER[0];
+  const steps = s.plan.path.find(e => e.id === top).steps, mine = d.lists[0].concat(d.lists[1]).filter(id => id.startsWith(top + ':'));
+  assert.deepStrictEqual(mine, steps.slice(0, mine.length));
+});
+t('short plan: ticked today stays on today; done before today drops out; tomorrow does not shift', () => {
+  const s = dated(3), d0 = R.planDays(s, now);
+  mark(s, d0.lists[0].slice(0, 10));                       // ticked today
+  const d1 = R.planDays(s, now);
+  assert.deepStrictEqual(d1.lists[0], d0.lists[0], 'today unchanged'); assert.deepStrictEqual(d1.lists[1], d0.lists[1], 'tomorrow unchanged');
+  const next = new Date(2026, 9, 21, 9);                   // the next morning: 20 of today's were missed
+  const d2 = R.planDays(s, next);
+  assert.equal(d2.days, 2); assert.deepStrictEqual(d2.lists[0].slice(0, 20), d0.lists[0].slice(10), 'missed ones come back first');
+  assert.deepStrictEqual(d2.lists[0].slice(20), d0.lists[1].slice(0, 10));
+});
+console.log('short plan tests ok');

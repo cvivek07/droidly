@@ -3,7 +3,7 @@
 Android system design questions. Each is a static page with short answers and links to the full answers.
 
 The order uses the same score as the roadmap (assets/readiness.js questionScore), at the SDE 2 level:
-  +100 admin "most asked" mark (Supabase question_meta), +20 the bank's Most Asked tag, +0..10 level fit,
+  +100 most asked (the admin marks in a topic that has any, else the bank's Most Asked tag), +0..10 level fit,
   +5 Scenario tag, +5 2025-26 tag. No topic may take more than its fair share, so every set stays broad.
 Usage:  python3 tools/build_baskets.py [most-asked.json]
   most-asked.json: the admin marks, a JSON list of question ids (export of question_meta where most_asked).
@@ -14,24 +14,35 @@ from build_topic_pages import (ROOT, TOPICS, SD_DESC, SD_SLUG, FOOT, esc, ic, cr
                                more_topics, short_answer, load)
 
 LEVEL_FIT = {'easy': 4, 'medium': 10, 'hard': 6}          # SDE 2, as in readiness.js LEVEL_FIT['2-5']
-TECH = ['kotlin', 'android', 'coroutines', 'flows', 'compose', 'architecture', 'di', 'networking', 'storage',
-        'performance', 'buildtools']                    # plan order, without HR and system design
+TECH = ['coroutines', 'compose', 'flows', 'android', 'kotlin', 'performance', 'architecture', 'di', 'networking', 'storage',
+        'buildtools']                    # plan order, without HR and system design
 # System design: admin marks first, then how often each design comes up in Android interviews.
 SD_POPULAR = ['chat_hi_style', 'instafeed', 'imageloader', 'offlinenews', 'videostreaming', 'payment', 'pushnotif',
               'filedownload', 'networkingsdk', 'analyticsdk', 'ecommerce', 'ridesharing', 'mapslocation']
 
+def most(it, admin):
+    """The "Most asked" label: the admin stars decide in a topic that has any (as on the Questions page filter);
+    a topic with no stars keeps the bank's tag."""
+    topic = it['id'].split(':')[0]
+    if any(a.split(':')[0] == topic for a in admin):
+        return it['id'] in admin
+    return bool(it.get('m'))
+
+
 def score(it, admin):
-    return (100 if it['id'] in admin else 0) + (20 if it.get('m') else 0) + LEVEL_FIT.get(it['d'], 10) + \
+    """Order inside a topic: most asked (+100, see most()), then level fit and the Scenario / 2025-26 tags."""
+    return (100 if most(it, admin) else 0) + LEVEL_FIT.get(it['d'], 10) + \
            (5 if it.get('sc') else 0) + (5 if it.get('r') else 0)
 
 def pick(idx, admin, n):
-    """Highest scores first; equal scores alternate between topics; at most ceil(1.6 * n / topics) per topic."""
+    """Most asked first, taking turns across topics (each topic's best, then each topic's second best, ...),
+    then the rest the same way; at most ceil(1.6 * n / topics) per topic."""
     cap = math.ceil(1.6 * n / len(TECH))
     pool = []
     for o, tid in enumerate(TECH):
         ranked = sorted(enumerate(idx['topics'][tid]['items']), key=lambda x: (-score(x[1], admin), x[0]))
         for rank, (i, it) in enumerate(ranked):
-            pool.append((-score(it, admin), rank, o, tid, it))   # equal scores: each topic's best before any second-best
+            pool.append((0 if most(it, admin) else 1, rank, o, tid, it))
     pool.sort(key=lambda x: x[:3])
     out, per = [], {}
     for _, _, _, tid, it in pool:
@@ -67,7 +78,7 @@ def page(S, picked, data, admin):
     for i, (tid, it) in enumerate(picked, 1):
         a = next((q['a'] for q in data[tid]['qs'] if q['n'] == it['n']), '')
         chips = (f'<span class="tp-t">{esc(data[tid]["name"])}</span><span class="tp-d {it["d"]}">{it["d"].capitalize()}</span>'
-                 + ('<span class="tp-m">Most asked</span>' if it['id'] in admin or it.get('m') else ''))
+                 + ('<span class="tp-m">Most asked</span>' if most(it, admin) else ''))
         items.append(f'<li class="lv-q"><div class="tp-chips">{chips}</div><h3>{i}. {esc(it["q"])}</h3>'
                      f'<p>{esc(short_answer(a))}</p><a class="lv-full" href="/{TOPICS[tid][0]}#q{it["n"]}">Full answer with code{ic("arrow-right", 16)}</a></li>')
     by = {}
