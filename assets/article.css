@@ -342,3 +342,11 @@ html body.ar .ar-head .article-title{font-size:36px;line-height:44px}
   html body.ar-min .wb-wrap .wb-title{align-self:center;width:calc(100% - (var(--dgw) - 720px));max-width:100%}
 }
 @media (max-width:767px){html body.ar-min .wb-wrap svg{min-width:760px}}
+
+/* Wide column: the text runs as wide as the diagrams (1040px), and diagrams fill the column instead of
+   breaking out of it. Pages opt in with body class "ar-wide" (on: concept_compose). */
+html body.ar-min.ar-wide .page{grid-template-columns:minmax(0,1040px)}
+@media (min-width:1024px){
+  html body.ar.ar-wide :is(figure.diagram-wrap,.wb-wrap){--dgw:100%;width:100%;max-width:100%;margin-left:0;margin-right:0}
+  html body.ar-min.ar-wide .wb-wrap .wb-title{width:100%}
+}
