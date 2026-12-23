@@ -1004,6 +1004,8 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
     </div>
   </div>
 </nav>
+<!-- the shared top bar is built right after its markup (not deferred): this page is ~580 KB, and a deferred script would wait for all of it -->
+<script src="/assets/site-nav.js?v=8d85abc3"></script>
 
 <!-- Mobile sidebar backdrop -->
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
@@ -7408,6 +7410,5 @@ function handleSignOut() {
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 <script src="/assets/save-prompt.js?v=7774a746" defer></script>
-<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 </body>
 </html>
