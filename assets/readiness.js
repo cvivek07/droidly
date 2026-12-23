@@ -26,7 +26,7 @@
     'networking', 'storage', 'buildtools', 'performance', 'hr', 'sysdesign'];
   /**
    * The roadmap order. Every plan lists topics in exactly this order, for every level and company type, and it never
-   * changes on its own: not after a skill check, an assessment, a completed topic or a job description.
+   * changes on its own: not after an assessment, a completed topic or a job description.
    * Only edit this list to change the order; saved plans pick the new order up the next time they load.
    */
   var PLAN_ORDER = ['kotlin', 'android', 'coroutines', 'flows', 'compose', 'architecture', 'di',
@@ -157,7 +157,7 @@
       var basis = (attempted === 0 && dg.tested === 0) ? 'Rating only' : (attempted === 0 && wAll < EVIDENCE_FULL) ? 'Quiz-tested' : wAll < 3 ? 'Early signal' : wAll < EVIDENCE_FULL ? 'Building' : 'Solid';
       // Earned (knowledge) score: accuracy on graded answers times how much evidence there is,
       // so one lucky answer cannot max out a topic. No starting guess.
-      // Knowledge counts only graded answers (skill check, topic quizzes); a tick is self-reported and counts as coverage instead.
+      // Knowledge counts only graded answers (topic assessments); a tick is self-reported and counts as coverage instead.
       var qn = quizSize(tid);
       var earned = dg.weight > 0 ? 100 * (dg.credit / dg.weight) * Math.min(dg.tested / (qn || QUIZ_FULL), 1) : 0;
       out[tid] = { id: tid, name: topic.name, total: total, got: got, revisit: rev, attempted: attempted,
@@ -174,7 +174,7 @@
    * Interview readiness (0-100) = 40% questions done + 60% quiz score, per topic, weighted by how much each topic
    * matters for the target level, company type and job description.
    *  - Questions done: the share of the topic's plan questions ticked done.
-   *  - Quiz score: accuracy on the topic's graded answers (topic quiz and skill check; latest answer per question),
+   *  - Quiz score: accuracy on the topic's graded answers (topic assessment; latest answer per question),
    *    scaled up to full once a quiz's worth of answers (QUIZ_FULL) exists.
    * A topic is complete only when every plan question is done AND its quiz is finished (QUIZ_FULL answers, any score).
    * Nobody marks a topic complete by hand. measured is false until something has been done, so the UI can say "Not measured yet".
@@ -182,9 +182,9 @@
   var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 5, DONE_SHARE = 0.8;
   /** Questions a topic needs ticked before it can complete: 80% of its plan questions, rounded up. */
   function needDone(total) { return Math.ceil(total * DONE_SHARE - 1e-9); }
-  /** Topic assessments are saved as runs with ids starting "a-"; everything else is the cross-topic skill check. */
+  /** Topic assessments are saved as runs with ids starting "a-". Other runs come from the cross-topic skill check, removed in Dec 2026;
+      their answers are on the same question bank, so they still count towards each topic's assessment score. */
   function isAssessRun(id) { return /^a-/.test(String(id || '')); }
-  function lastCheckT(state) { var d = diagOf(state), t = 0; (d.runs || []).forEach(function (r) { if (!isAssessRun(r.id) && r.t > t) t = r.t; }); return t; }
   // Quiz size where a topic has fewer than QUIZ_FULL questions in assets/diagnostic-items.json (0 = no quiz yet).
   // tests/topic.test.js checks this against the bank.
   var QUIZ_N = { di: 4, storage: 4, hr: 0, sysdesign: 0 };
@@ -273,7 +273,7 @@
       if (st.tested > 0 && st.quizCorrect < st.tested) reasons.push('Quiz: ' + st.quizCorrect + ' of ' + st.tested + ' correct in this topic.');
       if (state.jd && state.jd.topics && state.jd.topics[tid] >= 0.34) reasons.push('Your job description stresses this topic.');
       var hard = st.byDifficulty.hard, hardTried = hard.got + hard.revisit;
-      if (!st.rated && st.attempted === 0 && st.tested === 0) reasons.push('Not assessed yet. Take the skill check or mark questions so your estimate can start.');
+      if (!st.rated && st.attempted === 0 && st.tested === 0) reasons.push('Not assessed yet. Take the topic assessment or mark questions so your estimate can start.');
       if (st.attempted > 0 && st.revisit / st.attempted >= 0.34) reasons.push(st.revisit + ' of ' + st.attempted + ' answered questions are marked Revisit.');
       if (tid === 'sysdesign') {
         if (st.attempted === 0 && w >= 0.9) reasons.push('No system design walkthroughs completed yet. This topic carries extra weight at your target level.');
@@ -398,10 +398,7 @@
     if (!pp) return { kind: 'plan_ready', headline: prefix + 'Your learning path is ready', detail: 'Open it to see which topic to learn first.', cta: 'Open roadmap', href: '/roadmap' };
     var cur = pp.current;
     if (!cur) {
-      var tookCheck = state.diag && state.diag.runs && state.diag.runs.length;
-      return tookCheck
-        ? { kind: 'done', headline: prefix + 'All ' + pp.total + ' topics complete. Nice work.', detail: 'Revisit your weakest topics before the interview.', cta: 'Review topics', href: '/roadmap' }
-        : { kind: 'check', headline: prefix + 'All ' + pp.total + ' topics complete', detail: 'Next: a 10-minute skill check shows where you are really weak.', cta: 'Take the skill check', href: '/roadmap' };
+      return { kind: 'done', headline: prefix + 'All ' + pp.total + ' topics complete. Nice work.', detail: 'Keep them fresh with Daily practice before the interview.', cta: 'Daily practice', href: '/practice' };
     }
     var href = '/roadmap#topic/' + cur.id, last = 0;
     Object.keys(state.marks || {}).forEach(function (k) { var t = state.marks[k] && state.marks[k].t; if (t > last) last = t; });
@@ -645,8 +642,8 @@
     if (by.goal.length) jobs.push(rest('POST', 'user_goals?on_conflict=user_id', sess.token, by.goal, 'resolution=merge-duplicates,return=minimal'));
     if (by.rating.length) jobs.push(rest('POST', 'topic_ratings?on_conflict=user_id,topic_id', sess.token, by.rating, 'resolution=merge-duplicates,return=minimal'));
     if (by.mark.length) jobs.push(rest('POST', 'question_marks?on_conflict=user_id,question_id', sess.token, by.mark, 'resolution=merge-duplicates,return=minimal'));
-    // Skill-check tables come from a separate migration: if it is not applied yet, keep everything else syncing.
-    function soft(promise) { return promise.catch(function (e) { console.warn('[readiness] skill-check sync skipped:', e.message); }); }
+    // Assessment tables (diag_*) come from a separate migration: if it is not applied yet, keep everything else syncing.
+    function soft(promise) { return promise.catch(function (e) { console.warn('[readiness] assessment sync skipped:', e.message); }); }
     if (by.dans.length) jobs.push(soft(rest('POST', 'diag_answers?on_conflict=user_id,item_id', sess.token, by.dans, 'resolution=merge-duplicates,return=minimal')));
     if (by.run.length) jobs.push(soft(rest('POST', 'diag_runs?on_conflict=user_id,run_id', sess.token, by.run, 'resolution=merge-duplicates,return=minimal')));
     if (by.jd.length) jobs.push(soft(rest('POST', 'user_jd?on_conflict=user_id', sess.token, by.jd, 'resolution=merge-duplicates,return=minimal')));
@@ -860,7 +857,7 @@
   }
   function clearLocal() { state = emptyState(); clearedMarks = {}; save(); emit(); }
 
-  /** Start the roadmap over: goal, plan, topic ratings, skill check, topic assessments, job description and topic
+  /** Start the roadmap over: goal, plan, topic ratings, topic assessments, job description and topic
       progress. With { marks: true } also every question marked done or saved. Daily practice is kept.
       Clears this browser's copy at once, then deletes the account's rows; resolves { ok: true } when the account
       is cleared (rejects if a delete failed, and the next sync brings the account's copy back). */
@@ -880,10 +877,10 @@
     });
   }
 
-  /** The learning path: reuse the saved one unless the goal, ratings, skill check or job description changed (or force). */
+  /** The learning path: reuse the saved one unless the goal, ratings or job description changed (or force). */
   function ensurePlan(index, force) {
     var now = new Date();
-    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), lastCheckT(state), state.jd && state.jd.t, PLAN_ORDER.join()]);
+    var sig = JSON.stringify([state.goals && [state.goals.level, state.goals.company, state.goals.date], state.ratings && Object.keys(state.ratings).sort().map(function (k) { return k + state.ratings[k].v; }), state.jd && state.jd.t, PLAN_ORDER.join()]);
     var p = state.plan;
     if (!force && p && p.path && p.sig === sig) return p;
     var plan = buildPath(index, state, now);

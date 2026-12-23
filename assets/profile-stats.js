@@ -73,7 +73,7 @@
     var runs = o.diagRuns || [];
     return { solved: solved, revisit: revisit, saved: saved, allTotal: allTotal, diff: diff, topics: topics, topicsDone: topicsDone,
       start: start, today: today, counts: counts, yearTotal: total, active: active, maxStreak: maxStreak, curStreak: cur,
-      codingSolved: codingSolved, mcTotal: mcTotal, checks: runs.length };
+      codingSolved: codingSolved, mcTotal: mcTotal, assessed: runs.filter(function (r) { return /^a-/.test(r.id || '') && r.n; }).length };
   }
 
   /* ---------- solved ring ---------- */
@@ -118,7 +118,7 @@
       { id: 'streak7', icon: 'streak', name: '7-day streak', desc: 'Be active 7 days in a row', have: s.maxStreak, need: 7 },
       { id: 'streak30', icon: 'streak', name: '30-day streak', desc: 'Be active 30 days in a row', have: s.maxStreak, need: 30 },
       { id: 'code1', icon: 'code', name: 'First problem', desc: 'Solve a machine coding problem', have: s.codingSolved, need: 1 },
-      { id: 'check', icon: 'check', name: 'Skill check', desc: 'Take the 10-minute skill check', have: s.checks, need: 1 }
+      { id: 'check', icon: 'check', name: 'First assessment', desc: 'Finish a topic assessment', have: s.assessed, need: 1 }
     ];
     if (s.mcTotal) list.splice(9, 0, { id: 'codeall', icon: 'code', name: 'All problems', desc: 'Solve every machine coding problem', have: s.codingSolved, need: s.mcTotal });
     return list;

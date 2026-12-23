@@ -64,7 +64,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=2e171665"></script>
+<script src="assets/readiness.js?v=1183a94c"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -127,16 +127,14 @@
 
   /* ---------- routing: every screen has its own address, so a reload stays where you were ----------
    *  (none)            plan            #setup           goal form (new or edit)
-   *  #topic/<id>[/tab] topic page      #check[/full]    skill check
-   *  #quiz/<id>        topic quiz      #results         latest check results
-   *  #saved            saved questions                  (#edit from older links opens #setup) */
+   *  #topic/<id>[/tab] topic page      #quiz/<id>       topic assessment
+   *  #saved            saved questions
+   *  (#edit opens #setup; #check, #check/full and #results, from the removed skill check, open the plan) */
   function route() {
     var h = location.hash.replace(/^#/, ''), m;
     if (h === 'setup' || h === 'edit') return { v: 'setup' };
     if (h === 'saved') return { v: 'saved' };
-    if (h === 'results') return { v: 'results' };
-    if (h === 'check') return { v: 'check', mode: 'quick', key: 'check' };
-    if (h === 'check/full') return { v: 'check', mode: 'full', key: 'check/full' };
+    if (h === 'results' || h === 'check' || h === 'check/full') { history.replaceState(null, '', location.pathname + location.search); return { v: 'plan' }; }
     if ((m = /^quiz\/([a-z0-9_]+)$/.exec(h)) && index && index.topics[m[1]]) return { v: 'check', mode: 'topic', topic: m[1], key: h };
     if ((m = /^topic\/([a-z0-9_]+)(?:\/(learn|practice|quiz))?$/.exec(h)) && index && index.topics[m[1]]) return { v: 'topic', id: m[1], tab: m[2] || 'learn' };
     return { v: 'plan' };
@@ -187,9 +185,9 @@
   };
 
   /* ---------- guest (signed out) ----------
-   * Visitors can set a goal, take the skill check and see their plan before signing in. It lives in memory only
+   * Visitors can set a goal, take a topic assessment and see their plan before signing in. It lives in memory only
    * (nothing in the browser). Signing in in-page (email, One Tap) keeps it and R.sync saves it to the account.
-   * The Google redirect carries the goal and skill-check answers in the return link (?rg=...). */
+   * The Google redirect carries the goal and assessment answers in the return link (?rg=...). */
   var GUEST_OPEN = 3;   // topics a guest can open before signing in
   var KCODE = { sure: 's', think: 't', guess: 'g' }, KDECODE = { s: 'sure', t: 'think', g: 'guess' };
   function guestParam() {
@@ -242,12 +240,11 @@
     if (!authReady) return shell(SKELETON);
     if (loadErr) return renderLoadErr();
     var r = route(), s = R.get();
-    if (r.v !== 'check' && r.v !== 'results') dg = null;   // leaving a check midway: answers so far are already saved
+    if (r.v !== 'check') dg = null;   // leaving a check midway: answers so far are already saved
     if (r.v !== 'setup') draft = null;
     if (r.v === 'setup' || !s.goals) return renderSetup(r.v === 'setup' && !!s.goals);
     var ppNow = R.pathProgress(s); if (ppNow) noteCompletions(ppNow);   // a quiz answer can be what completes a topic
     if (r.v === 'check') return renderCheck(r);
-    if (r.v === 'results') return renderResultsRoute();
     R.ensurePlan(index, false);
     var pp = R.pathProgress(R.get());
     if (!pp) return shell(SKELETON);
@@ -299,7 +296,7 @@
       '<dialog class="rm-dialog" id="rmResetDlg" aria-labelledby="rmResetT" aria-describedby="rmResetD">' +
         '<span class="rm-dialog-ic">' + ic('alert-triangle') + '</span>' +
         '<h2 id="rmResetT">Reset your roadmap?</h2>' +
-        '<p id="rmResetD">This clears your goal, your plan, your skill check and every topic assessment result.</p>' +
+        '<p id="rmResetD">This clears your goal, your plan and every topic assessment result.</p>' +
         (any ? '<label class="rm-check"><input type="checkbox" id="rmResetMarks"><span><b>Also clear my question progress</b>' +
           '<small>' + plural(c.marked, 'question') + ' marked done' + (c.saved ? ' and ' + c.saved + ' saved' : '') + '</small></span></label>' : '') +
         '<p class="rm-muted rm-dialog-note">Daily practice and your streak stay. This can\'t be undone.</p>' +
@@ -321,7 +318,7 @@
     goBtn.onclick = function () {
       var box = document.getElementById('rmResetMarks'), marks = !!(box && box.checked);
       goBtn.disabled = true; goBtn.textContent = 'Resetting…';
-      draft = null; renderPlan.qc = 0;
+      draft = null;
       R.resetRoadmap({ marks: marks }).then(function () {
         close(); go('', true); scrollTop();
         toast(marks ? 'Your roadmap and question progress were reset.' : 'Your roadmap was reset. Build a new plan below.');
@@ -452,7 +449,6 @@
       st === 'next' ? '<span class="rm-badge brand">Up next</span>' : '<span class="rm-badge">Not started</span>';
   }
   function savedIds(s) { return Object.keys(s.marks).filter(function (k) { return s.marks[k].b; }); }
-  function lastRun(s) { var d = s.diag || {}, runs = (d.runs || []).filter(function (x) { return !R.isAssessRun(x.id); }); return runs.length ? runs[runs.length - 1] : null; }
 
   // Says exactly what the score is built from: topics covered (40%) and graded answers (60%).
   /* Readiness ring: an SVG circle that fills to the score, coloured by band (red under 40, amber 40-69, green 70+).
@@ -534,9 +530,9 @@
         (perDay > 20 ? ' That is a lot, so go top to bottom: the first topics matter most.' : '') + '</span></p>';
     }
     var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
-      : '<a class="btn rm-hero-go"' + goHref('check/full') + '>Take the full skill check' + ic('arrow-right') + '</a>';
+      : '<a class="btn rm-hero-go" href="/practice">Keep it fresh with Daily practice' + ic('arrow-right') + '</a>';
     var how = '<button type="button" class="rm-info" id="rmHowBtn" aria-label="How interview readiness is worked out" aria-expanded="false" aria-controls="rmHowPop">' + ic('info') + '</button>';
-    var pop = '<div class="rm-pop" id="rmHowPop" role="dialog" aria-labelledby="rmHowT" hidden><b id="rmHowT">How this is worked out</b><p>Each topic scores 40% for the share of its questions you mark done and 60% for its assessment score (topic assessment and skill-check answers on it). ' +
+    var pop = '<div class="rm-pop" id="rmHowPop" role="dialog" aria-labelledby="rmHowT" hidden><b id="rmHowT">How this is worked out</b><p>Each topic scores 40% for the share of its questions you mark done and 60% for its topic assessment score. ' +
       'Topics are weighted by how much they matter at your level and company type. A topic completes when at least 80% of its questions are done and its assessment is finished.</p></div>';
     var ring;
     if (!r.measured) {
@@ -644,11 +640,8 @@
 
   function renderPlan(pp) {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), r = R.readiness(index, s);
-    var cur = pp.current, saved = savedIds(s), run = lastRun(s);
+    var cur = pp.current, saved = savedIds(s);
     if (cur) cur.isCurrent = true;
-    var callout = run ? '' : '<div class="rm-callout"><span class="rm-featured-ic">' + ic('zap') + '</span><div class="rm-callout-t"><b>Find your weak topics in 2 minutes</b>' +
-      '<span>5 questions, one from each key topic for your level. You see which topics need the most work' + (r.measured ? '.' : ', and you get your first readiness score.') + '</span></div>' +
-      '<div class="rm-actions"><a class="btn"' + goHref('check') + '>Take the skill check</a></div></div>';
     var rows = pp.items.map(function (x) { return rowHtml(x, !user && x.index >= GUEST_OPEN); });
     if (!user && rows.length > GUEST_OPEN + 3) rows = rows.slice(0, GUEST_OPEN + 3).concat(['']);   // guests: a short blurred preview, not ten empty rows
     if (!user && pp.items.length > GUEST_OPEN) {
@@ -657,19 +650,12 @@
     var list = '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Work top to bottom, or open any topic. Nothing is locked.</p></div>' +
       '</div><div class="rm-list">' + rows.join('') + '</div></div>';
     var side = '';
-    if (run) {
-      var when = new Date(run.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-      side += '<div class="rm-card rm-check-card"><span class="rm-label">Skill check</span><div class="rm-check-score"><b>' + run.ok + ' of ' + run.n + '</b><span>correct · ' + esc(when) + '</span></div>' +
-        '<div class="rm-actions"><a class="btn btn-secondary"' + goHref('results') + '>See results</a><a class="btn btn-tertiary"' + goHref('check/full') + '>Retake</a></div></div>';
-    }
     side += '<a class="rm-card rm-linkcard" href="/practice"><span class="rm-sic">' + ic('calendar') + '</span><span class="rm-linkcard-t"><b>Daily practice</b><small>5 questions a day from your plan. Missed ones come back until they stick.</small></span>' + CHEV + '</a>';
     side += '<a class="rm-card rm-linkcard"' + goHref('saved') + '><span class="rm-sic">' + ic('bookmark') + '</span><span class="rm-linkcard-t"><b>Saved questions</b><small>' + (saved.length ? plural(saved.length, 'question') + ' to revisit' : 'Save any question to keep it here') + '</small></span>' + CHEV + '</a>';
-    shell(heroHtml(pp, g, r, s, cur) + remindSlot() + callout +
-      (!user && run ? saveCard('Save your plan and results. It is free.', 'Sign in to keep your progress, open all ' + pp.total + ' topics and practise every day.') : '') +
+    shell(heroHtml(pp, g, r, s, cur) + remindSlot() +
       '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
     bindGuest(); animateRing(); fillRemind(); bindHow();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
-    if (!run && !renderPlan.qc) { renderPlan.qc = 1; track('quick_check_offered', { guest: !user }); }
   }
 
   /* ---------- saved ---------- */
@@ -980,7 +966,9 @@
       '<div class="rm-actions" style="margin-top:20px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>';
   }
 
-  /* ---------- skill check (diagnostic) ---------- */
+  /* ---------- topic assessment ----------
+     5 multiple-choice questions on one topic (#quiz/<id>), saved answer by answer as a run "a-<topic>-<time>".
+     (The cross-topic skill check that used the same engine was removed in Dec 2026.) */
   var bankItems = null, bankErr = null, dg = null;
   function loadBank() {
     if (bankItems) return Promise.resolve(bankItems);
@@ -992,19 +980,14 @@
     if (!hit) return null;
     return hit.href ? hit.href : '/questions?topic=' + parts[0] + '&q=' + hit.n + '#' + parts[0];
   }
-  function diagCtx() {
-    var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals);
-    return { s: s, g: g, weights: R.weightsFor(g, g.level), jd: s.jd };   // weights without JD: selectMcq applies the JD itself
-  }
   function startDiag(r) {
-    var c = diagCtx(), tid = r.mode === 'topic' ? r.topic : null, quick = r.mode === 'quick';
-    dg = { key: r.key, quick: quick, topic: tid, phase: 'loading', runId: (tid ? 'a-' + tid + '-' : 'r') + Date.now(), before: R.readiness(index, c.s), level: c.g.level, items: [], i: 0, picked: undefined, answered: false, results: [], written: [], wi: 0, last: null };
-    track(tid ? 'topic_quiz_started' : 'diagnostic_started', { topic: tid, has_jd: !!c.s.jd, quick: quick });
+    var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), tid = r.topic;
+    dg = { key: r.key, topic: tid, phase: 'loading', runId: 'a-' + tid + '-' + Date.now(), before: R.readiness(index, s), level: g.level, items: [], i: 0, picked: undefined, answered: false, results: [], last: null };
+    track('topic_quiz_started', { topic: tid });
     loadBank().then(function (all) {
       var runs = (R.get().diag && R.get().diag.runs) ? R.get().diag.runs.length : 0;
-      dg.all = all;
-      dg.items = D.selectMcq(all, R.get(), { count: tid || quick ? 5 : 12, perTopic: tid ? 5 : quick ? 1 : undefined, topics: tid ? [tid] : undefined, level: c.g.level, weights: c.weights, jd: c.jd, seed: runs });
-      dg.phase = dg.items.length ? (tid || quick ? 'q' : 'intro') : 'error'; if (!dg.items.length) dg.err = 'no questions available';
+      dg.items = D.selectMcq(all, R.get(), { count: 5, perTopic: 5, topics: [tid], level: g.level, weights: R.weightsFor(g, g.level), seed: runs });
+      dg.phase = dg.items.length ? 'q' : 'error'; if (!dg.items.length) dg.err = 'no questions available';
       render();
     }).catch(function (e) { dg.phase = 'error'; dg.err = e.message; render(); });
   }
@@ -1014,41 +997,15 @@
     var h;
     if (dg.phase === 'loading') h = '<div class="rm-card rm-narrow"><p class="rm-muted">Picking questions for your level…</p></div>';
     else if (dg.phase === 'error') h = '<div class="rm-card rm-narrow"><h2>Could not load the questions</h2><p class="rm-muted" style="margin-top:4px">Please try again. (' + esc(dg.err || '') + ')</p><div class="rm-actions" style="margin-top:24px"><a class="btn btn-secondary"' + goHref(backFromCheck()) + '>Back</a></div></div>';
-    else if (dg.phase === 'intro') h = diagIntroHtml();
     else if (dg.phase === 'q') h = diagQuestionHtml();
-    else if (dg.phase === 'written') h = diagWrittenHtml();
     else h = diagResultsHtml();
     shell(h);
-    if (dg.phase === 'intro') document.getElementById('dgStart').onclick = function () { dg.phase = 'q'; render(); scrollTop(); };
     if (dg.phase === 'q') bindQuestion();
-    if (dg.phase === 'written') bindWritten();
-    if (dg.phase === 'results') bindResults();
-  }
-  function renderResultsRoute() {
-    if (dg && dg.phase === 'results') { shell(diagResultsHtml()); return bindResults(); }
-    var d = R.get().diag || {}, res = [];
-    Object.keys(d.results || {}).forEach(function (id) { var x = d.results[id]; res.push({ id: id, type: 'mcq', topic: x.topic, ref: x.ref, d: x.d, c: x.c, k: x.k, flag: x.c ? 'solid' : 'gap' }); });
-    Object.keys(d.written || {}).forEach(function (id) { var x = d.written[id]; res.push({ id: id, type: 'written', topic: x.topic, ref: x.ref, d: x.d, s: x.s }); });
-    if (!res.length) return go('', true);
-    dg = { key: 'results', phase: 'results', fromHistory: true, results: res, written: [], items: [] };
-    shell(diagResultsHtml()); bindResults();
-  }
-
-  function diagIntroHtml() {
-    var jd = R.get().jd;
-    return crumb('', 'Your plan', 'arrow-left', true) +
-      '<div class="rm-card rm-narrow"><span class="rm-badge brand">Full skill check · about 10 minutes</span><h1 style="margin-top:16px">Find where you actually stand</h1>' +
-      '<p class="rm-sub">' + dg.items.length + ' multiple-choice questions at your level (' + esc(LEVEL_NAME[dg.level]) + ')' + (jd ? ', weighted towards what your job description stresses' : '') + '.</p>' +
-      '<ul class="rm-checklist"><li><span class="ck">' + ic('check') + '</span>"I don\'t know" is a fine answer. It shows where to focus.</li>' +
-      '<li><span class="ck">' + ic('check') + '</span>You see the explanation after every question.</li>' +
-      '<li><span class="ck">' + ic('check') + '</span>At the end, up to two short written answers, checked against a list of expected points. Optional.</li></ul>' +
-      '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('') + '>Not now</a><button class="btn" id="dgStart" type="button">Start the check' + ic('arrow-right') + '</button></div>' +
-      '<p class="rm-report">A self-study check, not a test score. Questions are drafted from Droidly answers; if one looks wrong, use the report link under it.</p></div>';
+    if (dg.phase === 'results') bindGuest();
   }
   function progressHtml(i, n, left, right) {
     return '<div class="rm-qprog"><div class="rm-qprog-t"><b>' + left + '</b><span>' + right + '</span></div><div class="rm-bar sm"><i style="width:' + Math.round(100 * i / n) + '%"></i></div></div>';
   }
-  function checkTitle() { return dg.topic ? 'Topic assessment · ' + esc(topicName(dg.topic)) : dg.quick ? 'Skill check' : 'Full skill check'; }
   var KEYS = 'ABCDEFG';
   function diagQuestionHtml() {
     var it = dg.items[dg.i], n = dg.items.length, ans = dg.answered;
@@ -1065,7 +1022,7 @@
     }
     var report = 'mailto:support@droidly.io?subject=' + encodeURIComponent('Droidly assessment issue: ' + it.id);
     return crumb(backFromCheck(), 'Stop and go back', 'x', true) +
-      '<div class="rm-card rm-narrow">' + progressHtml(dg.i + (ans ? 1 : 0), n, checkTitle(), 'Question ' + (dg.i + 1) + ' of ' + n + ' · ' + esc(topicName(it.topic))) +
+      '<div class="rm-card rm-narrow">' + progressHtml(dg.i + (ans ? 1 : 0), n, 'Topic assessment · ' + esc(topicName(dg.topic)), 'Question ' + (dg.i + 1) + ' of ' + n) +
       '<h2 class="rm-q">' + esc(it.q) + '</h2><div class="rm-opts" role="group" aria-label="Answers">' + opts + '</div>' + fb +
       '<div class="rm-qfoot">' + (ans ? '<span></span><button class="btn" id="dgNext" type="button">' + (dg.i + 1 < n ? 'Next question' : 'See results') + ic('arrow-right') + '</button>' :
         '<button class="btn btn-secondary" id="dgDk" type="button">I don\'t know</button><button class="btn" id="dgCheck" type="button" disabled>Check answer</button>') + '</div>' +
@@ -1093,55 +1050,17 @@
     var nx = document.getElementById('dgNext');
     if (nx) nx.onclick = function () {
       dg.i++; dg.picked = undefined; dg.answered = false; dg.last = null;
-      if (dg.i >= dg.items.length) { if (dg.topic || dg.quick) finishDiag(); else prepareWritten(); }
-      if (dg.phase === 'results') { dg.key = 'results'; go('results', true); } else { render(); scrollTop(); }
-    };
-  }
-  function prepareWritten() {
-    var c = diagCtx(), sum = D.summarize(dg.results);
-    dg.written = D.selectWritten(dg.all, R.get(), { count: 2, gapTopics: sum.gaps, weights: c.weights, jd: c.jd, level: c.g.level });
-    dg.wi = 0; dg.wres = null; dg.text = '';
-    if (dg.written.length) dg.phase = 'written'; else finishDiag();
-  }
-  function diagWrittenHtml() {
-    var w = dg.written[dg.wi], n = dg.written.length, res = dg.wres, body;
-    if (!res) {
-      body = '<textarea class="rm-ta" id="dgText" placeholder="Write it the way you would say it in an interview. Aim for 4 to 8 sentences." aria-label="Your answer">' + esc(dg.text || '') + '</textarea>' +
-        '<p class="rm-hint" id="dgWc" style="margin-top:8px">0 words</p>' +
-        '<div class="rm-qfoot"><button class="btn btn-secondary" id="dgSkipW" type="button">Skip written answers</button><button class="btn" id="dgGrade" type="button">Check my answer</button></div>';
-    } else {
-      body = '<p class="rm-muted" style="margin-top:16px">You covered <b style="color:var(--text-primary)">' + res.matched + ' of ' + res.total + '</b> expected points' + (res.short ? ' (the answer was short, so the score is scaled down)' : '') + '.</p>' +
-        '<ul class="rm-checklist sm">' + res.hits.map(function (h) { return '<li class="' + (h.hit ? '' : 'miss') + '"><span class="ck">' + ic(h.hit ? 'check' : 'x') + '</span>' + esc(h.label) + '</li>'; }).join('') + '</ul>' +
-        '<div class="rm-fb"><b>' + ic('info') + 'How to read this</b><p>It checks whether your answer mentions each expected point. It cannot judge your reasoning, and different valid wording can be missed, so treat unticked points as prompts to review.</p><p>' + esc(w.why) + '</p>' +
-        (itemHref(w.ref) ? '<p><a class="rm-link" href="' + esc(itemHref(w.ref)) + '" target="_blank" rel="noopener">Read the full answer' + ic('external-link', 'ic-16') + '</a></p>' : '') + '</div>' +
-        '<div class="rm-qfoot"><span></span><button class="btn" id="dgWNext" type="button">' + (dg.wi + 1 < n ? 'Next written question' : 'See results') + ic('arrow-right') + '</button></div>';
-    }
-    return crumb('', 'Stop and go back', 'x', true) +
-      '<div class="rm-card rm-narrow">' + progressHtml(dg.items.length + dg.wi + (res ? 1 : 0), dg.items.length + n, 'Full skill check', 'Written answer ' + (dg.wi + 1) + ' of ' + n + ' · ' + esc(topicName(w.topic))) +
-      '<h2 class="rm-q">' + esc(w.q) + '</h2>' + body + '</div>';
-  }
-  function bindWritten() {
-    var ta = document.getElementById('dgText'), w = dg.written[dg.wi];
-    if (ta) {
-      var wc = document.getElementById('dgWc');
-      var upd = function () { dg.text = ta.value; var n = (ta.value.trim().match(/\S+/g) || []).length; wc.textContent = plural(n, 'word') + (n < D.MIN_WORDS_FULL ? ' · short answers are scaled down' : ''); };
-      ta.oninput = upd; upd();
-      document.getElementById('dgGrade').onclick = function () { var res = D.gradeWritten(w, ta.value); dg.wres = res; dg.results.push(res); R.recordDiag([res], { run: dg.runId }); render(); };
-      document.getElementById('dgSkipW').onclick = function () { finishDiag(); dg.key = 'results'; go('results', true); };
-    }
-    var nx = document.getElementById('dgWNext');
-    if (nx) nx.onclick = function () {
-      dg.wi++; dg.wres = null; dg.text = '';
-      if (dg.wi >= dg.written.length) { finishDiag(); dg.key = 'results'; go('results', true); } else { render(); scrollTop(); }
+      if (dg.i >= dg.items.length) finishDiag();
+      render(); scrollTop();
     };
   }
   function finishDiag() {
     dg.phase = 'results';
     if (dg.finished) return; dg.finished = true;
-    R.ensurePlan(index, !dg.topic);
+    R.ensurePlan(index, false);
     var sum = D.summarize(dg.results);
     dg.after = R.readiness(index, R.get());
-    track(dg.topic ? 'topic_quiz_completed' : 'diagnostic_completed', { topic: dg.topic, answered: sum.answered, correct: sum.correct, gap_topics: sum.gaps.length, quick: !!dg.quick, guest: !user });
+    track('topic_quiz_completed', { topic: dg.topic, answered: sum.answered, correct: sum.correct, guest: !user });
   }
   function deltaHtml() {
     var b = dg.before, a = dg.after; if (!b || !a) return '';
@@ -1149,48 +1068,19 @@
     if (!b.measured) return '<div class="rm-delta">Your first readiness score: <span class="rm-badge brand">' + a.score + ' / 100</span></div>';
     return '<div class="rm-delta">Readiness <span class="rm-badge">' + b.score + '</span>' + ic('arrow-right', 'ic-16') + '<span class="rm-badge brand">' + a.score + '</span>' + (a.score === b.score ? '(no change)' : '') + '</div>';
   }
-  function topicRows(sum, quick) {
-    return sum.topics.map(function (o) {
-      var label = quick ? (o.correct ? 'Right' : 'Missed') : (o.answered ? o.correct + ' of ' + o.answered + ' correct' : '') + (o.written.length ? (o.answered ? ' · ' : '') + 'written ' + Math.round(100 * o.written.reduce(function (a, b) { return a + b; }, 0) / o.written.length) + '%' : '');
-      return '<div class="rm-trow"><span>' + esc(topicName(o.topic)) + '</span><span class="rm-bar sm"><i class="' + (o.pct >= 75 ? '' : o.pct >= 50 ? 'warn' : 'bad') + '" style="width:' + Math.max(o.pct, 3) + '%"></i></span><small>' + label + '</small></div>';
-    }).join('');
-  }
-  function skillsHtml(skills) {
-    if (!skills.length) return '<p class="rm-empty">No weak spots right now. Keep answering so this stays current.</p>';
-    return skills.map(function (k, i) {
-      var nx = k.next;
-      return '<div class="rm-skill"><div class="rm-skill-h"><span class="n">' + (i + 1) + '</span><b>' + esc(k.name) + '</b></div>' +
-        '<ul>' + k.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        (nx ? '<a class="rm-link" data-skill="' + esc(k.topic) + '" href="' + esc(nx.href) + '">Start with: ' + esc(nx.title) + ic('arrow-right', 'ic-16') + '</a>' : '') + '</div>';
-    }).join('');
-  }
   function diagResultsHtml() {
-    var sum = D.summarize(dg.results), tn = dg.topic ? topicName(dg.topic) : '';
-    var head = crumb(dg.topic ? 'topic/' + dg.topic : '', dg.topic ? esc(tn) : 'Your plan', 'arrow-left', true) + '<div class="rm-card rm-narrow">' +
-      '<span class="rm-badge brand">' + (dg.fromHistory ? 'Latest answers across your checks' : dg.topic ? 'Topic assessment complete · ' + esc(tn) : dg.quick ? 'Skill check complete' : 'Full skill check complete') + '</span>' +
-      '<div class="rm-big">' + sum.correct + ' of ' + sum.answered + ' correct</div>' + deltaHtml();
-    var foot = '<p class="rm-report">' + (user ? 'Saved to your account.' : 'Not saved yet. Sign in free to keep it.') + '</p></div>';
-    if (dg.topic) {
-      var missed = dg.results.filter(function (r) { return r.type !== 'written' && !r.c; }).map(function (r) {
-        var q = dg.items.filter(function (it) { return it.id === r.id; })[0], href = itemHref(r.ref);
-        return q ? '<li class="miss"><span class="ck">' + ic('x') + '</span><span>' + esc(q.q) + (href ? ' <a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the answer</a>' : '') + '</span></li>' : '';
-      }).join('');
-      return head + (missed ? '<div class="rm-sect"><span class="rm-label">Worth another look</span><ul class="rm-checklist sm">' + missed + '</ul></div>' : '<p class="rm-muted" style="margin-top:16px">Clean sweep. Mark the topic complete when you feel ready.</p>') +
-        (user ? '' : '<div class="rm-sect">' + saveCard('Save your results. It is free.', 'Sign in to keep your answers and your plan on any device.') + '</div>') +
-        '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Retake assessment</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' + foot;
-    }
-    var weak = sum.topics.filter(function (o) { return o.pct < 60; }).map(function (o) { return topicName(o.topic); });
-    var line = weak.length ? '<p class="rm-sub" style="margin-top:16px">Your weakest ' + (weak.length > 1 ? 'topics are' : 'topic is') + ' <b style="color:var(--text-primary)">' + weak.slice(0, 3).map(esc).join(', ') + '</b>. ' + (weak.length > 1 ? 'They have' : 'It has') + ' moved up your plan.</p>'
-      : '<p class="rm-sub" style="margin-top:16px">No weak spots in this check.' + (dg.quick ? ' The full check digs deeper.' : '') + '</p>';
-    var skills = dg.quick || dg.fromHistory ? '' : '<div class="rm-sect"><span class="rm-label">What to work on first</span>' + skillsHtml(R.skillsToImprove(index, R.get(), { limit: 3 })) + '</div>';
-    return head + line + '<div class="rm-sect"><span class="rm-label">By topic, weakest first</span>' + topicRows(sum, dg.quick) + '</div>' + skills +
-      (user ? '' : '<div class="rm-sect">' + saveCard('Save your results and your plan. It is free.', 'Sign in to keep this, practise your weak topics every day and pick up on any device.') + '</div>') +
-      '<div class="rm-qfoot">' + (dg.quick ? '<a class="btn btn-secondary"' + goHref('check/full') + '>Take the full skill check (12 questions)</a>' : '<span></span>') + '<a class="btn"' + goHref('') + '>See my updated plan' + ic('arrow-right') + '</a></div>' + foot;
-  }
-  function bindResults() {
-    bindGuest();
-    if (!user && app.querySelector('.rm-save')) track('roadmap_guest_result_signin_shown', { quick: !!(dg && dg.quick) });
-    app.querySelectorAll('[data-skill]').forEach(function (a) { a.addEventListener('click', function () { track('roadmap_skill_clicked', { topic: a.dataset.skill, from: 'diagnostic' }); }); });
+    var sum = D.summarize(dg.results), tn = topicName(dg.topic);
+    var missed = dg.results.filter(function (r) { return r.type !== 'written' && !r.c; }).map(function (r) {
+      var q = dg.items.filter(function (it) { return it.id === r.id; })[0], href = itemHref(r.ref);
+      return q ? '<li class="miss"><span class="ck">' + ic('x') + '</span><span>' + esc(q.q) + (href ? ' <a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the answer</a>' : '') + '</span></li>' : '';
+    }).join('');
+    return crumb('topic/' + dg.topic, esc(tn), 'arrow-left', true) + '<div class="rm-card rm-narrow">' +
+      '<span class="rm-badge brand">Topic assessment complete · ' + esc(tn) + '</span>' +
+      '<div class="rm-big">' + sum.correct + ' of ' + sum.answered + ' correct</div>' + deltaHtml() +
+      (missed ? '<div class="rm-sect"><span class="rm-label">Worth another look</span><ul class="rm-checklist sm">' + missed + '</ul></div>' : '<p class="rm-muted" style="margin-top:16px">Clean sweep. Nothing to review in this topic.</p>') +
+      (user ? '' : '<div class="rm-sect">' + saveCard('Save your results. It is free.', 'Sign in to keep your answers and your plan on any device.') + '</div>') +
+      '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Retake assessment</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' +
+      '<p class="rm-report">' + (user ? 'Saved to your account.' : 'Not saved yet. Sign in free to keep it.') + '</p></div>';
   }
 
   /* ---------- boot ---------- */
@@ -1200,7 +1090,7 @@
   }
   R.load();   // also removes anything older versions left in this browser
   // Saved data changed (a mark, a sync): redraw, except mid-check and on the goal form, where it would wipe what is being typed.
-  R.onChange(function () { var r = index && authReady ? route() : null; if (r && r.v !== 'check' && r.v !== 'setup' && r.v !== 'results' && !(draft && !R.get().goals)) render(); });
+  R.onChange(function () { var r = index && authReady ? route() : null; if (r && r.v !== 'check' && r.v !== 'setup' && !(draft && !R.get().goals)) render(); });
   // The topic index is the one file the page cannot work without. A dropped connection gets three tries with a short
   // wait before the page gives up, and even then it offers a retry instead of a dead end. The shimmer stays meanwhile.
   function loadIndex(attempt) {
