@@ -199,4 +199,18 @@ console.log(pass + ' passed');
   assert(calls.some(c => c[0] === 'POST' && c[1].startsWith('question_marks') && c[2].includes('kotlin:2')), 'newer local pushed');
   R._setState(Object.assign(mk(), { owner: 'someone-else', marks: { 'x:1': { s: 'got_it', t: 1 } } })); await R.sync();
   assert(!R.get().marks['x:1'], 'other account data purged'); console.log('store tests ok');
+  // reset roadmap: clears plan data locally and on the account; question marks only when asked
+  R._setState(Object.assign(mk({ goals: { level: '2-5', company: 'product', minutes: 60, t: 5 } }), { owner: 'u1', plan: { at: 1 },
+    marks: { 'kotlin:1': { s: 'got_it', t: 1 }, 'kotlin:2': { b: true, t: 1 } }, ratings: { di: { v: 'shaky', t: 1 } } }));
+  calls.length = 0;
+  let rr = await R.resetRoadmap({ marks: false });
+  assert(rr.ok && !R.get().goals && !R.get().plan && !Object.keys(R.get().ratings).length, 'plan data cleared');
+  assert.equal(Object.keys(R.get().marks).length, 2, 'marks kept');
+  const dels = calls.filter(c => c[0] === 'DELETE').map(c => c[1].split('?')[0]).sort();
+  assert.deepEqual(dels, ['diag_answers', 'diag_runs', 'topic_progress', 'topic_ratings', 'user_goals', 'user_jd', 'user_plan'], 'account rows deleted: ' + dels);
+  assert(calls.every(c => c[0] !== 'DELETE' || c[1].includes('user_id=eq.u1')), 'only this user');
+  calls.length = 0;
+  rr = await R.resetRoadmap({ marks: true });
+  assert(!Object.keys(R.get().marks).length, 'marks cleared'); assert(calls.some(c => c[0] === 'DELETE' && c[1].startsWith('question_marks?user_id=eq.u1')));
+  console.log('reset tests ok');
 })().catch(e => { console.error(e); process.exit(1); });
