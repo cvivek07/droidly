@@ -410,3 +410,5 @@ html body.uui-site .sd-card:hover .sdx-go .ic{transform:translateX(3px)}
 @media (max-width:640px){html body.uui-site .sd-grid{grid-template-columns:minmax(0,1fr) !important;gap:16px !important}
   html body.uui-site .sd-card{border-radius:16px !important}
   html body.uui-site .sdx-top{height:88px}}
+/* System design: no Listen button and no search bar (V, 23 Dec 2026); the cards follow the heading */
+html body.uui-site #topic-sysdesign .tts-topic,html body.uui-site #topic-sysdesign>.content-toolbar{display:none !important}

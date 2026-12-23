@@ -390,3 +390,5 @@ html body.code-v2 .cb2-more:hover{background:#111823}
   html body.code-v2 .content .cb2 .code-block,html body.uui-site.code-v2 .cb2-gut{font-size:12px;line-height:20px}
   html body.code-v2 .cb2-folded .cb2-body{max-height:calc(14 * 20px + 14px)}
 }
+/* the wide layout's column has no side padding of its own: older pages (the Chat App chapter) set some inline */
+html body.ar-min.ar-wide main.content{padding-left:0 !important;padding-right:0 !important;border-right:0 !important}
