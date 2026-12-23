@@ -29,8 +29,8 @@
    * changes on its own: not after an assessment, a completed topic or a job description.
    * Only edit this list to change the order; saved plans pick the new order up the next time they load.
    */
-  // Topic priority, set by the admin (V, 23 Dec 2026). The roadmap lists topics in this order and the short plan
-  // (planDays) gives higher topics a bigger share. It only changes when this list is edited.
+  // Topic priority, set by the admin (V, 23 Dec 2026). The roadmap lists topics in this order.
+  // It only changes when this list is edited.
   var PLAN_ORDER = ['coroutines', 'compose', 'flows', 'android', 'kotlin', 'performance', 'sysdesign',
     'architecture', 'di', 'networking', 'storage', 'buildtools', 'hr'];
   function byPlanOrder(a, b) { return PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b); }
@@ -385,46 +385,20 @@
     return p.path.slice().sort(function (a, b) { return byPlanOrder(a.id, b.id); });
   }
   /**
-   * Which questions of each topic are in the plan for the time left before the interview (V, 23 Dec 2026).
-   * There is one plan: the topics, each with its questions most asked first. When time is short, each topic keeps
-   * only the questions that fit:
-   *   interview today     the top 10 of every topic
-   *   interview tomorrow  the top 20 of every topic
-   *   2+ days left, and the plan does not fit at SHORT_PER_DAY questions a day
-   *                       SHORT_PER_DAY x days questions, shared across topics by rank: the topic at position k of
-   *                       PLAN_ORDER (n topics) has weight n - k and its j-th question sits at (j + 0.5) / weight;
-   *                       sorted by that, top topics get more and the bottom ones may get none. A system design is one.
-   *                       Questions finished before today are kept (ticked) without using up the days left, so the
-   *                       set does not change while today's questions are ticked.
-   * Returns null when everything fits (or no date), else { mode: 'today' | 'tomorrow' | 'short', days, perTopic, byTopic }.
+   * Which questions of each topic are in the plan in the last two days before the interview (V, 23 Dec 2026).
+   * There is one plan: the topics, each with all its questions, most asked first. Only when the interview is
+   * today or tomorrow does every topic keep just its top questions: today = top 10, tomorrow = top 20.
+   * 2 days or more: the whole plan, as before.
+   * Returns null for the whole plan, else { mode: 'today' | 'tomorrow', days: 1, perTopic, byTopic }.
    */
-  var SHORT_PER_DAY = 30, LAST_DAYS_PER_TOPIC = { 0: 10, 1: 20 };
+  var LAST_DAYS_PER_TOPIC = { 0: 10, 1: 20 };
   function focusFor(state, path, now) {
     var g = state && state.goals; if (!g || !g.date) return null;
     path = path || pathOf(state); if (!path) return null;
-    now = now || new Date();
-    var left = daysBetween(startOfDay(now), parseYmd(g.date)); if (left < 0) return null;
-    var by = {}, marks = state.marks || {}, per = LAST_DAYS_PER_TOPIC[left];
-    path.forEach(function (e) { by[e.id] = []; });
-    if (per) {
-      path.forEach(function (e) { by[e.id] = e.steps.slice(0, per); });
-      return { mode: left === 0 ? 'today' : 'tomorrow', days: 1, perTopic: per, byTopic: by };
-    }
-    var needLeft = 0;
-    path.forEach(function (e) { var d = 0; e.steps.forEach(function (id) { if (marks[id] && marks[id].s) d++; }); needLeft += Math.max(needDone(e.steps.length) - d, 0); });
-    if (needLeft <= SHORT_PER_DAY * left) return null;
-    var n = PLAN_ORDER.length, slots = [], today0 = startOfDay(now).getTime(), cap = SHORT_PER_DAY * left;
-    path.forEach(function (e) {
-      var r = Math.max(PLAN_ORDER.indexOf(e.id), 0), w = n - r;
-      e.steps.forEach(function (id, j) { slots.push({ id: id, t: e.id, k: (j + 0.5) / w, r: r, j: j }); });
-    });
-    slots.sort(function (a, b) { return a.k - b.k || a.r - b.r || a.j - b.j; });
-    for (var i = 0; i < slots.length && cap > 0; i++) {
-      var m = marks[slots[i].id];
-      by[slots[i].t].push(slots[i].id);
-      if (!(m && m.s && (m.t || 0) < today0)) cap--;   // finished on an earlier day: kept, free
-    }
-    return { mode: 'short', days: left, perTopic: 0, byTopic: by };
+    var left = daysBetween(startOfDay(now || new Date()), parseYmd(g.date)), per = LAST_DAYS_PER_TOPIC[left];
+    if (!per) return null;
+    var by = {}; path.forEach(function (e) { by[e.id] = e.steps.slice(0, per); });
+    return { mode: left === 0 ? 'today' : 'tomorrow', days: 1, perTopic: per, byTopic: by };
   }
   /**
    * Where the person stands on their path. Pure: depends on the saved path, marks and completions.
@@ -972,7 +946,7 @@
   return {
     TOPIC_ORDER: TOPIC_ORDER, DEFAULT_GOALS: DEFAULT_GOALS, RATING_PRIOR: RATING_PRIOR,
     LEVELS: LEVELS, weightsFor: weightsFor, topicStats: topicStats, readiness: readiness, readinessByLevel: readinessByLevel,
-    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, focusFor: focusFor, SHORT_PER_DAY: SHORT_PER_DAY, isDone: isDone, nudgeFor: nudgeFor,
+    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, focusFor: focusFor, isDone: isDone, nudgeFor: nudgeFor,
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)

@@ -125,24 +125,16 @@ t('interview today = top 10 of every topic; tomorrow = top 20', () => {
     });
   });
 });
-t('2 days, too much left: 60 questions shared by topic rank; bottom topics little or none', () => {
-  const pp = R.pathProgress(dated(2), now), c = counts(pp), sum = Object.values(c).reduce((a, b) => a + b, 0);
-  assert.equal(pp.focus.mode, 'short'); assert.equal(sum, 60, JSON.stringify(c));
-  assert(c[R.PLAN_ORDER[0]] >= 8, JSON.stringify(c)); assert(c[R.PLAN_ORDER[12]] <= 1, JSON.stringify(c));
-  R.PLAN_ORDER.forEach((tid, k) => { if (k) assert(c[tid] <= c[R.PLAN_ORDER[k - 1]] + 1, 'by rank ' + JSON.stringify(c)); });
-  assert.equal(pp.current.id, R.PLAN_ORDER[0]);
+t('2 days or more: the whole plan, every question, most asked first (as before)', () => {
+  [2, 3, 7].forEach(d => { const s = dated(d), pp = R.pathProgress(s, now); assert.equal(pp.focus, null, d + ' days');
+    pp.items.forEach(x => assert.deepStrictEqual(x.steps, s.plan.path.find(e => e.id === x.id).steps)); });
 });
-t('short: ticking today does not change the set; finished earlier are kept without using up the days', () => {
-  const s = dated(3), a = R.pathProgress(s, now), top = a.items[0];
-  mark(s, top.steps.slice(0, 5));                                        // today
-  const b = R.pathProgress(s, now); assert.deepStrictEqual(counts(b), counts(a)); assert.equal(b.items[0].done, 5);
-  const s2 = dated(3); mark(s2, top.steps.slice(0, 5), now.getTime() - 3 * 86400000);   // earlier days
-  const c = R.pathProgress(s2, now), sum = (pp) => pp.items.reduce((n, x) => n + x.total, 0);
-  assert.equal(sum(c), sum(a) + 5, 'five more fit, the earlier five stay ticked');
+t('more time never means fewer questions in a topic', () => {
+  const size = (d) => R.pathProgress(dated(d), now).items.map(x => x.total);
+  [[0, 1], [1, 2], [2, 3]].forEach(([a, b]) => size(a).forEach((n, k) => assert(n <= size(b)[k], a + ' vs ' + b + ' days')));
 });
-t('a topic left out for now is never "next"', () => {
-  const s = dated(1); s.goals.date = R.ymd(new Date(2026, 9, 22));      // 2 days
-  const pp = R.pathProgress(s, now), zero = pp.items.filter(x => !x.total);
-  zero.forEach(x => assert.notEqual(pp.current.id, x.id));
+t('tomorrow: ticking keeps the same 20 per topic', () => {
+  const s = dated(1), a = R.pathProgress(s, now); mark(s, a.items[0].steps.slice(0, 5));
+  const b = R.pathProgress(s, now); assert.deepStrictEqual(b.items.map(x => x.steps), a.items.map(x => x.steps)); assert.equal(b.items[0].done, 5);
 });
 console.log('focus tests ok');
