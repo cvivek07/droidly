@@ -64,7 +64,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=1183a94c"></script>
+<script src="assets/readiness.js?v=10721367"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -522,12 +522,17 @@
       (cur ? ' ' + (cur.started ? 'Next up' : 'Start with') + ': <b>' + esc(cur.name) + '</b>' +
         (curLeft ? ', ' + plural(curLeft, 'question') + ' to go' : '') + (cur.quiz.need && !cur.quiz.done ? (curLeft ? ' and its assessment' : ', just its assessment left') : '') + '.' : ' Every topic is done.');
     // Pace: what a day looks like if they want to finish before the interview
-    var pace = '';
-    if (left != null && left > 0 && cur) {
+    // Pace to the interview date. Questions are ordered most asked first in every topic, so when there is not enough
+    // time for everything the line says how much is realistic and to work from the top of each topic.
+    var pace = '', PACE_MAX = 30, paceLine = function (t) { return '<p class="rm-hero-pace">' + ic('clock', 'ic-16') + '<span>' + t + '</span></p>'; };
+    if (left === 0 && cur) pace = paceLine('<b>Interview today.</b> Skip new topics: skim the first few questions of each topic, where the most asked ones are. Good luck!');
+    else if (left != null && left > 0 && cur) {
       var perDay = Math.ceil(pp.needLeft / left), aPer = pp.assessLeft / left;
-      pace = '<p class="rm-hero-pace">' + ic('clock', 'ic-16') + '<span>To finish by ' + esc(when) + ': about <b>' + plural(perDay, 'question') + ' a day</b>' +
+      if (perDay > PACE_MAX) pace = paceLine((left === 1 ? '<b>Interview tomorrow.</b> ' : 'Interview on ' + esc(when) + '. ') +
+        'There is not enough time for everything, so do about <b>' + PACE_MAX + ' questions a day</b> from the top of each topic: the most asked come first.');
+      else pace = paceLine('To finish by ' + esc(when) + ': about <b>' + plural(perDay, 'question') + ' a day</b>' +
         (pp.assessLeft ? (aPer >= 1 ? ' and ' + plural(Math.ceil(aPer), 'assessment') + ' a day' : ', plus an assessment every ' + (Math.floor(1 / aPer) > 1 ? Math.floor(1 / aPer) + ' days' : 'day')) : '') + '.' +
-        (perDay > 20 ? ' That is a lot, so go top to bottom: the first topics matter most.' : '') + '</span></p>';
+        (perDay > 20 ? ' Go top to bottom: the most asked questions come first.' : ''));
     }
     var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
       : '<a class="btn rm-hero-go" href="/practice">Keep it fresh with Daily practice' + ic('arrow-right') + '</a>';
@@ -704,7 +709,7 @@
     var title = t.ext ? '<a class="rm-task-q" href="' + esc(t.href) + '">' + esc(t.title) + '</a>'
       : '<button type="button" class="rm-task-q" aria-expanded="' + open + '" aria-controls="qa-' + esc(t.id.replace(/\W/g, '-')) + '">' + esc(t.title) + '</button>';
     return '<div class="rm-task' + (isDone ? ' done' : '') + (open ? ' open' : '') + (t.ext ? '' : ' can-open') + '" data-id="' + esc(t.id) + '"><div class="rm-task-row"><div class="rm-task-t">' + title +
-      '<div class="rm-task-meta"><span class="rm-badge ' + (DIFF_BADGE[t.diff] || '') + '">' + esc(t.diff.charAt(0).toUpperCase() + t.diff.slice(1)) + '</span><span>' + t.min + ' min</span>' + (showTopic ? '<span>· ' + esc(topicName(t.topic)) + '</span>' : '') + '</div></div>' +
+      '<div class="rm-task-meta"><span class="rm-badge ' + (DIFF_BADGE[t.diff] || '') + '">' + esc(t.diff.charAt(0).toUpperCase() + t.diff.slice(1)) + '</span>' + (R.isMostAsked(t.id) ? '<span class="rm-badge brand">Most asked</span>' : '') + '<span>' + t.min + ' min</span>' + (showTopic ? '<span>· ' + esc(topicName(t.topic)) + '</span>' : '') + '</div></div>' +
       '<div class="rm-task-acts"><button type="button" class="rm-ib done" data-act="done" aria-pressed="' + isDone + '" aria-label="' + (isDone ? 'Mark as not done' : 'Mark as done') + '" title="' + (isDone ? 'Done' : 'Mark as done') + '">' + DONE_IC + '</button>' +
       '<button type="button" class="rm-ib save" data-act="save" aria-pressed="' + (!!m.b) + '" aria-label="' + (m.b ? 'Remove from saved' : 'Save to revisit later') + '" title="' + (m.b ? 'Saved' : 'Save to revisit later') + '">' + BOOKMARK + '</button></div></div>' +
       (open ? qaPanel(t, isDone) : '') + '</div>';
@@ -828,7 +833,7 @@
     var body;
     if (tab === 'practice') {
       var steps = x.steps.map(itemTask).filter(Boolean);
-      body = '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + x.total + ' core questions done. Tick the ones you can answer well.</span>' +
+      body = '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + x.total + ' questions done, most asked first. Tick the ones you can answer well.</span>' +
         '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>' +
         steps.map(function (t) { return taskHtml(t, s, false); }).join('');
     } else if (tab === 'quiz') body = quizPanel(x);
@@ -1094,6 +1099,7 @@
     if (index) render();
   }
   R.load();   // also removes anything older versions left in this browser
+  R.loadMostAsked();   // admin "most asked" marks: they put those questions first in every topic
   // Saved data changed (a mark, a sync): redraw, except mid-check and on the goal form, where it would wipe what is being typed.
   R.onChange(function () { var r = index && authReady ? route() : null; if (r && r.v !== 'check' && r.v !== 'setup' && !(draft && !R.get().goals)) render(); });
   // The topic index is the one file the page cannot work without. A dropped connection gets three tries with a short

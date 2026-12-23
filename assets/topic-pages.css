@@ -201,3 +201,14 @@ img{max-width:100%}
 .mc-code{margin:var(--sp-4) 0 0}
 .mc-note{font-size:16px;line-height:24px;color:var(--text-tertiary);margin-bottom:var(--sp-5)}
 @media (max-width:767px){.mc-sec h2{font-size:24px;line-height:32px}.mc-prob h3{font-size:20px;line-height:30px}.mc-prob p,.mc-prob li,.mc-tests li{font-size:16px;line-height:24px}}
+
+/* Ready-made sets (tools/build_baskets.py): topic chip, spread by topic, numbered system design cards */
+.tp-t{display:inline-flex;align-items:center;font-size:12px;line-height:18px;font-weight:500;white-space:nowrap;border-radius:var(--r-full);padding:2px var(--sp-2);
+  color:var(--text-secondary);background:var(--bg-secondary,#fafafa);border:1px solid var(--border-secondary)}
+.bk-spread{margin:0 0 var(--sp-10)}
+.bk-spread span{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:14px;line-height:20px;font-weight:500;color:var(--text-secondary);padding:var(--sp-1) var(--sp-3);
+  border:1px solid var(--border-secondary);border-radius:var(--r-full)}
+.bk-spread span b{color:var(--text-quaternary);font-weight:500;width:auto}
+.bk-sd{position:relative;padding-left:calc(var(--sp-5) + 40px)}
+.bk-n{position:absolute;left:var(--sp-5);top:var(--sp-5);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-size:14px;font-weight:600;color:var(--brand-700);background:var(--brand-50);border:1px solid var(--brand-200)}

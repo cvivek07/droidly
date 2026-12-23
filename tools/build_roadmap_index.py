@@ -37,7 +37,8 @@ for idx, (tid, pos) in enumerate(starts):
             q = re.sub(r'<[^>]+>', '', text.group(1))
             items.append({'id': '%s:%s' % (tid, num.group(1)), 'n': int(num.group(1)),
                           'q': html.unescape(' '.join(q.split())), 'd': diff.group(1) if diff else 'medium',
-                          'm': 1 if 'Most Asked' in body else 0})
+                          'm': 1 if 'Most Asked' in body else 0,
+                          'sc': 1 if 'Scenario' in body else 0, 'r': 1 if '2025-26' in body else 0})
     topics[tid] = {'name': re.sub(r'^[^\w&]+', '', names.get(tid, tid)).strip(), 'items': items}
 json.dump({'v': 1, 'topics': topics}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 for k, v in topics.items():
