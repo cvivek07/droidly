@@ -133,3 +133,12 @@ input,textarea,select,[contenteditable]:not([contenteditable=false]){caret-color
 /* one warm canvas on every page (23 Dec 2026): page, top bar (assets/site-nav.js) and footer share #fafaf7, no line under the bar */
 html body.uui-site{background:#fafaf7 !important}
 html body.uui-site footer.uui-footer{background:#fafaf7 !important;border-top-color:#e6e8e1 !important}
+
+/* the top bar before assets/site-nav.js has built it: already the final size with the logo in place, the rest hidden
+   until it is ready, so nothing moves when the page opens (23 Dec 2026) */
+html body > nav:not(.snav-bar),html body nav.tp-nav:not(.snav-bar),html body nav.top:not(.snav-bar){height:72px !important;min-height:72px !important;padding:0 40px !important;display:flex !important;align-items:center !important;box-sizing:border-box !important;background:rgba(250,250,247,.94) !important;border:0 !important;box-shadow:none !important}
+html body > nav:not(.snav-bar) > :not(.logo):not(.tp-logo),html body nav.tp-nav:not(.snav-bar) > :not(.logo):not(.tp-logo),html body nav.top:not(.snav-bar) > :not(.logo):not(.tp-logo){visibility:hidden !important}
+html body nav.snav-bar > :not(.logo):not(.tp-logo){animation:snav-in .18s ease-out}
+@keyframes snav-in{from{opacity:0}to{opacity:1}}
+@media (max-width:900px){html body > nav:not(.snav-bar),html body nav.tp-nav:not(.snav-bar),html body nav.top:not(.snav-bar){padding:0 16px !important}}
+@media (prefers-reduced-motion:reduce){html body nav.snav-bar > *{animation:none !important}}
