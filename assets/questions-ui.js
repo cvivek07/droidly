@@ -40,7 +40,7 @@
         card.dataset.qid = m ? topic + ':' + m[1] : '';
         card.dataset.n = m ? m[1] : '';
         var d = card.querySelector('.q-diff'); card.dataset.diff = d ? (/(easy|medium|hard)/.exec(d.className) || [, ''])[1] : '';
-        var tag = card.querySelector('.q-tag'); card.dataset.most = tag && /most asked/i.test(tag.textContent) ? '1' : '';
+        var tag = card.querySelector('.q-tag'); card.dataset.tagMost = card.dataset.most = tag && /most asked/i.test(tag.textContent) ? '1' : '';
         var qt = card.querySelector('.q-text'); card.dataset.search = (qt ? qt.textContent : '').toLowerCase() + ' ' + (tag ? tag.textContent.toLowerCase() : '');
 
         var head = card.querySelector('.q-card-header');
@@ -366,11 +366,26 @@
     });
   }
 
+  /* "Most asked" filter: in a topic where the admin has starred questions (question_meta, the same marks that put
+     them first in every roadmap), the stars decide; a topic with no stars yet keeps the built-in tag. */
+  function markMost() {
+    var r = R(), changed = false; if (!r || !r.isMostAsked) return false;
+    $$('.topic-section').forEach(function (sec) {
+      var l = qCards(sec), starred = l.some(function (c) { return r.isMostAsked(c.dataset.qid); });
+      l.forEach(function (c) {
+        var v = starred ? (r.isMostAsked(c.dataset.qid) ? '1' : '') : (c.dataset.tagMost || '');
+        if (c.dataset.most !== v) { c.dataset.most = v; changed = true; }
+      });
+    });
+    return changed;
+  }
+
   prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply(); watchOpen();
   document.documentElement.classList.remove('q-loading');   // table built: swap the shimmer for the real list
   function late() {
     preload(); wrapSwitch(); moveFooters(); moveListen(); refresh(); apply();
-    var r = R(); if (r && r.onChange && !late._sub) { late._sub = true; r.onChange(function () { setTimeout(refresh, 0); }); }
+    var r = R(); if (r && r.onChange && !late._sub) { late._sub = true; r.onChange(function () { setTimeout(function () { refresh(); if (markMost()) apply(); }, 0); }); }
+    if (r && r.loadMostAsked) r.loadMostAsked().then(function () { if (markMost()) apply(); });
   }
   if (document.readyState === 'complete') late(); else window.addEventListener('load', late);
   document.addEventListener('DOMContentLoaded', function () { refresh(); });

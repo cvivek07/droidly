@@ -22,6 +22,8 @@
     var by = {}; Object.keys(marks).forEach(function (id) { if (marks[id]) { var t = id.split(':')[0]; by[t] = (by[t] || 0) + 1; } });
     return by;
   }
+  // the page's filter and counts follow the stars at once (questions-ui.js listens to Readiness)
+  function share() { var R = window.Readiness; if (R && R.setMostAsked) R.setMostAsked(Object.keys(marks).filter(function (k) { return marks[k]; })); }
   function paintBanner() {
     if (!banner) return;
     var by = count(), total = 0; Object.keys(by).forEach(function (t) { total += by[t]; });
@@ -35,9 +37,9 @@
         var b = document.createElement('button'); b.type = 'button'; b.className = 'adm-star'; b.innerHTML = STAR; setBtn(b, !!marks[id]);
         b.addEventListener('click', function (e) {
           e.stopPropagation();
-          var on = !marks[id]; marks[id] = on; setBtn(b, on); paintBanner();
+          var on = !marks[id]; marks[id] = on; setBtn(b, on); paintBanner(); share();
           rest('POST', 'question_meta?on_conflict=question_id', { question_id: id, most_asked: on, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal')
-            .catch(function (err) { marks[id] = !on; setBtn(b, !on); paintBanner(); console.warn('[admin] could not save', err.message); alert('Could not save the most-asked mark. Please try again.'); });
+            .catch(function (err) { marks[id] = !on; setBtn(b, !on); paintBanner(); share(); console.warn('[admin] could not save', err.message); alert('Could not save the most-asked mark. Please try again.'); });
         });
         right.insertBefore(b, right.firstChild);
       });
