@@ -385,24 +385,69 @@
     return p.path.slice().sort(function (a, b) { return byPlanOrder(a.id, b.id); });
   }
   /**
+   * Which questions of each topic are in the plan for the time left before the interview (V, 23 Dec 2026).
+   * There is one plan: the topics, each with its questions most asked first. When time is short, each topic keeps
+   * only the questions that fit:
+   *   interview today     the top 10 of every topic
+   *   interview tomorrow  the top 20 of every topic
+   *   2+ days left, and the plan does not fit at SHORT_PER_DAY questions a day
+   *                       SHORT_PER_DAY x days questions, shared across topics by rank: the topic at position k of
+   *                       PLAN_ORDER (n topics) has weight n - k and its j-th question sits at (j + 0.5) / weight;
+   *                       sorted by that, top topics get more and the bottom ones may get none. A system design is one.
+   *                       Questions finished before today are kept (ticked) without using up the days left, so the
+   *                       set does not change while today's questions are ticked.
+   * Returns null when everything fits (or no date), else { mode: 'today' | 'tomorrow' | 'short', days, perTopic, byTopic }.
+   */
+  var SHORT_PER_DAY = 30, LAST_DAYS_PER_TOPIC = { 0: 10, 1: 20 };
+  function focusFor(state, path, now) {
+    var g = state && state.goals; if (!g || !g.date) return null;
+    path = path || pathOf(state); if (!path) return null;
+    now = now || new Date();
+    var left = daysBetween(startOfDay(now), parseYmd(g.date)); if (left < 0) return null;
+    var by = {}, marks = state.marks || {}, per = LAST_DAYS_PER_TOPIC[left];
+    path.forEach(function (e) { by[e.id] = []; });
+    if (per) {
+      path.forEach(function (e) { by[e.id] = e.steps.slice(0, per); });
+      return { mode: left === 0 ? 'today' : 'tomorrow', days: 1, perTopic: per, byTopic: by };
+    }
+    var needLeft = 0;
+    path.forEach(function (e) { var d = 0; e.steps.forEach(function (id) { if (marks[id] && marks[id].s) d++; }); needLeft += Math.max(needDone(e.steps.length) - d, 0); });
+    if (needLeft <= SHORT_PER_DAY * left) return null;
+    var n = PLAN_ORDER.length, slots = [], today0 = startOfDay(now).getTime(), cap = SHORT_PER_DAY * left;
+    path.forEach(function (e) {
+      var r = Math.max(PLAN_ORDER.indexOf(e.id), 0), w = n - r;
+      e.steps.forEach(function (id, j) { slots.push({ id: id, t: e.id, k: (j + 0.5) / w, r: r, j: j }); });
+    });
+    slots.sort(function (a, b) { return a.k - b.k || a.r - b.r || a.j - b.j; });
+    for (var i = 0; i < slots.length && cap > 0; i++) {
+      var m = marks[slots[i].id];
+      by[slots[i].t].push(slots[i].id);
+      if (!(m && m.s && (m.t || 0) < today0)) cap--;   // finished on an earlier day: kept, free
+    }
+    return { mode: 'short', days: left, perTopic: 0, byTopic: by };
+  }
+  /**
    * Where the person stands on their path. Pure: depends on the saved path, marks and completions.
    * status per topic: completed | in_progress | next | not_started. "current" is the topic to work on now:
    * the most recently touched unfinished topic, else the first unfinished one.
    */
-  function pathProgress(state) {
+  function pathProgress(state, now) {
     var path = pathOf(state); if (!path) return null;
+    var focus = focusFor(state, path, now);
     var items = path.map(function (e, i) {
-      var done = 0, touch = 0;
-      e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) { done++; if (m.t > touch) touch = m.t; } });
+      var done = 0, touch = 0, steps = focus ? focus.byTopic[e.id] || [] : e.steps;
+      e.steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s && m.t > touch) touch = m.t; });
+      steps.forEach(function (id) { var m = state.marks[id]; if (m && m.s) done++; });
       var q = quizOf(state, e.id);
-      var need = needDone(e.steps.length), allDone = e.steps.length > 0 && done >= need;
+      var need = needDone(steps.length), allDone = steps.length > 0 && done >= need;
       if (q.t > touch) touch = q.t;   // an assessment answer counts as working on the topic
-      return { id: e.id, name: e.name, index: i, total: e.steps.length, need: need, done: done, touch: touch, complete: allDone && q.done, allDone: allDone, quiz: q, min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: e.steps,   // older saved plans carried a quiz score here
-        pct: e.steps.length ? Math.round(100 * Math.min(done, e.steps.length) / e.steps.length) : 0,
-        minLeft: e.steps.length ? Math.round(e.min * (e.steps.length - done) / e.steps.length) : 0 };
+      return { id: e.id, name: e.name, index: i, total: steps.length, allTotal: e.steps.length, need: need, done: done, touch: touch, complete: allDone && q.done, allDone: allDone, quiz: q, min: e.min, why: /^Quiz:/.test(e.why || '') ? '' : (WHY_OLD[e.why] || e.why || ''), steps: steps,   // older saved plans carried a quiz score here
+        pct: steps.length ? Math.round(100 * Math.min(done, steps.length) / steps.length) : 0,
+        minLeft: e.steps.length ? Math.round(e.min * Math.max(steps.length - done, 0) / e.steps.length) : 0 };
     });
     var cur = null;
     items.forEach(function (x) { if (!x.complete && (x.done > 0 || x.quiz.n > 0) && (!cur || x.touch > cur.touch)) cur = x; });
+    if (!cur) items.some(function (x) { if (!x.complete && x.total) { cur = x; return true; } return false; });   // a topic left out for now is not "next"
     if (!cur) items.some(function (x) { if (!x.complete) { cur = x; return true; } return false; });
     var stepsDone = 0, stepsAll = 0, completed = 0, needLeft = 0, assessLeft = 0;
     items.forEach(function (x) {
@@ -412,55 +457,8 @@
       stepsDone += Math.min(x.done, x.total); stepsAll += x.total; if (x.complete) completed++;
       needLeft += Math.max(x.need - x.done, 0); if (!x.quiz.done) assessLeft++;
     });
-    return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll, needLeft: needLeft, assessLeft: assessLeft,
+    return { items: items, current: cur, completed: completed, total: items.length, stepsDone: stepsDone, stepsAll: stepsAll, needLeft: needLeft, assessLeft: assessLeft, focus: focus,
       pct: stepsAll ? Math.round(100 * stepsDone / stepsAll) : 0 };
-  }
-
-  /**
-   * Short plan: when the questions left do not fit before the interview at SHORT_PER_DAY a day, the person gets an
-   * exact list for each day. Every question in the plan gets a slot: the topic at position k of PLAN_ORDER (n topics)
-   * has weight n - k, and its j-th question (plan order, most asked first) sits at (j + 0.5) / weight. Sorted by
-   * slot, any number of questions is shared across topics by weight: top topics get more, and with very little
-   * time the bottom topics get none. A system design counts as one slot.
-   * Questions finished before today drop out; ones ticked today stay on today's list. So today's list stays put
-   * while it is worked through, missed ones come back tomorrow, and the days after do not shift.
-   * The last two days are fixed per topic instead (V, 23 Dec): interview today = the top 10 of every topic,
-   * interview tomorrow = the top 20 of every topic, as one list for today.
-   * Returns null when the whole plan fits (or there is no date), else
-   * { days, perDay, perTopic (0 when split by rank), today: bool (interview is today), lists: [[id, ...] per day], picked, left }.
-   */
-  var SHORT_PER_DAY = 30, LAST_DAYS_PER_TOPIC = { 0: 10, 1: 20 };
-  function planDays(state, now) {
-    now = now || new Date();
-    var g = state && state.goals; if (!g || !g.date) return null;
-    var pp = pathProgress(state); if (!pp) return null;
-    var left = daysBetween(startOfDay(now), parseYmd(g.date)); if (left < 0) return null;
-    var days = Math.max(left, 1), today0 = startOfDay(now).getTime(), marks = state.marks || {};
-    function doneBefore(id) { var m = marks[id]; return !!(m && m.s && (m.t || 0) < today0); }
-    function doneAny(id) { var m = marks[id]; return !!(m && m.s); }
-    var perTopic = LAST_DAYS_PER_TOPIC[left];
-    if (perTopic) {   // interview today or tomorrow: the top N of every topic, one list for today
-      var one = [];
-      pp.items.forEach(function (x) { one = one.concat(x.steps.filter(function (id) { return !doneBefore(id); }).slice(0, perTopic)); });
-      if (!one.length) return null;
-      return { days: 1, perDay: one.length, perTopic: perTopic, today: left === 0, lists: [one], picked: one.length, left: pp.needLeft };
-    }
-    if (pp.needLeft <= SHORT_PER_DAY * days) return null;   // the full plan fits: the normal pace line covers it
-    var n = PLAN_ORDER.length, slots = [];
-    pp.items.forEach(function (x) {
-      var w = n - Math.max(PLAN_ORDER.indexOf(x.id), 0);
-      x.steps.forEach(function (id, j) { slots.push({ id: id, k: (j + 0.5) / w, r: PLAN_ORDER.indexOf(x.id), j: j }); });
-    });
-    slots.sort(function (a, b) { return a.k - b.k || a.r - b.r || a.j - b.j; });
-    var lists = [], cur = [], picked = 0;
-    for (var i = 0; i < slots.length && lists.length < days; i++) {
-      var id = slots[i].id;
-      if (lists.length === 0 ? doneBefore(id) : doneAny(id)) continue;   // today keeps what was ticked today
-      cur.push(id); picked++;
-      if (cur.length === SHORT_PER_DAY) { lists.push(cur); cur = []; }
-    }
-    if (cur.length && lists.length < days) lists.push(cur);
-    return { days: days, perDay: SHORT_PER_DAY, perTopic: 0, today: false, lists: lists, picked: picked, left: pp.needLeft };
   }
 
   /**
@@ -476,7 +474,7 @@
       if (left === 0) prefix = 'Interview day · ';
       else if (left > 0 && left <= 14) prefix = left + ' day' + (left > 1 ? 's' : '') + ' to your interview · ';
     }
-    var pp = pathProgress(state);
+    var pp = pathProgress(state, now);
     if (!pp) return { kind: 'plan_ready', headline: prefix + 'Your learning path is ready', detail: 'Open it to see which topic to learn first.', cta: 'Open roadmap', href: '/roadmap' };
     var cur = pp.current;
     if (!cur) {
@@ -496,7 +494,7 @@
     now = now || new Date();
     var n = nudgeCore(state, now), st = { done: 0, total: 0, minLeft: 0, nextTitle: '', daysLeft: null, topicsDone: 0, topicsTotal: 0 };
     if (state && state.goals && state.goals.date) { var d = daysBetween(startOfDay(now), parseYmd(state.goals.date)); if (d >= 0 && d <= 14) st.daysLeft = d; }
-    var pp = state && state.goals ? pathProgress(state) : null;
+    var pp = state && state.goals ? pathProgress(state, now) : null;
     if (pp) {
       st.topicsDone = pp.completed; st.topicsTotal = pp.total;
       if (pp.current) { st.done = pp.current.done; st.total = pp.current.total; st.minLeft = pp.current.minLeft; st.nextTitle = pp.current.name; }
@@ -974,7 +972,7 @@
   return {
     TOPIC_ORDER: TOPIC_ORDER, DEFAULT_GOALS: DEFAULT_GOALS, RATING_PRIOR: RATING_PRIOR,
     LEVELS: LEVELS, weightsFor: weightsFor, topicStats: topicStats, readiness: readiness, readinessByLevel: readinessByLevel,
-    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, planDays: planDays, SHORT_PER_DAY: SHORT_PER_DAY, isDone: isDone, nudgeFor: nudgeFor,
+    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, focusFor: focusFor, SHORT_PER_DAY: SHORT_PER_DAY, isDone: isDone, nudgeFor: nudgeFor,
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)

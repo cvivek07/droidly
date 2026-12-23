@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=9521f205"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=3a9172f6"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -64,7 +64,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=a770711b"></script>
+<script src="assets/readiness.js?v=3c7a2a5c"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -129,13 +129,13 @@
    *  (none)            plan            #setup           goal form (new or edit)
    *  #topic/<id>[/tab] topic page      #quiz/<id>       topic assessment
    *  #saved            saved questions
-   *  #today[/1]        short plan: today's list (or tomorrow's) when the plan does not fit before the interview
+   *  (#today, from the removed short-plan page, opens the plan)
    *  (#edit opens #setup; #check, #check/full and #results, from the removed skill check, open the plan) */
   function route() {
     var h = location.hash.replace(/^#/, ''), m;
     if (h === 'setup' || h === 'edit') return { v: 'setup' };
     if (h === 'saved') return { v: 'saved' };
-    if ((m = /^today(?:\/([1-9]))?$/.exec(h))) return { v: 'today', day: m[1] ? +m[1] : 0 };
+    if (/^today(\/\d)?$/.test(h)) { history.replaceState(null, '', location.pathname + location.search); return { v: 'plan' }; }   // the old short-plan page
     if (h === 'results' || h === 'check' || h === 'check/full') { history.replaceState(null, '', location.pathname + location.search); return { v: 'plan' }; }
     if ((m = /^quiz\/([a-z0-9_]+)$/.exec(h)) && index && index.topics[m[1]]) return { v: 'check', mode: 'topic', topic: m[1], key: h };
     if ((m = /^topic\/([a-z0-9_]+)(?:\/(learn|practice|quiz))?$/.exec(h)) && index && index.topics[m[1]]) return { v: 'topic', id: m[1], tab: m[2] || 'learn' };
@@ -252,7 +252,6 @@
     if (!pp) return shell(SKELETON);
     noteCompletions(pp);
     if (r.v === 'saved') return user ? renderSaved() : renderGate();
-    if (r.v === 'today') return user ? renderToday(pp, r.day) : renderGate('Sign in to see your short plan');
     if (r.v === 'topic') {
       var x = pp.items.filter(function (i) { return i.id === r.id; })[0];
       if (!user && x && x.index >= GUEST_OPEN) return renderGuestLocked(pp);
@@ -491,13 +490,14 @@
   }
 
   function rowHtml(x, locked) {
-    var shown = x.complete ? x.total : Math.min(x.done, x.total);
+    var shown = x.complete ? x.total : Math.min(x.done, x.total), skip = !x.total && x.allTotal > 0 && !x.started;   // left out for the time left
     return '<a class="rm-row ' + x.status + (x.status === 'next' || (x.status === 'in_progress' && x.isCurrent) ? ' is-current' : '') + (locked ? ' locked' : '') + '"' +
       (locked ? ' tabindex="-1" aria-hidden="true"' : goHref('topic/' + x.id)) + '>' +
       '<span class="rm-num">' + (x.complete ? ic('check') : pad2(x.index + 1)) + '</span>' +
-      '<span class="rm-rb"><b>' + esc(x.name) + '</b><small>' + shown + ' of ' + x.total + ' questions</small>' +
+      '<span class="rm-rb"><b>' + esc(x.name) + '</b><small>' + (skip ? 'Skip for now: not enough time before your interview'
+        : shown + ' of ' + plural(x.total, 'question') + (x.allTotal > x.total ? ' · ' + x.allTotal + ' in total' : '')) + '</small>' +
       (shown > 0 && !x.complete ? '<span class="rm-bar sm"><i style="width:' + x.pct + '%"></i></span>' : '') + '</span>' +
-      statusBadge(x.status) + CHEV + '</a>';
+      (skip ? '<span class="rm-badge">Optional</span>' : statusBadge(x.status)) + CHEV + '</a>';
   }
   /* Plan banner: what the plan is for, where you are, and readiness, in one block. */
   var LEVEL_SHORT = { '0-2': 'SDE 1', '2-5': 'SDE 2', '5+': 'SDE 3', staff: 'Staff', architect: 'Architect' };
@@ -515,7 +515,7 @@
     var n = firstName();
     return '<span><b>' + hi + (n ? ', ' + esc(n) : '') + '.</b> Here\'s your personalised interview roadmap.</span>';
   }
-  function heroHtml(pp, g, r, s, cur, sp) {
+  function heroHtml(pp, g, r, s, cur) {
     var left = g.date ? R.daysBetween(new Date(), R.parseYmd(g.date)) : null;
     var when = g.date ? R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
     var dateStat = left == null ? '<b class="na">Not set</b>' : left > 0 ? '<b>' + left + '<small>' + (left === 1 ? 'day' : 'days') + '</small></b>' : left === 0 ? '<b>Today</b>' : '<b class="na">Passed</b>';
@@ -528,11 +528,10 @@
     // Pace to the interview date. Questions are ordered most asked first in every topic, so when there is not enough
     // time for everything the line says how much is realistic and to work from the top of each topic.
     var pace = '', PACE_MAX = 30, paceLine = function (t) { return '<p class="rm-hero-pace">' + ic('clock', 'ic-16') + '<span>' + t + '</span></p>'; };
-    var spToday = sp && sp.lists[0] || [], spDone = shortDone(s, spToday);
-    if (sp && sp.perTopic) pace = paceLine((sp.today ? '<b>Interview today.</b> Go through the <b>top ' + sp.perTopic + ' questions of every topic</b>, most asked first. Good luck!'
-      : '<b>Interview tomorrow.</b> Today, go through the <b>top ' + sp.perTopic + ' questions of every topic</b>, most asked first.'));
-    else if (sp) pace = paceLine((sp.today ? '<b>Interview today.</b> ' : left === 1 ? '<b>Interview tomorrow.</b> ' : 'Interview on ' + esc(when) + '. ') +
-      'There is not enough time for the whole plan, so you have a <b>short plan: ' + sp.perDay + ' questions a day</b>, top topics and most asked questions first.');
+    var fx = pp.focus;   // short on time: each topic keeps only the questions that fit (R.focusFor)
+    if (fx && fx.mode === 'today') pace = paceLine('<b>Interview today.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b>, most asked first. Good luck!');
+    else if (fx && fx.mode === 'tomorrow') pace = paceLine('<b>Interview tomorrow.</b> Each topic below has its <b>top ' + fx.perTopic + ' questions</b> to go through today, most asked first.');
+    else if (fx) pace = paceLine('Interview on ' + esc(when) + '. There is not enough time for every question, so each topic below has only its most important ones: about <b>' + R.SHORT_PER_DAY + ' questions a day</b>, top topics first.');
     else if (left === 0 && cur) pace = paceLine('<b>Interview today.</b> Skip new topics: skim the first few questions of each topic, where the most asked ones are. Good luck!');
     else if (left != null && left > 0 && cur) {
       var perDay = Math.ceil(pp.needLeft / left), aPer = pp.assessLeft / left;
@@ -542,10 +541,7 @@
         (pp.assessLeft ? (aPer >= 1 ? ' and ' + plural(Math.ceil(aPer), 'assessment') + ' a day' : ', plus an assessment every ' + (Math.floor(1 / aPer) > 1 ? Math.floor(1 / aPer) + ' days' : 'day')) : '') + '.' +
         (perDay > 20 ? ' Go top to bottom: the most asked questions come first.' : ''));
     }
-    var cta = sp && spToday.length && (spDone < spToday.length || !sp.lists[1])
-      ? '<a class="btn rm-hero-go"' + goHref('today') + '>' + (spDone ? 'Continue' : 'Start') + ' today\'s ' + (sp.perTopic ? 'list' : spToday.length) + ic('arrow-right') + '</a>'
-      : sp && sp.lists[1] ? '<a class="btn rm-hero-go"' + goHref('today/1') + '>Get ahead on tomorrow' + ic('arrow-right') + '</a>'
-      : cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
+    var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
       : '<a class="btn rm-hero-go" href="/practice">Keep it fresh with Daily practice' + ic('arrow-right') + '</a>';
     var how = '<button type="button" class="rm-info" id="rmHowBtn" aria-label="How interview readiness is worked out" aria-expanded="false" aria-controls="rmHowPop">' + ic('info') + '</button>';
     var pop = '<div class="rm-pop" id="rmHowPop" role="dialog" aria-labelledby="rmHowT" hidden><b id="rmHowT">How this is worked out</b><p>Each topic scores 40% for the share of its questions you mark done and 60% for its topic assessment score. ' +
@@ -664,8 +660,7 @@
     if (!user && pp.items.length > GUEST_OPEN) {
       rows.splice(GUEST_OPEN, 0, '<div class="rm-lock"><b>' + (pp.items.length - GUEST_OPEN) + ' more topics in your plan</b><span class="rm-muted">Sign in free to open every topic and keep your progress on any device.</span>' + GBTN + '</div>');
     }
-    var sp = user ? R.planDays(s) : null;
-    var list = shortCard(s, sp, pp) + '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Work top to bottom, or open any topic. Nothing is locked.</p></div>' +
+    var list = '<div class="rm-card"><div class="rm-list-head"><div><h2>All topics</h2><p class="rm-muted">Work top to bottom, or open any topic. Nothing is locked.</p></div>' +
       '</div><div class="rm-list">' + rows.join('') + '</div></div>';
     var side = '<section class="rm-card rm-sc" aria-labelledby="rmPracT">' +
         '<div class="rm-sc-head"><span class="rm-sc-ic">' + ic('calendar') + '</span><div class="rm-sc-t"><h2 id="rmPracT">Daily practice</h2>' +
@@ -674,65 +669,10 @@
       '<a class="rm-card rm-sc rm-sc-link"' + goHref('saved') + '><span class="rm-sc-ic">' + ic('bookmark') + '</span>' +
         '<span class="rm-sc-t"><b>Saved questions</b><small>' + (saved.length ? 'To revisit before your interview' : 'Save any question to keep it here') + '</small></span>' +
         (saved.length ? '<span class="rm-sc-count">' + saved.length + '</span>' : '') + CHEV + '</a>';
-    shell(heroHtml(pp, g, r, s, cur, sp) +
+    shell(heroHtml(pp, g, r, s, cur) +
       '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
     bindGuest(); animateRing(); fillRemind(); bindHow();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
-  }
-
-  /* ---------- short plan ----------
-     When the questions left do not fit before the interview at 30 a day, R.planDays gives an exact list per day:
-     top topics get a bigger share, most asked questions first. The dashboard shows today's list as a card;
-     #today (and #today/1 for tomorrow) lists the questions grouped by topic, in topic priority order. */
-  function shortDone(s, ids) { return ids.filter(function (id) { return s.marks[id] && s.marks[id].s; }).length; }
-  function shortGroups(pp, ids) {
-    return pp.items.map(function (x) { return { id: x.id, name: x.name, ids: ids.filter(function (id) { return id.split(':')[0] === x.id; }) }; })
-      .filter(function (gp) { return gp.ids.length; });
-  }
-  function shortCard(s, sp, pp) {
-    if (!sp || !sp.lists[0]) return '';
-    var ids = sp.lists[0], done = shortDone(s, ids), all = done >= ids.length;
-    var groups = shortGroups(pp, ids);
-    var chips = sp.perTopic ? '' : groups.map(function (gp) { return '<span>' + esc(gp.name) + ' <b>' + gp.ids.length + '</b></span>'; }).join('');
-    var why = sp.perTopic ? 'The top ' + sp.perTopic + ' questions from each of the ' + groups.length + ' topics, most asked first. '
-      : 'Top topics get the most, most asked questions first. ';
-    return '<section class="rm-card rm-short" aria-labelledby="rmShortT"><div class="rm-short-head"><div><span class="rm-kicker">Short plan</span>' +
-      '<h2 id="rmShortT">' + (all ? 'Today\'s list is done' : 'Today\'s ' + ids.length + ' questions') + '</h2>' +
-      '<p class="rm-muted">' + why + '<b>' + done + '</b> of ' + ids.length + ' done.</p></div>' +
-      '<a class="btn btn-secondary"' + goHref(all && sp.lists[1] ? 'today/1' : 'today') + '>' + (all && sp.lists[1] ? 'Get ahead on tomorrow' : done ? 'Continue' : 'Open today\'s list') + ic('arrow-right') + '</a></div>' +
-      '<span class="rm-bar"><i style="width:' + Math.round(100 * done / ids.length) + '%"></i></span>' +
-      (chips ? '<div class="rm-short-chips">' + chips + '</div>' : '') +
-      (sp.lists[1] && !all ? '<p class="rm-short-next">Tomorrow: ' + sp.lists[1].length + ' more.' + ' <a class="rm-link"' + goHref('today/1') + '>See tomorrow\'s list</a></p>' : '') + '</section>';
-  }
-  function renderToday(pp, day) {
-    var s = R.get(), sp = R.planDays(s), g = s.goals || {};
-    if (!sp || !sp.lists.length) {
-      shell(crumb('', 'Your plan') + '<div class="rm-card"><h1>No short plan needed</h1><p class="rm-sub">Your whole plan fits before the interview, so work through the topics in order.</p>' +
-        '<div style="margin-top:20px"><a class="btn"' + goHref('') + '>Back to your plan' + ic('arrow-right') + '</a></div></div>');
-      return;
-    }
-    day = Math.min(day || 0, sp.lists.length - 1);
-    var ids = sp.lists[day], done = shortDone(s, ids), name = day ? 'Tomorrow' : 'Today';
-    var when = g.date ? R.parseYmd(g.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-    var tabs = sp.lists.length > 1 ? '<nav class="rm-tabs" role="tablist" aria-label="Days">' + [0, 1].map(function (d) {
-        var l = sp.lists[d]; return '<a class="rm-tab" role="tab" aria-selected="' + (d === day) + '"' + goHref(d ? 'today/1' : 'today') + '>' + ic(d ? 'calendar' : 'check-square', 'ic-16') + (d ? 'Tomorrow' : 'Today') + ' · ' + shortDone(s, l) + '/' + l.length + '</a>'; }).join('') + '</nav>' : '';
-    var body = shortGroups(pp, ids).map(function (gp) {
-      return '<div class="rm-short-g"><h3>' + esc(gp.name) + '<span>' + plural(gp.ids.length, 'question') + '</span></h3>' +
-        gp.ids.map(itemTask).filter(Boolean).map(function (t) { return taskHtml(t, s, false); }).join('') + '</div>';
-    }).join('');
-    var banner = !day && done >= ids.length ? '<div class="rm-banner"><span>Today\'s ' + ids.length + ' are done. Nice work.</span>' +
-      (sp.lists[1] ? '<a class="btn"' + goHref('today/1') + '>Get ahead on tomorrow' + ic('arrow-right') + '</a>' : '') + '</div>' : '';
-    var more = sp.days > 2 ? ' After tomorrow, a new list each day until ' + esc(when) + '.' : '';
-    shell(crumb('', 'Your plan') +
-      '<div class="rm-card rm-topic-card"><span class="rm-kicker">Short plan</span><h1 style="margin-top:4px">' + name + '\'s ' + ids.length + ' questions</h1>' +
-        '<p class="rm-sub">' + (sp.perTopic ? (sp.today ? 'Your interview is today, so this list has the top ' + sp.perTopic + ' questions of every topic, most asked first. Tick the ones you can answer well. Good luck!'
-          : 'Your interview is tomorrow, so today covers the top ' + sp.perTopic + ' questions of every topic, most asked first. Tick the ones you can answer well.')
-          : 'Interview on ' + esc(when) + '. There is not enough time for every question, so this list has the top topics and the most asked questions first. Tick the ones you can answer well; missed ones come back tomorrow.' + more) + '</p>' +
-        '<div class="rm-topic-prog"><span class="rm-muted"><b style="color:var(--text-primary)">' + done + '</b> of ' + ids.length + ' done</span><span class="rm-bar"><i style="width:' + Math.round(100 * done / ids.length) + '%"></i></span></div>' +
-        tabs + '</div>' + banner +
-      '<div class="rm-card rm-topic-body">' + body + '</div>');
-    bindTasks();
-    if (!renderToday.sent) { renderToday.sent = 1; track('roadmap_short_plan_opened', { day: day, days: sp.days }); }
   }
 
   /* ---------- saved ---------- */
@@ -900,7 +840,9 @@
     var body;
     if (tab === 'practice') {
       var steps = x.steps.map(itemTask).filter(Boolean);
-      body = '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + x.total + ' questions done, most asked first. Tick the ones you can answer well.</span>' +
+      var part = x.allTotal > x.total ? ' The top ' + (x.total === 1 ? 'one' : x.total) + ' of ' + x.allTotal + ', for the time left before your interview.' : '';
+      body = !x.total ? '<p class="rm-empty">No questions from this topic for now: there is not enough time before your interview, so your plan spends it on higher topics. All ' + topic.items.length + ' questions are on the <a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">Questions page</a>.</p>' :
+        '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + plural(x.total, 'question') + ' done, most asked first.' + part + ' Tick the ones you can answer well.</span>' +
         '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>' +
         steps.map(function (t) { return taskHtml(t, s, false); }).join('');
     } else if (tab === 'quiz') body = quizPanel(x);
