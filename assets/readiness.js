@@ -860,6 +860,26 @@
   }
   function clearLocal() { state = emptyState(); clearedMarks = {}; save(); emit(); }
 
+  /** Start the roadmap over: goal, plan, topic ratings, skill check, topic assessments, job description and topic
+      progress. With { marks: true } also every question marked done or saved. Daily practice is kept.
+      Clears this browser's copy at once, then deletes the account's rows; resolves { ok: true } when the account
+      is cleared (rejects if a delete failed, and the next sync brings the account's copy back). */
+  var RESET_TABLES = ['user_goals', 'topic_ratings', 'user_plan', 'topic_progress', 'diag_answers', 'diag_runs', 'user_jd'];
+  function resetRoadmap(opts) {
+    var marks = !!(opts && opts.marks), keep = state.marks, owner = state.owner;
+    Object.keys(pushQueue).forEach(function (k) { if (marks || k.indexOf('mark|') !== 0) delete pushQueue[k]; });   // pending writes for cleared data
+    state = emptyState(); state.owner = owner;
+    if (marks) clearedMarks = {}; else state.marks = keep;
+    save(); emit();
+    track('roadmap_reset', { marks: marks });
+    return cfg.getSession().then(function (sess) {
+      if (!sess) return { ok: true, local: true };
+      var tables = RESET_TABLES.concat(marks ? ['question_marks'] : []);
+      return Promise.all(tables.map(function (t) { return rest('DELETE', t + '?user_id=eq.' + sess.uid, sess.token); }))
+        .then(function () { return { ok: true }; });
+    });
+  }
+
   /** The learning path: reuse the saved one unless the goal, ratings, skill check or job description changed (or force). */
   function ensurePlan(index, force) {
     var now = new Date();
@@ -878,7 +898,7 @@
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
-    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, PLAN_ORDER: PLAN_ORDER, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, ensurePlan: ensurePlan,
+    setGoals: setGoals, setRating: setRating, setMark: setMark, setStatuses: setStatuses, quizOf: quizOf, quizSize: quizSize, QUIZ_FULL: QUIZ_FULL, needDone: needDone, isAssessRun: isAssessRun, PLAN_ORDER: PLAN_ORDER, setJD: setJD, setTopicComplete: setTopicComplete, recordDiag: recordDiag, clearDiag: clearDiag, clearLocal: clearLocal, resetRoadmap: resetRoadmap, ensurePlan: ensurePlan,
     _setState: function (s) { state = s; }                           // tests only
   };
 });

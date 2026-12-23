@@ -579,3 +579,30 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
   .rm-hero-acts{margin-top:20px;flex-direction:column;gap:10px}
   html body .rm-hero .rm-hero-acts > .btn{width:100% !important;max-width:none !important;align-self:stretch;flex:0 0 auto;justify-content:center}
 }
+
+/* reset the roadmap (Edit goal page) */
+.rm-reset{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
+.rm-reset h2{margin:0 0 4px;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
+.rm-reset .rm-muted{margin:0;font-size:14px;line-height:20px}
+.rm .btn.rm-btn-danger-o{color:var(--red-700)}
+.rm .btn.rm-btn-danger-o:hover{background:var(--red-50);color:var(--red-700)}
+.rm .btn.rm-btn-danger{background:var(--red-600)}
+.rm .btn.rm-btn-danger:hover{background:var(--red-700)}
+.rm .btn.rm-btn-danger:focus-visible{box-shadow:0 0 0 4px rgba(239,68,68,.24)}
+.rm-dialog{width:min(400px,calc(100vw - 32px));border:0;border-radius:12px;padding:24px;background:#fff;color:var(--text-primary);box-shadow:var(--shadow-xl)}
+.rm-dialog::backdrop{background:rgba(12,17,29,.6);backdrop-filter:blur(4px)}
+.rm-dialog-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--red-100);color:var(--red-600);box-shadow:0 0 0 8px var(--red-50)}
+.rm-dialog-ic .ic{width:24px;height:24px}
+.rm-dialog h2{margin:20px 0 4px;font-size:18px;line-height:28px;font-weight:600}
+.rm-dialog p{margin:0;font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.rm-dialog .rm-check{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;padding:12px 14px;border-radius:8px;box-shadow:0 0 0 1px var(--border-secondary) inset;cursor:pointer}
+.rm-dialog .rm-check input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--red-600);flex:none;cursor:pointer}
+.rm-dialog .rm-check b{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--text-secondary)}
+.rm-dialog .rm-check small{display:block;font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.rm-dialog .rm-dialog-note{margin-top:16px}
+.rm-dialog .rm-actions{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rm-dialog .rm-actions .btn{width:100%}
+@media (max-width:767px){
+  .rm-reset{flex-direction:column;align-items:stretch}
+  .rm-reset .btn{width:100%}
+}

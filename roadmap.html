@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=267a09ca"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=a773b73b"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -64,7 +64,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=683976ca"></script>
+<script src="assets/readiness.js?v=2e171665"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -283,6 +283,55 @@
   }
 
   /* ---------- goal setup ---------- */
+  /* ---------- reset the roadmap ----------
+     On the Edit goal page, signed in only. A dialog says what goes; question progress (done and saved) is
+     cleared only if the box is ticked. Daily practice is kept. R.resetRoadmap clears the account's rows. */
+  function markCounts() {
+    var m = R.get().marks || {}, n = 0, b = 0;
+    Object.keys(m).forEach(function (k) { if (m[k].s) n++; if (m[k].b) b++; });
+    return { marked: n, saved: b };
+  }
+  function resetHtml() {
+    var c = markCounts(), any = c.marked + c.saved > 0;
+    return '<div class="rm-card rm-narrow rm-reset"><div class="rm-reset-t"><h2>Start over</h2>' +
+      '<p class="rm-muted">Clear your goal, plan and assessment results, then build a new plan from the first step.</p></div>' +
+      '<button type="button" class="btn btn-secondary rm-btn-danger-o" id="rmResetOpen">' + ic('rotate-ccw') + 'Reset roadmap</button></div>' +
+      '<dialog class="rm-dialog" id="rmResetDlg" aria-labelledby="rmResetT" aria-describedby="rmResetD">' +
+        '<span class="rm-dialog-ic">' + ic('alert-triangle') + '</span>' +
+        '<h2 id="rmResetT">Reset your roadmap?</h2>' +
+        '<p id="rmResetD">This clears your goal, your plan, your skill check and every topic assessment result.</p>' +
+        (any ? '<label class="rm-check"><input type="checkbox" id="rmResetMarks"><span><b>Also clear my question progress</b>' +
+          '<small>' + plural(c.marked, 'question') + ' marked done' + (c.saved ? ' and ' + c.saved + ' saved' : '') + '</small></span></label>' : '') +
+        '<p class="rm-muted rm-dialog-note">Daily practice and your streak stay. This can\'t be undone.</p>' +
+        '<div class="rm-actions end"><button type="button" class="btn btn-secondary" id="rmResetNo">Cancel</button>' +
+        '<button type="button" class="btn rm-btn-danger" id="rmResetGo">Reset roadmap</button></div>' +
+      '</dialog>';
+  }
+  function bindReset() {
+    var dlg = document.getElementById('rmResetDlg'), open = document.getElementById('rmResetOpen'), goBtn = document.getElementById('rmResetGo');
+    if (!dlg || !open) return;
+    open.onclick = function () {
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      document.getElementById('rmResetNo').focus();
+      track('roadmap_reset_opened');
+    };
+    function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    document.getElementById('rmResetNo').onclick = close;
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });   // click on the backdrop
+    goBtn.onclick = function () {
+      var box = document.getElementById('rmResetMarks'), marks = !!(box && box.checked);
+      goBtn.disabled = true; goBtn.textContent = 'Resetting…';
+      draft = null; rmd.st = null; renderPlan.qc = 0;
+      R.resetRoadmap({ marks: marks }).then(function () {
+        close(); go('', true); scrollTop();
+        toast(marks ? 'Your roadmap and question progress were reset.' : 'Your roadmap was reset. Build a new plan below.');
+      }, function () {
+        close(); R.sync();   // the account still has its copy: bring it back
+        toast('Could not reset. Check your connection and try again.');
+      });
+    };
+  }
+
   function renderSetup(editing) {
     var saved = R.get().goals;
     if (!draft) { var g0 = Object.assign({}, R.DEFAULT_GOALS, saved || {}); draft = { level: g0.level, company: g0.company, minutes: g0.minutes, date: g0.date }; }
@@ -311,7 +360,8 @@
         '<div class="rm-form-foot"><span class="rm-hint">' + (editing ? 'Completed topics keep their place.' : 'Next: your plan, straight away.') + '</span>' +
           '<div class="rm-actions">' + (editing ? '<a class="btn btn-secondary"' + goHref('') + '>Cancel</a>' : '') +
           '<button class="btn" id="goalNext" type="button">' + (editing ? 'Save and update plan' : 'Build my plan') + ic('arrow-right') + '</button></div></div>' +
-      '</div></div>');
+      '</div></div>' + (editing && user ? resetHtml() : ''));
+    if (editing && user) bindReset();
     app.querySelectorAll('.rm-opt').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.key; draft[k] = b.dataset.val;
