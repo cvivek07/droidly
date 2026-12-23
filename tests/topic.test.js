@@ -15,7 +15,7 @@ R.setStatuses(Object.fromEntries(e.steps.slice(need).map(id => [id, null])));
 assert.equal(pp().complete, true, '80% of questions + assessment is complete');
 R.setMark(e.steps[0], { s: 'got_it' });   // un-done (toggle), now below 80%
 assert.equal(pp().complete, false, 'dropping below 80% re-opens it');
-// a topic assessment is not a skill check, and does not re-order the plan
+// a topic assessment does not re-order the plan
 R.ensurePlan(index);
 const order = R.get().plan.path.map(x => x.id).join();
 R.recordDiag([0, 1, 2, 3, 4].map(i => ({ id: 'y' + i, type: 'mcq', topic: R.get().plan.path[3].id, d: 'medium', c: false, k: 'think' })), { run: 'a-' + R.get().plan.path[3].id + '-1' });

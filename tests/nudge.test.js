@@ -50,10 +50,10 @@ t('a topic completes when every question is done and its quiz is finished (any s
   delete s.marks[st0[st0.length - 1]];
   assert.equal(R.pathProgress(s).items[0].status, 'in_progress');
 });
-t('all topics complete: skill check first, then review', () => {
+t('all topics complete: points to Daily practice (the skill check is gone)', () => {
   const s = withPath(); s.plan.path.forEach(e => { mark(s, e.steps); quiz(s, e.id, 3); });
-  assert.equal(R.nudgeFor(s, now).kind, 'check');
-  s.diag.runs.push({ id: 'r1', t: 1, n: 12, ok: 6 }); assert.equal(R.nudgeFor(s, now).kind, 'done');
+  const n = R.nudgeFor(s, now);
+  assert.equal(n.kind, 'done'); assert.equal(n.href, '/practice');
 });
 t('interview within two weeks is mentioned; further away is not', () => {
   assert(R.nudgeFor(withPath({ goals: { level: '2-5', company: 'product', minutes: 60, date: '2026-10-27', t: 1 } }), now).headline.startsWith('7 days to your interview · '));

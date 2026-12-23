@@ -194,11 +194,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/assets/readiness.js?v=2e171665"></script>
-<script src="/assets/practice.js?v=d8bf0bfe"></script>
+<script src="/assets/readiness.js?v=1183a94c"></script>
+<script src="/assets/practice.js?v=bf3e0cd2"></script>
 <script src="/assets/reminder.js?v=4109fbde"></script>
 <script src="/assets/machine-coding-data.js?v=bd1bb13c"></script>
-<script src="/assets/profile-stats.js?v=cfe87ea4"></script>
+<script src="/assets/profile-stats.js?v=e92e3aa4"></script>
 <script>
 (function () {
   'use strict';
@@ -269,13 +269,13 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
   function stats(s, pp) {
     var done = 0, saved = 0;
     Object.keys(s.marks || {}).forEach(function (k) { var x = s.marks[k]; if (x && x.s) done++; if (x && x.b) saved++; });
-    var runs = (s.diag && s.diag.runs) || [], last = runs[runs.length - 1];
-    var check = last && last.n ? last.ok + ' / ' + last.n : 'Not taken';
+    var assessed = {};   // topics with a finished topic assessment
+    ((s.diag && s.diag.runs) || []).forEach(function (r) { var m = /^a-([a-z0-9_]+)-/.exec(r.id || ''); if (m && r.n) assessed[m[1]] = 1; });
     return '<section class="stats" aria-label="Your progress">' +
       '<div class="stat"><b>' + (pp ? pp.completed + ' / ' + pp.total : '0') + '</b><span>topics complete</span></div>' +
       '<div class="stat"><b>' + done + '</b><span>questions done</span></div>' +
       '<div class="stat"><b>' + saved + '</b><span>saved to revisit</span></div>' +
-      '<div class="stat"><b>' + esc(check) + '</b><span>' + (last && last.n ? 'last skill check, ' + esc(fmtDate(new Date(last.t), false)) : 'skill check') + '</span></div></section>';
+      '<div class="stat"><b>' + Object.keys(assessed).length + '</b><span>topics assessed</span></div></section>';
   }
 
   /* LeetCode-style stats: solved by difficulty and topic, activity heatmap, streaks, badges. Falls back to the simple strip. */

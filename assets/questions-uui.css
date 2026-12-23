@@ -287,3 +287,15 @@ html.q-loading .content{position:relative}
   .qsk-row{grid-template-columns:minmax(0,1fr) 20px 20px;padding:0 16px}.qsk-n,.qsk-p{display:none}
 }
 @media (prefers-reduced-motion:reduce){.qsk{animation:none}}
+
+/* Smooth open and close: the answer keeps the same spacing while its height animates. The old open/closed
+   paddings (24px vs 0 20px) switched at once, so the "Answer" label jumped up when a question closed. */
+html body.uui-site .qtable .q-answer{border-top:1px solid transparent !important;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1),border-color .35s !important}
+html body.uui-site .qtable .q-card.open .q-answer{border-top-color:var(--uui-n200) !important}
+html body.uui-site .qtable .q-answer-inner,html body.uui-site .qtable .q-card.open .q-answer-inner{padding:0 24px !important}
+html body.uui-site .qtable .q-answer-inner::before,html body.uui-site .qtable .q-answer-inner::after{content:"";display:block;height:24px}
+html body.uui-site .qtable .q-card-header{transition:background-color .35s}
+@media (max-width:767px){
+  html body.uui-site .qtable .q-answer-inner,html body.uui-site .qtable .q-card.open .q-answer-inner{padding:0 16px !important}
+  html body.uui-site .qtable .q-answer-inner::before,html body.uui-site .qtable .q-answer-inner::after{height:16px}
+}

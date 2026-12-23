@@ -229,8 +229,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/assets/readiness.js?v=2e171665"></script>
-<script src="/assets/practice.js?v=d8bf0bfe"></script>
+<script src="/assets/readiness.js?v=1183a94c"></script>
+<script src="/assets/practice.js?v=bf3e0cd2"></script>
 <script src="/assets/reminder.js?v=4109fbde"></script>
 <script>
 (function () {
@@ -249,7 +249,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;height:68px;display:flex;ali
   // in the return link (?g=...).
   var guest = null;   // { items: [{id, why}], results: {id: 'got_it'|'revisit'} }
 
-  var WHY = { due: ['Review: due today', 'rev'], revisit: ['You marked this Revisit', 'rev'], missed: ['Missed in your skill check', 'rev'], 'new': ['New', ''] };
+  var WHY = { due: ['Review: due today', 'rev'], revisit: ['You marked this Revisit', 'rev'], missed: ['Missed in an assessment', 'rev'], 'new': ['New', ''] };
   var ICON = {
     flame: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 22a5 5 0 0 1-5-5.2c0-2.2 1.1-3.6 2.3-4.8.2 1.6 1 2.7 2.2 3.1C11 12 10.3 6 12 2z"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',

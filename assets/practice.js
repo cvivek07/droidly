@@ -40,7 +40,7 @@
     return m;
   }
 
-  /** Today's set. Reviews first (due, then marked "Revisit", then skill-check misses), always with some new questions. */
+  /** Today's set. Reviews first (due, then marked "Revisit", then assessment misses), always with some new questions. */
   function pick(index, state, reviews, today, opts) {
     opts = opts || {};
     var n = opts.n || DAILY, exclude = opts.exclude || {}, items = itemMap(index);
