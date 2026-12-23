@@ -667,22 +667,3 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 .rm-sc-count{flex:none;font-size:12px;line-height:18px;font-weight:600;padding:2px 8px;border-radius:16px;background:var(--brand-50);color:var(--brand-700);box-shadow:0 0 0 1px var(--brand-200) inset}
 .rm-sc-link .rm-chev{flex:none;align-self:center;color:var(--text-quaternary)}
 .rm-sc-link .rm-sc-count{align-self:center}
-
-/* Short plan (R.planDays): today's list card on the dashboard and the #today page */
-.rm-short{margin-bottom:24px}
-.rm-short-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.rm-short-head h2{margin:4px 0 2px;font-size:18px;line-height:28px;font-weight:600;color:var(--text-primary)}
-.rm-short-head .rm-muted b{color:var(--text-primary)}
-.rm-short-head .btn{flex:none}
-.rm-short > .rm-bar{display:block;margin-top:16px}
-.rm-short-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.rm-short-chips span{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);
-  padding:4px 10px;border-radius:9999px;background:#fff;border:1px solid #e3e8e5}
-.rm-short-chips b{color:var(--text-brand);font-weight:600}
-.rm-short-next{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--border-secondary);font-size:14px;line-height:20px;color:var(--text-tertiary)}
-.rm-short-next a{color:var(--text-brand);font-weight:600;text-decoration:none}
-.rm-short-next a:hover{text-decoration:underline}
-.rm-short-g + .rm-short-g{margin-top:24px}
-.rm-short-g h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
-.rm-short-g h3 span{font-size:14px;font-weight:400;color:var(--text-tertiary)}
-@media (max-width:767px){.rm-short-head .btn{width:100%;justify-content:center}}
