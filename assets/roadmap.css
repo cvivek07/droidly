@@ -504,10 +504,6 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 .rm-hero-pill.low{background:#fef3f2;color:#b42318}.rm-hero-pill.mid{background:#fef3c7;color:#92400e}.rm-hero-pill.good{background:#dcfae6;color:#085d3a}
 .rm-hero-rt{display:flex;flex-direction:column;align-items:center;gap:10px}
 .rm-hero-note{font-size:13px;line-height:18px;color:#cfe3d6;max-width:240px}
-.rm-hero-how summary{list-style:none;cursor:pointer;font-size:13px;line-height:18px;font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px}
-.rm-hero-how summary::-webkit-details-marker{display:none}
-.rm-hero-how p{margin-top:8px;max-width:260px;font-size:13px;line-height:18px;color:#cfe3d6;text-align:left}
-.rm-hero-how p b{color:#fff}
 @media (max-width:900px){
   .rm-hero{grid-template-columns:1fr;gap:28px;padding:28px 24px}
   .rm-hero-r{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:8px 20px;min-width:0;padding-top:24px;border-top:1px solid rgba(255,255,255,.15)}
@@ -571,7 +567,6 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
   .rm-hero .rm-ring-c b{font-size:22px;line-height:26px}.rm-hero .rm-ring-c span{font-size:11px;line-height:14px}
   .rm-hero-rt{align-items:flex-start !important;gap:6px !important}
   .rm-hero-note{max-width:none}
-  .rm-hero-how p{max-width:none}
   .rm-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
   .rm-hero-stats span{font-size:13px;line-height:18px}
   .rm-hero-stats b{font-size:22px;line-height:30px}.rm-hero-stats b small{font-size:13px}
@@ -605,4 +600,37 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 @media (max-width:767px){
   .rm-reset{flex-direction:column;align-items:stretch}
   .rm-reset .btn{width:100%}
+}
+
+/* readiness: the ⓘ button and its card (replaces the old expand/collapse "How this is worked out") */
+.rm-hero-r{position:relative}
+.rm-hero-prow{display:inline-flex;align-items:center;gap:6px}
+.rm .rm-info{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:#a6d8b8;cursor:pointer}
+.rm .rm-info .ic{width:16px;height:16px}
+.rm .rm-info:hover,.rm .rm-info[aria-expanded=true]{color:#fff;background:rgba(255,255,255,.12)}
+.rm .rm-info:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.rm-pop{position:absolute;z-index:20;top:calc(100% + 8px);right:0;width:300px;max-width:calc(100vw - 48px);padding:12px 14px;border-radius:8px;background:#fff;color:var(--text-tertiary);
+  box-shadow:0 0 0 1px var(--border-secondary) inset,var(--shadow-lg);text-align:left;font-size:13px;line-height:18px}
+.rm-pop[hidden]{display:none}
+.rm-pop b{display:block;margin-bottom:4px;font-size:13px;line-height:18px;font-weight:600;color:var(--text-primary)}
+.rm-pop p{margin:0}
+@media (max-width:767px){ .rm-pop{left:0;right:0;width:auto;max-width:none} }
+
+/* daily reminder line under the banner (for people who have already chosen) */
+.rm .btn.btn-sm{padding:8px 14px;font-size:14px;line-height:20px;border-radius:8px}
+.rm-remline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:-8px 0 24px;padding:10px 16px;border-radius:10px;background:#fff;
+  box-shadow:0 0 0 1px var(--border-secondary) inset;font-size:14px;line-height:20px;color:var(--text-tertiary)}
+.rm-remline-t{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.rm-remline-t .ic{color:var(--brand-600);flex:none}
+.rm-remline.off .rm-remline-t .ic{color:var(--text-quaternary)}
+.rm-remline b{font-weight:600;color:var(--text-secondary)}
+.rm-remline-link{font:inherit;font-weight:600;color:var(--text-brand);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rm-remline-link:hover{color:var(--brand-800)}
+.rm-remline .rm-remind-time{width:auto;max-width:none;padding:8px 12px;font-size:14px;line-height:20px;cursor:pointer}
+.rm-remline-acts{display:inline-flex;gap:8px;flex-wrap:wrap}
+@media (max-width:767px){
+  .rm-remline{margin-top:0}
+  .rm-remline.editing .rm-remind-time{flex:1 1 140px}
+  .rm-remline.editing .rm-remline-acts{width:100%}
+  .rm-remline.editing .rm-remline-acts .btn{flex:1}
 }

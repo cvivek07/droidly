@@ -30,10 +30,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
-<link rel="stylesheet" href="/assets/uui-site.css?v=d496e5c2"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=25f56412"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=a773b73b"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=7f6fa9f2"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=b3d59616"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -321,7 +321,7 @@
     goBtn.onclick = function () {
       var box = document.getElementById('rmResetMarks'), marks = !!(box && box.checked);
       goBtn.disabled = true; goBtn.textContent = 'Resetting…';
-      draft = null; rmd.st = null; renderPlan.qc = 0;
+      draft = null; renderPlan.qc = 0;
       R.resetRoadmap({ marks: marks }).then(function () {
         close(); go('', true); scrollTop();
         toast(marks ? 'Your roadmap and question progress were reset.' : 'Your roadmap was reset. Build a new plan below.');
@@ -535,18 +535,19 @@
     }
     var cta = cur ? '<a class="btn rm-hero-go"' + goHref('topic/' + cur.id) + '>' + (cur.started ? 'Continue ' : 'Start ') + esc(cur.name) + ic('arrow-right') + '</a>'
       : '<a class="btn rm-hero-go"' + goHref('check/full') + '>Take the full skill check' + ic('arrow-right') + '</a>';
-    var how = '<details class="rm-hero-how"><summary>How this is worked out</summary><p>Each topic scores 40% for the share of its questions you mark done and 60% for its assessment score (topic assessment and skill-check answers on it). ' +
-      'Topics are weighted by how much they matter at your level and company type. A topic completes when at least 80% of its questions are done and its assessment is finished.</p></details>';
+    var how = '<button type="button" class="rm-info" id="rmHowBtn" aria-label="How interview readiness is worked out" aria-expanded="false" aria-controls="rmHowPop">' + ic('info') + '</button>';
+    var pop = '<div class="rm-pop" id="rmHowPop" role="dialog" aria-labelledby="rmHowT" hidden><b id="rmHowT">How this is worked out</b><p>Each topic scores 40% for the share of its questions you mark done and 60% for its assessment score (topic assessment and skill-check answers on it). ' +
+      'Topics are weighted by how much they matter at your level and company type. A topic completes when at least 80% of its questions are done and its assessment is finished.</p></div>';
     var ring;
     if (!r.measured) {
       ring = '<div class="rm-hero-r rm-ready pending"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness not measured yet">' +
         ringSvg('wait', 0) + '<div class="rm-ring-c"><b>–</b><span>of 100</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-pill">Not measured yet</span><span class="rm-hero-note">Tick a question you can answer, or take a topic assessment, to get your first score.</span>' + how + '</div></div>';
+        '<div class="rm-hero-rt"><span class="rm-hero-prow"><span class="rm-hero-pill">Not measured yet</span>' + how + '</span><span class="rm-hero-note">Tick a question you can answer, or take a topic assessment, to get your first score.</span></div>' + pop + '</div>';
     } else {
       var b = band(r.score);
       ring = '<div class="rm-hero-r rm-ready ' + b.k + '"><span class="rm-hero-l">Interview readiness</span><div class="rm-ring" role="img" aria-label="Interview readiness ' + r.score + ' out of 100, ' + b.name + '">' +
         ringSvg(b.k, r.score / 100) + '<div class="rm-ring-c"><b class="rm-count" data-to="' + r.score + '">' + r.score + '</b><span>of 100</span></div></div>' +
-        '<div class="rm-hero-rt"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span><span class="rm-hero-note">Questions ' + r.coverageScore + ' · Assessments ' + r.knowledgeScore + '</span>' + how + '</div></div>';
+        '<div class="rm-hero-rt"><span class="rm-hero-prow"><span class="rm-hero-pill ' + b.k + '">' + b.name + '</span>' + how + '</span><span class="rm-hero-note">Questions ' + r.coverageScore + ' · Assessments ' + r.knowledgeScore + '</span></div>' + pop + '</div>';
     }
     return '<section class="rm-hero"><div class="rm-hero-l-col"><span class="rm-hero-k">' + ic('map', 'ic-16') + greeting() + '</span>' +
       '<h1>' + esc(LEVEL_SHORT[g.level] || 'Android') + ' Android, ' + esc(company) + '</h1><p class="rm-hero-sub">' + sub + '</p>' + pace +
@@ -556,49 +557,89 @@
         '<div><span>Questions done</span><b>' + pp.stepsDone + '<small>/' + pp.stepsAll + '</small></b></div><div><span>Interview in</span>' + dateStat + '</div></div>' +
       '<div class="rm-hero-acts">' + cta + '<a class="btn rm-hero-edit"' + goHref('setup') + '>' + ic('edit-2') + 'Edit goal</a></div></div>' + ring + '</section>';
   }
-  /* ---------- daily reminder offer ----------
-     Signed-in people who have a plan but never chose about the reminder email see one card under the banner.
-     "Remind me" turns it on; "Not now" saves enabled=false so the card does not come back (both in Supabase,
-     practice_reminders). It can be changed later on the profile and practice pages. */
-  var rmd = { st: null, loading: false, uid: null };   // st: null unknown, 'none' never chosen, 'set' chosen
+  /* ---------- daily reminder (under the banner) ----------
+     Never chosen: a card offering the email ("Remind me" / "Not now", both saved in practice_reminders).
+     Already chosen: one slim line, "Daily reminder: on at 7:00 PM · Change" or "Daily reminder: off · Turn on",
+     which opens an inline picker. The same setting is on the profile page. */
+  var rmd = { row: undefined, loading: false, uid: null, editing: false, justOn: false };   // row: undefined unknown, null never chosen
   function remindSlot() {
     if (!user) return '';
-    if (rmd.uid !== user.id) { rmd.uid = user.id; rmd.st = null; }
-    return rmd.st !== 'set' ? '<div id="rmRemind"></div>' : '';
+    if (rmd.uid !== user.id) { rmd.uid = user.id; rmd.row = undefined; rmd.editing = false; rmd.justOn = false; }
+    return '<div id="rmRemind"></div>';
+  }
+  function hourOpts(D, hour) { return D.HOURS.map(function (h) { return '<option value="' + h + '"' + (h === hour ? ' selected' : '') + '>' + D.label(h) + '</option>'; }).join(''); }
+  function saveRemind(el, on, h, ev) {
+    var D = window.DroidlyReminder;
+    el.querySelectorAll('button,select').forEach(function (b) { b.disabled = true; });
+    return D.set(on, h).then(function () {
+      rmd.row = { enabled: on, hour: h }; rmd.editing = false; rmd.justOn = on && ev === 'reminder_offer_on';
+      track(ev, { hour: h });
+      fillRemind();
+    }, function () {
+      el.querySelectorAll('button,select').forEach(function (b) { b.disabled = false; });
+      toast('Could not save. Try again.');
+    });
   }
   function fillRemind() {
     var el = document.getElementById('rmRemind'), D = window.DroidlyReminder;
     if (!el || !D) return;
-    if (rmd.st === null) {
+    if (rmd.row === undefined) {
       if (rmd.loading) return;
       rmd.loading = true;
-      D.status().then(function (row) { rmd.st = row ? 'set' : 'none'; }, function () { rmd.st = 'set'; })   // table missing or signed out: never offer
+      D.status().then(function (row) { rmd.row = row || null; }, function () { rmd.row = false; })   // false: table missing, show nothing
         .then(function () { rmd.loading = false; fillRemind(); });
       return;
     }
-    if (rmd.st !== 'none') return;
-    var hour = 19, opts = D.HOURS.map(function (h) { return '<option value="' + h + '"' + (h === hour ? ' selected' : '') + '>' + D.label(h) + '</option>'; }).join('');
-    el.innerHTML = '<div class="rm-callout rm-remind"><span class="rm-featured-ic">' + ic('bell') + '</span><div class="rm-callout-t"><b>Get a nudge to keep going</b>' +
-      '<span>One short email a day, only if you have not done your 5 practice questions yet. Turn it off any time.</span></div>' +
-      '<div class="rm-actions"><select class="rm-input rm-remind-time" aria-label="Reminder time">' + opts + '</select>' +
-      '<button type="button" class="btn" id="rmdOn">Remind me</button><button type="button" class="btn btn-tertiary" id="rmdNo">Not now</button></div></div>';
-    if (!fillRemind.shown) { fillRemind.shown = 1; track('reminder_offer_shown'); }
-    var sel = el.querySelector('select');
-    function pick(on) {
-      var h = +sel.value;
-      el.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-      D.set(on, h).then(function () {
-        rmd.st = 'set';
-        track(on ? 'reminder_offer_on' : 'reminder_offer_dismissed', { hour: h });
-        el.innerHTML = on ? '<div class="rm-callout rm-remind ok"><span class="rm-featured-ic">' + ic('check-circle') + '</span><div class="rm-callout-t"><b>Reminder on for ' + D.label(h) + '</b>' +
-          '<span>We will email ' + esc(user.email || 'you') + ' on days your practice is not done by then. Change it any time on your profile.</span></div></div>' : '';
-      }, function () {
-        el.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
-        toast('Could not save. Try again.');
-      });
+    if (rmd.row === false) { el.innerHTML = ''; return; }
+    var row = rmd.row;
+    if (row === null) {                                   // never chosen: the offer card
+      el.innerHTML = '<div class="rm-callout rm-remind"><span class="rm-featured-ic">' + ic('bell') + '</span><div class="rm-callout-t"><b>Get a nudge to keep going</b>' +
+        '<span>One short email a day, only if you have not done your 5 practice questions yet. Turn it off any time.</span></div>' +
+        '<div class="rm-actions"><select class="rm-input rm-remind-time" aria-label="Reminder time">' + hourOpts(D, 19) + '</select>' +
+        '<button type="button" class="btn" id="rmdOn">Remind me</button><button type="button" class="btn btn-tertiary" id="rmdNo">Not now</button></div></div>';
+      if (!fillRemind.shown) { fillRemind.shown = 1; track('reminder_offer_shown'); }
+      var sel0 = el.querySelector('select');
+      el.querySelector('#rmdOn').onclick = function () { saveRemind(el, true, +sel0.value, 'reminder_offer_on'); };
+      el.querySelector('#rmdNo').onclick = function () { saveRemind(el, false, +sel0.value, 'reminder_offer_dismissed'); };
+      return;
     }
-    el.querySelector('#rmdOn').onclick = function () { pick(true); };
-    el.querySelector('#rmdNo').onclick = function () { pick(false); };
+    if (rmd.justOn) {                                     // right after "Remind me": a short confirmation, then the slim line
+      rmd.justOn = false;
+      el.innerHTML = '<div class="rm-callout rm-remind ok"><span class="rm-featured-ic">' + ic('check-circle') + '</span><div class="rm-callout-t"><b>Reminder on for ' + D.label(row.hour) + '</b>' +
+        '<span>We will email ' + esc(user.email || 'you') + ' on days your practice is not done by then. You can change it here any time.</span></div></div>';
+      return;
+    }
+    if (rmd.editing) {                                    // inline picker
+      el.innerHTML = '<div class="rm-remline editing"><span class="rm-remline-t">' + ic('bell', 'ic-16') + '<span>Daily reminder at</span></span>' +
+        '<select class="rm-input rm-remind-time" aria-label="Reminder time">' + hourOpts(D, row.hour == null ? 19 : row.hour) + '</select>' +
+        '<span class="rm-remline-acts"><button type="button" class="btn btn-sm" id="rmdSave">' + (row.enabled ? 'Save' : 'Turn on') + '</button>' +
+        (row.enabled ? '<button type="button" class="btn btn-sm btn-secondary" id="rmdOff">Turn off</button>' : '') +
+        '<button type="button" class="btn btn-sm btn-tertiary" id="rmdCancel">Cancel</button></span></div>';
+      var sel = el.querySelector('select'); sel.focus();
+      el.querySelector('#rmdSave').onclick = function () { saveRemind(el, true, +sel.value, 'reminder_changed'); };
+      var off = el.querySelector('#rmdOff'); if (off) off.onclick = function () { saveRemind(el, false, +sel.value, 'reminder_turned_off'); };
+      el.querySelector('#rmdCancel').onclick = function () { rmd.editing = false; fillRemind(); };
+      return;
+    }
+    el.innerHTML = '<div class="rm-remline' + (row.enabled ? '' : ' off') + '"><span class="rm-remline-t">' + ic(row.enabled ? 'bell' : 'bell-off', 'ic-16') +
+      '<span>Daily reminder: <b>' + (row.enabled ? 'on at ' + esc(D.label(row.hour)) : 'off') + '</b></span></span>' +
+      '<button type="button" class="rm-remline-link" id="rmdEdit">' + (row.enabled ? 'Change' : 'Turn on') + '</button></div>';
+    el.querySelector('#rmdEdit').onclick = function () { rmd.editing = true; fillRemind(); };
+  }
+
+  /* The ⓘ next to the readiness pill: tap or click opens a small card with how the score is worked out;
+     a second tap, a tap elsewhere or Escape closes it. */
+  function bindHow() {
+    var btn = document.getElementById('rmHowBtn'), pop = document.getElementById('rmHowPop');
+    if (!btn || !pop) return;
+    function set(open) { pop.hidden = !open; btn.setAttribute('aria-expanded', open); }
+    btn.onclick = function (e) { e.stopPropagation(); set(pop.hidden); if (!pop.hidden) track('readiness_how_opened'); };
+    pop.onclick = function (e) { e.stopPropagation(); };
+    if (!bindHow.global) {
+      bindHow.global = 1;
+      document.addEventListener('click', function () { var p = document.getElementById('rmHowPop'), b = document.getElementById('rmHowBtn'); if (p && !p.hidden) { p.hidden = true; b && b.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('keydown', function (e) { var p = document.getElementById('rmHowPop'), b = document.getElementById('rmHowBtn'); if (e.key === 'Escape' && p && !p.hidden) { p.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } });
+    }
   }
 
   function renderPlan(pp) {
@@ -626,7 +667,7 @@
     shell(heroHtml(pp, g, r, s, cur) + remindSlot() + callout +
       (!user && run ? saveCard('Save your plan and results. It is free.', 'Sign in to keep your progress, open all ' + pp.total + ' topics and practise every day.') : '') +
       '<div class="rm-grid"><div>' + list + '</div><div class="rm-side">' + side + '</div></div>');
-    bindGuest(); animateRing(); fillRemind();
+    bindGuest(); animateRing(); fillRemind(); bindHow();
     if (!user && !renderPlan.sent) { renderPlan.sent = 1; track('roadmap_guest_plan_shown', { topics: pp.total }); }
     if (!run && !renderPlan.qc) { renderPlan.qc = 1; track('quick_check_offered', { guest: !user }); }
   }
