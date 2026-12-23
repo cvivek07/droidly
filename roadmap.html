@@ -32,8 +32,8 @@
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=20b967e6"/>
 <link rel="stylesheet" href="/assets/uui-site.css?v=1d9b7d58"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/wordmark.css?v=7f6fa9f2"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=95041e71"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=47f99bfc"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=0eea407c"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -653,7 +653,7 @@
     var side = '<section class="rm-card rm-sc" aria-labelledby="rmPracT">' +
         '<div class="rm-sc-head"><span class="rm-sc-ic">' + ic('calendar') + '</span><div class="rm-sc-t"><h2 id="rmPracT">Daily practice</h2>' +
         '<p>5 questions a day from your plan. Missed ones come back until they stick.</p></div></div>' +
-        '<a class="btn rm-sc-btn" href="/practice">Start today\'s 5' + ic('arrow-right') + '</a>' + remindSlot() + '</section>' +
+        '<a class="btn btn-secondary rm-sc-btn" href="/practice">Start today\'s 5' + ic('arrow-right') + '</a>' + remindSlot() + '</section>' +
       '<a class="rm-card rm-sc rm-sc-link"' + goHref('saved') + '><span class="rm-sc-ic">' + ic('bookmark') + '</span>' +
         '<span class="rm-sc-t"><b>Saved questions</b><small>' + (saved.length ? 'To revisit before your interview' : 'Save any question to keep it here') + '</small></span>' +
         (saved.length ? '<span class="rm-sc-count">' + saved.length + '</span>' : '') + CHEV + '</a>';

@@ -638,8 +638,9 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 /* right column: Daily practice (with the reminder) and Saved questions */
 .rm-sc{padding:20px}
 .rm-sc-head{display:flex;align-items:flex-start;gap:12px}
-.rm-sc-ic{flex:none;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-600);box-shadow:0 0 0 1px var(--brand-100) inset}
-.rm-sc-ic .ic{width:20px;height:20px}
+.rm-sc-head .rm-sc-ic{margin-top:0}
+.rm-sc-ic{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--brand-600)}
+.rm-sc-ic .ic{width:24px;height:24px}
 .rm-sc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .rm .rm-sc-t h2,.rm-sc-t b{margin:0;font-size:16px;line-height:24px;font-weight:600;color:var(--text-primary)}
 .rm-sc-t p,.rm-sc-t small{margin:0;font-size:14px;line-height:20px;color:var(--text-tertiary)}
@@ -660,8 +661,8 @@ html body .rm-hero .btn.rm-hero-edit:hover{background:rgba(255,255,255,.08) !imp
 .rm-rem-acts .btn{flex:1}
 .rm-remline-link.sm{font-size:14px;line-height:20px}
 .rm-rem > .rm-remline-link{margin-top:8px}
-.rm-sc-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;transition:box-shadow .15s,border-color .15s}
+.rm-sc-link{display:flex;align-items:flex-start;gap:12px;text-decoration:none;color:inherit;transition:box-shadow .15s,border-color .15s}
 .rm-sc-link:hover{box-shadow:var(--shadow-md);border-color:var(--border-primary)}
-.rm-sc-link .rm-sc-ic{background:var(--neutral-50,#fafafa);color:var(--text-secondary);box-shadow:0 0 0 1px var(--border-secondary) inset}
 .rm-sc-count{flex:none;font-size:12px;line-height:18px;font-weight:600;padding:2px 8px;border-radius:16px;background:var(--brand-50);color:var(--brand-700);box-shadow:0 0 0 1px var(--brand-200) inset}
-.rm-sc-link .rm-chev{flex:none;color:var(--text-quaternary)}
+.rm-sc-link .rm-chev{flex:none;align-self:center;color:var(--text-quaternary)}
+.rm-sc-link .rm-sc-count{align-self:center}
