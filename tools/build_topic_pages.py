@@ -126,7 +126,7 @@ def load():
     return data
 
 CSS_LINK = '<link rel="stylesheet" href="/assets/topic-pages.css"/>'
-# Inter, the design tokens and the site styles are added by tools/apply_site.py
+# DM Sans, the design tokens and the site styles are added by tools/apply_site.py
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>'
 
 def ic(name, size=20):

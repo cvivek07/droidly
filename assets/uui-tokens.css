@@ -59,7 +59,7 @@
   --container:1280px;--container-pad:32px;--measure:720px;
 
   /* Type */
-  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (max-width:767px){:root{--container-pad:16px}}
