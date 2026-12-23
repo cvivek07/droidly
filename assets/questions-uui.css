@@ -309,3 +309,71 @@ html body.uui-site .adm-star:focus-visible{outline:none;box-shadow:0 0 0 4px rgb
 html body.uui-site .adm-banner{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#fefbe8;box-shadow:0 0 0 1px #fde272 inset;font-size:14px;line-height:20px;color:#713b12}
 html body.uui-site .adm-banner svg{flex:none;width:18px;height:18px;color:#eaaa08;fill:currentColor}
 html body.uui-site .adm-tag{font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;background:#fef7c3;color:#854a0e;margin-right:2px}
+
+/* ===== Redesign (23 Dec 2026): same look as the new homepage and roadmap: warm canvas, sage greens, pill filters, 24px cards ===== */
+html body.uui-site{--q-bg:#fafaf7;--q-fg:#1b2520;--q-muted:#6b7570;--q-border:#e6e8e1;--q-primary:#2f5d46;--q-dark:#1e3d2e;--q-sage:#5b8a72;
+  --q-sage-l:#e3ece5;--q-mint:#eef4ef;--q-soft:#f7f8f5;--q-shadow:0 10px 30px rgba(30,40,60,.07)}
+html body.uui-site .main,html body.uui-site .content{background:var(--q-bg) !important}
+
+/* sidebar: white rail, sage pill for the open topic */
+html body.uui-site .sidebar{background:#fff !important;border-right:1px solid var(--q-border) !important;padding:28px 16px !important}
+html body.uui-site .sidebar-section-label{font-size:12px !important;line-height:18px !important;font-weight:600 !important;letter-spacing:.06em !important;
+  text-transform:uppercase !important;color:var(--q-sage) !important;padding:0 14px 10px !important}
+html body.uui-site .topic-nav-item{min-height:44px !important;padding:10px 14px !important;margin:0 0 4px !important;border-radius:10px !important;
+  font-size:15px !important;font-weight:500 !important;color:var(--q-muted) !important}
+html body.uui-site .topic-nav-item .topic-nav-name{font-weight:500 !important}
+html body.uui-site .topic-nav-item:hover{background:var(--q-soft) !important;color:var(--q-fg) !important}
+html body.uui-site .topic-nav-item.active{background:var(--q-sage-l) !important;color:var(--q-dark) !important}
+html body.uui-site .topic-nav-item.active .topic-nav-name{font-weight:600 !important}
+html body.uui-site .topic-nav-item .topic-nav-count{background:var(--q-soft) !important;border:0 !important;color:var(--q-muted) !important;border-radius:9999px !important;padding:2px 9px !important}
+html body.uui-site .topic-nav-item.active .topic-nav-count{background:#fff !important;color:var(--q-primary) !important}
+
+/* topic heading */
+html body.uui-site .topic-header{border-bottom:1px solid var(--q-border) !important;padding-bottom:28px !important}
+html body.uui-site .topic-title{font-size:36px !important;line-height:44px !important;font-weight:600 !important;color:var(--q-fg) !important}
+html body.uui-site .topic-desc{font-size:16px !important;line-height:26px !important;color:var(--q-muted) !important;margin-top:8px !important}
+html body.uui-site .topic-header .topic-links{gap:8px !important;margin-top:16px !important}
+html body.uui-site .topic-header .topic-links a{display:inline-flex !important;align-items:center;padding:5px 12px !important;border-radius:9999px !important;
+  background:var(--q-sage-l) !important;color:var(--q-primary) !important;font-size:13px !important;line-height:18px !important;font-weight:500 !important;text-decoration:none !important}
+html body.uui-site .topic-header .topic-links a:hover{background:#d7e5da !important}
+html body.uui-site .qt-bar{background:var(--q-sage-l) !important;border-radius:9999px !important}
+html body.uui-site .qt-bar i{background:var(--q-primary) !important;border-radius:9999px !important}
+html body.uui-site .qt-row .qt-count{color:var(--q-muted) !important}
+html body.uui-site .qt-row .qt-count b{color:var(--q-fg) !important}
+html body.uui-site .qt-continue,html body.uui-site .qa-next{background:var(--q-primary) !important;border-radius:10px !important;font-weight:500 !important;
+  padding:12px 18px !important;box-shadow:none !important}
+html body.uui-site .qt-continue:hover,html body.uui-site .qa-next:hover{background:var(--q-dark) !important}
+
+/* filters: separate pills, the selected one dark green; search as a rounded field */
+html body.uui-site .topic-section>.content-toolbar{background:var(--q-bg) !important;padding:24px 0 16px !important}
+html body.uui-site .content-toolbar .qf-chips{gap:8px !important;box-shadow:none !important;background:transparent !important;border:0 !important;padding:0 !important;border-radius:0 !important;overflow:auto hidden !important}
+html body.uui-site .content-toolbar .qf-chip{height:38px !important;min-height:38px !important;padding:0 14px !important;border:1px solid var(--q-border) !important;border-radius:9999px !important;
+  background:#fff !important;color:var(--q-muted) !important;font-weight:500 !important;display:inline-flex !important;align-items:center;gap:6px}
+html body.uui-site .content-toolbar .qf-chip:last-child{border-right:1px solid var(--q-border) !important}
+html body.uui-site .content-toolbar .qf-chip:hover{border-color:#cfd4cb !important;color:var(--q-fg) !important;background:#fff !important}
+html body.uui-site .content-toolbar .qf-chip[aria-pressed="true"]{background:var(--q-primary) !important;border-color:var(--q-primary) !important;color:#fff !important}
+html body.uui-site .qf-chip .qf-n{background:transparent !important;border:0 !important;color:var(--q-sage) !important;padding:0 !important;font-weight:500 !important}
+html body.uui-site .qf-chip[aria-pressed="true"] .qf-n{color:var(--q-sage-l) !important}
+html body.uui-site .content-toolbar .qf-search{height:44px !important;border-radius:10px !important;box-shadow:inset 0 0 0 1px var(--q-border) !important}
+html body.uui-site .content-toolbar .qf-search:focus-within{box-shadow:inset 0 0 0 1px var(--q-sage),0 0 0 4px var(--q-sage-l) !important}
+
+/* question list: one white card with soft shadow */
+html body.uui-site .qtable{border:1px solid var(--q-border) !important;border-radius:24px !important;box-shadow:var(--q-shadow) !important}
+html body.uui-site .qth{background:var(--q-soft) !important;border-bottom:1px solid var(--q-border) !important;color:var(--q-muted) !important;height:48px !important;font-size:13px !important}
+html body.uui-site .qtable .q-card{border-bottom:1px solid var(--q-border) !important}
+html body.uui-site .qtable .q-card .q-card-header{min-height:68px}
+html body.uui-site .qtable .q-card:hover .q-card-header{background:var(--q-soft) !important}
+html body.uui-site .qtable .q-card.open .q-card-header{background:var(--q-mint) !important}
+html body.uui-site .qtable .q-number{color:var(--q-sage) !important}
+html body.uui-site .qtable .q-text{font-size:15px !important;line-height:22px !important;color:var(--q-fg) !important}
+html body.uui-site .qtable .q-card.open .q-answer{border-top:1px solid var(--q-border) !important}
+html body.uui-site .q-diff{border-radius:9999px !important}
+@media (max-width:900px){
+  html body.uui-site .qtable{border-radius:16px !important}
+  html body.uui-site .topic-title{font-size:28px !important;line-height:36px !important}
+  html body.uui-site .content-toolbar .qf-chips{flex-wrap:nowrap !important;width:100% !important}
+  html body.uui-site .content-toolbar .qf-chip{flex:none}
+}
+/* search mode stacks the topics in a flex column: keep each section (and its sticky filter row) inside the screen */
+html body.uui-site .content.qf-searching .topic-section,html body.uui-site .topic-section>.content-toolbar,html body.uui-site .content-toolbar .qf{min-width:0 !important;max-width:100% !important}
+html body.uui-site .content-toolbar .qf-chips{max-width:100% !important}
