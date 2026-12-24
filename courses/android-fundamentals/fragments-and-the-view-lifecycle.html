@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Fragments and their view lifecycle | Droidly</title>
+<meta name="description" content="Lesson 4 of the free Android Fundamentals course for Android interviews: why a Fragment has two lifecycles, and the bugs that come from mixing them up."/>
+<link rel="canonical" href="https://droidly.io/courses/android-fundamentals/fragments-and-the-view-lifecycle"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/android-fundamentals/fragments-and-the-view-lifecycle"/>
+<meta property="og:title" content="Fragments and their view lifecycle | Droidly"/>
+<meta property="og:description" content="Lesson 4 of the free Android Fundamentals course for Android interviews: why a Fragment has two lifecycles, and the bugs that come from mixing them up."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
+<link rel="prefetch" href="/courses/android-fundamentals/intents-tasks-and-the-back-stack"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android Fundamentals", "item": "https://droidly.io/courses/android-fundamentals/"}, {"@type": "ListItem", "position": 3, "name": "Fragments and their view lifecycle", "item": "https://droidly.io/courses/android-fundamentals/fragments-and-the-view-lifecycle"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Fragments and their view lifecycle", "description": "Why a Fragment has two lifecycles, and the bugs that come from mixing them up.", "url": "https://droidly.io/courses/android-fundamentals/fragments-and-the-view-lifecycle", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Android Fundamentals", "url": "https://droidly.io/courses/android-fundamentals/"}, "timeRequired": "PT5M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/android-fundamentals/">Android Fundamentals</a><div class="cr-prog"><span class="cr-prog-t">Lesson 4 of 10</span><span class="cr-prog-b"><i data-course style="width:40%"></i></span></div><div class="cr-bar-nav"><a href="/courses/android-fundamentals/configuration-changes-and-state" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/android-fundamentals/intents-tasks-and-the-back-stack" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/android-fundamentals/">Android Fundamentals</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="runs" href="/courses/android-fundamentals/how-an-android-app-runs"><span class="cr-ln"><span>1</span></span><span><b>How an Android app runs</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="lifecycle" href="/courses/android-fundamentals/activity-lifecycle"><span class="cr-ln"><span>2</span></span><span><b>The Activity lifecycle</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="config" href="/courses/android-fundamentals/configuration-changes-and-state"><span class="cr-ln"><span>3</span></span><span><b>Rotation, process death and saved state</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur" data-id="fragments" href="/courses/android-fundamentals/fragments-and-the-view-lifecycle" aria-current=page><span class="cr-ln"><span>4</span></span><span><b>Fragments and their view lifecycle</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="intents" href="/courses/android-fundamentals/intents-tasks-and-the-back-stack"><span class="cr-ln"><span>5</span></span><span><b>Intents, tasks and the back stack</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="background" href="/courses/android-fundamentals/services-and-background-work"><span class="cr-ln"><span>6</span></span><span><b>Services and background work</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="components" href="/courses/android-fundamentals/broadcasts-and-content-providers"><span class="cr-ln"><span>7</span></span><span><b>Broadcasts and content providers</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="process" href="/courses/android-fundamentals/processes-and-memory"><span class="cr-ln"><span>8</span></span><span><b>Processes and memory</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="leaks" href="/courses/android-fundamentals/memory-leaks-and-anrs"><span class="cr-ln"><span>9</span></span><span><b>Memory leaks and ANRs</b><small>6 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/android-fundamentals/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 4<i></i>5 min</span><h1>Fragments and their view lifecycle</h1><p class="cr-sum">Why a Fragment has two lifecycles, and the bugs that come from mixing them up.</p></header>
+<article class="cr-body"><p>A Fragment has its own lifecycle, like an Activity, and its <strong>view</strong> has a separate, shorter one. When a Fragment is replaced and added to the back stack, its view is destroyed (<code>onDestroyView</code>) but the Fragment object stays alive, waiting for the user to come back.</p><figure class="ca" data-scene="fragment-view" data-title="Animation: fragment-view"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><h2>Use viewLifecycleOwner for anything that touches views</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>Collect with the view&#x27;s lifecycle, not the Fragment&#x27;s</span><span>Kotlin</span></figcaption><pre><code><span class="kw">override</span> <span class="kw">fun</span> onViewCreated(view: <span class="tp">View</span>, savedInstanceState: <span class="tp">Bundle</span>?) {
+    <span class="kw">super</span>.onViewCreated(view, savedInstanceState)
+    viewLifecycleOwner.lifecycleScope.launch {
+        viewLifecycleOwner.repeatOnLifecycle(<span class="tp">Lifecycle</span>.<span class="tp">State</span>.<span class="tp">STARTED</span>) {
+            viewModel.items.collect { adapter.submitList(it) }
+        }
+    }
+}</code></pre></figure><h2>Clear view references</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>The binding pattern from the Android docs</span><span>Kotlin</span></figcaption><pre><code><span class="kw">private</span> <span class="kw">var</span> _binding: <span class="tp">FeedBinding</span>? = <span class="kw">null</span>
+<span class="kw">private</span> <span class="kw">val</span> binding get() = _binding!!
+
+<span class="kw">override</span> <span class="kw">fun</span> onDestroyView() {
+    <span class="kw">super</span>.onDestroyView()
+    _binding = <span class="kw">null</span>   <span class="cm">// the views are gone; don&#x27;t keep them alive</span>
+}</code></pre></figure><p>Otherwise a Fragment on the back stack keeps a whole view hierarchy in memory that will never be shown again.</p><h2>Talking between Fragments</h2><p>Use a shared ViewModel (<code>by activityViewModels()</code>) for shared state, and the Fragment Result API (<code>setFragmentResult</code> / <code>setFragmentResultListener</code>) for one-off results like &quot;the user picked a date&quot;. Avoid calling methods on another Fragment directly.</p><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: Committing after onSaveInstanceState</b><p>A fragment transaction committed after the Activity has saved its state throws IllegalStateException (&quot;Can not perform this action after onSaveInstanceState&quot;). It usually comes from navigating in a callback that arrives late. Navigate only while the lifecycle is at least STARTED.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>A Fragment can outlive its view on the back stack.</li><li>Observe and collect with viewLifecycleOwner.</li><li>Null out view bindings in onDestroyView.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/android-fundamentals/configuration-changes-and-state"><small>Previous</small><b>Rotation, process death and saved state</b></a><a class="cr-fnext" href="/courses/android-fundamentals/intents-tasks-and-the-back-stack"><small>Complete and continue</small><b>Intents, tasks and the back stack</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "fundamentals", "slug": "android-fundamentals", "name": "Android Fundamentals"}, "lessons": [{"id": "runs", "slug": "how-an-android-app-runs", "title": "How an Android app runs", "min": 5}, {"id": "lifecycle", "slug": "activity-lifecycle", "title": "The Activity lifecycle", "min": 5}, {"id": "config", "slug": "configuration-changes-and-state", "title": "Rotation, process death and saved state", "min": 6}, {"id": "fragments", "slug": "fragments-and-the-view-lifecycle", "title": "Fragments and their view lifecycle", "min": 5}, {"id": "intents", "slug": "intents-tasks-and-the-back-stack", "title": "Intents, tasks and the back stack", "min": 5}, {"id": "background", "slug": "services-and-background-work", "title": "Services and background work", "min": 6}, {"id": "components", "slug": "broadcasts-and-content-providers", "title": "Broadcasts and content providers", "min": 5}, {"id": "process", "slug": "processes-and-memory", "title": "Processes and memory", "min": 5}, {"id": "leaks", "slug": "memory-leaks-and-anrs", "title": "Memory leaks and ANRs", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 3, "checks": [{"id": "f-frag-1", "topic": "fundamentals", "kind": "bug", "diff": "medium", "q": "After going to another screen and coming back, each new item is added to the list twice. Which line is wrong?", "code": "override fun onViewCreated(view: View, savedInstanceState: Bundle?) {\n    super.onViewCreated(view, savedInstanceState)\n    viewModel.items.observe(this) { items ->\n        adapter.submitList(items)\n        showNewItemsToast(items)\n    }\n}", "why": "onViewCreated runs again each time the Fragment comes back from the back stack, but observers tied to the Fragment itself are not removed when the view is destroyed. Each return adds another observer. viewLifecycleOwner removes it with the view.", "answer": 3, "fix": "viewModel.items.observe(viewLifecycleOwner) { items ->\n    adapter.submitList(items)\n    showNewItemsToast(items)\n}"}, {"id": "f-frag-2", "topic": "fundamentals", "kind": "predict", "diff": "medium", "q": "Fragment A is replaced by Fragment B with addToBackStack(null). Which callbacks run on A?", "code": "supportFragmentManager.commit {\n    replace(R.id.container, DetailFragment())\n    addToBackStack(null)\n}", "why": "With addToBackStack the Fragment is kept so Back can restore it, but its view is destroyed. Without addToBackStack it would also get onDestroy and onDetach.", "options": ["Nothing: A stays as it is", "onPause, onStop", "onPause, onStop, onDestroyView", "onPause, onStop, onDestroyView, onDestroy, onDetach"], "answer": 2}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-fundamentals.js?v=adb1507a" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

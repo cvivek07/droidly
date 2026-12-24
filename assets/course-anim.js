@@ -1,4 +1,6 @@
 /* Droidly course animations (24 Dec 2026). Step-through SVG scenes with captions, used by the short courses.
+   This file has the engine and the Coroutines scenes; other courses add theirs from course-anim-<course>.js
+   through DroidlyAnim.scenes, using the drawing helpers in DroidlyAnim.h.
 
    Markup: <figure class="ca" data-scene="main-thread"></figure>   (course.js calls DroidlyAnim.mountAll())
    A scene is { vb:[w,h], svg:'<...>', init:{ id:{...} }, steps:[{ c:'caption', s:{ id:{...} } }] }.
@@ -308,5 +310,5 @@
     io.observe(fig);
   }
   function mountAll(root) { (root || document).querySelectorAll('figure.ca[data-scene]').forEach(mount); }
-  window.DroidlyAnim = { mount: mount, mountAll: mountAll, scenes: S };
+  window.DroidlyAnim = { mount: mount, mountAll: mountAll, scenes: S, h: { R: R, T: T, L: L, G: G, node: node, pill: pill, esc: esc, W: W } };
 })();

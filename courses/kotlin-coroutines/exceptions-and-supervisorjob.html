@@ -6,12 +6,12 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
 <meta name="theme-color" content="#1e3d2e"/>
-<title>Exceptions and SupervisorJob | Kotlin Coroutines course</title>
+<title>Exceptions and SupervisorJob | Coroutines and Flow course</title>
 <meta name="description" content="Lesson 7 of the free Kotlin Coroutines and Flow course for Android interviews: where an error goes, how SupervisorJob changes that, and where to catch."/>
 <link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/exceptions-and-supervisorjob"/>
 <meta property="og:type" content="article"/>
 <meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/exceptions-and-supervisorjob"/>
-<meta property="og:title" content="Exceptions and SupervisorJob | Kotlin Coroutines course"/>
+<meta property="og:title" content="Exceptions and SupervisorJob | Coroutines and Flow course"/>
 <meta property="og:description" content="Lesson 7 of the free Kotlin Coroutines and Flow course for Android interviews: where an error goes, how SupervisorJob changes that, and where to catch."/>
 <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
 <meta property="og:site_name" content="Droidly"/>
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
 <link rel="prefetch" href="/courses/kotlin-coroutines/flow-basics"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
@@ -52,8 +52,8 @@
 </div>
 <script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 6, "checks": [{"id": "k-exc-1", "topic": "coroutines", "kind": "output", "diff": "medium", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    val handler = CoroutineExceptionHandler { _, e ->\n        println(\"handled ${e.message}\")\n    }\n    supervisorScope {\n        launch(handler) { delay(10); throw RuntimeException(\"boom\") }\n        launch { delay(50); println(\"sibling done\") }\n    }\n    println(\"end\")\n}", "why": "In supervisorScope the failing child does not cancel its sibling. Children of a supervisor use their own handler, so \"handled boom\" prints, the sibling finishes, and the scope completes normally.", "options": ["handled boom\nend", "handled boom\nsibling done\nend", "sibling done\nend", "It crashes with RuntimeException"], "answer": 1}, {"id": "k-exc-2", "topic": "coroutines", "kind": "output", "diff": "hard", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() {\n    try {\n        runBlocking {\n            try {\n                launch { throw IllegalStateException(\"x\") }\n            } catch (e: Exception) {\n                println(\"inner catch\")\n            }\n            println(\"after launch\")\n        }\n    } catch (e: IllegalStateException) {\n        println(\"outer catch\")\n    }\n}", "why": "launch only schedules the child, so the inner try/catch has nothing to catch and \"after launch\" prints. Then the child runs and fails, which cancels runBlocking, and runBlocking rethrows the exception to the outer catch.", "options": ["after launch\nouter catch", "after launch\ninner catch", "inner catch\nafter launch", "inner catch\nouter catch"], "answer": 0}]}</script>
 <script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
-<script src="/assets/course-anim.js?v=b252cef6" defer></script>
-<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
 <script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

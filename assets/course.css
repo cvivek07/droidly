@@ -259,6 +259,44 @@
 .ca-dots i.past{background:#b7cbbf}
 .ca-dots i.on{width:20px;border-radius:9px;background:var(--pri)}
 .ca-num{display:none;font-size:13px;color:var(--muted);min-width:38px;text-align:right}
+/* shared pieces for the Android fundamentals and Compose scenes */
+.ca .ca-c .ca-cr{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.ca .ca-ct2{font-size:14px;font-weight:600;fill:var(--ink)}
+.ca .ca-ct2.ca-m{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13.5px}
+.ca .ca-small{font-size:12.5px}
+.ca .ca-c.is-run .ca-cr{fill:var(--mint);stroke:var(--sage)}
+.ca .ca-c.is-run .ca-ct2{fill:var(--dark)}
+.ca .ca-c.is-bad .ca-cr{fill:#fbefec;stroke:#c4574a;stroke-width:2}
+.ca .ca-c.is-bad .ca-ct2{fill:#8f3a2e}
+.ca .ca-c.is-warn .ca-cr{fill:#fff6df;stroke:#e2c46e;stroke-width:2}
+.ca .ca-c.is-off .ca-cr{fill:#f1f2ef;stroke:#d8dbd4}
+.ca .ca-c.is-off .ca-ct2,.ca .ca-c.is-off .ca-ns{fill:#9aa29d}
+.ca .ca-c.is-ghost .ca-cr{fill:none;stroke:#cfd5cc;stroke-dasharray:4 4}
+.ca .ca-c.is-ghost .ca-ct2{fill:#b3bab5}
+.ca .ca-c.is-gone .ca-cr{fill:none;stroke:#e2c7c1;stroke-dasharray:4 4}
+.ca .ca-c.is-gone .ca-ct2{fill:#d3b4ad}
+.ca .ca-threadbox{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.ca .ca-threadbox.is-on{fill:var(--mint);stroke:var(--sage);stroke-width:2}
+.ca .ca-threadbox.is-bad{fill:#fbefec;stroke:#c4574a;stroke-width:2}
+.ca .ca-proc{fill:none;stroke:var(--sage);stroke-width:2;stroke-dasharray:6 5}
+.ca .ca-proc.is-bad{stroke:#c4574a;fill:#fdf6f4}
+.ca .ca-gf{fill:#c9d0c6}
+.ca .ca-badf{fill:#c4574a}
+.ca .ca-warnbar{fill:#f3c3b9;stroke:#c4574a;stroke-dasharray:4 3}
+.ca .ca-badt{font-size:13.5px;font-weight:600;fill:#a63e31}
+.ca .ca-gauge{fill:none;stroke:var(--line)}
+.ca .ca-gfill{fill:var(--sage)}
+.ca .ca-gfill.is-low{fill:#c4574a}
+.ca .ca-phone{fill:#fff;stroke:#1b2520;stroke-width:3}
+.ca .ca-bub{fill:var(--line)}
+.ca .ca-vt2{font-size:17px;font-weight:700;fill:var(--ink)}
+.ca .ca-b.is-run .ca-bub{fill:var(--sage)}.ca .ca-b.is-run .ca-vt2{fill:#fff}
+.ca .ca-b.is-bad .ca-bub{fill:#f3c3b9}.ca .ca-b.is-bad .ca-vt2{fill:#8f3a2e}
+.ca .ca-viewport{fill:none;stroke:#1b2520;stroke-width:3}
+.ca .ca-outline{fill:none;stroke:#c9d0c6;stroke-dasharray:4 4}
+.ca .ca-padarea{fill:#fff6df;stroke:#e2c46e;stroke-dasharray:4 3}
+.ca .ca-green{fill:#9ed2b5}
+.ca .ca-tap{fill:rgba(47,93,70,.14);stroke:var(--pri);stroke-width:2.5}
 @media (prefers-reduced-motion: reduce){.ca svg [data-a]{transition-duration:.01s !important}.ca .ca-spin.is-on{animation:none}}
 
 /* ---------- drawer (narrow screens) ---------- */

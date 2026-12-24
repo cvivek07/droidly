@@ -9,7 +9,7 @@ import html, importlib.util, json, os, random, re, subprocess, sys, tempfile, da
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-COURSES = ['coroutines']
+COURSES = ['coroutines', 'fundamentals', 'compose']
 KOTLINC, KXC = os.environ.get('KOTLINC'), os.environ.get('KXC', '')
 TODAY = datetime.date.today().isoformat()
 
@@ -140,10 +140,11 @@ def head(title, desc, path, ld, extra_css=''):
 """
 
 
-def scripts(data):
+def scripts(data, C=None):
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    extra = f'<script src="/assets/{C["scenes_js"]}" defer></script>\n' if C and C.get('scenes_js') else ''
     return (f'<script type="application/json" id="cr-data">{js}</script>\n'
-            '<script src="/assets/challenge-ui.js" defer></script>\n<script src="/assets/course-anim.js" defer></script>\n'
+            '<script src="/assets/challenge-ui.js" defer></script>\n<script src="/assets/course-anim.js" defer></script>\n' + extra +
             '<script src="/assets/course.js" defer></script>\n<script src="/assets/site-nav.js" defer></script>\n')
 
 
@@ -176,8 +177,9 @@ def lesson_page(C, cur, meta):
     L = C['lessons'][cur]; n = len(C['lessons'])
     path = f'/courses/{C["slug"]}/{L["slug"]}'
     title = f'{L["title"]}: {C["short"]} course | Droidly'
-    if len(title) > 60: title = f'{L["title"]} | Kotlin Coroutines course'
-    desc = f'Lesson {cur + 1} of the free Kotlin Coroutines and Flow course for Android interviews: {L["sum"][0].lower() + L["sum"][1:]}'
+    if len(title) > 60: title = f'{L["title"]} | {C["short"]} course'
+    if len(title) > 60: title = f'{L["title"]} | Droidly'
+    desc = f'Lesson {cur + 1} of the free {C["name"]} course for Android interviews: {L["sum"][0].lower() + L["sum"][1:]}'
     desc = desc[:157] + '…' if len(desc) > 158 else desc
     ld = [crumbs([('Droidly', '/'), (C['name'], f'/courses/{C["slug"]}/'), (L['title'], path)]),
           {'@context': 'https://schema.org', '@type': 'LearningResource', 'name': L['title'], 'description': L['sum'], 'url': SITE + path,
@@ -192,7 +194,7 @@ def lesson_page(C, cur, meta):
     final = ''
     if L.get('final'):
         final = ('<section class="cr-final" data-final><div class="cr-final-start"><b>What you will get</b><ul>'
-                 '<li>3 code challenges on coroutines and 3 on Flow: read the code, find the bug, pick the fix</li>'
+                 f'<li>{esc(C["final"]["code"])}: read the code, find the bug, pick the fix</li>'
                  '<li>1 production scenario in 3 steps, the way an interviewer drills in</li>'
                  '<li>An explanation after every answer, and a score at the end</li></ul>'
                  '<button type="button" class="cr-btn" data-start>Start the interview check</button></div></section>')
@@ -205,7 +207,7 @@ def lesson_page(C, cur, meta):
         nxt = f'<a class="cr-fnext is-done" href="/courses/{C["slug"]}/"><small>Finished?</small><b>Back to the course</b></a>'
     pre = f'<link rel="prefetch" href="/courses/{C["slug"]}/{C["lessons"][cur + 1]["slug"]}"/>\n' if cur < n - 1 else ''
     data = {'course': {'id': C['id'], 'slug': C['slug'], 'name': C['name']}, 'lessons': meta, 'cur': cur, 'checks': checks}
-    if L.get('final'): data['finalTopics'] = ['coroutines', 'flows']
+    if L.get('final'): data.update(finalTopics=C['final']['topics'], practice={'href': C['practice'][0], 'label': C['practice'][1]}, topicName=C['topic_name'])
     return head(title, desc, path, ld, pre) + bar(C, cur) + f"""<div class="cr-layout">
 {rail(C, cur)}
 <main class="cr-main" id="top">
@@ -217,7 +219,7 @@ def lesson_page(C, cur, meta):
 <p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
 </main>
 </div>
-""" + scripts(data) + '</body>\n</html>\n'
+""" + scripts(data, C) + '</body>\n</html>\n'
 
 
 def overview(C, meta):
@@ -253,9 +255,9 @@ def overview(C, meta):
 <aside class="cr-side">
 <div class="cr-box"><h3>You will be able to</h3><ul>{"".join(f"<li>{esc(o)}</li>" for o in C["outcomes"])}</ul></div>
 <div class="cr-box qs"><h3>Interview questions it prepares you for</h3><ul>{"".join(f"<li>{esc(q)}</li>" for q in C["questions"])}</ul></div>
-<div class="cr-box"><h3>Want more depth?</h3><ul><li><a href="/concept_coroutines">The full Coroutines and Flow lesson</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutine interview questions</a></li></ul></div>
+<div class="cr-box"><h3>Want more depth?</h3><ul>{"".join(f'<li><a href="{esc(h)}">{esc(t)}</a></li>' for h, t in C["more"])}</ul></div>
 </aside></main>
-""" + scripts(data) + '</body>\n</html>\n'
+""" + scripts(data, C) + '</body>\n</html>\n'
 
 
 def load_course(name):

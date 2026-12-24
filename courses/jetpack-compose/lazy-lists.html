@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Lazy lists: Jetpack Compose course | Droidly</title>
+<meta name="description" content="Lesson 8 of the free Jetpack Compose course for Android interviews: how LazyColumn works, keys, content types, and the nesting mistake."/>
+<link rel="canonical" href="https://droidly.io/courses/jetpack-compose/lazy-lists"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/jetpack-compose/lazy-lists"/>
+<meta property="og:title" content="Lazy lists: Jetpack Compose course | Droidly"/>
+<meta property="og:description" content="Lesson 8 of the free Jetpack Compose course for Android interviews: how LazyColumn works, keys, content types, and the nesting mistake."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
+<link rel="prefetch" href="/courses/jetpack-compose/modifiers-and-layout"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Jetpack Compose", "item": "https://droidly.io/courses/jetpack-compose/"}, {"@type": "ListItem", "position": 3, "name": "Lazy lists", "item": "https://droidly.io/courses/jetpack-compose/lazy-lists"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Lazy lists", "description": "How LazyColumn works, keys, content types, and the nesting mistake.", "url": "https://droidly.io/courses/jetpack-compose/lazy-lists", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Jetpack Compose", "url": "https://droidly.io/courses/jetpack-compose/"}, "timeRequired": "PT5M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/jetpack-compose/">Jetpack Compose</a><div class="cr-prog"><span class="cr-prog-t">Lesson 8 of 10</span><span class="cr-prog-b"><i data-course style="width:80%"></i></span></div><div class="cr-bar-nav"><a href="/courses/jetpack-compose/derived-state-and-performance" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/jetpack-compose/modifiers-and-layout" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/jetpack-compose/">Jetpack Compose</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="thinking" href="/courses/jetpack-compose/thinking-in-compose"><span class="cr-ln"><span>1</span></span><span><b>Thinking in Compose</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="phases" href="/courses/jetpack-compose/recomposition-and-phases"><span class="cr-ln"><span>2</span></span><span><b>Recomposition and the three phases</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="state" href="/courses/jetpack-compose/state-and-remember"><span class="cr-ln"><span>3</span></span><span><b>State, remember and rememberSaveable</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="hoisting" href="/courses/jetpack-compose/state-hoisting"><span class="cr-ln"><span>4</span></span><span><b>State hoisting and one-way data flow</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="stability" href="/courses/jetpack-compose/stability-and-skipping"><span class="cr-ln"><span>5</span></span><span><b>Stability and skipping</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="effects" href="/courses/jetpack-compose/side-effects"><span class="cr-ln"><span>6</span></span><span><b>Side effects</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="derived" href="/courses/jetpack-compose/derived-state-and-performance"><span class="cr-ln"><span>7</span></span><span><b>derivedStateOf and performance</b><small>5 min</small></span></a></li><li><a class="cr-l is-cur" data-id="lazy" href="/courses/jetpack-compose/lazy-lists" aria-current=page><span class="cr-ln"><span>8</span></span><span><b>Lazy lists</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="layout" href="/courses/jetpack-compose/modifiers-and-layout"><span class="cr-ln"><span>9</span></span><span><b>Modifiers and layout</b><small>5 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/jetpack-compose/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 8<i></i>5 min</span><h1>Lazy lists</h1><p class="cr-sum">How LazyColumn works, keys, content types, and the nesting mistake.</p></header>
+<article class="cr-body"><p><code>LazyColumn</code> and <code>LazyRow</code> are Compose&#x27;s RecyclerView. They compose only the items that are visible (plus a few prefetched), and reuse the slots of items that scroll away.</p><figure class="ca" data-scene="lazy" data-title="Animation: lazy"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><figure class="cr-code"><figcaption class="cr-code-h"><span>Keys and content types</span><span>Kotlin</span></figcaption><pre><code><span class="tp">LazyColumn</span> {
+    items(
+        items = products,
+        key = { it.id },                    <span class="cm">// identity: state follows the item</span>
+        contentType = { it.type }           <span class="cm">// reuse slots between items of the same type</span>
+    ) { product -&gt;
+        <span class="tp">ProductRow</span>(product, <span class="tp">Modifier</span>.animateItem())
+    }
+}</code></pre></figure><h2>Why keys matter</h2><p>Without a key, an item&#x27;s position is its identity. Insert at the top or re-sort, and remembered state (an expanded row, a text field) stays at the old position and ends up on a different item. With <code>key = { it.id }</code> it moves with the item, and <code>animateItem()</code> can animate the move.</p><h2>Do not nest scrolling in the same direction</h2><p>A <code>LazyColumn</code> inside a <code>Column</code> with <code>verticalScroll</code> gets an infinite height constraint and throws. Put the header and footer inside the LazyColumn as <code>item { }</code> instead.</p><aside class="cr-note interview"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>In the interview: LazyColumn vs Column with verticalScroll</b><p>A scrolling Column composes and lays out every child up front, which is fine for a short form. LazyColumn composes only what is visible, so it is the choice for long or unbounded lists.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>Lazy lists compose only visible items and reuse slots.</li><li>Use stable keys so state and animations follow the item.</li><li>Headers go inside the LazyColumn, not around it.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/jetpack-compose/derived-state-and-performance"><small>Previous</small><b>derivedStateOf and performance</b></a><a class="cr-fnext" href="/courses/jetpack-compose/modifiers-and-layout"><small>Complete and continue</small><b>Modifiers and layout</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "compose", "slug": "jetpack-compose", "name": "Jetpack Compose"}, "lessons": [{"id": "thinking", "slug": "thinking-in-compose", "title": "Thinking in Compose", "min": 4}, {"id": "phases", "slug": "recomposition-and-phases", "title": "Recomposition and the three phases", "min": 5}, {"id": "state", "slug": "state-and-remember", "title": "State, remember and rememberSaveable", "min": 5}, {"id": "hoisting", "slug": "state-hoisting", "title": "State hoisting and one-way data flow", "min": 5}, {"id": "stability", "slug": "stability-and-skipping", "title": "Stability and skipping", "min": 6}, {"id": "effects", "slug": "side-effects", "title": "Side effects", "min": 6}, {"id": "derived", "slug": "derived-state-and-performance", "title": "derivedStateOf and performance", "min": 5}, {"id": "lazy", "slug": "lazy-lists", "title": "Lazy lists", "min": 5}, {"id": "layout", "slug": "modifiers-and-layout", "title": "Modifiers and layout", "min": 5}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 7, "checks": [{"id": "p-lazy-1", "topic": "compose", "kind": "bug", "diff": "medium", "q": "This crashes with \"Vertically scrollable component was measured with an infinity maximum height constraints\". Which line should change?", "code": "@Composable\nfun ShopScreen(products: List<Product>) {\n    Column(Modifier.verticalScroll(rememberScrollState())) {\n        Header()\n        LazyColumn {\n            items(products, key = { it.id }) { ProductRow(it) }\n        }\n    }\n}", "why": "verticalScroll lets its children be as tall as they want, so the LazyColumn inside it has no height limit and cannot decide what is visible. Make the header the first item of the LazyColumn.", "answer": 3, "fix": "LazyColumn {\n    item { Header() }\n    items(products, key = { it.id }) { ProductRow(it) }\n}"}, {"id": "p-lazy-2", "topic": "compose", "kind": "predict", "diff": "easy", "q": "A LazyColumn has 10,000 products and the screen fits about 8 rows. Roughly how many ProductRow composables exist while the user is not scrolling?", "code": "LazyColumn {\n    items(products, key = { it.id }) { ProductRow(it) }\n}", "why": "Lazy lists compose only what is on screen, plus a small number of items prefetched in the scroll direction. That is why a long list stays cheap.", "options": ["It depends on available memory", "10,000", "About 8 to 10: the visible rows plus a few prefetched", "Exactly 1"], "answer": 2}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-compose.js?v=e1f976f0" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
