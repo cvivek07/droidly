@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0b5340e3"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=d87f8f0e"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=a626acd8"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -801,10 +801,13 @@
     if (a || ansErr[t.topic]) return '<p class="rm-muted">Could not load this answer. <a class="rm-link" href="' + esc(t.href) + '">Open it in the question bank</a></p>';
     return '<p class="rm-muted rm-qa-loading">Loading the answer…</p>';
   }
-  function qaPanel(t, isDone) {
-    return '<div class="rm-qa" id="qa-' + esc(t.id.replace(/\W/g, '-')) + '"><span class="rm-qa-label">Answer</span>' + answerBody(t) +
-      '<div class="rm-qa-foot"><button type="button" class="btn btn-secondary" data-act="done">' + (isDone ? ic('check') + 'Done' : 'Mark done') + '</button>' +
-      '<button type="button" class="btn btn-tertiary" data-qa-next>Next question' + ic('arrow-right') + '</button></div></div>';
+  // Same answer footer as the Questions page: "Mark done" with a tick on the left, "Next question" on the right.
+  var QA_TICK = '<svg class="ic ic-done" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="tk" d="M8 12.4l2.8 2.8L16.2 9.6"/></svg>';
+  var QA_CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  function qaPanel(t, isDone, animate) {
+    return '<div class="rm-qa-wrap' + (animate ? '' : ' show') + '"><div class="rm-qa-in"><div class="rm-qa" id="qa-' + esc(t.id.replace(/\W/g, '-')) + '"><span class="rm-qa-label">Answer</span>' + answerBody(t) +
+      '<div class="rm-qa-foot"><button type="button" class="qa-done' + (isDone ? ' on' : '') + '" data-act="done" aria-pressed="' + isDone + '">' + QA_TICK + '<span>' + (isDone ? 'Done' : 'Mark done') + '</span></button>' +
+      '<button type="button" class="qa-next" data-qa-next><span>Next question</span>' + QA_CHEV + '</button></div></div></div></div>';
   }
   function taskHtml(t, state, showTopic) {
     var m = state.marks[t.id] || {}, isDone = !!m.s, open = !t.ext && !!openQ[t.id];
@@ -833,16 +836,21 @@
     if (on) openQ[id] = 1; else delete openQ[id];
     row.classList.toggle('open', on);
     var q = row.querySelector('.rm-task-q'); if (q) q.setAttribute('aria-expanded', on);
-    var qa = row.querySelector('.rm-qa');
-    if (!on) { if (qa) qa.remove(); return; }
-    if (!qa) {
-      var tmp = document.createElement('div'); tmp.innerHTML = qaPanel(t, !!(R.get().marks[id] || {}).s);
-      row.appendChild(tmp.firstChild);
-      bindTaskRow(row);
+    var wrap = row.querySelector('.rm-qa-wrap');
+    if (!on) {   // slide up, then drop the panel
+      if (wrap) { wrap.classList.remove('show'); setTimeout(function () { if (!row.classList.contains('open') && wrap.parentNode) wrap.remove(); }, 380); }
+      return;
     }
+    if (!wrap) {
+      var tmp = document.createElement('div'); tmp.innerHTML = qaPanel(t, !!(R.get().marks[id] || {}).s, true);
+      wrap = tmp.firstChild; row.appendChild(wrap);
+      bindTaskRow(row);
+      void wrap.offsetHeight;   // start from closed, so the height animates
+    }
+    wrap.classList.add('show');
     fillAnswer(row);
     track('roadmap_answer_opened', { topic: t.topic });
-    if (scroll) setTimeout(function () { window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' }); }, 30);
+    if (scroll) setTimeout(function () { window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' }); }, 380);   // after the row above has slid shut
   }
   function bindTaskRow(row) {
     row.querySelectorAll('[data-act]').forEach(function (b) {
