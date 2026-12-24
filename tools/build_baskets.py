@@ -70,49 +70,58 @@ SD_SET = {'slug': 'top-5-android-system-design-interview-questions', 'n': 5, 'na
   'intro': 'These five designs come up in Android system design rounds more than any others. Each links to a full walkthrough: requirements, the client architecture, data flow, offline behaviour, performance and the follow-up questions interviewers ask.',
   'card': 'Full walkthroughs of the designs asked most.'}
 
-def others(current):
-    return ''.join(f'<a href="/{s["slug"]}"{" aria-current=page" if s["slug"] == current else ""}>{esc(s["name"])}</a>' for s in SETS + [SD_SET])
+import sets_ui as SU
 
 def page(S, picked, data, admin):
-    items = []
+    items, by, most_n = [], {}, 0
     for i, (tid, it) in enumerate(picked, 1):
         a = next((q['a'] for q in data[tid]['qs'] if q['n'] == it['n']), '')
-        chips = (f'<span class="tp-t">{esc(data[tid]["name"])}</span><span class="tp-d {it["d"]}">{it["d"].capitalize()}</span>'
-                 + ('<span class="tp-m">Most asked</span>' if most(it, admin) else ''))
-        items.append(f'<li class="lv-q"><div class="tp-chips">{chips}</div><h3>{i}. {esc(it["q"])}</h3>'
-                     f'<p>{esc(short_answer(a))}</p><a class="lv-full" href="/{TOPICS[tid][0]}#q{it["n"]}">Full answer with code{ic("arrow-right", 16)}</a></li>')
-    by = {}
-    for tid, _ in picked: by[tid] = by.get(tid, 0) + 1
-    spread = ''.join(f'<span>{esc(data[t]["name"])} <b>{by[t]}</b></span>' for t in TECH if t in by)
-    body = (f'<section class="lv-sec"><h2>The {S["n"]} questions <span>ranked</span></h2><ol class="lv-list bk-list">{"".join(items)}</ol></section>'
-            f'<div class="lv-focus bk-spread"><b>By topic</b>{spread}</div>')
-    return wrap(S, body)
+        m = most(it, admin); most_n += m
+        by[tid] = by.get(tid, 0) + 1
+        chips = (f'<span class="st-t">{esc(data[tid]["name"])}</span><span class="st-d {it["d"]}">{it["d"].capitalize()}</span>'
+                 + (f'<span class="st-m">{ic("star", 12)}Most asked</span>' if m else ''))
+        items.append(f'<li class="st-q" data-t="{tid}" id="q-{i}"><div class="st-q-h"><span class="st-num">{i}</span><div class="st-chips">{chips}</div></div>'
+                     f'<h3>{esc(it["q"])}</h3><p class="st-hint">{ic("mic", 16)}Say your answer out loud first, then check it.</p>'
+                     f'<details class="st-ans"><summary>{ic("eye", 16)}<span>Show answer</span></summary><div class="st-ans-b"><p>{esc(short_answer(a))}</p>'
+                     f'<a class="st-full" href="/{TOPICS[tid][0]}#q{it["n"]}">Full answer with code{ic("arrow-right", 16)}</a></div></details>'
+                     f'<div class="st-judge" hidden><button type="button" class="st-btn st-btn-p" data-v="1">{ic("check", 16)}I knew it</button>'
+                     f'<button type="button" class="st-btn st-btn-g" data-v="0">{ic("rotate-ccw", 16)}Revisit later</button></div></li>')
+    chips = ''.join(f'<button type="button" class="st-chip" data-f="{t}" aria-pressed="false">{esc(data[t]["name"])} <span>{by[t]}</span></button>' for t in TECH if t in by)
+    bar = (f'<div class="st-bar"><div class="st-filter" role="group" aria-label="Show topic"><button type="button" class="st-chip" data-f="" aria-pressed="true">All <span>{S["n"]}</span></button>{chips}</div></div>')
+    acts = (f'<button type="button" class="st-btn st-btn-w" data-st-play>{ic("play")}Practise one by one</button>'
+            f'<a class="st-btn st-btn-o" href="/roadmap">Get a plan for your level</a>')
+    top = SU.hero('Ready-made set', S['h1'], S['intro'], [(S['n'], 'questions'), (len(by), 'topics'), (most_n, 'most asked')], acts)
+    body = (f'<div class="st-player" hidden aria-live="polite"><div class="st-player-t"><b>Question <span data-st-i>1</span> of <span data-st-n>{S["n"]}</span></b>'
+            f'<span class="st-score"><span>{ic("check", 16)}<b data-st-k>0</b> knew</span><span>{ic("rotate-ccw", 16)}<b data-st-r>0</b> to revisit</span></span>'
+            f'<button type="button" class="st-x" data-st-exit>Exit</button></div><span class="st-track"><i data-st-bar></i></span></div>'
+            f'<section class="st-sec">{bar}<ol class="st-list">{"".join(items)}</ol>'
+            f'<div class="st-done" hidden></div></section>')
+    return wrap(S, top, body)
 
 def sd_page(S, data, admin):
     items = data['sysdesign']['items']
     order = sorted(items, key=lambda it: (0 if it['id'] in admin else 1, SD_POPULAR.index(it['id'].split(':')[1]) if it['id'].split(':')[1] in SD_POPULAR else 99))[:S['n']]
-    cards = []
-    for i, it in enumerate(order, 1):
-        key = it['id'].split(':')[1]
-        cards.append(f'<a class="tp-sd bk-sd" href="{esc(it["href"])}"><span class="bk-n">{i}</span><b>{esc(it["q"])}{ic("arrow-up-right")}</b><span>{esc(SD_DESC.get(key, ""))}</span></a>')
-    body = (f'<section class="lv-sec"><h2>The {S["n"]} designs <span>with full walkthroughs</span></h2><div class="tp-sds bk-sds">{"".join(cards)}</div>'
-            f'<p class="lv-all"><a href="/{SD_SLUG}">All 13 Android system design walkthroughs</a></p></section>')
-    return wrap(S, body)
+    acts = (f'<a class="st-btn st-btn-w" href="{esc(order[0]["href"])}">{ic("book-open")}Start with {esc(order[0]["q"])}</a>'
+            f'<a class="st-btn st-btn-o" href="/{SD_SLUG}">All 13 designs</a>')
+    top = SU.hero('Ready-made set', S['h1'], S['intro'], [(S['n'], 'designs'), ('45–60 min', 'each, like the real round'), ('Diagrams', 'in every walkthrough')], acts)
+    body = (f'<section class="st-sec"><h2 class="st-h2">The {S["n"]} designs <span>most asked first</span></h2>{SU.sd_grid([it["href"] for it in order])}'
+            f'<p class="st-all"><a href="/{SD_SLUG}">All 13 Android system design walkthroughs{ic("arrow-right", 16)}</a></p></section>')
+    return wrap(S, top, body)
 
-def wrap(S, body):
+def wrap(S, top, body):
     title, desc = S['title'], S['desc']
     assert len(title) <= 60 and len(desc) <= 160, (S['slug'], len(title), len(desc))
     ld = ld_for(title, desc, S['slug'], S['h1'])
-    out = head(title, desc, S['slug'], ld) + f"""<main class="tp-wrap" id="top">
+    out = head(title, desc, S['slug'], ld) + f"""<main class="st" id="top">
 {crumb(S['name'])}
-<header class="tp-head"><span class="tp-sub">Ready-made set</span><h1>{esc(S['h1'])}</h1><p class="tp-intro">{esc(S['intro'])}</p>
+{top}
+{SU.sets_nav(SETS + [SD_SET], S['slug'])}
 {byline()}
-<div class="lv-ladder" aria-label="Question sets">{others(S['slug'])}</div></header>
 {body}
 {more_topics(S['slug'])}
 </main>
 """ + FOOT
-    return out
+    return SU.add_assets(out)
 
 if __name__ == '__main__':
     admin = set(json.load(open(sys.argv[1]))) if len(sys.argv) > 1 else set()
@@ -124,6 +133,10 @@ if __name__ == '__main__':
         open(os.path.join(ROOT, S['slug'] + '.html'), 'w', encoding='utf-8').write(page(S, picked, data, admin)); made.append(S['slug'])
         print(S['slug'], len(picked), {t: sum(1 for x, _ in picked if x == t) for t in TECH})
     open(os.path.join(ROOT, SD_SET['slug'] + '.html'), 'w', encoding='utf-8').write(sd_page(SD_SET, data, admin)); made.append(SD_SET['slug'])
+    # the system design hub uses the same layout
+    import build_topic_pages as BT
+    slug, out, _, _ = BT.sysdesign_page(data['sysdesign'])
+    open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out); made.append(slug)
     # No cards on the Questions page for now (V, 23 Dec): the pages are linked from the sitemap only,
     # until they get a better home.
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'apply_site.py'), ROOT] + [s + '.html' for s in made], check=True)

@@ -270,6 +270,15 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
   .q-text{font-size:20px;line-height:28px}
   .g-no,.g-yes{height:46px}
 }
+
+/* mixed formats: code challenge and scenario cards (24 Dec 2026) */
+.xc-card{padding:24px 28px !important;overflow:visible !important}
+.xc-intro{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e6e8e1;font-size:13px;line-height:18px;font-weight:600;color:#2f5d46}
+.xc-intro span:last-child{color:#6b7570;font-weight:500}
+.li-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.li-ch b{display:block;font-weight:600}
+.li-ch small{display:block;color:#6b7570;font-size:12px;margin-top:2px}
+@media (max-width:640px){.xc-card{padding:18px 16px !important}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
@@ -307,13 +316,15 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/assets/readiness.js?v=78cd9403"></script>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0b5340e3"/>
+<script src="/assets/challenge-ui.js?v=5683a2ff"></script>
+<script src="/assets/readiness.js?v=aedb3308"></script>
 <script src="/assets/practice.js?v=bf3e0cd2"></script>
 <script src="/assets/reminder.js?v=4109fbde"></script>
 <script>
 (function () {
   'use strict';
-  var R = window.Readiness, P = window.DroidlyPractice;
+  var R = window.Readiness, P = window.DroidlyPractice, CH = window.DroidlyChallenge, challenges = null;
   var SUPABASE_URL = 'https://dquheflcmcppldrnckzf.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxdWhlZmxjbWNwcGxkcm5ja3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjI1MDcsImV4cCI6MjA5MTY5ODUwN30.SRhP7mzqlaNzGYEec56IV348aAl66YmFv9ApBuXbN1c';
   var db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -327,7 +338,29 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
   // in the return link (?g=...).
   var guest = null;   // { items: [{id, why}], results: {id: 'got_it'|'revisit'} }
 
-  var WHY = { due: ['Review: due today', 'rev'], revisit: ['You marked this Revisit', 'rev'], missed: ['Missed in an assessment', 'rev'], 'new': ['New', ''] };
+  var WHY = { due: ['Review: due today', 'rev'], revisit: ['You marked this Revisit', 'rev'], missed: ['Missed in an assessment', 'rev'], 'new': ['New', ''], challenge: ['Challenge', ''] };
+  function isCh(id) { return String(id).indexOf('x:') === 0; }
+  function chOf(id) { var c = String(id).slice(2), hit = null; (challenges || []).some(function (x) { if (x.id === c) { hit = x; return true; } return false; }); return hit; }
+  function loadChallenges() { return CH.load().then(function (c) { challenges = c; return c; }); }
+  // Each day mixes formats: 3 open questions, then a code challenge and an interview scenario from different topics.
+  function mixIn(qs, topics, recent) {
+    if (!challenges || !challenges.length) return qs;
+    var seed = 0; for (var k = 0; k < today.length; k++) seed = (seed * 31 + today.charCodeAt(k)) >>> 0;
+    var ts = (topics || []).filter(function (t) { return challenges.some(function (c) { return c.topic === t; }); });
+    if (!ts.length) ts = challenges.map(function (c) { return c.topic; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
+    function pick(kind, t, salt) {
+      var pool = challenges.filter(function (c) { return c.topic === t && (kind === 'scenario') === (c.kind === 'scenario'); });
+      var fresh = pool.filter(function (c) { return !recent['x:' + c.id]; }); if (!fresh.length) fresh = pool;
+      return fresh.length ? fresh[(seed + salt) % fresh.length] : null;
+    }
+    var t1 = ts[seed % ts.length], t2 = ts.length > 1 ? ts[(seed + 1) % ts.length] : t1;
+    var code = pick('code', t1, 0), sc = pick('scenario', t2, 1) || pick('scenario', t1, 1);
+    var out = qs.slice(0, code || sc ? 3 : 5);
+    if (code) out.push({ id: 'x:' + code.id, why: 'challenge' });
+    if (sc) out.push({ id: 'x:' + sc.id, why: 'challenge' });
+    return out;
+  }
+  function recentChallenges() { var r = {}; (days || []).forEach(function (d) { itemsOf(d).forEach(function (x) { if (isCh(x.id)) r[x.id] = 1; }); }); return r; }
   var ICON = {
     flame: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 22a5 5 0 0 1-5-5.2c0-2.2 1.1-3.6 2.3-4.8.2 1.6 1 2.7 2.2 3.1C11 12 10.3 6 12 2z"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -351,10 +384,11 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     function rnd() { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; }
     var ts = GUEST_TOPICS.filter(function (t) { return index.topics[t]; }).slice();
     for (var i = ts.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), x = ts[i]; ts[i] = ts[j]; ts[j] = x; }
-    return ts.slice(0, 5).map(function (t) {
+    var picked = ts.slice(0, 5).map(function (t) {
       var its = (index.topics[t].items || []).filter(function (x) { return x.m; }); if (!its.length) its = index.topics[t].items || [];
       return { id: its[Math.floor(rnd() * its.length)].id, why: 'new' };
     }).filter(function (x) { return x.id; });
+    return mixIn(picked, ts.slice(3), {});
   }
   var GCODE = { got_it: 'g', revisit: 'r' }, GDECODE = { g: 'got_it', r: 'revisit' };
   function guestParam() {   // "kotlin:12.g,android:3.r,coroutines:7"
@@ -364,8 +398,8 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     var m = /[?&]g=([^&#]+)/.exec(location.search); if (!m) return null;
     var items = [], results = {};
     decodeURIComponent(m[1]).split(',').slice(0, 10).forEach(function (part) {
-      var p = /^([a-z]+:\d+)(?:\.([gr]))?$/.exec(part); if (!p) return;
-      items.push({ id: p[1], why: 'new' }); if (p[2]) results[p[1]] = GDECODE[p[2]];
+      var p = /^([a-z]+:\d+|x:[a-z0-9-]+)(?:\.([gr]))?$/.exec(part); if (!p) return;
+      items.push({ id: p[1], why: isCh(p[1]) ? 'challenge' : 'new' }); if (p[2]) results[p[1]] = GDECODE[p[2]];
     });
     return items.length ? { items: items, results: results } : null;
   }
@@ -429,12 +463,13 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     return Promise.all([
       loadIndex(),
       R.sync(),
+      loadChallenges().catch(function () { return null; }),
       rest('GET', 'practice_reviews?select=question_id,box,due,reps&limit=5000'),
       rest('GET', 'practice_days?select=day,items,results&day=gte.' + since + '&order=day.desc&limit=70')
     ]).then(function (res) {
       if (my !== loadToken) return;
-      reviews = {}; (res[2] || []).forEach(function (r) { reviews[r.question_id] = { box: r.box, due: r.due, reps: r.reps }; });
-      days = res[3] || [];
+      reviews = {}; (res[3] || []).forEach(function (r) { reviews[r.question_id] = { box: r.box, due: r.due, reps: r.reps }; });
+      days = res[4] || [];
       todayRow = days.filter(function (d) { return d.day === today; })[0] || null;
       var g = guest; guest = null;
       if (g && g.items.length) return carryGuest(g);
@@ -442,6 +477,8 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
       // First visit today: pick the set once and save it, so every device shows the same 5.
       var pp = R.get().goals ? R.pathProgress(R.get()) : null;
       var items = P.pick(index, R.get(), reviews, today, { currentTopic: pp && pp.current ? pp.current.id : null });
+      var plan = pp ? pp.items.filter(function (t) { return !t.complete; }).map(function (t) { return t.id; }) : [];
+      items = mixIn(items, plan, recentChallenges());
       if (!items.length) { todayRow = { day: today, items: [], results: {} }; return; }
       return session().then(function (s) {
         return rest('POST', 'practice_days?on_conflict=user_id,day', { user_id: s.uid, day: today, items: items, results: {} }, 'resolution=ignore-duplicates,return=minimal');
@@ -450,7 +487,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     }).then(function () {
       if (my !== loadToken) return;
       ready = true; revealed = false; render();
-      itemsOf(todayRow).forEach(function (x) { loadAnswers(x.id.split(':')[0]).catch(function () { /* shown when revealed */ }); });
+      itemsOf(todayRow).forEach(function (x) { if (!isCh(x.id)) loadAnswers(x.id.split(':')[0]).catch(function () { /* shown when revealed */ }); });
       track('practice_view', { done: P.doneCount(todayRow), of: itemsOf(todayRow).length });
     }).catch(function (e) {
       if (my !== loadToken) return;
@@ -472,7 +509,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
       }).then(function () { todayRow = row; days = [row].concat(days.filter(function (d) { return d.day !== today; })); }));
     }
     graded.forEach(function (id) {
-      if (reviews[id] && reviews[id].reps) return;   // already practised in the account: keep its schedule
+      if (isCh(id) || (reviews[id] && reviews[id].reps)) return;   // already practised in the account: keep its schedule
       var next = P.schedule(reviews[id], g.results[id], today);
       jobs.push(session().then(function (s) {
         return rest('POST', 'practice_reviews?on_conflict=user_id,question_id', { user_id: s.uid, question_id: id, box: next.box, due: next.due, reps: next.reps, last_result: g.results[id], updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal');
@@ -487,12 +524,12 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 
   /* ---------- guest (signed out) ---------- */
   function startGuest() {
-    loadIndex().then(function () {
+    Promise.all([loadIndex(), loadChallenges().catch(function () { return null; })]).then(function () {
       if (user) return;
       if (!guest) guest = { items: guestPick(), results: {} };
       todayRow = { day: today, items: guest.items, results: guest.results };
       days = [todayRow]; reviews = {}; ready = true; revealed = false; render();
-      itemsOf(todayRow).forEach(function (x) { loadAnswers(x.id.split(':')[0]).catch(function () {}); });
+      itemsOf(todayRow).forEach(function (x) { if (!isCh(x.id)) loadAnswers(x.id.split(':')[0]).catch(function () {}); });
       track('practice_guest_view', { done: P.doneCount(todayRow) });
     }).catch(function () { ready = true; gate(); });
   }
@@ -510,11 +547,11 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
   function grade(result) {
     if (saving) return;
     var i = currentIdx(); if (i < 0) return;
-    var x = itemsOf(todayRow)[i], next = P.schedule(reviews[x.id], result, today);
+    var x = itemsOf(todayRow)[i], next = P.schedule(reviews[x.id], result, today), ch = isCh(x.id);
     if (!user) {
       guest.results[x.id] = result; todayRow.results = guest.results;
-      track('practice_graded', { result: result, why: x.why, topic: x.id.split(':')[0], guest: true });
-      if (currentIdx() >= 0) toast(result === 'got_it' ? 'Nice.' : 'No problem. Sign in and it comes back tomorrow.');
+      track('practice_graded', { result: result, why: x.why, topic: ch ? (chOf(x.id) || {}).topic : x.id.split(':')[0], guest: true, kind: ch ? (chOf(x.id) || {}).kind : 'question' });
+      if (currentIdx() >= 0 && !ch) toast(result === 'got_it' ? 'Nice.' : 'No problem. Sign in and it comes back tomorrow.');
       revealed = false; if (window.DroidlyVoice) DroidlyVoice.stop(); render(); window.scrollTo(0, 0);
       return;
     }
@@ -522,18 +559,21 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     var newResults = Object.assign({}, results()); newResults[x.id] = result;
     session().then(function (s) {
       return Promise.all([
-        rest('POST', 'practice_reviews?on_conflict=user_id,question_id', { user_id: s.uid, question_id: x.id, box: next.box, due: next.due, reps: next.reps, last_result: result, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal'),
+        ch ? null : rest('POST', 'practice_reviews?on_conflict=user_id,question_id', { user_id: s.uid, question_id: x.id, box: next.box, due: next.due, reps: next.reps, last_result: result, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal'),
         rest('PATCH', 'practice_days?day=eq.' + today, { results: newResults, updated_at: new Date().toISOString() }, 'return=minimal')
       ]);
     }).then(function () {
       saving = false;
-      reviews[x.id] = next; todayRow.results = newResults;
-      // Keep the question bank and learning path in step: same "Got it / Revisit" mark.
-      var m = R.get().marks[x.id];
-      if (!m || m.s !== result) { R.setMark(x.id, { s: result }); if (R.flush) R.flush(); }
-      var gap = P.GAP[next.box];
-      toast(result === 'got_it' ? 'Nice. It comes back in ' + gap + ' days.' : 'No problem. It comes back tomorrow.');
-      track('practice_graded', { result: result, why: x.why, topic: x.id.split(':')[0] });
+      todayRow.results = newResults;
+      if (!ch) {
+        reviews[x.id] = next;
+        // Keep the question bank and learning path in step: same "Got it / Revisit" mark.
+        var m = R.get().marks[x.id];
+        if (!m || m.s !== result) { R.setMark(x.id, { s: result }); if (R.flush) R.flush(); }
+        var gap = P.GAP[next.box];
+        toast(result === 'got_it' ? 'Nice. It comes back in ' + gap + ' days.' : 'No problem. It comes back tomorrow.');
+      }
+      track('practice_graded', { result: result, why: x.why, topic: ch ? (chOf(x.id) || {}).topic : x.id.split(':')[0], kind: ch ? (chOf(x.id) || {}).kind : 'question' });
       if (currentIdx() < 0) track('practice_day_done', { got: countOf('got_it'), of: itemsOf(todayRow).length, streak: P.streak(days, today).current });
       revealed = false; if (window.DroidlyVoice) DroidlyVoice.stop(); render(); window.scrollTo(0, 0);
     }).catch(function (e) {
@@ -559,8 +599,8 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 
   /* ---------- views ---------- */
   function gate() {
-    app.innerHTML = '<div class="card empty"><span class="kick">Daily practice</span><h1>Five questions a day. Five minutes each.</h1>' +
-      '<p>Droidly picks today\'s questions from your weak topics and your learning path. The ones you miss come back until they stick.</p>' +
+    app.innerHTML = '<div class="card empty"><span class="kick">Daily practice</span><h1>Today\'s 5: questions, code and a real scenario.</h1>' +
+      '<p>Each day: three interview questions from your plan, one code challenge (read it, find the bug, pick the fix) and one production scenario an interviewer drills into. The questions you miss come back until they stick.</p>' +
       '<ul class="ticks"><li>Answer out loud, then check the model answer</li><li>Missed questions come back tomorrow, the rest in 3, 7, 14 days</li><li>Keep a streak and see your week at a glance</li></ul>' +
       '<div class="acts"><button class="btn" id="gUp" type="button">Create free account</button><button class="btn ghost" id="gIn" type="button">Sign in</button></div></div>';
     document.getElementById('gUp').onclick = function () { track('practice_gate_click', { action: 'signup' }); openAuth('signup'); };
@@ -580,8 +620,16 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
       (its.length ? '<div class="segs" aria-label="' + doneN + ' of ' + its.length + ' done">' + segs + '<b>' + doneN + ' of ' + its.length + ' done</b></div>' : '') + '</section>';
   }
 
+  function challengeCard(x) {
+    var c = chOf(x.id);
+    if (!c) return challenges ? null : '<section class="card qcard"><p class="muted">Loading today\'s challenge…</p></section>';
+    var tn = (index.topics[c.topic] && index.topics[c.topic].name) || c.topic;
+    return '<section class="card qcard xc-card" id="qcard"><div class="xc-intro"><span>' + (c.kind === 'scenario' ? 'Scenario of the day' : 'Code challenge of the day') + '</span><span>' + esc(tn) + '</span></div><div id="xcHost"></div></section>';
+  }
   function question() {
-    var i = currentIdx(), x = itemsOf(todayRow)[i], q = item(x.id);
+    var i = currentIdx(), x = itemsOf(todayRow)[i];
+    if (isCh(x.id)) { var cc = challengeCard(x); if (cc) return cc; todayRow.results[x.id] = 'skip'; return currentIdx() < 0 ? '' : question(); }
+    var q = item(x.id);
     if (!q) { todayRow.results[x.id] = 'skip'; return question(); }
     var why = WHY[x.why] || WHY['new'], topic = q.topic, ans = answers[topic] && answers[topic][x.id];
     var h = '<section class="card qcard" id="qcard"><div class="q-top"><div class="chips"><span class="chip topic">' + esc(q.name) + '</span><span class="chip ' + esc(q.it.d) + '">' + esc(q.it.d[0].toUpperCase() + q.it.d.slice(1)) + '</span><span class="chip why ' + why[1] + '">' + why[0] + '</span><span class="q-n">' + (i + 1) + ' / ' + itemsOf(todayRow).length + '</span></div>' +
@@ -606,7 +654,8 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     return '<section class="card done-card"><div class="done-ic">' + ICON.bigcheck + '</div><h2>Done for today</h2><p>' + esc(msg) + (st.current > 1 ? ' That is ' + st.current + ' days in a row.' : '') + '</p>' +
       '<div class="acts"><button class="btn" id="more" type="button">Practise 5 more</button><a class="btn ghost" href="/roadmap">Open my roadmap</a></div></section>' +
       '<section class="card"><span class="kick">Today\'s questions</span><ul class="list">' + its.map(function (x) {
-        var q = item(x.id), v = r[x.id];
+        var q = item(x.id), v = r[x.id], c = isCh(x.id) ? chOf(x.id) : null;
+        if (c) return '<li><span class="li-ch"><span><b>' + esc(c.kind === 'scenario' ? c.title : c.q) + '</b><small>' + (c.kind === 'scenario' ? 'Scenario' : 'Code challenge') + ' · ' + esc((index.topics[c.topic] || {}).name || c.topic) + '</small></span><span class="res ' + (v || 'todo') + '">' + (v === 'got_it' ? 'Strong' : v === 'revisit' ? 'Review' : 'Skipped') + '</span></span></li>';
         return q ? '<li><a href="' + esc(bankHref(x.id)) + '"><span><b>' + esc(q.it.q) + '</b><small>' + esc(q.name) + '</small></span><span class="res ' + (v || 'todo') + '">' + (v === 'got_it' ? 'Got it' : v === 'revisit' ? 'Not yet' : 'Skipped') + '</span></a></li>' : '';
       }).join('') + '</ul></section>' +
       '<section class="card" id="rmdCard" hidden></section>' +
@@ -634,6 +683,16 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     var gb = document.getElementById('gbIn'); if (gb) gb.onclick = function () { track('practice_gate_click', { action: 'banner' }); emailSignIn(); };
     if (!user && i < 0) { document.getElementById('gsG').onclick = googleSignIn; document.getElementById('gsE').onclick = emailSignIn; track('practice_guest_done', { got: countOf('got_it') }); return; }
     if (i < 0) { var m = document.getElementById('more'); if (m) m.onclick = more; var rc = document.getElementById('rmdCard'); if (rc && window.DroidlyReminder) DroidlyReminder.mount(rc); return; }
+    var xh = document.getElementById('xcHost');
+    if (xh) {
+      var cx = itemsOf(todayRow)[i], cobj = chOf(cx.id);
+      CH.mount(xh, cobj, { chip: '', nextLabel: i + 1 < its.length ? 'Next' : 'Finish today', onStep: function () { window.scrollTo(0, 0); }, onDone: function (res, sum) {
+        var good = cobj.kind === 'scenario' ? sum.points >= sum.max - 2 : sum.right === 1;
+        track('practice_challenge', { kind: cobj.kind, topic: cobj.topic, points: sum.points, max: sum.max, guest: !user });
+        grade(good ? 'got_it' : 'revisit');
+      } });
+      return;
+    }
     var rv = document.getElementById('reveal');
     if (rv) rv.onclick = function () {
       revealed = true; var x = its[i], t = x.id.split(':')[0];

@@ -1038,3 +1038,25 @@ body.rm-page .rm .btn[disabled],body.rm-page .rm .btn:disabled{background:#eef0e
   body.rm-page .tp-qtiles span{font-size:12px;line-height:16px}
   body.rm-page .tp-prac-bar2{flex-direction:column;align-items:flex-start}
 }
+/* topic assessment with code challenges and a scenario (24 Dec 2026) */
+body.rm-page .rm-narrow:has(.rm-xc),body.rm-page .rm-card.rm-narrow.rm-xc{max-width:780px}
+body.rm-page .rm-xc .rm-qprog{margin-bottom:22px}
+body.rm-page .rm-checklist.sm li b{display:block;font-weight:600;color:var(--rd-fg)}
+body.rm-page .rm-checklist.sm li small{display:block;font-size:13px;line-height:18px;color:var(--rd-muted)}
+/* Practice answers: slide open and shut, same footer as the Questions page (24 Dec 2026) */
+body.rm-page .rm-qa-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1)}
+body.rm-page .rm-qa-wrap.show{grid-template-rows:1fr}
+body.rm-page .rm-qa-in{overflow:hidden;min-height:0}
+body.rm-page .rm-qa{margin:0 0 16px}
+body.rm-page .rm-qa-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rd-border)}
+body.rm-page .rm-qa-foot .qa-done{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--rd-fg);font:inherit;font-size:14px;line-height:20px;font-weight:500;cursor:pointer}
+body.rm-page .rm-qa-foot .qa-done.on{color:var(--rd-primary)}
+body.rm-page .rm-qa-foot .qa-next{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--rd-primary);color:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:500;cursor:pointer}
+body.rm-page .rm-qa-foot .qa-next:hover{background:var(--rd-dark)}
+body.rm-page .rm-qa-foot .qa-next svg{width:16px;height:16px}
+body.rm-page .rm-qa-foot :is(.qa-done,.qa-next):focus-visible{outline:2px solid var(--rd-primary);outline-offset:2px}
+@media (max-width:767px){body.rm-page .rm-qa-foot .qa-next{flex:1;justify-content:center}}
+@media (prefers-reduced-motion:reduce){body.rm-page .rm-qa-wrap{transition:none}}
+/* text buttons stay text buttons (the reminder card's Cancel was dark on dark) */
+body.rm-page .rm .btn.btn-tertiary{background:none !important;color:var(--rd-primary) !important;box-shadow:none !important}
+body.rm-page .rm .btn.btn-tertiary:hover{background:var(--rd-mint) !important;color:var(--rd-dark) !important}
