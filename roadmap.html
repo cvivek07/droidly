@@ -33,7 +33,8 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=d24ae0ee"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0b5340e3"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=d87f8f0e"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -64,8 +65,9 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=78cd9403"></script>
+<script src="assets/readiness.js?v=aedb3308"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
+<script src="/assets/challenge-ui.js?v=5683a2ff"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
 (function () {
@@ -1111,18 +1113,12 @@
   }
 
   function quizPanel(x) {
-    if (!bankItems) {
-      if (bankErr) return '<p class="rm-empty">Could not load the assessment. Please refresh and try again.</p>';
-      loadBank().then(function () { var r = route(); if (r.v === 'topic' && r.tab === 'quiz') render(); }).catch(function (e) { bankErr = e.message; render(); });
-      return '<p class="rm-empty">Loading assessment…</p>';
-    }
-    var all = bankItems.filter(function (i) { return i.type === 'mcq' && i.topic === x.id; });
-    if (!all.length) return '<p class="rm-empty">There is no assessment for this topic yet. The Practice tab is the best way to check yourself here.</p>';
+    if (!x.quiz.need) return '<p class="rm-empty">There is no assessment for this topic yet. The Practice tab is the best way to check yourself here.</p>';
     var d = R.get().diag || {}, tested = 0, ok = 0;
     Object.keys(d.results || {}).forEach(function (k) { var r = d.results[k]; if (r.topic === x.id) { tested++; if (r.c) ok++; } });
     var runs = (d.runs || []).filter(function (r) { return String(r.id).indexOf('a-' + x.id + '-') === 0 && r.n; }), last = runs[runs.length - 1];
-    var n = Math.min(5, all.length), q = x.quiz;
-    var tiles = '<div class="tp-qtiles"><div><b>' + n + '</b><span>multiple-choice questions</span></div><div><b>~3 min</b><span>with an explanation after each</span></div>' +
+    var q = x.quiz;
+    var tiles = '<div class="tp-qtiles"><div><b>2 code</b><span>read it, find the bug, pick the fix</span></div><div><b>1 scenario</b><span>3 follow-up steps, like an interviewer</span></div>' +
       '<div><b>60%</b><span>of this topic\'s readiness</span></div></div>';
     var hist = runs.length ? '<div class="tp-qhist"><div class="tp-qhist-h"><b>Your attempts</b><span>' + plural(runs.length, 'attempt') + '</span></div>' +
       runs.slice(-5).reverse().map(function (r) {
@@ -1131,13 +1127,13 @@
       }).join('') + '</div>' : '';
     var score = q.pct != null ? '<div class="tp-qscore"><b>' + q.pct + '%</b><span>topic assessment score' + (tested ? ', ' + ok + ' of ' + tested + ' correct so far' : '') + '</span></div>' : '';
     return '<div class="tp-quiz"><div class="tp-quiz-main"><span class="tp-kick">' + (q.done ? 'Step done' : 'Step 2 of 2') + '</span><h2>Topic assessment</h2>' +
-      '<p class="rm-muted">Five quick questions on ' + esc(x.name) + '. Finishing it is one of the two steps that complete this topic. You can retake it any time.</p>' +
+      '<p class="rm-muted">About 8 minutes on ' + esc(x.name) + ': real code to read and debug, then a production problem an interviewer drills into. Finishing it is one of the two steps that complete this topic. Retakes rotate the code challenges.</p>' +
       tiles + '<div class="rm-actions" style="margin-top:24px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>' +
       (score || hist ? '<aside class="tp-quiz-side">' + score + hist + '</aside>' : '<aside class="tp-quiz-side tp-quiz-empty"><span class="tp-step-ic">' + ic('help-circle', 'ic-16') + '</span><b>Not taken yet</b><span>Your score and attempts show here.</span></aside>') + '</div>';
   }
 
   /* ---------- topic assessment ----------
-     5 multiple-choice questions on one topic (#quiz/<id>), saved answer by answer as a run "a-<topic>-<time>".
+     2 code challenges and a 3-step scenario on one topic (#quiz/<id>, assets/challenges.json), saved answer by answer as a run "a-<topic>-<time>".
      (The cross-topic skill check that used the same engine was removed in Dec 2026.) */
   var bankItems = null, bankErr = null, dg = null;
   function loadBank() {
@@ -1154,10 +1150,11 @@
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), tid = r.topic;
     dg = { key: r.key, topic: tid, phase: 'loading', runId: 'a-' + tid + '-' + Date.now(), before: R.readiness(index, s), level: g.level, items: [], i: 0, picked: undefined, answered: false, results: [], last: null };
     track('topic_quiz_started', { topic: tid });
-    loadBank().then(function (all) {
-      var runs = (R.get().diag && R.get().diag.runs) ? R.get().diag.runs.length : 0;
-      dg.items = D.selectMcq(all, R.get(), { count: 5, perTopic: 5, topics: [tid], level: g.level, weights: R.weightsFor(g, g.level), seed: runs });
-      dg.phase = dg.items.length ? 'q' : 'error'; if (!dg.items.length) dg.err = 'no questions available';
+    window.DroidlyChallenge.load().then(function (all) {
+      var d = R.get().diag || {}, runs = (d.runs || []).filter(function (x) { return String(x.id).indexOf('a-' + tid + '-') === 0; }).length;
+      var seen = {}; Object.keys(d.results || {}).forEach(function (k) { if (d.results[k].c) seen[k] = 1; });   // answered right before: rotate them out first
+      dg.items = window.DroidlyChallenge.forTopic(all, tid, runs * 2, seen);
+      dg.phase = dg.items.length ? 'q' : 'error'; if (!dg.items.length) dg.err = 'no challenges for this topic yet';
       render();
     }).catch(function (e) { dg.phase = 'error'; dg.err = e.message; render(); });
   }
@@ -1178,51 +1175,23 @@
   }
   var KEYS = 'ABCDEFG';
   function diagQuestionHtml() {
-    var it = dg.items[dg.i], n = dg.items.length, ans = dg.answered;
-    var opts = it.options.map(function (o, k) {
-      var cls = 'rm-ans';
-      if (ans) { if (k === it.answer) cls += ' right'; else if (k === dg.picked) cls += ' wrong'; }
-      return '<button type="button" class="' + cls + '" data-k="' + k + '" aria-pressed="' + (dg.picked === k) + '"' + (ans ? ' disabled' : '') + '><span class="k">' + KEYS[k] + '</span><span>' + esc(o) + '</span></button>';
-    }).join('');
-    var fb = '';
-    if (ans) {
-      var ok = dg.last.flag === 'solid', href = itemHref(it.ref);
-      fb = '<div class="rm-fb ' + (ok ? 'ok' : 'bad') + '"><b>' + ic(ok ? 'check-circle' : 'x-circle') + (ok ? 'Correct' : dg.picked == null ? 'Here is the answer' : 'Not quite') + '</b><p>' + esc(it.why) + '</p>' +
-        (href ? '<p><a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the full answer' + ic('external-link', 'ic-16') + '</a></p>' : '') + '</div>';
-    }
+    var it = dg.items[dg.i], n = dg.items.length;
     var report = 'mailto:support@droidly.io?subject=' + encodeURIComponent('Droidly assessment issue: ' + it.id);
     return crumb(backFromCheck(), 'Stop and go back', 'x', true) +
-      '<div class="rm-card rm-narrow">' + progressHtml(dg.i + (ans ? 1 : 0), n, 'Topic assessment · ' + esc(topicName(dg.topic)), 'Question ' + (dg.i + 1) + ' of ' + n) +
-      '<h2 class="rm-q">' + esc(it.q) + '</h2><div class="rm-opts" role="group" aria-label="Answers">' + opts + '</div>' + fb +
-      '<div class="rm-qfoot">' + (ans ? '<span></span><button class="btn" id="dgNext" type="button">' + (dg.i + 1 < n ? 'Next question' : 'See results') + ic('arrow-right') + '</button>' :
-        '<button class="btn btn-secondary" id="dgDk" type="button">I don\'t know</button><button class="btn" id="dgCheck" type="button" disabled>Check answer</button>') + '</div>' +
-      '<p class="rm-report"><a href="' + esc(report) + '">Report a problem with this question</a></p></div>';
+      '<div class="rm-card rm-narrow rm-xc">' + progressHtml(dg.i, n, 'Topic assessment · ' + esc(topicName(dg.topic)), 'Part ' + (dg.i + 1) + ' of ' + n) +
+      '<div id="xcHost"></div><p class="rm-report"><a href="' + report + '">Report a problem with this challenge</a></p></div>';
   }
   function bindQuestion() {
-    var chk = document.getElementById('dgCheck'), it = dg.items[dg.i];
-    function sync() { if (chk) chk.disabled = (dg.picked === undefined || dg.picked === null); }
-    app.querySelectorAll('.rm-ans').forEach(function (b) {
-      b.onclick = function () {
-        if (dg.answered) return;
-        dg.picked = +b.dataset.k;
-        app.querySelectorAll('.rm-ans').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-        sync();
-      };
-    });
-    function grade(choice, conf) {
-      var res = D.gradeMcq(it, choice, conf);
-      dg.results.push(res); dg.last = res; dg.answered = true; dg.picked = choice;
-      R.recordDiag([res], { run: dg.runId });   // saved as you go, so closing the tab midway keeps what you answered
-      render();
-    }
-    if (chk) chk.onclick = function () { if (!chk.disabled) grade(dg.picked, 'think'); };
-    var dk = document.getElementById('dgDk'); if (dk) dk.onclick = function () { grade(null, 'guess'); };
-    var nx = document.getElementById('dgNext');
-    if (nx) nx.onclick = function () {
-      dg.i++; dg.picked = undefined; dg.answered = false; dg.last = null;
+    var host = document.getElementById('xcHost'), it = dg.items[dg.i]; if (!host || !it) return;
+    var last = dg.i + 1 >= dg.items.length;
+    window.DroidlyChallenge.mount(host, it, { nextLabel: last ? 'See results' : 'Next part', onStep: scrollTop, onDone: function (res, sum) {
+      dg.results = dg.results.concat(res); dg.parts = (dg.parts || []).concat([{ item: it, sum: sum, res: res }]);
+      R.recordDiag(res, { run: dg.runId });   // saved as you go, so closing the tab midway keeps what you answered
+      track('topic_quiz_part', { topic: dg.topic, kind: it.kind, right: sum.right, of: res.length });
+      dg.i++;
       if (dg.i >= dg.items.length) finishDiag();
       render(); scrollTop();
-    };
+    } });
   }
   function finishDiag() {
     dg.phase = 'results';
@@ -1239,19 +1208,28 @@
     return '<div class="rm-delta">Readiness <span class="rm-badge">' + b.score + '</span>' + ic('arrow-right', 'ic-16') + '<span class="rm-badge brand">' + a.score + '</span>' + (a.score === b.score ? '(no change)' : '') + '</div>';
   }
   function diagResultsHtml() {
-    var sum = D.summarize(dg.results), tn = topicName(dg.topic);
-    var missed = dg.results.filter(function (r) { return r.type !== 'written' && !r.c; }).map(function (r) {
-      var q = dg.items.filter(function (it) { return it.id === r.id; })[0], href = itemHref(r.ref);
-      return q ? '<li class="miss"><span class="ck">' + ic('x') + '</span><span>' + esc(q.q) + (href ? ' <a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the answer</a>' : '') + '</span></li>' : '';
+    var sum = D.summarize(dg.results), tn = topicName(dg.topic), parts = dg.parts || [];
+    var rows = parts.map(function (p) {
+      var it = p.item, sc = it.kind === 'scenario', ok = sc ? p.sum.points >= p.sum.max - 1 : p.sum.right === 1;
+      var first = (it.code || '').split('\n').filter(function (l) { return l.trim() && !/^(import|\/\/|@)/.test(l.trim()); })[0] || '';
+      var label = sc ? 'Scenario: ' + it.title : /output|predict/.test(it.kind) ? (window.DroidlyChallenge.KIND[it.kind] || 'Challenge') + ' ' + first.trim().slice(0, 48) + (first.trim().length > 48 ? '…' : '') : it.q;
+      var res = sc ? p.sum.right + ' of ' + p.res.length + ' steps strongest' : ok ? 'Right' : 'Missed';
+      var href = it.ref ? itemHref(it.ref) : null;
+      return '<li class="' + (ok ? 'ok' : 'miss') + '"><span class="ck">' + ic(ok ? 'check' : 'x') + '</span><span><b>' + esc(label) + '</b><small>' + res + '</small>' +
+        (!ok && href ? ' <a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the answer</a>' : '') + '</span></li>';
     }).join('');
+    var pts = 0, max = 0; parts.forEach(function (p) { pts += p.sum.points; max += p.sum.max; });
+    var pct = max ? Math.round(100 * pts / max) : 0;
+    var verdict = pct >= 80 ? 'Interview ready on this topic. Keep it warm with Daily practice.' : pct >= 50 ? 'Solid base. Go over the parts below, then retake it in a few days.' : 'Worth more practice: read the lesson and the answers below, then retake it.';
     return crumb('topic/' + dg.topic, esc(tn), 'arrow-left', true) + '<div class="rm-card rm-narrow">' +
       '<span class="rm-badge brand">Topic assessment complete · ' + esc(tn) + '</span>' +
-      '<div class="rm-big">' + sum.correct + ' of ' + sum.answered + ' correct</div>' + deltaHtml() +
-      (missed ? '<div class="rm-sect"><span class="rm-label">Worth another look</span><ul class="rm-checklist sm">' + missed + '</ul></div>' : '<p class="rm-muted" style="margin-top:16px">Clean sweep. Nothing to review in this topic.</p>') +
+      '<div class="rm-big">' + pct + '%</div><p class="rm-muted">' + verdict + '</p>' + deltaHtml() +
+      '<div class="rm-sect"><span class="rm-label">Your answers</span><ul class="rm-checklist sm">' + rows + '</ul></div>' +
       (user ? '' : '<div class="rm-sect">' + saveCard('Save your results. It is free.', 'Sign in to keep your answers and your plan on any device.') + '</div>') +
       '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Retake assessment</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' +
       '<p class="rm-report">' + (user ? 'Saved to your account.' : 'Not saved yet. Sign in free to keep it.') + '</p></div>';
   }
+
 
   /* ---------- boot ---------- */
   function settle(err) {

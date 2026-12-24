@@ -1038,3 +1038,8 @@ body.rm-page .rm .btn[disabled],body.rm-page .rm .btn:disabled{background:#eef0e
   body.rm-page .tp-qtiles span{font-size:12px;line-height:16px}
   body.rm-page .tp-prac-bar2{flex-direction:column;align-items:flex-start}
 }
+/* topic assessment with code challenges and a scenario (24 Dec 2026) */
+body.rm-page .rm-narrow:has(.rm-xc),body.rm-page .rm-card.rm-narrow.rm-xc{max-width:780px}
+body.rm-page .rm-xc .rm-qprog{margin-bottom:22px}
+body.rm-page .rm-checklist.sm li b{display:block;font-weight:600;color:var(--rd-fg)}
+body.rm-page .rm-checklist.sm li small{display:block;font-size:13px;line-height:18px;color:var(--rd-muted)}

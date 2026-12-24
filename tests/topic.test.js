@@ -23,10 +23,12 @@ R.ensurePlan(index);
 assert.equal(R.get().plan.path.map(x => x.id).join(), order, 'assessment answers keep the plan order');
 assert(R.isAssessRun('a-kotlin-1') && !R.isAssessRun('r123'));
 console.log('3 passed');
-// The quiz sizes readiness.js assumes match the question bank.
-const bank = require('../assets/diagnostic-items.json').items;
+// The quiz sizes readiness.js assumes match the challenge bank: 2 code challenges + one 3-step scenario = 5 answers.
+const bank = require('../assets/challenges.json').items;
 Object.keys(index.topics).forEach(tid => {
-  const n = bank.filter(i => i.type === 'mcq' && i.topic === tid).length;
+  const code = bank.filter(i => i.topic === tid && i.kind !== 'scenario').length;
+  const sc = bank.filter(i => i.topic === tid && i.kind === 'scenario');
+  const n = (code >= 2 && sc.length ? 2 + sc[0].steps.length : 0);
   assert.equal(R.quizSize(tid), Math.min(n, R.QUIZ_FULL), 'quiz size for ' + tid);
 });
-console.log('quiz sizes match the bank');
+console.log('quiz sizes match the challenge bank');

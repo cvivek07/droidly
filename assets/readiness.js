@@ -189,7 +189,7 @@
   function isAssessRun(id) { return /^a-/.test(String(id || '')); }
   // Quiz size where a topic has fewer than QUIZ_FULL questions in assets/diagnostic-items.json (0 = no quiz yet).
   // tests/topic.test.js checks this against the bank.
-  var QUIZ_N = { di: 4, storage: 4, hr: 0, sysdesign: 0 };
+  var QUIZ_N = { hr: 0, sysdesign: 0 };   // every other topic: 2 code challenges + a 3-step scenario (assets/challenges.json)
   function quizSize(tid) { return QUIZ_N[tid] != null ? QUIZ_N[tid] : QUIZ_FULL; }
   function quizOf(state, tid, level) {
     var dg = diagTopic(state, tid, level || goalsOf(state.goals).level), need = quizSize(tid);
