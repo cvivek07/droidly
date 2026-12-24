@@ -243,70 +243,65 @@
   <!-- WHITEBOARD DIAGRAM 1: Imperative vs Declarative -->
   <div class="wb-wrap">
     <div class="wb-title">Imperative vs Declarative UI — the mental model shift</div>
-    <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="3"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#555"/></marker>
+        <marker id="a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/>
-        <line x1="0" y1="280" x2="800" y2="280"/>
-      </g>
+      
       <!-- divider -->
-      <line x1="400" y1="20" x2="400" y2="295" stroke="#ccc" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <line x1="400" y1="20" x2="400" y2="295" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="6,4"/>
 
       <!-- LEFT: Imperative -->
-      <text x="200" y="38" text-anchor="middle" font-size="15.5" font-weight="700" fill="#dc2626">IMPERATIVE (XML Views)</text>
+      <text x="200" y="38" text-anchor="middle" font-size="15.5" font-weight="600" fill="#a8443b">IMPERATIVE (XML Views)</text>
 
-      <rect x="30" y="55" width="340" height="230" rx="8" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r1)" opacity="0.9"/>
+      <rect x="30" y="55" width="340" height="230" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1" opacity="0.9"/>
 
-      <text x="55" y="82" font-size="10.75" fill="#374151">State changes →</text>
+      <text x="55" y="82" font-size="10.75" fill="#1b2520">State changes →</text>
       <!-- step boxes -->
-      <rect x="50" y="92" width="295" height="32" rx="5" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="197" y="113" text-anchor="middle" font-size="10.75" fill="#991b1b">btnBuy.isEnabled = false</text>
+      <rect x="50" y="92" width="295" height="32" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="197" y="113" text-anchor="middle" font-size="10.75" fill="#a8443b">btnBuy.isEnabled = false</text>
 
-      <line x1="197" y1="124" x2="197" y2="136" stroke="#dc2626" stroke-width="1.5" marker-end="url(#a1)"/>
+      <line x1="197" y1="124" x2="197" y2="136" stroke="#c0594f" stroke-width="1.4" marker-end="url(#a1)"/>
 
-      <rect x="50" y="136" width="295" height="32" rx="5" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="197" y="157" text-anchor="middle" font-size="10.75" fill="#991b1b">progressBar.visibility = VISIBLE</text>
+      <rect x="50" y="136" width="295" height="32" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="197" y="157" text-anchor="middle" font-size="10.75" fill="#a8443b">progressBar.visibility = VISIBLE</text>
 
-      <line x1="197" y1="168" x2="197" y2="180" stroke="#dc2626" stroke-width="1.5" marker-end="url(#a1)"/>
+      <line x1="197" y1="168" x2="197" y2="180" stroke="#c0594f" stroke-width="1.4" marker-end="url(#a1)"/>
 
-      <rect x="50" y="180" width="295" height="32" rx="5" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="197" y="201" text-anchor="middle" font-size="10.75" fill="#991b1b">errorText.visibility = GONE</text>
+      <rect x="50" y="180" width="295" height="32" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="197" y="201" text-anchor="middle" font-size="10.75" fill="#a8443b">errorText.visibility = GONE</text>
 
-      <line x1="197" y1="212" x2="197" y2="224" stroke="#dc2626" stroke-width="1.5" marker-end="url(#a1)"/>
+      <line x1="197" y1="212" x2="197" y2="224" stroke="#c0594f" stroke-width="1.4" marker-end="url(#a1)"/>
 
-      <rect x="50" y="224" width="295" height="32" rx="5" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="197" y="245" text-anchor="middle" font-size="10.75" fill="#991b1b">priceLabel.text = "₹999"</text>
+      <rect x="50" y="224" width="295" height="32" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="197" y="245" text-anchor="middle" font-size="10.75" fill="#a8443b">priceLabel.text = "₹999"</text>
 
-      <text x="197" y="277" text-anchor="middle" font-size="10.75" fill="#dc2626">You manage every view's state manually</text>
+      <text x="197" y="277" text-anchor="middle" font-size="10.75" fill="#a8443b">You manage every view's state manually</text>
 
       <!-- RIGHT: Declarative -->
-      <text x="600" y="38" text-anchor="middle" font-size="14.5" font-weight="700" fill="#3d7a4f">DECLARATIVE (Compose)</text>
+      <text x="600" y="38" text-anchor="middle" font-size="14.5" font-weight="600" fill="#2f5d46">DECLARATIVE (Compose)</text>
 
-      <rect x="430" y="55" width="340" height="230" rx="8" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="2" filter="url(#r1)" opacity="0.9"/>
+      <rect x="430" y="55" width="340" height="230" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1" opacity="0.9"/>
 
-      <text x="455" y="82" font-size="10.75" fill="#374151">State changes →</text>
+      <text x="455" y="82" font-size="10.75" fill="#1b2520">State changes →</text>
 
-      <rect x="450" y="92" width="300" height="80" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="600" y="116" text-anchor="middle" font-size="10.75" fill="#2e6040" font-weight="600">@Composable fun Screen(</text>
-      <text x="600" y="134" text-anchor="middle" font-size="10.75" fill="#2e6040">state: UiState</text>
-      <text x="600" y="152" text-anchor="middle" font-size="10.75" fill="#2e6040">) { /* describe UI */ }</text>
+      <rect x="450" y="92" width="300" height="80" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="600" y="116" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-weight="600">@Composable fun Screen(</text>
+      <text x="600" y="134" text-anchor="middle" font-size="10.75" fill="#2f5d46">state: UiState</text>
+      <text x="600" y="152" text-anchor="middle" font-size="10.75" fill="#2f5d46">) { /* describe UI */ }</text>
 
-      <line x1="600" y1="172" x2="600" y2="190" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1)"/>
-      <text x="610" y="187" font-size="10.5" fill="#555" font-style="italic">Compose diffs &amp; redraws</text>
+      <line x1="600" y1="172" x2="600" y2="190" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a1)"/>
+      <text x="610" y="187" font-size="10.5" fill="#6b7570" font-style="italic">Compose diffs &amp; redraws</text>
 
-      <rect x="450" y="195" width="300" height="50" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="600" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#2e6040">UI = f(state)</text>
-      <text x="600" y="236" text-anchor="middle" font-size="10.75" fill="#374151">UI is a pure function of state</text>
+      <rect x="450" y="195" width="300" height="50" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="600" y="218" text-anchor="middle" font-size="11" font-weight="600" fill="#2f5d46">UI = f(state)</text>
+      <text x="600" y="236" text-anchor="middle" font-size="10.75" fill="#1b2520">UI is a pure function of state</text>
 
-      <text x="600" y="277" text-anchor="middle" font-size="10.75" fill="#3d7a4f">Describe what it looks like. Done.</text>
+      <text x="600" y="277" text-anchor="middle" font-size="10.75" fill="#2f5d46">Describe what it looks like. Done.</text>
     </svg>
   </div>
 
@@ -379,54 +374,54 @@
   <!-- WHITEBOARD DIAGRAM 2: Recomposition Tree -->
   <div class="wb-wrap">
     <div class="wb-title">Recomposition — only the changed subtree re-runs</div>
-    <svg viewBox="0 0 840 320" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
-<defs><filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="a2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#555"/></marker></defs>
-<g opacity="0.07" stroke="#999" stroke-width="1"><line x1="0" y1="40" x2="840" y2="40"/><line x1="0" y1="80" x2="840" y2="80"/><line x1="0" y1="120" x2="840" y2="120"/><line x1="0" y1="160" x2="840" y2="160"/><line x1="0" y1="200" x2="840" y2="200"/><line x1="0" y1="240" x2="840" y2="240"/><line x1="0" y1="280" x2="840" y2="280"/></g>
-<text x="200" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#555">Before: price changes</text>
-<text x="600" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#555">After: only Price recomposes</text>
-<rect x="130" y="44" width="140" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="200.0" y="69" text-anchor="middle" font-size="13.5" font-weight="600" fill="#3730a3">ProductScreen</text>
-<line x1="175.0" y1="84" x2="105.0" y2="128" stroke="#aaa" stroke-width="1.5"/>
-<rect x="40" y="128" width="130" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="105.0" y="153" text-anchor="middle" font-size="13.5" fill="#3730a3">TopBar</text>
-<line x1="225.0" y1="84" x2="305.0" y2="128" stroke="#aaa" stroke-width="1.5"/>
-<rect x="235" y="128" width="140" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="305.0" y="153" text-anchor="middle" font-size="13.5" fill="#3730a3">ProductCard</text>
-<line x1="283" y1="168" x2="212.0" y2="212" stroke="#aaa" stroke-width="1.5"/>
-<rect x="172" y="212" width="80" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="212.0" y="237" text-anchor="middle" font-size="13.5" fill="#3730a3">Title</text>
-<line x1="305" y1="168" x2="300.0" y2="212" stroke="#aaa" stroke-width="1.5"/>
-<rect x="260" y="212" width="80" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="300.0" y="237" text-anchor="middle" font-size="13.5" fill="#3730a3">Price</text>
-<line x1="327" y1="168" x2="388.0" y2="212" stroke="#aaa" stroke-width="1.5"/>
-<rect x="348" y="212" width="80" height="40" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" filter="url(#r2)"/>
-<text x="388.0" y="237" text-anchor="middle" font-size="13.5" fill="#3730a3">Button</text>
-<rect x="530" y="44" width="140" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5" filter="url(#r2)" opacity="0.4"/>
-<text x="600.0" y="65" text-anchor="middle" font-size="13.5" fill="#6366f1" opacity="0.6">ProductScreen</text>
-<text x="600.0" y="82" text-anchor="middle" font-size="12" fill="#6b7280" font-style="italic">skipped</text>
-<line x1="575.0" y1="92" x2="505.0" y2="128" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect x="440" y="128" width="130" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5" filter="url(#r2)" opacity="0.4"/>
-<text x="505.0" y="149" text-anchor="middle" font-size="13.5" fill="#6366f1" opacity="0.6">TopBar</text>
-<text x="505.0" y="166" text-anchor="middle" font-size="12" fill="#6b7280" font-style="italic">skipped</text>
-<line x1="625.0" y1="92" x2="705.0" y2="128" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect x="635" y="128" width="140" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5" filter="url(#r2)" opacity="0.4"/>
-<text x="705.0" y="149" text-anchor="middle" font-size="13.5" fill="#6366f1" opacity="0.6">ProductCard</text>
-<text x="705.0" y="166" text-anchor="middle" font-size="12" fill="#6b7280" font-style="italic">skipped</text>
-<line x1="683" y1="176" x2="612.0" y2="212" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect x="572" y="212" width="80" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5" filter="url(#r2)" opacity="0.4"/>
-<text x="612.0" y="233" text-anchor="middle" font-size="13.5" fill="#6366f1" opacity="0.6">Title</text>
-<text x="612.0" y="250" text-anchor="middle" font-size="12" fill="#6b7280" font-style="italic">skipped</text>
-<line x1="705" y1="176" x2="700.0" y2="212" stroke="#3d7a4f" stroke-width="2"/>
-<rect x="660" y="212" width="80" height="48" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2.5" filter="url(#r2)"/>
-<text x="700.0" y="233" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2e6040">Price</text>
-<text x="700.0" y="250" text-anchor="middle" font-size="12" fill="#2e6040">recomposed</text>
-<line x1="727" y1="176" x2="788.0" y2="212" stroke="#ccc" stroke-width="1.5" stroke-dasharray="4,3"/>
-<rect x="748" y="212" width="80" height="48" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5" filter="url(#r2)" opacity="0.4"/>
-<text x="788.0" y="233" text-anchor="middle" font-size="13.5" fill="#6366f1" opacity="0.6">Button</text>
-<text x="788.0" y="250" text-anchor="middle" font-size="12" fill="#6b7280" font-style="italic">skipped</text>
-<path d="M 440 236 L 556 236" stroke="#374151" stroke-width="2.5" fill="none" marker-end="url(#a2)"/>
-<text x="496" y="222" text-anchor="middle" font-size="13.5" font-weight="700" fill="#d97706">price changes</text>
-<text x="420" y="300" text-anchor="middle" font-size="14" font-weight="700" fill="#2e6040">Compose only re-runs composables whose inputs changed. The rest are skipped.</text>
+    <svg data-dg="sage" viewBox="0 0 840 320" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+<defs><filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="a2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#5b8a72"/></marker></defs>
+
+<text x="200" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#6b7570">Before: price changes</text>
+<text x="600" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#6b7570">After: only Price recomposes</text>
+<rect x="130" y="44" width="140" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="200.0" y="69" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1b2520">ProductScreen</text>
+<line x1="175.0" y1="84" x2="105.0" y2="128" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="40" y="128" width="130" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="105.0" y="153" text-anchor="middle" font-size="13.5" fill="#1b2520">TopBar</text>
+<line x1="225.0" y1="84" x2="305.0" y2="128" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="235" y="128" width="140" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="305.0" y="153" text-anchor="middle" font-size="13.5" fill="#1b2520">ProductCard</text>
+<line x1="283" y1="168" x2="212.0" y2="212" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="172" y="212" width="80" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="212.0" y="237" text-anchor="middle" font-size="13.5" fill="#1b2520">Title</text>
+<line x1="305" y1="168" x2="300.0" y2="212" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="260" y="212" width="80" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="300.0" y="237" text-anchor="middle" font-size="13.5" fill="#1b2520">Price</text>
+<line x1="327" y1="168" x2="388.0" y2="212" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="348" y="212" width="80" height="40" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="388.0" y="237" text-anchor="middle" font-size="13.5" fill="#1b2520">Button</text>
+<rect x="530" y="44" width="140" height="48" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1" opacity="0.4"/>
+<text x="600.0" y="65" text-anchor="middle" font-size="13.5" fill="#3f6b55" opacity="0.6">ProductScreen</text>
+<text x="600.0" y="82" text-anchor="middle" font-size="12" fill="#6b7570" font-style="italic">skipped</text>
+<line x1="575.0" y1="92" x2="505.0" y2="128" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="4,3"/>
+<rect x="440" y="128" width="130" height="48" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1" opacity="0.4"/>
+<text x="505.0" y="149" text-anchor="middle" font-size="13.5" fill="#3f6b55" opacity="0.6">TopBar</text>
+<text x="505.0" y="166" text-anchor="middle" font-size="12" fill="#6b7570" font-style="italic">skipped</text>
+<line x1="625.0" y1="92" x2="705.0" y2="128" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="4,3"/>
+<rect x="635" y="128" width="140" height="48" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1" opacity="0.4"/>
+<text x="705.0" y="149" text-anchor="middle" font-size="13.5" fill="#3f6b55" opacity="0.6">ProductCard</text>
+<text x="705.0" y="166" text-anchor="middle" font-size="12" fill="#6b7570" font-style="italic">skipped</text>
+<line x1="683" y1="176" x2="612.0" y2="212" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="4,3"/>
+<rect x="572" y="212" width="80" height="48" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1" opacity="0.4"/>
+<text x="612.0" y="233" text-anchor="middle" font-size="13.5" fill="#3f6b55" opacity="0.6">Title</text>
+<text x="612.0" y="250" text-anchor="middle" font-size="12" fill="#6b7570" font-style="italic">skipped</text>
+<line x1="705" y1="176" x2="700.0" y2="212" stroke="#5b8a72" stroke-width="1.4"/>
+<rect x="660" y="212" width="80" height="48" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+<text x="700.0" y="233" text-anchor="middle" font-size="13.5" font-weight="600" fill="#2f5d46">Price</text>
+<text x="700.0" y="250" text-anchor="middle" font-size="12" fill="#2f5d46">recomposed</text>
+<line x1="727" y1="176" x2="788.0" y2="212" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="4,3"/>
+<rect x="748" y="212" width="80" height="48" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1" opacity="0.4"/>
+<text x="788.0" y="233" text-anchor="middle" font-size="13.5" fill="#3f6b55" opacity="0.6">Button</text>
+<text x="788.0" y="250" text-anchor="middle" font-size="12" fill="#6b7570" font-style="italic">skipped</text>
+<path d="M 440 236 L 556 236" stroke="#5b8a72" stroke-width="1.4" fill="none" marker-end="url(#a2)"/>
+<text x="496" y="222" text-anchor="middle" font-size="13.5" font-weight="600" fill="#7a5a17">price changes</text>
+<text x="420" y="300" text-anchor="middle" font-size="14" font-weight="600" fill="#2f5d46">Compose only re-runs composables whose inputs changed. The rest are skipped.</text>
 </svg>
   </div>
 
@@ -492,61 +487,56 @@
   <!-- WHITEBOARD DIAGRAM 3: State Hoisting -->
   <div class="wb-wrap">
     <div class="wb-title">State hoisting — move state up, pass callbacks down</div>
-    <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="6"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a3u" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="10 0,0 3.5,10 7" fill="#3d7a4f"/></marker>
-        <marker id="a3d" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#2563eb"/></marker>
+        <marker id="a3u" markerWidth="10" markerHeight="7" refX="1" refY="3.5" orient="auto"><polygon points="10 0,0 3.5,10 7" fill="#5b8a72"/></marker>
+        <marker id="a3d" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/>
-        <line x1="0" y1="280" x2="800" y2="280"/>
-      </g>
+      
 
       <!-- LEFT: Stateful (bad for reuse) -->
-      <text x="175" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#dc2626">Stateful — hard to reuse</text>
+      <text x="175" y="28" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a8443b">Stateful — hard to reuse</text>
 
-      <rect x="80" y="45" width="190" height="80" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r3)"/>
-      <text x="175" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">SearchBar()</text>
-      <text x="175" y="90" text-anchor="middle" font-size="10.75" fill="#374151">var query by remember {</text>
-      <text x="175" y="106" text-anchor="middle" font-size="10.75" fill="#374151">mutableStateOf("") }</text>
+      <rect x="80" y="45" width="190" height="80" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="175" y="70" text-anchor="middle" font-size="11" font-weight="600" fill="#a8443b">SearchBar()</text>
+      <text x="175" y="90" text-anchor="middle" font-size="10.75" fill="#1b2520">var query by remember {</text>
+      <text x="175" y="106" text-anchor="middle" font-size="10.75" fill="#1b2520">mutableStateOf("") }</text>
 
-      <text x="175" y="145" text-anchor="middle" font-size="10.75" fill="#dc2626" font-style="italic">Parent can't read the query.</text>
-      <text x="175" y="160" text-anchor="middle" font-size="10.75" fill="#dc2626" font-style="italic">Can't pre-fill it from ViewModel.</text>
-      <text x="175" y="175" text-anchor="middle" font-size="10.75" fill="#dc2626" font-style="italic">Can't test it in isolation.</text>
+      <text x="175" y="145" text-anchor="middle" font-size="10.75" fill="#a8443b" font-style="italic">Parent can't read the query.</text>
+      <text x="175" y="160" text-anchor="middle" font-size="10.75" fill="#a8443b" font-style="italic">Can't pre-fill it from ViewModel.</text>
+      <text x="175" y="175" text-anchor="middle" font-size="10.75" fill="#a8443b" font-style="italic">Can't test it in isolation.</text>
 
       <!-- Divider -->
-      <line x1="400" y1="20" x2="400" y2="290" stroke="#ddd" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <line x1="400" y1="20" x2="400" y2="290" stroke="#c3cbc5" stroke-width="1.4" stroke-dasharray="6,4"/>
 
       <!-- RIGHT: Stateless + hoisted (good) -->
-      <text x="610" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3d7a4f">Stateless — easily reused &amp; tested</text>
+      <text x="610" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2f5d46">Stateless — easily reused &amp; tested</text>
 
       <!-- Parent holds state -->
-      <rect x="455" y="40" width="310" height="60" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r3)"/>
-      <text x="610" y="65" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">SearchScreen (parent)</text>
-      <text x="610" y="83" text-anchor="middle" font-size="10.75" fill="#374151">var query by remember { mutableStateOf("") }</text>
+      <rect x="455" y="40" width="310" height="60" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="610" y="65" text-anchor="middle" font-size="10.75" font-weight="600" fill="#2f5d46">SearchScreen (parent)</text>
+      <text x="610" y="83" text-anchor="middle" font-size="10.75" fill="#1b2520">var query by remember { mutableStateOf("") }</text>
 
       <!-- Down arrow: state flows down -->
-      <line x1="550" y1="100" x2="550" y2="148" stroke="#2563eb" stroke-width="2" marker-end="url(#a3d)"/>
-      <text x="540" y="129" text-anchor="end" font-size="11" fill="#2563eb" font-style="italic">value = query</text>
+      <line x1="550" y1="100" x2="550" y2="148" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a3d)"/>
+      <text x="540" y="129" text-anchor="end" font-size="11" fill="#3f6b55" font-style="italic">value = query</text>
 
       <!-- Up arrow: events flow up -->
-      <line x1="670" y1="148" x2="670" y2="102" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a3u)"/>
-      <text x="680" y="122" font-size="11" fill="#3d7a4f" font-style="italic">onValueChange</text><text x="680" y="138" font-size="11" fill="#3d7a4f" font-style="italic">{ query = it }</text>
+      <line x1="670" y1="148" x2="670" y2="102" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a3u)"/>
+      <text x="680" y="122" font-size="11" fill="#2f5d46" font-style="italic">onValueChange</text><text x="680" y="138" font-size="11" fill="#2f5d46" font-style="italic">{ query = it }</text>
 
       <!-- Child (stateless) -->
-      <rect x="455" y="150" width="310" height="60" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r3)"/>
-      <text x="610" y="175" text-anchor="middle" font-size="10.75" font-weight="700" fill="#1e40af">SearchBar (stateless child)</text>
-      <text x="610" y="194" text-anchor="middle" font-size="10.75" fill="#374151">fun SearchBar(value, onValueChange)</text>
+      <rect x="455" y="150" width="310" height="60" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="610" y="175" text-anchor="middle" font-size="10.75" font-weight="600" fill="#1b2520">SearchBar (stateless child)</text>
+      <text x="610" y="194" text-anchor="middle" font-size="10.75" fill="#1b2520">fun SearchBar(value, onValueChange)</text>
 
-      <text x="610" y="236" text-anchor="middle" font-size="10.75" fill="#3d7a4f" font-style="italic">Parent can read query</text>
-      <text x="610" y="253" text-anchor="middle" font-size="10.75" fill="#3d7a4f" font-style="italic">Pre-fill from ViewModel</text>
-      <text x="610" y="270" text-anchor="middle" font-size="10.75" fill="#3d7a4f" font-style="italic">Test by passing any value</text>
+      <text x="610" y="236" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-style="italic">Parent can read query</text>
+      <text x="610" y="253" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-style="italic">Pre-fill from ViewModel</text>
+      <text x="610" y="270" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-style="italic">Test by passing any value</text>
     </svg>
   </div>
 
@@ -595,53 +585,49 @@
   <!-- WHITEBOARD DIAGRAM 4: Three Phases -->
   <div class="wb-wrap">
     <div class="wb-title">Compose render pipeline — three phases per frame</div>
-    <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r4" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="14"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#555"/></marker>
+        <marker id="a4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/>
-      </g>
+      
 
       <!-- Phase 1: Composition -->
-      <rect x="30" y="45" width="200" height="140" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="2.5" filter="url(#r4)"/>
-      <text x="130" y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#3730a3">① Composition</text>
-      <text x="130" y="100" text-anchor="middle" font-size="10.75" fill="#374151">Run @Composable fns</text>
-      <text x="130" y="118" text-anchor="middle" font-size="10.75" fill="#374151">Build the UI tree</text>
-      <text x="130" y="136" text-anchor="middle" font-size="10.75" fill="#374151">Track state reads</text>
-      <text x="130" y="160" text-anchor="middle" font-size="10.75" fill="#6366f1" font-style="italic">Output: slot table</text>
+      <rect x="30" y="45" width="200" height="140" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="130" y="78" text-anchor="middle" font-size="16" font-weight="600" fill="#1b2520">① Composition</text>
+      <text x="130" y="100" text-anchor="middle" font-size="10.75" fill="#1b2520">Run @Composable fns</text>
+      <text x="130" y="118" text-anchor="middle" font-size="10.75" fill="#1b2520">Build the UI tree</text>
+      <text x="130" y="136" text-anchor="middle" font-size="10.75" fill="#1b2520">Track state reads</text>
+      <text x="130" y="160" text-anchor="middle" font-size="10.75" fill="#3f6b55" font-style="italic">Output: slot table</text>
 
-      <path d="M 232 115 L 268 115" stroke="#555" stroke-width="2.5" fill="none" marker-end="url(#a4)"/>
+      <path d="M 232 115 L 268 115" stroke="#5b8a72" stroke-width="1.4" fill="none" marker-end="url(#a4)"/>
 
       <!-- Phase 2: Layout -->
-      <rect x="270" y="45" width="200" height="140" rx="8" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2.5" filter="url(#r4)"/>
-      <text x="370" y="78" text-anchor="middle" font-size="17.5" font-weight="700" fill="#2e6040">② Layout</text>
-      <text x="370" y="100" text-anchor="middle" font-size="10.75" fill="#374151">Measure children</text>
-      <text x="370" y="118" text-anchor="middle" font-size="10.75" fill="#374151">Decide sizes</text>
-      <text x="370" y="136" text-anchor="middle" font-size="10.75" fill="#374151">Place on screen</text>
-      <text x="370" y="160" text-anchor="middle" font-size="10.75" fill="#3d7a4f" font-style="italic">Output: positions + sizes</text>
+      <rect x="270" y="45" width="200" height="140" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="370" y="78" text-anchor="middle" font-size="17.5" font-weight="600" fill="#2f5d46">② Layout</text>
+      <text x="370" y="100" text-anchor="middle" font-size="10.75" fill="#1b2520">Measure children</text>
+      <text x="370" y="118" text-anchor="middle" font-size="10.75" fill="#1b2520">Decide sizes</text>
+      <text x="370" y="136" text-anchor="middle" font-size="10.75" fill="#1b2520">Place on screen</text>
+      <text x="370" y="160" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-style="italic">Output: positions + sizes</text>
 
-      <path d="M 472 115 L 508 115" stroke="#555" stroke-width="2.5" fill="none" marker-end="url(#a4)"/>
+      <path d="M 472 115 L 508 115" stroke="#5b8a72" stroke-width="1.4" fill="none" marker-end="url(#a4)"/>
 
       <!-- Phase 3: Drawing -->
-      <rect x="510" y="45" width="200" height="140" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" filter="url(#r4)"/>
-      <text x="610" y="78" text-anchor="middle" font-size="17.5" font-weight="700" fill="#92400e">③ Drawing</text>
-      <text x="610" y="100" text-anchor="middle" font-size="10.75" fill="#374151">Emit draw commands</text>
-      <text x="610" y="118" text-anchor="middle" font-size="10.75" fill="#374151">Canvas / RenderNode</text>
-      <text x="610" y="136" text-anchor="middle" font-size="10.75" fill="#374151">GPU renders frame</text>
-      <text x="610" y="160" text-anchor="middle" font-size="10.75" fill="#d97706" font-style="italic">Output: pixels on screen</text>
+      <rect x="510" y="45" width="200" height="140" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+      <text x="610" y="78" text-anchor="middle" font-size="17.5" font-weight="600" fill="#7a5a17">③ Drawing</text>
+      <text x="610" y="100" text-anchor="middle" font-size="10.75" fill="#1b2520">Emit draw commands</text>
+      <text x="610" y="118" text-anchor="middle" font-size="10.75" fill="#1b2520">Canvas / RenderNode</text>
+      <text x="610" y="136" text-anchor="middle" font-size="10.75" fill="#1b2520">GPU renders frame</text>
+      <text x="610" y="160" text-anchor="middle" font-size="10.75" fill="#7a5a17" font-style="italic">Output: pixels on screen</text>
 
-      <text x="730" y="100" font-size="32" fill="#3d7a4f"></text>
-      <text x="725" y="120" font-size="10.75" fill="#555">frame</text>
-      <text x="725" y="136" font-size="10.75" fill="#555">rendered</text>
+      <text x="730" y="100" font-size="32" fill="#2f5d46"></text>
+      <text x="725" y="120" font-size="10.75" fill="#6b7570">frame</text>
+      <text x="725" y="136" font-size="10.75" fill="#6b7570">rendered</text>
 
-      <text x="400" y="205" text-anchor="middle" font-size="10.75" fill="#555" font-weight="600">Recomposition only re-runs Phase ①. If only layout changes, only Phase ② re-runs. Drawing reruns for animations.</text>
+      <text x="400" y="205" text-anchor="middle" font-size="10.75" fill="#6b7570" font-weight="600">Recomposition only re-runs Phase ①. If only layout changes, only Phase ② re-runs. Drawing reruns for animations.</text>
     </svg>
   </div>
 
@@ -655,45 +641,45 @@
   <!-- WHITEBOARD DIAGRAM 5: Side Effects -->
   <div class="wb-wrap">
     <div class="wb-title">Side effect APIs — when to use each one</div>
-    <svg viewBox="0 0 800 412" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 412" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
 <defs>
         <filter id="r5" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="8"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
       </defs>
-<g opacity="0.07" stroke="#999" stroke-width="1"><line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/><line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/><line x1="0" y1="280" x2="800" y2="280"/><line x1="0" y1="320" x2="800" y2="320"/><line x1="0" y1="360" x2="800" y2="360"/><line x1="0" y1="400" x2="800" y2="400"/></g>
-<rect x="16" y="16" width="372" height="104" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r5)"/>
-<text x="36" y="42" font-size="12.5" font-weight="700" fill="#1e40af">LaunchedEffect(key)</text>
-<text x="36" y="64" font-size="11" fill="#374151">Starts a coroutine when it enters composition.</text>
-<text x="36" y="82" font-size="11" fill="#374151">Restarts when the key changes, cancels on exit.</text>
-<text x="36" y="106" font-size="11" fill="#2563eb" font-style="italic">→ load data on entry, react to a key change</text>
-<rect x="412" y="16" width="372" height="104" rx="8" fill="#f0f8f2" stroke="#3d7a4f" stroke-width="2" filter="url(#r5)"/>
-<text x="432" y="42" font-size="12.5" font-weight="700" fill="#2e6040">rememberCoroutineScope()</text>
-<text x="432" y="64" font-size="11" fill="#374151">A CoroutineScope tied to the composable's lifetime.</text>
-<text x="432" y="82" font-size="11" fill="#374151">Launch coroutines from user events.</text>
-<text x="432" y="106" font-size="11" fill="#3d7a4f" font-style="italic">→ scroll on click, show a snackbar</text>
-<rect x="16" y="136" width="372" height="104" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r5)"/>
-<text x="36" y="162" font-size="12.5" font-weight="700" fill="#92400e">DisposableEffect(key)</text>
-<text x="36" y="184" font-size="11" fill="#374151">Like LaunchedEffect, plus a cleanup block.</text>
-<text x="36" y="202" font-size="11" fill="#374151">For things you must unregister in onDispose.</text>
-<text x="36" y="226" font-size="11" fill="#d97706" font-style="italic">→ lifecycle observers, listeners, sensors</text>
-<rect x="412" y="136" width="372" height="104" rx="8" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r5)"/>
-<text x="432" y="162" font-size="12.5" font-weight="700" fill="#991b1b">produceState</text>
-<text x="432" y="184" font-size="11" fill="#374151">Turns a non-Compose async source into State.</text>
-<text x="432" y="202" font-size="11" fill="#374151">Gives you a coroutine scope, returns State&lt;T&gt;.</text>
-<text x="432" y="226" font-size="11" fill="#dc2626" font-style="italic">→ expose a Flow or callback API as state</text>
-<rect x="16" y="256" width="372" height="104" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#r5)"/>
-<text x="36" y="282" font-size="12.5" font-weight="700" fill="#5b21b6">SideEffect</text>
-<text x="36" y="304" font-size="11" fill="#374151">Runs after every successful recomposition.</text>
-<text x="36" y="322" font-size="11" fill="#374151">Syncs Compose state to non-Compose code.</text>
-<text x="36" y="346" font-size="11" fill="#7c3aed" font-style="italic">→ analytics SDK, legacy View system</text>
-<rect x="412" y="256" width="372" height="104" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="2" filter="url(#r5)"/>
-<text x="432" y="282" font-size="12.5" font-weight="700" fill="#713f12">derivedStateOf { }</text>
-<text x="432" y="304" font-size="11" fill="#374151">A value computed from other state.</text>
-<text x="432" y="322" font-size="11" fill="#374151">Recomposes only when the result changes.</text>
-<text x="432" y="346" font-size="11" fill="#ca8a04" font-style="italic">→ show scroll-to-top past item 100</text>
-<text x="400" y="394" text-anchor="middle" font-size="12" fill="#555" font-weight="600">Rule of thumb: launching a coroutine in a composable? You need one of these.</text>
+
+<rect x="16" y="16" width="372" height="104" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="36" y="42" font-size="12.5" font-weight="600" fill="#1b2520">LaunchedEffect(key)</text>
+<text x="36" y="64" font-size="11" fill="#1b2520">Starts a coroutine when it enters composition.</text>
+<text x="36" y="82" font-size="11" fill="#1b2520">Restarts when the key changes, cancels on exit.</text>
+<text x="36" y="106" font-size="11" fill="#3f6b55" font-style="italic">→ load data on entry, react to a key change</text>
+<rect x="412" y="16" width="372" height="104" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+<text x="432" y="42" font-size="12.5" font-weight="600" fill="#2f5d46">rememberCoroutineScope()</text>
+<text x="432" y="64" font-size="11" fill="#1b2520">A CoroutineScope tied to the composable's lifetime.</text>
+<text x="432" y="82" font-size="11" fill="#1b2520">Launch coroutines from user events.</text>
+<text x="432" y="106" font-size="11" fill="#2f5d46" font-style="italic">→ scroll on click, show a snackbar</text>
+<rect x="16" y="136" width="372" height="104" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+<text x="36" y="162" font-size="12.5" font-weight="600" fill="#7a5a17">DisposableEffect(key)</text>
+<text x="36" y="184" font-size="11" fill="#1b2520">Like LaunchedEffect, plus a cleanup block.</text>
+<text x="36" y="202" font-size="11" fill="#1b2520">For things you must unregister in onDispose.</text>
+<text x="36" y="226" font-size="11" fill="#7a5a17" font-style="italic">→ lifecycle observers, listeners, sensors</text>
+<rect x="412" y="136" width="372" height="104" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+<text x="432" y="162" font-size="12.5" font-weight="600" fill="#a8443b">produceState</text>
+<text x="432" y="184" font-size="11" fill="#1b2520">Turns a non-Compose async source into State.</text>
+<text x="432" y="202" font-size="11" fill="#1b2520">Gives you a coroutine scope, returns State&lt;T&gt;.</text>
+<text x="432" y="226" font-size="11" fill="#a8443b" font-style="italic">→ expose a Flow or callback API as state</text>
+<rect x="16" y="256" width="372" height="104" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+<text x="36" y="282" font-size="12.5" font-weight="600" fill="#1b2520">SideEffect</text>
+<text x="36" y="304" font-size="11" fill="#1b2520">Runs after every successful recomposition.</text>
+<text x="36" y="322" font-size="11" fill="#1b2520">Syncs Compose state to non-Compose code.</text>
+<text x="36" y="346" font-size="11" fill="#3f6b55" font-style="italic">→ analytics SDK, legacy View system</text>
+<rect x="412" y="256" width="372" height="104" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+<text x="432" y="282" font-size="12.5" font-weight="600" fill="#7a5a17">derivedStateOf { }</text>
+<text x="432" y="304" font-size="11" fill="#1b2520">A value computed from other state.</text>
+<text x="432" y="322" font-size="11" fill="#1b2520">Recomposes only when the result changes.</text>
+<text x="432" y="346" font-size="11" fill="#7a5a17" font-style="italic">→ show scroll-to-top past item 100</text>
+<text x="400" y="394" text-anchor="middle" font-size="12" fill="#6b7570" font-weight="600">Rule of thumb: launching a coroutine in a composable? You need one of these.</text>
 </svg>
   </div>
 

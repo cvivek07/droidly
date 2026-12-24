@@ -231,67 +231,62 @@
   <!-- WHITEBOARD DIAGRAM 1: Architecture Overview -->
   <div class="wb-wrap">
     <div class="wb-title">RecyclerView architecture — five components, one pipeline</div>
-    <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r1" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="4"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#555"/></marker>
-        <marker id="a1g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#3d7a4f"/></marker>
+        <marker id="a1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
+        <marker id="a1g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/>
-        <line x1="0" y1="280" x2="800" y2="280"/><line x1="0" y1="320" x2="800" y2="320"/>
-      </g>
+      
 
       <!-- RecyclerView centre -->
-      <rect x="290" y="130" width="220" height="60" rx="8" fill="#1e1e2e" stroke="#4caf70" stroke-width="3" filter="url(#r1)"/>
-      <text x="400" y="158" text-anchor="middle" font-size="14.5" font-weight="700" fill="#a6e3a1">RecyclerView</text>
-      <text x="400" y="178" text-anchor="middle" font-size="10.75" fill="#6c7086">the orchestrator</text>
+      <rect x="290" y="130" width="220" height="60" rx="10" fill="#2f5d46" stroke="#2f5d46" stroke-width="1"/>
+      <text x="400" y="158" text-anchor="middle" font-size="14.5" font-weight="600" fill="#ffffff">RecyclerView</text>
+      <text x="400" y="178" text-anchor="middle" font-size="10.75" fill="#cfe0d5">the orchestrator</text>
 
       <!-- LayoutManager top-left -->
-      <rect x="30" y="30" width="185" height="70" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r1)"/>
-      <text x="122" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">LayoutManager</text>
-      <text x="122" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Decides where each item</text>
-      <text x="122" y="91" text-anchor="middle" font-size="10.75" fill="#374151">is placed on screen</text>
-      <line x1="215" y1="75" x2="290" y2="148" stroke="#2563eb" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
+      <rect x="30" y="30" width="185" height="70" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="122" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2520">LayoutManager</text>
+      <text x="122" y="76" text-anchor="middle" font-size="10.75" fill="#1b2520">Decides where each item</text>
+      <text x="122" y="91" text-anchor="middle" font-size="10.75" fill="#1b2520">is placed on screen</text>
+      <line x1="215" y1="75" x2="290" y2="148" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- Adapter top-right -->
-      <rect x="585" y="30" width="185" height="70" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r1)"/>
-      <text x="677" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e6040">Adapter</text>
-      <text x="677" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Creates ViewHolders,</text>
-      <text x="677" y="91" text-anchor="middle" font-size="10.75" fill="#374151">binds data to them</text>
-      <line x1="585" y1="75" x2="510" y2="148" stroke="#3d7a4f" stroke-width="2" marker-end="url(#a1g)" stroke-dasharray="5,3"/>
+      <rect x="585" y="30" width="185" height="70" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="677" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5d46">Adapter</text>
+      <text x="677" y="76" text-anchor="middle" font-size="10.75" fill="#1b2520">Creates ViewHolders,</text>
+      <text x="677" y="91" text-anchor="middle" font-size="10.75" fill="#1b2520">binds data to them</text>
+      <line x1="585" y1="75" x2="510" y2="148" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a1g)" stroke-dasharray="5,3"/>
 
       <!-- ViewHolder bottom-left -->
-      <rect x="30" y="255" width="185" height="70" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r1)"/>
-      <text x="122" y="283" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">ViewHolder</text>
-      <text x="122" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Caches view references.</text>
-      <text x="122" y="316" text-anchor="middle" font-size="10.75" fill="#374151">The unit of recycling.</text>
-      <line x1="215" y1="275" x2="290" y2="215" stroke="#d97706" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
+      <rect x="30" y="255" width="185" height="70" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+      <text x="122" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7a5a17">ViewHolder</text>
+      <text x="122" y="301" text-anchor="middle" font-size="10.75" fill="#1b2520">Caches view references.</text>
+      <text x="122" y="316" text-anchor="middle" font-size="10.75" fill="#1b2520">The unit of recycling.</text>
+      <line x1="215" y1="275" x2="290" y2="215" stroke="#c9a96a" stroke-width="1.4" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- ItemAnimator bottom-right -->
-      <rect x="585" y="255" width="185" height="70" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#r1)"/>
-      <text x="677" y="283" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">ItemAnimator</text>
-      <text x="677" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Animates add/remove/</text>
-      <text x="677" y="316" text-anchor="middle" font-size="10.75" fill="#374151">move/change events</text>
-      <line x1="585" y1="275" x2="510" y2="215" stroke="#7c3aed" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
+      <rect x="585" y="255" width="185" height="70" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="677" y="283" text-anchor="middle" font-size="12" font-weight="600" fill="#1b2520">ItemAnimator</text>
+      <text x="677" y="301" text-anchor="middle" font-size="10.75" fill="#1b2520">Animates add/remove/</text>
+      <text x="677" y="316" text-anchor="middle" font-size="10.75" fill="#1b2520">move/change events</text>
+      <line x1="585" y1="275" x2="510" y2="215" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- RecycledViewPool bottom-centre -->
-      <rect x="275" y="255" width="250" height="70" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r1)"/>
-      <text x="400" y="283" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">RecycledViewPool</text>
-      <text x="400" y="301" text-anchor="middle" font-size="10.75" fill="#374151">Stores detached ViewHolders</text>
-      <text x="400" y="316" text-anchor="middle" font-size="10.75" fill="#374151">for reuse across scrolls</text>
-      <line x1="400" y1="255" x2="400" y2="193" stroke="#dc2626" stroke-width="2" marker-end="url(#a1)" stroke-dasharray="5,3"/>
+      <rect x="275" y="255" width="250" height="70" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="400" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#a8443b">RecycledViewPool</text>
+      <text x="400" y="301" text-anchor="middle" font-size="10.75" fill="#1b2520">Stores detached ViewHolders</text>
+      <text x="400" y="316" text-anchor="middle" font-size="10.75" fill="#1b2520">for reuse across scrolls</text>
+      <line x1="400" y1="255" x2="400" y2="193" stroke="#c0594f" stroke-width="1.4" marker-end="url(#a1)" stroke-dasharray="5,3"/>
 
       <!-- ItemDecoration label -->
-      <rect x="280" y="30" width="240" height="50" rx="7" fill="#f9fafb" stroke="#aaa" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <text x="400" y="53" text-anchor="middle" font-size="10.75" font-weight="600" fill="#555">ItemDecoration</text>
-      <text x="400" y="70" text-anchor="middle" font-size="10.75" fill="#888">Draws dividers, spacing, badges</text>
-      <line x1="400" y1="80" x2="400" y2="130" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#a1)"/>
+      <rect x="280" y="30" width="240" height="50" rx="10" fill="#f7f8f5" stroke="#d5dbd2" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="400" y="53" text-anchor="middle" font-size="10.75" font-weight="600" fill="#6b7570">ItemDecoration</text>
+      <text x="400" y="70" text-anchor="middle" font-size="10.75" fill="#6b7570">Draws dividers, spacing, badges</text>
+      <line x1="400" y1="80" x2="400" y2="130" stroke="#5b8a72" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#a1)"/>
     </svg>
   </div>
 
@@ -303,86 +298,81 @@
   <!-- WHITEBOARD DIAGRAM 2: Recycling Pipeline -->
   <div class="wb-wrap">
     <div class="wb-title">The four recycling pools — checked in order on every item request</div>
-    <svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r2" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="9"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#555"/></marker>
-        <marker id="a2g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#16a34a"/></marker>
-        <marker id="a2r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#dc2626"/></marker>
+        <marker id="a2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
+        <marker id="a2g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
+        <marker id="a2r" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#c0594f"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/>
-        <line x1="0" y1="280" x2="800" y2="280"/>
-      </g>
+      
 
       <!-- Top: need a ViewHolder -->
-      <text x="400" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">LayoutManager needs a ViewHolder for position N →</text>
+      <text x="400" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#1b2520">LayoutManager needs a ViewHolder for position N →</text>
 
       <!-- Pool 1: Scrap -->
-      <rect x="20" y="35" width="165" height="80" rx="7" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r2)"/>
-      <text x="103" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e6040">① Scrap</text>
-      <text x="103" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Still attached views</text>
-      <text x="103" y="92" text-anchor="middle" font-size="10.75" fill="#374151">being relaid out.</text>
-      <text x="103" y="108" text-anchor="middle" font-size="10.75" fill="#2e6040">No rebind needed.</text>
+      <rect x="20" y="35" width="165" height="80" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="103" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2f5d46">① Scrap</text>
+      <text x="103" y="76" text-anchor="middle" font-size="10.75" fill="#1b2520">Still attached views</text>
+      <text x="103" y="92" text-anchor="middle" font-size="10.75" fill="#1b2520">being relaid out.</text>
+      <text x="103" y="108" text-anchor="middle" font-size="10.75" fill="#2f5d46">No rebind needed.</text>
 
-      <line x1="185" y1="75" x2="210" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="197" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
+      <line x1="185" y1="75" x2="210" y2="75" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a2)"/>
+      <text x="197" y="68" text-anchor="middle" font-size="9.25" fill="#a8443b">miss</text>
 
       <!-- Pool 2: Cache -->
-      <rect x="210" y="35" width="165" height="80" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#r2)"/>
-      <text x="293" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">② Cache</text>
-      <text x="293" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Recently detached views</text>
-      <text x="293" y="92" text-anchor="middle" font-size="10.75" fill="#374151">(default size: 2).</text>
-      <text x="293" y="108" text-anchor="middle" font-size="10.75" fill="#1e40af">No rebind needed.</text>
+      <rect x="210" y="35" width="165" height="80" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="293" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#1b2520">② Cache</text>
+      <text x="293" y="76" text-anchor="middle" font-size="10.75" fill="#1b2520">Recently detached views</text>
+      <text x="293" y="92" text-anchor="middle" font-size="10.75" fill="#1b2520">(default size: 2).</text>
+      <text x="293" y="108" text-anchor="middle" font-size="10.75" fill="#1b2520">No rebind needed.</text>
 
-      <line x1="375" y1="75" x2="400" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="387" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
+      <line x1="375" y1="75" x2="400" y2="75" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a2)"/>
+      <text x="387" y="68" text-anchor="middle" font-size="9.25" fill="#a8443b">miss</text>
 
       <!-- Pool 3: ViewCacheExtension -->
-      <rect x="400" y="35" width="165" height="80" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r2)"/>
-      <text x="483" y="55" text-anchor="middle" font-size="10.75" font-weight="700" fill="#92400e">③ ViewCache</text>
-      <text x="483" y="70" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Extension</text>
-      <text x="483" y="88" text-anchor="middle" font-size="10.75" fill="#374151">Custom pool you provide.</text>
-      <text x="483" y="108" text-anchor="middle" font-size="10.75" fill="#d97706">Rarely used.</text>
+      <rect x="400" y="35" width="165" height="80" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+      <text x="483" y="55" text-anchor="middle" font-size="10.75" font-weight="600" fill="#7a5a17">③ ViewCache</text>
+      <text x="483" y="70" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7a5a17">Extension</text>
+      <text x="483" y="88" text-anchor="middle" font-size="10.75" fill="#1b2520">Custom pool you provide.</text>
+      <text x="483" y="108" text-anchor="middle" font-size="10.75" fill="#7a5a17">Rarely used.</text>
 
-      <line x1="565" y1="75" x2="590" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a2)"/>
-      <text x="577" y="68" text-anchor="middle" font-size="9.25" fill="#dc2626">miss</text>
+      <line x1="565" y1="75" x2="590" y2="75" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a2)"/>
+      <text x="577" y="68" text-anchor="middle" font-size="9.25" fill="#a8443b">miss</text>
 
       <!-- Pool 4: RecycledViewPool -->
-      <rect x="590" y="35" width="185" height="80" rx="7" fill="#fff5f5" stroke="#dc2626" stroke-width="2" filter="url(#r2)"/>
-      <text x="682" y="58" text-anchor="middle" font-size="10.75" font-weight="700" fill="#991b1b">④ RecycledViewPool</text>
-      <text x="682" y="76" text-anchor="middle" font-size="10.75" fill="#374151">Type-bucketed pool of</text>
-      <text x="682" y="92" text-anchor="middle" font-size="10.75" fill="#374151">detached ViewHolders.</text>
-      <text x="682" y="108" text-anchor="middle" font-size="11" fill="#dc2626">Must rebind.</text>
+      <rect x="590" y="35" width="185" height="80" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="682" y="58" text-anchor="middle" font-size="10.75" font-weight="600" fill="#a8443b">④ RecycledViewPool</text>
+      <text x="682" y="76" text-anchor="middle" font-size="10.75" fill="#1b2520">Type-bucketed pool of</text>
+      <text x="682" y="92" text-anchor="middle" font-size="10.75" fill="#1b2520">detached ViewHolders.</text>
+      <text x="682" y="108" text-anchor="middle" font-size="11" fill="#a8443b">Must rebind.</text>
 
       <!-- Miss from pool 4 → create new -->
-      <line x1="682" y1="115" x2="682" y2="150" stroke="#dc2626" stroke-width="2" marker-end="url(#a2r)"/>
-      <text x="695" y="138" font-size="10.75" fill="#dc2626">miss</text>
-      <rect x="610" y="150" width="145" height="36" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2" filter="url(#r2)"/>
-      <text x="682" y="173" text-anchor="middle" font-size="10.75" font-weight="700" fill="#991b1b">createViewHolder()</text>
+      <line x1="682" y1="115" x2="682" y2="150" stroke="#c0594f" stroke-width="1.4" marker-end="url(#a2r)"/>
+      <text x="695" y="138" font-size="10.75" fill="#a8443b">miss</text>
+      <rect x="610" y="150" width="145" height="36" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="682" y="173" text-anchor="middle" font-size="10.75" font-weight="600" fill="#a8443b">createViewHolder()</text>
 
       <!-- Hit paths — go down to "return" -->
-      <line x1="103" y1="115" x2="103" y2="195" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#a2g)"/>
-      <line x1="293" y1="115" x2="293" y2="195" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#a2g)"/>
-      <line x1="682" y1="186" x2="682" y2="215" stroke="#16a34a" stroke-width="2" marker-end="url(#a2g)"/>
+      <line x1="103" y1="115" x2="103" y2="195" stroke="#5b8a72" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#a2g)"/>
+      <line x1="293" y1="115" x2="293" y2="195" stroke="#5b8a72" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#a2g)"/>
+      <line x1="682" y1="186" x2="682" y2="215" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a2g)"/>
 
       <!-- bindViewHolder path from pool -->
-      <line x1="483" y1="115" x2="483" y2="168" stroke="#555" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#a2)"/>
-      <rect x="400" y="168" width="165" height="32" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
-      <text x="483" y="188" text-anchor="middle" font-size="10.75" font-weight="600" fill="#5b21b6">bindViewHolder()</text>
-      <line x1="483" y1="200" x2="483" y2="225" stroke="#16a34a" stroke-width="2" marker-end="url(#a2g)"/>
+      <line x1="483" y1="115" x2="483" y2="168" stroke="#5b8a72" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#a2)"/>
+      <rect x="400" y="168" width="165" height="32" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="483" y="188" text-anchor="middle" font-size="10.75" font-weight="600" fill="#1b2520">bindViewHolder()</text>
+      <line x1="483" y1="200" x2="483" y2="225" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a2g)"/>
 
       <!-- Return bar -->
-      <rect x="20" y="220" width="760" height="34" rx="6" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r2)"/>
-      <text x="400" y="242" text-anchor="middle" font-size="10.75" font-weight="700" fill="#2e6040">ViewHolder returned to LayoutManager → placed on screen</text>
+      <rect x="20" y="220" width="760" height="34" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="400" y="242" text-anchor="middle" font-size="10.75" font-weight="600" fill="#2f5d46">ViewHolder returned to LayoutManager → placed on screen</text>
 
-      <text x="400" y="285" text-anchor="middle" font-size="10.75" fill="#555">Pools ① ② never call onBindViewHolder — fastest path. Pool ④ always rebinds.</text>
-      <text x="400" y="302" text-anchor="middle" font-size="10.75" fill="#555">Scrolling fast? Mostly pool ④. Relayout (e.g. DiffUtil)? Mostly pool ①.</text>
+      <text x="400" y="285" text-anchor="middle" font-size="10.75" fill="#6b7570">Pools ① ② never call onBindViewHolder — fastest path. Pool ④ always rebinds.</text>
+      <text x="400" y="302" text-anchor="middle" font-size="10.75" fill="#6b7570">Scrolling fast? Mostly pool ④. Relayout (e.g. DiffUtil)? Mostly pool ①.</text>
     </svg>
   </div>
 
@@ -561,68 +551,64 @@
   <!-- WHITEBOARD DIAGRAM 3: DiffUtil Flow -->
   <div class="wb-wrap">
     <div class="wb-title">DiffUtil — computing the minimal diff between two lists</div>
-    <svg viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
+    <svg data-dg="sage" viewBox="0 0 800 290" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, system-ui, sans-serif">
       <defs>
         <filter id="r3" x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="13"/>
           <feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
-        <marker id="a3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#555"/></marker>
+        <marker id="a3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#5b8a72"/></marker>
       </defs>
-      <g opacity="0.07" stroke="#999" stroke-width="1">
-        <line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/>
-        <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/>
-        <line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="240" x2="800" y2="240"/>
-      </g>
+      
 
       <!-- OLD LIST -->
-      <text x="100" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">Old List</text>
-      <rect x="20" y="38" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="62" text-anchor="middle" font-size="10.75" fill="#1e40af">A (id=1, price=100)</text>
-      <rect x="20" y="82" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="106" text-anchor="middle" font-size="10.75" fill="#1e40af">B (id=2, price=200)</text>
-      <rect x="20" y="126" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="150" text-anchor="middle" font-size="10.75" fill="#1e40af">C (id=3, price=300)</text>
-      <rect x="20" y="170" width="160" height="36" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="100" y="194" text-anchor="middle" font-size="10.75" fill="#1e40af">D (id=4, price=400)</text>
+      <text x="100" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#6b7570">Old List</text>
+      <rect x="20" y="38" width="160" height="36" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="100" y="62" text-anchor="middle" font-size="10.75" fill="#1b2520">A (id=1, price=100)</text>
+      <rect x="20" y="82" width="160" height="36" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="100" y="106" text-anchor="middle" font-size="10.75" fill="#1b2520">B (id=2, price=200)</text>
+      <rect x="20" y="126" width="160" height="36" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="100" y="150" text-anchor="middle" font-size="10.75" fill="#1b2520">C (id=3, price=300)</text>
+      <rect x="20" y="170" width="160" height="36" rx="10" fill="#ffffff" stroke="#d5dbd2" stroke-width="1"/>
+      <text x="100" y="194" text-anchor="middle" font-size="10.75" fill="#1b2520">D (id=4, price=400)</text>
 
       <!-- DiffUtil box -->
-      <rect x="230" y="80" width="180" height="120" rx="8" fill="#1e1e2e" stroke="#4caf70" stroke-width="2.5" filter="url(#r3)"/>
-      <text x="320" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#a6e3a1">DiffUtil</text>
-      <text x="320" y="135" text-anchor="middle" font-size="10.75" fill="#6c7086">Myers diff algorithm</text>
-      <text x="320" y="155" text-anchor="middle" font-size="10.75" fill="#6c7086">areItemsTheSame()</text>
-      <text x="320" y="172" text-anchor="middle" font-size="10.75" fill="#6c7086">areContentsTheSame()</text>
+      <rect x="230" y="80" width="180" height="120" rx="10" fill="#2f5d46" stroke="#2f5d46" stroke-width="1"/>
+      <text x="320" y="115" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">DiffUtil</text>
+      <text x="320" y="135" text-anchor="middle" font-size="10.75" fill="#cfe0d5">Myers diff algorithm</text>
+      <text x="320" y="155" text-anchor="middle" font-size="10.75" fill="#cfe0d5">areItemsTheSame()</text>
+      <text x="320" y="172" text-anchor="middle" font-size="10.75" fill="#cfe0d5">areContentsTheSame()</text>
 
-      <line x1="182" y1="140" x2="228" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
-      <line x1="412" y1="140" x2="455" y2="140" stroke="#555" stroke-width="2" marker-end="url(#a3)"/>
+      <line x1="182" y1="140" x2="228" y2="140" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="412" y1="140" x2="455" y2="140" stroke="#5b8a72" stroke-width="1.4" marker-end="url(#a3)"/>
 
       <!-- NEW LIST -->
-      <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">New List</text>
-      <rect x="458" y="38" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="538" y="62" text-anchor="middle" font-size="10.75" fill="#2e6040">A (id=1, price=100)</text>
-      <rect x="458" y="82" width="160" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#r3)"/>
-      <text x="538" y="106" text-anchor="middle" font-size="12.5" fill="#92400e">B (id=2, price=250)</text>
-      <rect x="458" y="126" width="160" height="36" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="538" y="150" text-anchor="middle" font-size="12" fill="#991b1b" style="text-decoration:line-through">C removed</text>
-      <rect x="458" y="170" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5" filter="url(#r3)"/>
-      <text x="538" y="194" text-anchor="middle" font-size="10.75" fill="#2e6040">D (id=4, price=400)</text>
-      <rect x="458" y="214" width="160" height="36" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2" filter="url(#r3)"/>
-      <text x="538" y="238" text-anchor="middle" font-size="12.5" fill="#2e6040">E (id=5) inserted</text>
+      <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#6b7570">New List</text>
+      <rect x="458" y="38" width="160" height="36" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="538" y="62" text-anchor="middle" font-size="10.75" fill="#2f5d46">A (id=1, price=100)</text>
+      <rect x="458" y="82" width="160" height="36" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+      <text x="538" y="106" text-anchor="middle" font-size="12.5" fill="#7a5a17">B (id=2, price=250)</text>
+      <rect x="458" y="126" width="160" height="36" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="538" y="150" text-anchor="middle" font-size="12" fill="#a8443b" style="text-decoration:line-through">C removed</text>
+      <rect x="458" y="170" width="160" height="36" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="538" y="194" text-anchor="middle" font-size="10.75" fill="#2f5d46">D (id=4, price=400)</text>
+      <rect x="458" y="214" width="160" height="36" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="538" y="238" text-anchor="middle" font-size="12.5" fill="#2f5d46">E (id=5) inserted</text>
 
       <!-- Result dispatches -->
-      <text x="730" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#555">Dispatches</text>
-      <rect x="650" y="38" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="718" y="58" text-anchor="middle" font-size="10.75" fill="#2e6040">A — no change</text>
-      <rect x="650" y="76" width="135" height="30" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
-      <text x="718" y="96" text-anchor="middle" font-size="10.75" fill="#92400e">B — notifyChanged</text>
-      <rect x="650" y="114" width="135" height="30" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="718" y="134" text-anchor="middle" font-size="10.75" fill="#991b1b">C — notifyRemoved</text>
-      <rect x="650" y="152" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="1.5"/>
-      <text x="718" y="172" text-anchor="middle" font-size="10.75" fill="#2e6040">D — no change</text>
-      <rect x="650" y="190" width="135" height="30" rx="5" fill="#dcfce7" stroke="#3d7a4f" stroke-width="2"/>
-      <text x="718" y="210" text-anchor="middle" font-size="10.75" fill="#2e6040">E — notifyInserted</text>
+      <text x="730" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#6b7570">Dispatches</text>
+      <rect x="650" y="38" width="135" height="30" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="718" y="58" text-anchor="middle" font-size="10.75" fill="#2f5d46">A — no change</text>
+      <rect x="650" y="76" width="135" height="30" rx="10" fill="#f6f1e7" stroke="#dcc898" stroke-width="1"/>
+      <text x="718" y="96" text-anchor="middle" font-size="10.75" fill="#7a5a17">B — notifyChanged</text>
+      <rect x="650" y="114" width="135" height="30" rx="10" fill="#fbefec" stroke="#e2b3ab" stroke-width="1"/>
+      <text x="718" y="134" text-anchor="middle" font-size="10.75" fill="#a8443b">C — notifyRemoved</text>
+      <rect x="650" y="152" width="135" height="30" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="718" y="172" text-anchor="middle" font-size="10.75" fill="#2f5d46">D — no change</text>
+      <rect x="650" y="190" width="135" height="30" rx="10" fill="#eef4ef" stroke="#a9c4b4" stroke-width="1"/>
+      <text x="718" y="210" text-anchor="middle" font-size="10.75" fill="#2f5d46">E — notifyInserted</text>
 
-      <text x="400" y="270" text-anchor="middle" font-size="10.75" fill="#2e6040" font-weight="700">Only 3 operations instead of rebinding all 5 items. Animations play correctly.</text>
+      <text x="400" y="270" text-anchor="middle" font-size="10.75" fill="#2f5d46" font-weight="600">Only 3 operations instead of rebinding all 5 items. Animations play correctly.</text>
     </svg>
   </div>
 
