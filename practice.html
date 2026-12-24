@@ -473,7 +473,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
       todayRow = days.filter(function (d) { return d.day === today; })[0] || null;
       var g = guest; guest = null;
       if (g && g.items.length) return carryGuest(g);
-      if (todayRow) return;
+      if (todayRow) return upgradeToday();
       // First visit today: pick the set once and save it, so every device shows the same 5.
       var pp = R.get().goals ? R.pathProgress(R.get()) : null;
       var items = P.pick(index, R.get(), reviews, today, { currentTopic: pp && pp.current ? pp.current.id : null });
@@ -493,6 +493,24 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
       if (my !== loadToken) return;
       loadErr = String(e && e.message || e); ready = true; render();
     });
+  }
+
+  // A set made before the mixed format (24 Dec 2026) has no challenges: its last two open slots become a code
+  // challenge and a scenario, once, so the new format shows up the same day.
+  function upgradeToday() {
+    var its = itemsOf(todayRow), r = results();
+    if (!challenges || its.some(function (x) { return isCh(x.id); })) return;
+    var open = its.filter(function (x) { return !r[x.id]; });
+    if (open.length < 2) return;
+    var pp = R.get().goals ? R.pathProgress(R.get()) : null;
+    var plan = pp ? pp.items.filter(function (t) { return !t.complete; }).map(function (t) { return t.id; }) : [];
+    var mixed = mixIn(open.slice(0, 3), plan, recentChallenges()).filter(function (x) { return isCh(x.id); });
+    if (!mixed.length) return;
+    var drop = {}; open.slice(-mixed.length).forEach(function (x) { drop[x.id] = 1; });
+    var items = its.filter(function (x) { return !drop[x.id]; }).concat(mixed);
+    return rest('PATCH', 'practice_days?day=eq.' + today, { items: items, updated_at: new Date().toISOString() }, 'return=minimal')
+      .then(function () { todayRow.items = items; track('practice_set_upgraded', { added: mixed.length }); })
+      .catch(function () { /* keep today's set as it is */ });
   }
 
   // The visitor practised before signing in: make that today's set in their account (unless today already has answers).
@@ -589,10 +607,11 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     var pp = R.get().goals ? R.pathProgress(R.get()) : null;
     var add = P.pick(index, R.get(), reviews, today, { exclude: ex, currentTopic: pp && pp.current ? pp.current.id : null });
     if (!add.length) { toast('You have practised everything available for now.'); return; }
+    add = mixIn(add, pp ? pp.items.filter(function (t) { return !t.complete; }).map(function (t) { return t.id; }) : [], recentChallenges());
     var items = itemsOf(todayRow).concat(add).slice(0, 30);
     var b = document.getElementById('more'); if (b) { b.disabled = true; b.textContent = 'Adding…'; }
     rest('PATCH', 'practice_days?day=eq.' + today, { items: items, updated_at: new Date().toISOString() }, 'return=minimal').then(function () {
-      todayRow.items = items; add.forEach(function (x) { loadAnswers(x.id.split(':')[0]).catch(function () {}); });
+      todayRow.items = items; add.forEach(function (x) { if (!isCh(x.id)) loadAnswers(x.id.split(':')[0]).catch(function () {}); });
       track('practice_more', { n: add.length }); revealed = false; render(); window.scrollTo(0, 0);
     }).catch(function () { toast('Could not add more right now. Try again.', true); if (b) { b.disabled = false; b.textContent = 'Practise 5 more'; } });
   }
