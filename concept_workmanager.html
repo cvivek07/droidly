@@ -138,6 +138,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
 <link rel="stylesheet" href="/assets/article.css?v=723d5929"/>
+<link rel="stylesheet" href="/assets/lesson.css?v=2509fd69">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is WorkManager in Android?", "acceptedAnswer": {"@type": "Answer", "text": "WorkManager is the Jetpack API for background work that must finish even if the app is closed or the phone restarts, such as uploads and syncs. It stores the work in its own database and schedules it through JobScheduler on the device."}}, {"@type": "Question", "name": "What is the minimum interval for periodic work in WorkManager?", "acceptedAnswer": {"@type": "Answer", "text": "A PeriodicWorkRequest repeats at most every 15 minutes, and the optional flex window is at least 5 minutes. The exact run time is not guaranteed, because the system batches work to save battery. If you need an exact time, use AlarmManager."}}, {"@type": "Question", "name": "When should I use WorkManager, coroutines or AlarmManager?", "acceptedAnswer": {"@type": "Answer", "text": "Use coroutines for work that only matters while the app or screen is alive. Use WorkManager for deferrable work that must complete even if the app is killed. Use AlarmManager for things that must happen at an exact time, like alarms and reminders, keeping the exact-alarm permission rules on newer Android versions in mind."}}, {"@type": "Question", "name": "How do constraints and chaining work?", "acceptedAnswer": {"@type": "Answer", "text": "Constraints hold work until conditions are met: network type, charging, battery not low, storage not low or device idle. Chain dependent work with beginWith(...).then(...), and use unique work with an ExistingWorkPolicy so the same job is not queued twice."}}, {"@type": "Question", "name": "What is expedited work?", "acceptedAnswer": {"@type": "Answer", "text": "setExpedited() runs short, important work straight away, for example sending a message the user just wrote. It is limited by a quota. On Android 11 and lower it runs as a foreground service, so your worker must implement getForegroundInfo()."}}]}</script>
@@ -164,7 +165,7 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1><p class="ar-desc">How to run background work that survives process death, and when to use WorkManager, JobScheduler or AlarmManager.</p><div class="ar-badges"><span class="ar-tag brand">~55 min read</span><span class="ar-tag blue">Intermediate → Advanced</span></div></header>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">WorkManager, JobScheduler &amp; AlarmManager</h1><p class="ar-desc">How to run background work that survives process death, and when to use WorkManager, JobScheduler or AlarmManager.</p><div class="ar-badges"><span class="ar-tag ls-time">~55 min read</span><span class="ar-tag">Intermediate → Advanced</span></div></header>
 <div class="page">
 <main class="content">
   <p class="ar-lead">Android limits background work more with every release. This lesson explains how to run work that must finish, even if the app is killed, and how to pick the right tool for it.</p>
@@ -1178,7 +1179,7 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
 </main>
 
 <aside class="sidebar">
-  <div class="rp-label">Reading Progress</div>
+  <div class="rp-label">Reading progress</div>
   <div class="rp-track"><div class="rp-fill" id="rpFill"></div></div>
   <div class="toc-label">On this page</div>
   <ul class="toc-list">
@@ -1301,5 +1302,6 @@ adb shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS \
 </footer>
 <script src="/assets/discuss.js?v=2da40753" data-page="concept_workmanager" defer></script>
 <script src="/assets/code-blocks.js?v=90b3ba0b" defer></script>
+<script src="/assets/lesson-ui.js?v=9b36d107" defer></script>
 </body>
 </html>

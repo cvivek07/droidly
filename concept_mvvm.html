@@ -162,6 +162,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
 <link rel="stylesheet" href="/assets/discuss.css?v=09871cbd">
 <link rel="stylesheet" href="/assets/article.css?v=723d5929"/>
+<link rel="stylesheet" href="/assets/lesson.css?v=2509fd69">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "MVVM (Model-View-ViewModel) splits a screen into three parts. The View (an Activity, Fragment or composable) draws the UI state and forwards user events. The ViewModel holds that state, survives configuration changes like rotation and talks to the data layer. The Model is the data layer itself: repositories, Room and the network."}}, {"@type": "Question", "name": "What are the components of MVVM in Android?", "acceptedAnswer": {"@type": "Answer", "text": "In a typical Jetpack app: the screen (View), a ViewModel that exposes state as StateFlow or LiveData, a Repository that is the single source of truth, and data sources such as Room and Retrofit. Larger apps add use cases in a domain layer and wire everything with Hilt."}}, {"@type": "Question", "name": "What is the difference between MVVM and MVP?", "acceptedAnswer": {"@type": "Answer", "text": "In MVP the Presenter holds a reference to the View and calls it directly, so you must attach and detach it around lifecycle changes. In MVVM the ViewModel never references the View: it exposes observable state and the View observes it. Jetpack's ViewModel also survives rotation, so there is much less lifecycle code."}}, {"@type": "Question", "name": "What is the difference between ViewModel and AndroidViewModel?", "acceptedAnswer": {"@type": "Answer", "text": "AndroidViewModel receives the Application, so use it only when you truly need an application Context. Prefer a plain ViewModel with its dependencies injected: it is easier to test. Never keep an Activity Context in either one, because the ViewModel outlives the Activity."}}, {"@type": "Question", "name": "Do I still need a ViewModelProvider.Factory?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Hilt: annotate the class with @HiltViewModel and get it with hiltViewModel() or by viewModels(). Without dependency injection you need a factory whenever the constructor takes parameters; the viewModelFactory { initializer { } } helper keeps that short."}}, {"@type": "Question", "name": "How should an MVVM project be structured?", "acceptedAnswer": {"@type": "Answer", "text": "Group code by feature, and inside each feature keep ui (screens and ViewModels), optional domain (use cases) and data (repository and data sources). As the app grows, move these into Gradle modules such as :feature:home, :core:data and :core:network."}}]}</script>
@@ -189,7 +190,7 @@
   </div>
 </nav>
 
-<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">MVVM Architecture</h1><p class="ar-desc">How ViewModel, StateFlow and repositories split an Android screen into parts you can test.</p><div class="ar-badges"><span class="ar-tag brand">~35 min read</span><span class="ar-tag blue">Intermediate → Advanced</span></div></header>
+<header class="ar-head"><span class="ar-sub">Concept lesson</span><h1 class="article-title">MVVM Architecture</h1><p class="ar-desc">How ViewModel, StateFlow and repositories split an Android screen into parts you can test.</p><div class="ar-badges"><span class="ar-tag ls-time">~35 min read</span><span class="ar-tag">Intermediate → Advanced</span></div></header>
 <div class="page">
 <main class="content">
   <p class="ar-lead">MVVM is the architecture most Android teams use, and it comes up in almost every interview. This lesson shows what each layer does and why the separation matters.</p>
@@ -1026,7 +1027,7 @@
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
-  <div class="rp-label">Reading Progress</div>
+  <div class="rp-label">Reading progress</div>
   <div class="rp-track"><div class="rp-fill" id="rpFill"></div></div>
   <div class="toc-label">On this page</div>
   <ul class="toc-list" id="tocList">
@@ -1145,5 +1146,6 @@
 </footer>
 <script src="/assets/discuss.js?v=2da40753" data-page="concept_mvvm" defer></script>
 <script src="/assets/code-blocks.js?v=90b3ba0b" defer></script>
+<script src="/assets/lesson-ui.js?v=9b36d107" defer></script>
 </body>
 </html>
