@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=273abfd9"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=d24ae0ee"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -924,34 +924,83 @@
     seenComplete = now; lastScore = score;
   }
 
-  /* ---------- topic page ---------- */
+  /* ---------- topic page ----------
+     Header in the dashboard's style (dark band): topic number, progress ring, the two completion steps with real
+     bars, and one main action. Tabs sit under it. Practice has filters (All / To do / Done / Saved) and puts the
+     first 10 most asked questions under "Start here". */
+  var pracFilter = {};
+  function topicCta(x, pp, tab) {
+    var s = R.get(), next = null, nextP = pp.items[x.index + 1];
+    x.steps.some(function (id) { if (!(s.marks[id] && s.marks[id].s)) { next = itemTask(id); return true; } return false; });
+    if (!x.allDone && next) return '<a class="rd-btn rd-btn-w"' + goHref('topic/' + x.id + '/practice') + ' data-openq="' + esc(next.id) + '">' + ic('play') + (x.done ? 'Continue practice' : 'Start practice') + '</a>';
+    if (x.quiz.need && !x.quiz.done) return '<a class="rd-btn rd-btn-w"' + goHref('quiz/' + x.id) + '>' + ic('play') + 'Start assessment</a>';
+    if (x.complete && pp.current && pp.current.id !== x.id) return '<a class="rd-btn rd-btn-w"' + goHref('topic/' + pp.current.id) + '>Next: ' + esc(pp.current.name) + ic('arrow-right') + '</a>';
+    if (nextP) return '<a class="rd-btn rd-btn-w"' + goHref('topic/' + nextP.id) + '>Next topic' + ic('arrow-right') + '</a>';
+    return '<a class="rd-btn rd-btn-w" href="/practice">' + ic('target') + 'Daily practice</a>';
+  }
+  function topicHero(x, pp, tab) {
+    var done = Math.min(x.done, x.total), qf = Math.min(1, done / Math.max(x.need, 1)), q = x.quiz;
+    var qText = q.need === 0 ? 'No assessment for this topic' : q.done ? 'Finished' + (q.pct != null ? ' · ' + q.pct + '% score' : '') : Math.min(q.n, q.need) + ' of ' + q.need + ' answered';
+    var qf2 = q.need === 0 ? 1 : Math.min(1, q.n / q.need);
+    var stepRow = function (ok, icn, title, text, frac, href) {
+      return '<a class="tp-step' + (ok ? ' ok' : '') + '"' + href + '><span class="tp-step-ic">' + ic(ok ? 'check' : icn, 'ic-16') + '</span>' +
+        '<span class="tp-step-b"><b>' + title + '</b><span>' + text + '</span><span class="rd-bar"><i style="width:' + Math.round(frac * 100) + '%"></i></span></span></a>';
+    };
+    var st = x.complete ? 'Completed' : (pp.current && pp.current.id === x.id) ? (x.started ? 'In progress' : 'Up next') : x.started ? 'In progress' : 'Not started';
+    var second = tab !== 'learn' ? '<a class="rd-btn rd-btn-o"' + goHref('topic/' + x.id) + '>Read the lesson</a>'
+      : !x.allDone && q.need && !q.done ? '<a class="rd-btn rd-btn-o"' + goHref('topic/' + x.id + '/quiz') + '>Assessment</a>' : '';
+    var rp = x.complete ? 100 : Math.min(99, Math.round(50 * qf + 50 * qf2));   // the two steps, half each
+    var ring = '<div class="tp-ring" role="img" aria-label="' + rp + '% of the way to completing this topic">' + ringSvg('tp', rp / 100) + '<div class="rm-ring-c"><b>' + rp + '<small>%</small></b><span>complete</span></div></div>';
+    return '<section class="tp-hero"><div class="tp-hero-main">' +
+      '<div class="rd-hero-tags"><span class="rd-pill">Topic ' + (x.index + 1) + ' of ' + pp.total + '</span><span>' + st + '</span></div>' +
+      '<h1>' + esc(x.name) + '</h1><p class="rd-hero-sub">' + esc(TOPIC_DESC[x.id] || '') + '</p>' +
+      '<div class="tp-steps" aria-label="' + (x.complete ? 'Topic complete' : 'To complete this topic') + '">' +
+        stepRow(x.allDone, 'check-square', 'Questions', x.allDone ? done + ' of ' + x.total + ' done' : done + ' of ' + x.need + ' needed · ' + x.total + ' in the plan', qf, goHref('topic/' + x.id + '/practice')) +
+        stepRow(q.done, 'help-circle', 'Assessment', qText, qf2, goHref(q.need ? 'topic/' + x.id + '/quiz' : 'topic/' + x.id)) + '</div>' +
+      '<div class="rd-acts">' + topicCta(x, pp, tab) + second + '</div></div>' + ring + '</section>';
+  }
+  function practiceBody(x, id, s) {
+    var topic = index.topics[id], f = pracFilter[id] || 'all';
+    var tasks = x.steps.map(itemTask).filter(Boolean);
+    var isDone = function (t) { return !!(s.marks[t.id] && s.marks[t.id].s); }, isSaved = function (t) { return !!(s.marks[t.id] && s.marks[t.id].b); };
+    var counts = { all: tasks.length, todo: tasks.filter(function (t) { return !isDone(t); }).length, done: tasks.filter(isDone).length, saved: tasks.filter(isSaved).length };
+    var list = f === 'todo' ? tasks.filter(function (t) { return !isDone(t); }) : f === 'done' ? tasks.filter(isDone) : f === 'saved' ? tasks.filter(isSaved) : tasks;
+    var shown = Math.min(x.done, x.total), need = x.need;
+    var part = x.allTotal > x.total ? 'The top ' + (x.total === 1 ? 'one' : x.total) + ' of ' + x.allTotal + ', for the time left before your interview. ' : '';
+    var head = '<div class="tp-prac-top"><div class="tp-prac-n"><b>' + shown + '</b><span> of ' + plural(x.total, 'question') + ' done</span>' +
+        (x.allDone ? '<span class="tp-ok">' + ic('check', 'ic-16') + 'Step done</span>' : '<span class="tp-need">' + Math.max(need - shown, 0) + ' more to finish this step</span>') + '</div>' +
+      '<span class="rd-bar sm tp-prac-bar"><i style="width:' + Math.round(100 * shown / Math.max(x.total, 1)) + '%"></i><em style="left:' + Math.round(100 * need / Math.max(x.total, 1)) + '%" title="' + need + ' needed"></em></span>' +
+      '<p class="rm-muted">' + part + 'Most asked first. Open a question to read the answer, then tick it when you can answer it well.</p></div>' +
+      '<div class="tp-prac-bar2"><div class="tp-chips" role="group" aria-label="Show">' + [['all', 'All'], ['todo', 'To do'], ['done', 'Done'], ['saved', 'Saved']].map(function (c) {
+        return '<button type="button" class="tp-chip" data-pf="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + ' <span>' + counts[c[0]] + '</span></button>'; }).join('') + '</div>' +
+      '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>';
+    if (!list.length) return head + '<p class="rm-empty">' + (f === 'saved' ? 'Nothing saved in this topic yet. Tap the bookmark on a question to keep it here.' : f === 'done' ? 'No questions done yet. Tick one when you can answer it well.' : 'Every question here is done.') + '</p>';
+    var rows = function (arr) { return arr.map(function (t) { return taskHtml(t, s, false); }).join(''); };
+    if ((f === 'all' || f === 'todo') && list.length > 12) {
+      return head + '<div class="tp-grp"><div class="tp-grp-h"><b>Start here</b><span>The ' + Math.min(10, list.length) + ' most asked' + (f === 'todo' ? ' left' : '') + '</span></div>' + rows(list.slice(0, 10)) + '</div>' +
+        '<div class="tp-grp"><div class="tp-grp-h"><b>Then these</b><span>' + plural(list.length - 10, 'question') + '</span></div>' + rows(list.slice(10)) + '</div>';
+    }
+    return head + '<div class="tp-grp">' + rows(list) + '</div>';
+  }
   function renderTopic(pp, id, tab) {
     var s = R.get(), x = pp.items.filter(function (i) { return i.id === id; })[0];
     if (!x) return go('', true);
-    var topic = index.topics[id], shown = Math.min(x.done, x.total), pct = x.pct;
     var prev = pp.items[x.index - 1], next = pp.items[x.index + 1];
-    var body;
-    if (tab === 'practice') {
-      var steps = x.steps.map(itemTask).filter(Boolean);
-      var part = x.allTotal > x.total ? ' The top ' + (x.total === 1 ? 'one' : x.total) + ' of ' + x.allTotal + ', for the time left before your interview.' : '';
-      body = '<div class="rm-prac-head"><span class="rm-muted"><b style="color:var(--text-primary)">' + shown + '</b> of ' + plural(x.total, 'question') + ' done, most asked first.' + part + ' Tick the ones you can answer well.</span>' +
-        '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>' +
-        steps.map(function (t) { return taskHtml(t, s, false); }).join('');
-    } else if (tab === 'quiz') body = quizPanel(x);
-    else body = learnHtml(id);
+    var body = tab === 'practice' ? practiceBody(x, id, s) : tab === 'quiz' ? quizPanel(x) : learnHtml(id);
     var banner = x.complete && pp.current && pp.current.id !== id
       ? '<div class="rm-banner"><span>Topic complete. Next up: <b>' + esc(pp.current.name) + '</b></span><a class="btn"' + goHref('topic/' + pp.current.id) + '>Continue' + ic('arrow-right') + '</a></div>' : '';
-    shell(crumb('', 'Your plan') +
-      '<div class="rm-card rm-topic-card"><div class="rm-topic-head"><div style="min-width:0;flex:1"><span class="rm-kicker">Topic ' + (x.index + 1) + ' of ' + pp.total + '</span>' +
-        '<h1 style="margin-top:4px">' + esc(x.name) + '</h1><p class="rm-sub">' + esc(TOPIC_DESC[id] || '') + '</p></div>' +
-        statusBadge(x.status) + '</div>' + reqHtml(x) +
-        '<nav class="rm-tabs" role="tablist" aria-label="Topic sections">' + [['learn', 'Learn', 'book-open'], ['practice', 'Practice', 'check-square'], ['quiz', 'Assessment', 'help-circle']].map(function (t) {
-          return '<a class="rm-tab" role="tab" aria-selected="' + (tab === t[0]) + '"' + goHref('topic/' + id + (t[0] === 'learn' ? '' : '/' + t[0])) + '>' + ic(t[2], 'ic-16') + t[1] + '</a>'; }).join('') + '</nav></div>' +
+    shell(crumb('', 'Your plan') + topicHero(x, pp, tab) +
+      '<nav class="rm-tabs tp-tabs" role="tablist" aria-label="Topic sections">' + [['learn', 'Learn', 'book-open'], ['practice', 'Practice', 'check-square'], ['quiz', 'Assessment', 'help-circle']].map(function (t) {
+          return '<a class="rm-tab" role="tab" aria-selected="' + (tab === t[0]) + '"' + goHref('topic/' + id + (t[0] === 'learn' ? '' : '/' + t[0])) + '>' + ic(t[2], 'ic-16') + t[1] + '</a>'; }).join('') + '</nav>' +
       banner +
-      '<div class="rm-card rm-topic-body">' + body + '</div>' +
+      '<div class="rm-card rm-topic-body tp-body tpb-' + tab + '">' + body + '</div>' +
       '<div class="rm-pager">' + (prev ? '<a' + goHref('topic/' + prev.id) + '><small>Previous topic</small><b>' + esc(prev.name) + '</b></a>' : '<span></span>') +
         (next ? '<a class="r"' + goHref('topic/' + next.id) + '><small>Next topic</small><b>' + esc(next.name) + '</b></a>' : '') + '</div>');
     bindTasks();
+    app.querySelectorAll('[data-openq]').forEach(function (a) { a.addEventListener('click', function () { openQ[a.dataset.openq] = true; }); });
+    app.querySelectorAll('[data-pf]').forEach(function (b) {
+      b.onclick = function () { pracFilter[id] = b.dataset.pf; track('roadmap_practice_filter', { topic: id, f: b.dataset.pf }); render(); };
+    });
     if (tab === 'learn') bindLearn(id);
   }
 
@@ -1071,10 +1120,20 @@
     if (!all.length) return '<p class="rm-empty">There is no assessment for this topic yet. The Practice tab is the best way to check yourself here.</p>';
     var d = R.get().diag || {}, tested = 0, ok = 0;
     Object.keys(d.results || {}).forEach(function (k) { var r = d.results[k]; if (r.topic === x.id) { tested++; if (r.c) ok++; } });
-    return '<div class="rm-narrow" style="margin:0;max-width:640px"><h2>Topic assessment</h2><p class="rm-muted" style="margin-top:4px">' + Math.min(5, all.length) + ' multiple-choice questions on ' + esc(x.name) +
-      ', about 3 minutes. You see the explanation after each one. Finishing it is one of the two steps that complete this topic, and your score is 60% of its readiness.</p>' +
-      (tested ? '<p class="rm-muted" style="margin-top:12px">So far in this topic: <b style="color:var(--text-primary)">' + ok + ' of ' + tested + '</b> correct.</p>' : '') +
-      '<div class="rm-actions" style="margin-top:20px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>';
+    var runs = (d.runs || []).filter(function (r) { return String(r.id).indexOf('a-' + x.id + '-') === 0 && r.n; }), last = runs[runs.length - 1];
+    var n = Math.min(5, all.length), q = x.quiz;
+    var tiles = '<div class="tp-qtiles"><div><b>' + n + '</b><span>multiple-choice questions</span></div><div><b>~3 min</b><span>with an explanation after each</span></div>' +
+      '<div><b>60%</b><span>of this topic\'s readiness</span></div></div>';
+    var hist = runs.length ? '<div class="tp-qhist"><div class="tp-qhist-h"><b>Your attempts</b><span>' + plural(runs.length, 'attempt') + '</span></div>' +
+      runs.slice(-5).reverse().map(function (r) {
+        var pct = Math.round(100 * r.ok / Math.max(r.n, 1));
+        return '<div class="tp-qrun"><span>' + esc(new Date(r.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) + '</span><span class="rd-bar sm"><i style="width:' + pct + '%"></i></span><b>' + r.ok + ' of ' + r.n + '</b></div>';
+      }).join('') + '</div>' : '';
+    var score = q.pct != null ? '<div class="tp-qscore"><b>' + q.pct + '%</b><span>topic assessment score' + (tested ? ', ' + ok + ' of ' + tested + ' correct so far' : '') + '</span></div>' : '';
+    return '<div class="tp-quiz"><div class="tp-quiz-main"><span class="tp-kick">' + (q.done ? 'Step done' : 'Step 2 of 2') + '</span><h2>Topic assessment</h2>' +
+      '<p class="rm-muted">Five quick questions on ' + esc(x.name) + '. Finishing it is one of the two steps that complete this topic. You can retake it any time.</p>' +
+      tiles + '<div class="rm-actions" style="margin-top:24px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>' +
+      (score || hist ? '<aside class="tp-quiz-side">' + score + hist + '</aside>' : '<aside class="tp-quiz-side tp-quiz-empty"><span class="tp-step-ic">' + ic('help-circle', 'ic-16') + '</span><b>Not taken yet</b><span>Your score and attempts show here.</span></aside>') + '</div>';
   }
 
   /* ---------- topic assessment ----------
