@@ -255,11 +255,7 @@
       var dr = el('aside', 'qm-drawer'); dr.id = 'qmDrawer'; dr.setAttribute('aria-label', 'Topics');
       dr.innerHTML = '<div class="qm-dh"><div><b>Topics</b><small class="qm-total"></small></div>' +
         '<button type="button" class="qm-x" aria-label="Close topics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-        '<ol class="qm-list">' + TOPICS.map(function (x, i) {
-          return '<li><button type="button" class="qm-t" data-t="' + x[0] + '"><span class="qm-n"><span>' + (i + 1) + '</span>' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' +
-            '<span class="qm-tb"><b>' + x[1] + '</b><small></small><i class="qm-p"><i></i></i></span></button></li>';
-        }).join('') + '</ol>';
+        topicList();
       document.body.appendChild(dr);
       var scrim = el('div', 'qm-scrim'); document.body.appendChild(scrim);
       var openD = function (on) {
@@ -271,11 +267,28 @@
       $('.qm-x', dr).addEventListener('click', function () { openD(false); });
       scrim.addEventListener('click', function () { openD(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('qm-drawer-open')) openD(false); });
-      $$('.qm-t', dr).forEach(function (b) {
-        b.addEventListener('click', function () { openD(false); if (typeof window.switchTopic === 'function') window.switchTopic(b.dataset.t); });
-      });
     }
+    sideList();
   }
+  // the topic list used by the phone drawer and the desktop sidebar (same look as the course lessons list)
+  function topicList() {
+    return '<ol class="qm-list">' + TOPICS.map(function (x, i) {
+      return '<li><button type="button" class="qm-t" data-t="' + x[0] + '"><span class="qm-n"><span>' + (i + 1) + '</span>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' +
+        '<span class="qm-tb"><b>' + x[1] + '</b><small></small><i class="qm-p"><i></i></i></span></button></li>';
+    }).join('') + '</ol>';
+  }
+  function sideList() {
+    var side = $('#sidebar'); if (!side || $('.qm-side', side)) return;
+    var w = el('div', 'qm-side');
+    w.innerHTML = '<div class="qm-dh"><div><b>Topics</b><small class="qm-total"></small></div></div>' + topicList();
+    side.classList.add('qm-sided'); side.appendChild(w);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.qm-t'); if (!b) return;
+    if (document.body.classList.contains('qm-drawer-open')) { document.body.classList.remove('qm-drawer-open'); var o = $('.qm-open'); if (o) o.setAttribute('aria-expanded', 'false'); }
+    if (typeof window.switchTopic === 'function') window.switchTopic(b.dataset.t);
+  });
   function clearFilters() {
     state.f = 'all'; state.q = '';
     var inp = $('#qfSearch'); if (inp) inp.value = '';
@@ -337,6 +350,7 @@
 
   /* ---------- 4. progress everywhere ---------- */
   function refresh() {
+    sideList();
     var tDone = 0, tAll = 0;
     TOPICS.forEach(function (x) {
       var c = counts(x[0]), label = x[0] === 'sysdesign' ? c.total + ' designs' : c.done + '/' + c.total;
@@ -346,12 +360,11 @@
         if (!s) { s = el('span', 'topic-nav-count'); var lock = nav.querySelector('.topic-nav-lock'); nav.insertBefore(s, lock); }
         s.textContent = label;
       }
-      var it = $('.qm-t[data-t="' + x[0] + '"]');
-      if (it) {
+      $$('.qm-t[data-t="' + x[0] + '"]').forEach(function (it) {
         $('small', it).textContent = x[0] === 'sysdesign' ? label : c.done + ' of ' + c.total + ' done';
         $('.qm-p i', it).style.width = (x[0] !== 'sysdesign' && c.total ? Math.round(100 * c.done / c.total) : 0) + '%';
         it.classList.toggle('done', x[0] !== 'sysdesign' && c.total > 0 && c.done >= c.total);
-      }
+      });
       if (x[0] !== 'sysdesign') { tDone += c.done; tAll += c.total; }
       var sec = document.getElementById('topic-' + x[0]); if (!sec || x[0] === 'sysdesign') return;
       var bar = sec.querySelector('.qt-bar i'), cnt = sec.querySelector('.qt-count'), cont = sec.querySelector('.qt-continue');
@@ -372,7 +385,7 @@
     $$('.qm-t').forEach(function (b) { var on = b.dataset.t === act; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     var cur = $('.qm-cur'); if (cur) cur.textContent = NAME[act] || act;
     var cnt = $('.qm-cnt'); if (cnt) cnt.textContent = act === 'sysdesign' ? '' : ac.done + '/' + ac.total;
-    var tot = $('.qm-total'); if (tot) tot.textContent = tDone + ' of ' + tAll + ' questions done';
+    $$('.qm-total').forEach(function (t) { t.textContent = tDone + ' of ' + tAll + ' questions done'; });
     apply();
   }
 
