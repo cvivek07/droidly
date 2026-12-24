@@ -181,7 +181,10 @@
    * A topic is complete only when every plan question is done AND its quiz is finished (QUIZ_FULL answers, any score).
    * Nobody marks a topic complete by hand. measured is false until something has been done, so the UI can say "Not measured yet".
    */
-  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 5, DONE_SHARE = 0.8;
+  var MIN_ANSWERS = 5, COVERAGE_SHARE = 0.4, QUIZ_FULL = 8, DONE_SHARE = 0.8;
+  // Assessments had 5 answers until 24 Dec 2026 (now 8: 5 code challenges + a 3-step scenario). A topic whose
+  // assessment was finished under the old size stays finished.
+  var QUIZ_OLD = 5, QUIZ_OLD_UNTIL = Date.UTC(2026, 11, 24, 7, 30);
   /** Questions a topic needs ticked before it can complete: 80% of its plan questions, rounded up. */
   function needDone(total) { return Math.ceil(total * DONE_SHARE - 1e-9); }
   /** Topic assessments are saved as runs with ids starting "a-". Other runs come from the cross-topic skill check, removed in Dec 2026;
@@ -189,13 +192,14 @@
   function isAssessRun(id) { return /^a-/.test(String(id || '')); }
   // Quiz size where a topic has fewer than QUIZ_FULL questions in assets/diagnostic-items.json (0 = no quiz yet).
   // tests/topic.test.js checks this against the bank.
-  var QUIZ_N = { hr: 0, sysdesign: 0 };   // every other topic: 2 code challenges + a 3-step scenario (assets/challenges.json)
+  var QUIZ_N = { hr: 0, sysdesign: 0 };   // every other topic: 5 code challenges + a 3-step scenario (assets/challenges.json)
   function quizSize(tid) { return QUIZ_N[tid] != null ? QUIZ_N[tid] : QUIZ_FULL; }
   function quizOf(state, tid, level) {
     var dg = diagTopic(state, tid, level || goalsOf(state.goals).level), need = quizSize(tid);
     var t = 0, res = diagOf(state).results || {};
-    Object.keys(res).forEach(function (k) { if (res[k].topic === tid && res[k].t > t) t = res[k].t; });
-    return { n: dg.tested, need: need, done: need === 0 || dg.tested >= need, pct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null, right: dg.correct, t: t };
+    var old = 0;
+    Object.keys(res).forEach(function (k) { if (res[k].topic !== tid) return; if (res[k].t > t) t = res[k].t; if (res[k].t && res[k].t < QUIZ_OLD_UNTIL) old++; });
+    return { n: dg.tested, need: need, done: need === 0 || dg.tested >= need || old >= Math.min(QUIZ_OLD, need), pct: dg.weight > 0 ? Math.round(100 * dg.credit / dg.weight) : null, right: dg.correct, t: t };
   }
   function topicCoverage(index, state, tid) {
     var topic = index.topics[tid]; if (!topic) return 0;

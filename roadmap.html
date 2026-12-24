@@ -65,9 +65,9 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=aedb3308"></script>
+<script src="assets/readiness.js?v=dbde5d15"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
-<script src="/assets/challenge-ui.js?v=5683a2ff"></script>
+<script src="/assets/challenge-ui.js?v=a9afd104"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
 <script>
 (function () {
@@ -1126,7 +1126,7 @@
     Object.keys(d.results || {}).forEach(function (k) { var r = d.results[k]; if (r.topic === x.id) { tested++; if (r.c) ok++; } });
     var runs = (d.runs || []).filter(function (r) { return String(r.id).indexOf('a-' + x.id + '-') === 0 && r.n; }), last = runs[runs.length - 1];
     var q = x.quiz;
-    var tiles = '<div class="tp-qtiles"><div><b>2 code</b><span>read it, find the bug, pick the fix</span></div><div><b>1 scenario</b><span>3 follow-up steps, like an interviewer</span></div>' +
+    var tiles = '<div class="tp-qtiles"><div><b>5 code</b><span>read it, find the bug, pick the fix</span></div><div><b>1 scenario</b><span>3 follow-up steps, like an interviewer</span></div>' +
       '<div><b>60%</b><span>of this topic\'s readiness</span></div></div>';
     var hist = runs.length ? '<div class="tp-qhist"><div class="tp-qhist-h"><b>Your attempts</b><span>' + plural(runs.length, 'attempt') + '</span></div>' +
       runs.slice(-5).reverse().map(function (r) {
@@ -1135,13 +1135,13 @@
       }).join('') + '</div>' : '';
     var score = q.pct != null ? '<div class="tp-qscore"><b>' + q.pct + '%</b><span>topic assessment score' + (tested ? ', ' + ok + ' of ' + tested + ' correct so far' : '') + '</span></div>' : '';
     return '<div class="tp-quiz"><div class="tp-quiz-main"><span class="tp-kick">' + (q.done ? 'Step done' : 'Step 2 of 2') + '</span><h2>Topic assessment</h2>' +
-      '<p class="rm-muted">About 8 minutes on ' + esc(x.name) + ': real code to read and debug, then a production problem an interviewer drills into. Finishing it is one of the two steps that complete this topic. Retakes rotate the code challenges.</p>' +
+      '<p class="rm-muted">About 12 minutes on ' + esc(x.name) + ': real code to read and debug, then a production problem an interviewer drills into. Finishing it is one of the two steps that complete this topic. Retakes rotate the code challenges.</p>' +
       tiles + '<div class="rm-actions" style="margin-top:24px"><a class="btn"' + goHref('quiz/' + x.id) + '>' + (tested ? 'Retake assessment' : 'Start assessment') + ic('arrow-right') + '</a></div></div>' +
       (score || hist ? '<aside class="tp-quiz-side">' + score + hist + '</aside>' : '<aside class="tp-quiz-side tp-quiz-empty"><span class="tp-step-ic">' + ic('help-circle', 'ic-16') + '</span><b>Not taken yet</b><span>Your score and attempts show here.</span></aside>') + '</div>';
   }
 
   /* ---------- topic assessment ----------
-     2 code challenges and a 3-step scenario on one topic (#quiz/<id>, assets/challenges.json), saved answer by answer as a run "a-<topic>-<time>".
+     5 code challenges and a 3-step scenario (8 answers) on one topic (#quiz/<id>, assets/challenges.json), saved answer by answer as a run "a-<topic>-<time>".
      (The cross-topic skill check that used the same engine was removed in Dec 2026.) */
   var bankItems = null, bankErr = null, dg = null;
   function loadBank() {
@@ -1161,7 +1161,7 @@
     window.DroidlyChallenge.load().then(function (all) {
       var d = R.get().diag || {}, runs = (d.runs || []).filter(function (x) { return String(x.id).indexOf('a-' + tid + '-') === 0; }).length;
       var seen = {}; Object.keys(d.results || {}).forEach(function (k) { if (d.results[k].c) seen[k] = 1; });   // answered right before: rotate them out first
-      dg.items = window.DroidlyChallenge.forTopic(all, tid, runs * 2, seen);
+      dg.items = window.DroidlyChallenge.forTopic(all, tid, runs, seen, 5);
       dg.phase = dg.items.length ? 'q' : 'error'; if (!dg.items.length) dg.err = 'no challenges for this topic yet';
       render();
     }).catch(function (e) { dg.phase = 'error'; dg.err = e.message; render(); });
@@ -1226,12 +1226,14 @@
       return '<li class="' + (ok ? 'ok' : 'miss') + '"><span class="ck">' + ic(ok ? 'check' : 'x') + '</span><span><b>' + esc(label) + '</b><small>' + res + '</small>' +
         (!ok && href ? ' <a class="rm-link" href="' + esc(href) + '" target="_blank" rel="noopener">Read the answer</a>' : '') + '</span></li>';
     }).join('');
+    // the topic's assessment score, as the topic page and readiness show it (harder questions weigh more for your level)
+    var cur = R.pathProgress(R.get()).items.filter(function (x) { return x.id === dg.topic; })[0];
     var pts = 0, max = 0; parts.forEach(function (p) { pts += p.sum.points; max += p.sum.max; });
-    var pct = max ? Math.round(100 * pts / max) : 0;
+    var pct = cur && cur.quiz.pct != null ? cur.quiz.pct : max ? Math.round(100 * pts / max) : 0;
     var verdict = pct >= 80 ? 'Interview ready on this topic. Keep it warm with Daily practice.' : pct >= 50 ? 'Solid base. Go over the parts below, then retake it in a few days.' : 'Worth more practice: read the lesson and the answers below, then retake it.';
     return crumb('topic/' + dg.topic, esc(tn), 'arrow-left', true) + '<div class="rm-card rm-narrow">' +
       '<span class="rm-badge brand">Topic assessment complete · ' + esc(tn) + '</span>' +
-      '<div class="rm-big">' + pct + '%</div><p class="rm-muted">' + verdict + '</p>' + deltaHtml() +
+      '<div class="rm-big">' + pct + '%</div><p class="rm-muted">Topic assessment score. ' + verdict + '</p>' + deltaHtml() +
       '<div class="rm-sect"><span class="rm-label">Your answers</span><ul class="rm-checklist sm">' + rows + '</ul></div>' +
       (user ? '' : '<div class="rm-sect">' + saveCard('Save your results. It is free.', 'Sign in to keep your answers and your plan on any device.') + '</div>') +
       '<div class="rm-qfoot"><a class="btn btn-secondary"' + goHref('quiz/' + dg.topic) + ' id="dgAgain">Retake assessment</a><a class="btn"' + goHref('topic/' + dg.topic) + '>Back to ' + esc(tn) + '</a></div>' +
