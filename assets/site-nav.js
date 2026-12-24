@@ -96,6 +96,18 @@
     ['/concept_workmanager', 'WorkManager'],
     ['/concept_android_fundamentals', 'Android fundamentals']
   ];
+  var COURSES = [
+    ['/courses/kotlin-coroutines/', 'Kotlin Coroutines and Flow', '10 lessons, about 60 min'],
+    ['/courses/android-fundamentals/', 'Android Fundamentals', '10 lessons, about 60 min'],
+    ['/courses/jetpack-compose/', 'Jetpack Compose', '10 lessons, about 55 min']
+  ];
+  var SETS = [
+    ['/top-50-android-interview-questions', 'Top 50 questions', 'every topic'],
+    ['/top-20-android-interview-questions', 'Top 20 questions', 'short on time'],
+    ['/top-5-android-system-design-interview-questions', 'Top 5 system designs', 'SDE 2 and up']
+  ];
+  // the six most used concept lessons; the full list is on the homepage (/#concepts)
+  var CONCEPTS_TOP = ['/concept_coroutines', '/concept_compose', '/concept_kotlin', '/concept_android_fundamentals', '/concept_mvvm', '/concept_di'];
   var LEVELS = [
     ['/android-interview-questions-for-freshers', 'Freshers', '0–2 years'],
     ['/android-interview-questions-for-experienced', 'Experienced', '2–5 years'],
@@ -144,8 +156,8 @@
     '.snav-panel .snav-foot a{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;font-weight:600;color:#254f35}' +
     '.snav-panel .snav-foot a .snav-ic{width:16px;height:16px}' +
     '.snav-panel .snav-foot div{display:flex;flex-wrap:wrap;gap:8px 24px}' +
-    '@media (min-width:901px){.snav-panel .snav-main{display:none}.snav-panel .snav-cols{grid-template-columns:1.4fr 1.4fr .9fr;gap:0;padding:16px 12px}.snav-panel .snav-col+.snav-col{border-left:1px solid #f5f5f5}}' +
-    '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}.snav-panel{left:12px !important;right:12px;width:auto !important}.snav-panel .snav-cols{padding:0 12px 12px}.snav-panel .snav-col{padding:12px 12px 4px;border-top:1px solid #f5f5f5}}' +
+    '@media (min-width:901px){.snav-panel .snav-main,.snav-panel .snav-dh{display:none}.snav-panel .snav-cols{grid-template-columns:1.05fr 1.6fr 1fr 1fr;gap:0;padding:16px 12px}.snav-panel .snav-col+.snav-col{border-left:1px solid #f5f5f5}.snav-panel .snav-head{cursor:default}.snav-panel .snav-chev{display:none}}' +
+    '@media (max-width:900px){nav .snav-links{display:none !important}.snav-burger{display:inline-flex}}' +
     '@media (max-width:420px){.snav-panel .snav-list{grid-template-columns:1fr}}' +
     // one header for every page (Untitled UI header navigation): full width, 72px tall, logo left, links centred, account right
     'html body nav.snav-bar{height:72px !important;min-height:72px !important;max-width:none !important;width:100% !important;box-sizing:border-box !important;margin:0 !important;padding:0 40px !important;background:rgba(250,250,247,.94) !important;border:0 !important;border-bottom:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;display:flex !important;align-items:center !important;gap:12px !important;font-family:Inter,system-ui,sans-serif}' +
@@ -238,44 +250,107 @@
   }
   function head(icon, title, sub) { return '<div class="snav-head">' + ic(icon) + '<div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div></div>'; }
   var MAIN_IC = { '/questions': 'book-open', '/roadmap': 'map', '/practice': 'calendar', '/machine-coding/': 'code' };
+  var CHEV = '<svg class="snav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  // a group: on desktop a column; on phones a section that opens and closes
+  function group(id, icon, title, sub, body, open) {
+    return '<section class="snav-col' + (open ? ' open' : '') + '" data-g="' + id + '">' +
+      '<button type="button" class="snav-head" aria-expanded="' + !!open + '">' + ic(icon) + '<div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div>' + CHEV + '</button>' +
+      '<div class="snav-gb">' + body + '</div></section>';
+  }
+  var cmap = {}; CONCEPTS.forEach(function (c) { cmap[c[0]] = c[1]; });
   var panel = document.createElement('div');
-  panel.className = 'snav-panel'; panel.id = 'snavPanel'; panel.hidden = true;
+  panel.className = 'snav-panel'; panel.id = 'snavPanel';
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Browse Droidly');
   panel.innerHTML =
+    '<div class="snav-dh"><b>Menu</b><button type="button" class="snav-x" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="snav-main">' + TOP.map(function (t) {
       return '<a href="' + esc(t[0]) + '"' + (here(t[0]) ? ' aria-current="page"' : '') + '>' + ic(MAIN_IC[t[0]]) + '<span><b>' + esc(t[1] === 'Practice' ? 'Daily practice' : t[1]) + '</b><small>' + esc(t[2]) + '</small></span></a>';
     }).join('') + '</div>' +
     '<div class="snav-cols">' +
-      '<section class="snav-col">' + head('help-circle', 'Interview questions', 'Questions with model answers, by topic') +
-        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/questions?topic=' + t[0], t[1]); }).join('') + '</div></section>' +
-      '<section class="snav-col">' + head('layers', 'Concept lessons', 'In-depth lessons with diagrams and code') +
-        '<div class="snav-list">' + CONCEPTS.map(function (c) { return link(c[0], c[1]); }).join('') + '</div></section>' +
-      '<section class="snav-col">' + head('trending-up', 'By experience', 'Questions picked for your level') +
-        '<div class="snav-list lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div></section>' +
+      group('courses', 'play-circle', 'Short courses', '10 lessons each, animated',
+        '<div class="snav-list lv">' + COURSES.map(function (c) { return link(c[0], c[1], c[2]); }).join('') + '</div>', true) +
+      group('topics', 'help-circle', 'Questions by topic', 'Model answers, most asked first',
+        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/questions?topic=' + t[0], t[1]); }).join('') + '</div>') +
+      group('sets', 'star', 'Ready-made sets', 'Quick sets and your level',
+        '<div class="snav-list lv">' + SETS.map(function (x) { return link(x[0], x[1], x[2]); }).join('') + '</div>' +
+        '<div class="snav-sub">By experience</div><div class="snav-list lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div>') +
+      group('concepts', 'layers', 'Concept lessons', 'Diagrams and code',
+        '<div class="snav-list lv">' + CONCEPTS_TOP.map(function (h) { return link(h, cmap[h]); }).join('') +
+        '<a class="snav-all" href="/#concepts">All concept lessons' + ic('arrow-right') + '</a></div>') +
     '</div>' +
     '<div class="snav-foot"><span>Not sure where to start? Set your goal and get a plan.</span><div>' +
-      '<a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
+      '<a href="/questions?topic=sysdesign">System design chapters' + ic('arrow-right') + '</a><a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
   document.body.appendChild(panel);
+  var scrim = document.createElement('div'); scrim.className = 'snav-scrim'; document.body.appendChild(scrim);
 
+  var css2 = document.createElement('style');
+  css2.textContent =
+    '.snav-panel:not(.open){display:none}' +
+    '.snav-panel .snav-head{width:100%;background:none;border:0;font:inherit;text-align:left;color:inherit}' +
+    '.snav-panel .snav-chev{width:20px;height:20px;margin-left:auto;flex:none;fill:none;stroke:#a3a3a3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}' +
+    '.snav-panel .snav-col.open .snav-chev{transform:rotate(180deg)}' +
+    '.snav-panel .snav-sub{margin:14px 0 4px 32px;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#737373}' +
+    '.snav-panel .snav-list a.snav-all{display:inline-flex;align-items:center;gap:6px;margin-top:4px;color:#254f35;font-weight:600}' +
+    '.snav-panel .snav-list a.snav-all .snav-ic{width:16px;height:16px}' +
+    '.snav-scrim{display:none}' +
+    '@media (min-width:901px){.snav-panel .snav-list.lv a{white-space:normal}.snav-panel .snav-head{display:flex;gap:12px;align-items:flex-start;padding:0 0 12px;margin:0 0 8px;border-bottom:1px solid #f5f5f5}}' +
+    '@media (max-width:900px){' +
+      '.snav-panel{display:flex !important;flex-direction:column;top:0 !important;bottom:0;right:0 !important;left:auto !important;width:min(360px,90vw) !important;max-height:none !important;border-radius:0;border:0;' +
+        'overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 40px rgba(0,0,0,.18);transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s linear .28s;z-index:1002}' +
+      '.snav-panel::-webkit-scrollbar{display:none}' +
+      '.snav-panel.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.4,0,.2,1)}' +
+      '.snav-scrim{display:block;position:fixed;inset:0;z-index:1001;background:rgba(20,30,25,.35);opacity:0;pointer-events:none;transition:opacity .25s}' +
+      '.snav-scrim.open{opacity:1;pointer-events:auto}' +
+      'body.snav-locked{overflow:hidden}' +
+      '.snav-panel .snav-dh{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px 24px}' +
+      '.snav-panel .snav-dh b{font-size:16px;line-height:24px;font-weight:600;color:#171717}' +
+      '.snav-panel .snav-x{display:grid;place-items:center;width:40px;height:40px;border:1px solid #e5e5e5;border-radius:10px;background:#fff;color:#171717;cursor:pointer}' +
+      '.snav-panel .snav-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
+      '.snav-panel .snav-main{padding:4px 8px 8px}' +
+      '.snav-panel .snav-main a{padding:10px 16px}' +
+      '.snav-panel .snav-cols{display:block;padding:0 8px 8px;border-top:1px solid #f0f0f0}' +
+      '.snav-panel .snav-col{padding:0;border-bottom:1px solid #f0f0f0}' +
+      '.snav-panel .snav-head{display:flex;gap:12px;align-items:center;margin:0;padding:14px 16px;border:0;cursor:pointer;border-radius:10px}' +
+      '.snav-panel .snav-head:hover{background:#fafafa}' +
+      '.snav-panel .snav-gb{display:none;padding:0 16px 14px}' +
+      '.snav-panel .snav-col.open .snav-gb{display:block}' +
+      '.snav-panel .snav-list{padding-left:32px}' +
+      '.snav-panel .snav-foot{margin-top:auto;flex-direction:column;align-items:flex-start;padding:16px 24px 24px}' +
+      '.snav-panel .snav-foot div{flex-direction:column;gap:12px}' +
+    '}';
+  document.head.appendChild(css2);
+
+  function mobile() { return window.innerWidth <= 900; }
   function place() {
+    if (mobile()) { ['top', 'left', 'width', 'maxHeight'].forEach(function (k) { panel.style[k] = ''; }); return; }
     var r = nav.getBoundingClientRect();
     panel.style.top = Math.max(8, r.bottom + 8) + 'px';
     panel.style.maxHeight = 'calc(100vh - ' + Math.round(Math.max(8, r.bottom + 8) + 16) + 'px)';
-    if (window.innerWidth > 900) {
-      var w = Math.min(1120, window.innerWidth - 32);
-      panel.style.width = w + 'px';
-      panel.style.left = Math.round((window.innerWidth - w) / 2) + 'px';
-    } else panel.style.left = '';
+    var w = Math.min(1180, window.innerWidth - 32);
+    panel.style.width = w + 'px';
+    panel.style.left = Math.round((window.innerWidth - w) / 2) + 'px';
   }
+  var isOpen = false;
   function set(open) {
-    if (open) place();
-    panel.hidden = !open;
-    browse.setAttribute('aria-expanded', open); burger.setAttribute('aria-expanded', open);
+    isOpen = !!open;
+    if (isOpen) place();
+    panel.classList.toggle('open', isOpen); scrim.classList.toggle('open', isOpen);
+    document.body.classList.toggle('snav-locked', isOpen && mobile());
+    browse.setAttribute('aria-expanded', isOpen); burger.setAttribute('aria-expanded', isOpen);
+    if (isOpen && mobile()) { var x = panel.querySelector('.snav-x'); if (x) x.focus({ preventScroll: true }); }
   }
-  [browse, burger].forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); set(panel.hidden); }); });
-  panel.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
-  document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) set(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
-  window.addEventListener('resize', function () { if (!panel.hidden) place(); });
-  window.addEventListener('scroll', function () { if (!panel.hidden) place(); }, { passive: true });
+  [browse, burger].forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); set(!isOpen); }); });
+  panel.addEventListener('click', function (e) {
+    if (e.target.closest('a') || e.target.closest('.snav-x')) { set(false); return; }
+    var h = e.target.closest('.snav-head');
+    if (h && mobile()) {
+      var col = h.parentNode, on = !col.classList.contains('open');
+      col.classList.toggle('open', on); h.setAttribute('aria-expanded', on);
+    }
+  });
+  scrim.addEventListener('click', function () { set(false); });
+  document.addEventListener('click', function (e) { if (isOpen && !panel.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) set(false); });
+  window.addEventListener('resize', function () { if (isOpen) place(); document.body.classList.toggle('snav-locked', isOpen && mobile()); });
+  window.addEventListener('scroll', function () { if (isOpen && !mobile()) place(); }, { passive: true });
 })();
