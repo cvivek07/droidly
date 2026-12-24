@@ -145,25 +145,34 @@ nav::before{display:none !important}
   .qm-scrim{display:block;position:fixed;inset:0;z-index:1000;background:rgba(20,30,25,.35);opacity:0;pointer-events:none;transition:opacity .25s}
   body.qm-drawer-open .qm-scrim{opacity:1;pointer-events:auto}
   body.qm-drawer-open{overflow:hidden}
-  .qm-dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 6px 14px;margin-bottom:8px;border-bottom:1px solid #e6e8e1}
-  .qm-dh b{display:block;font-size:16px;line-height:22px;color:#1b2520}
-  .qm-dh small{display:block;margin-top:3px;font-size:13px;color:#6b7570}
   .qm-x{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e6e8e1;border-radius:10px;background:#fff;color:#1b2520;cursor:pointer;flex:none}
   .qm-x svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-  .qm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-  .qm-t{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#3a4640}
-  .qm-t:hover{background:#f7f8f5}
-  .qm-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #e6e8e1;background:#fff;font-size:12px;font-weight:600;color:#6b7570}
-  .qm-n svg{display:none;width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-  .qm-tb{flex:1;min-width:0}
-  .qm-tb b{display:block;font-size:14.5px;line-height:20px;font-weight:500;color:#1b2520}
-  .qm-tb small{display:block;font-size:12.5px;line-height:18px;color:#6b7570}
-  .qm-p{display:block;height:4px;margin-top:6px;border-radius:4px;background:#eceee9;overflow:hidden}
-  .qm-p i{display:block;height:100%;width:0;background:#5b8a72;border-radius:4px}
-  .qm-t.on{background:#eef4ef}
-  .qm-t.on b{font-weight:600;color:#1e3d2e}
-  .qm-t.on .qm-n{border-color:#2f5d46;color:#2f5d46}
-  .qm-t.done .qm-n{background:#5b8a72;border-color:#5b8a72}
-  .qm-t.done .qm-n span{display:none}
-  .qm-t.done .qm-n svg{display:block}
 }
+/* topic list: phone drawer and desktop sidebar share it (same look as the course lessons list) */
+.qm-dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 6px 14px;margin-bottom:8px;border-bottom:1px solid #e6e8e1}
+.qm-dh b{display:block;font-size:16px;line-height:22px;color:#1b2520}
+.qm-dh small{display:block;margin-top:3px;font-size:13px;color:#6b7570}
+.qm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.qm-t{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#3a4640}
+.qm-t:hover{background:#f7f8f5}
+.qm-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #e6e8e1;background:#fff;font-size:12px;font-weight:600;color:#6b7570}
+.qm-n svg{display:none;width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.qm-tb{flex:1;min-width:0}
+.qm-tb b{display:block;font-size:14.5px;line-height:20px;font-weight:500;color:#1b2520}
+.qm-tb small{display:block;font-size:12.5px;line-height:18px;color:#6b7570}
+.qm-p{display:block;height:4px;margin-top:6px;border-radius:4px;background:#eceee9;overflow:hidden}
+.qm-p i{display:block;height:100%;width:0;background:#5b8a72;border-radius:4px}
+.qm-t.on{background:#eef4ef}
+.qm-t.on b{font-weight:600;color:#1e3d2e}
+.qm-t.on .qm-n{border-color:#2f5d46;color:#2f5d46}
+.qm-t.done .qm-n{background:#5b8a72;border-color:#5b8a72}
+.qm-t.done .qm-n span{display:none}
+.qm-t.done .qm-n svg{display:block}
+.qm-side{display:block}
+html body.uui-site .sidebar.qm-sided > .sidebar-section-label,html body.uui-site .sidebar.qm-sided > .topic-nav-item{display:none !important}
+html body.uui-site .sidebar.qm-sided{padding:24px 14px !important}
+@media (max-width:900px){.qm-side{display:none}}
+html body.uui-site .sidebar.qm-sided{scrollbar-width:none;-ms-overflow-style:none}
+html body.uui-site .sidebar.qm-sided::-webkit-scrollbar{display:none;width:0;height:0}
+html body.uui-site .sidebar.qm-sided{overflow-y:auto !important;overscroll-behavior:contain}
+@media (min-width:901px){.qm-side .qm-t{padding:8px 10px}.qm-side .qm-p{margin-top:5px}}
