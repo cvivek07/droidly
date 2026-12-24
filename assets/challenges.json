@@ -1313,7 +1313,7 @@
    "code": "// minSdk 24, compileSdk 35\nfun thumbnail(context: Context, uri: Uri): Bitmap =\n    context.contentResolver.loadThumbnail(uri, Size(96, 96), null)   // added in API 29",
    "why": "Calls are checked by lint (NewApi), not by the compiler. On an older device the method does not exist, so it throws. Guard with if (Build.VERSION.SDK_INT >= 29) and a fallback.",
    "options": [
-    "It crashes at runtime with NoSuchMethodError on loadThumbnail; lint warns about it at build time",
+    "It crashes at runtime with NoSuchMethodError on loadThumbnail; lint flags the call (NewApi) at build time",
     "Android backports the method automatically",
     "It compiles but silently returns null on old devices",
     "The build fails because minSdk is lower than 29"

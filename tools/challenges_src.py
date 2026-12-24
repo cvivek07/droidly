@@ -720,7 +720,7 @@ ch(id='c-buildtools-3', topic='buildtools', kind='predict', diff='medium',
    code='''// minSdk 24, compileSdk 35
 fun thumbnail(context: Context, uri: Uri): Bitmap =
     context.contentResolver.loadThumbnail(uri, Size(96, 96), null)   // added in API 29''',
-   options=['It crashes at runtime with NoSuchMethodError on loadThumbnail; lint warns about it at build time',
+   options=['It crashes at runtime with NoSuchMethodError on loadThumbnail; lint flags the call (NewApi) at build time',
             'It compiles but silently returns null on old devices',
             'The build fails because minSdk is lower than 29',
             'Android backports the method automatically'], answer=0,
