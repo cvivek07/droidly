@@ -252,17 +252,11 @@ def practice_box(tid, h1, top=False):
             f'<a href="/practice" onclick="try{{gtag(\'event\',\'topic_page_cta\',{{at:\'{"top" if top else "mid"}\',topic:\'{tid}\'}})}}catch(e){{}}">Start daily practice{ic("arrow-right")}</a></aside>')
 
 def sysdesign_page(sd):
+    """The Android system design hub, in the ready-made set layout (tools/sets_ui.py) with the Questions page cards."""
+    import sets_ui as SU
     slug = SD_SLUG; h1 = 'Android System Design Interview Questions'
     title = 'Android System Design Interview Questions | Droidly'
     desc = f'{len(sd["items"])} Android system design interview walkthroughs: chat, feeds, payments, image loading, downloads, maps and more, plus a step-by-step way to answer them.'
-    cards = []
-    for it in sd['items']:
-        key = it['href'].strip('/').replace('sysdesign_', '')
-        page = open(os.path.join(ROOT, it['href'].strip('/') + '.html'), encoding='utf-8').read()
-        h = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
-        name = html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip() if h else it['q']
-        cards.append(f'<a class="tp-sd" href="{esc(it["href"])}"><b>{esc(name)}{ic("arrow-up-right")}</b>'
-                     f'<span>{esc(SD_DESC.get(key, ""))}</span><em class="tp-d {it["d"]}">{it["d"].capitalize()}</em></a>')
     steps = [
         ('Clarify the scope', 'Ask which screens and flows matter, who the users are, and whether you are designing the Android client, the backend, or both. Write down 3–5 functional requirements.'),
         ('Agree on the constraints', 'Offline support, network quality, battery, memory, app size, privacy and scale. On mobile these drive most of the design.'),
@@ -270,19 +264,25 @@ def sysdesign_page(sd):
         ('Go deep on the hard parts', 'Pick the 2–3 problems that make this app difficult: sync and conflicts, pagination, caching, real-time updates, background work, or process death.'),
         ('Talk about trade-offs and edge cases', 'Explain what you chose and what you gave up, then cover failures: no network, slow network, app killed, duplicate requests, and how you would test and monitor it.'),
     ]
-    st = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in steps)
+    st = ''.join(f'<li><span class="st-step-n">{i}</span><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(steps, 1))
     related = ''.join(f'<a href="/{TOPICS[t][0]}">{esc(TOPICS[t][1])}</a>' for t in ('architecture', 'networking', 'storage', 'performance', 'coroutines', 'android'))
-    out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="tp-wrap" id="top">
+    intro = ('Senior Android interviews almost always include a system design round: design the Android client for a chat app, a feed, '
+             'a payment flow or an image loader. These walkthroughs cover how to approach each one, from requirements to architecture, '
+             'offline support and the edge cases interviewers probe.')
+    acts = (f'<a class="st-btn st-btn-w" href="{esc(sd["items"][0]["href"])}">{ic("book-open")}Start with {esc(sd["items"][0]["q"])}</a>'
+            f'<a class="st-btn st-btn-o" href="/top-5-android-system-design-interview-questions">The top 5 first</a>')
+    top = SU.hero(f'{len(sd["items"])} design walkthroughs', h1, intro, [(len(sd['items']), 'designs'), ('5 steps', 'the same way for each'), ('Diagrams', 'in every walkthrough')], acts)
+    out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="st" id="top">
 {crumb("System design")}
-<header class="tp-head"><span class="tp-sub">{len(sd["items"])} design walkthroughs</span><h1>{esc(h1)}</h1><p class="tp-intro">Senior Android interviews almost always include a system design round: design the Android client for a chat app, a feed, a payment flow or an image loader. These walkthroughs cover how to approach each one, from requirements to architecture, offline support and the edge cases interviewers probe.</p>
-{byline()}</header>
-<section class="tp-steps"><h2>How to answer an Android system design question</h2><ol>{st}</ol></section>
-<section class="tp-sec"><h2 class="tp-h2">{len(sd["items"])} design walkthroughs</h2><div class="tp-sds">{''.join(cards)}</div></section>
+{top}
+{byline()}
+<section class="st-sec"><h2 class="st-h2">All {len(sd["items"])} designs</h2>{SU.sd_grid([it["href"] for it in sd["items"]], numbered=True)}</section>
+<section class="st-sec st-steps"><h2 class="st-h2">How to answer an Android system design question</h2><ol>{st}</ol></section>
 {practice_box('sysdesign', h1, top=False)}
 <section class="tp-more"><h2>Topics that come up in design rounds</h2><div class="tp-grid">{related}</div><p><a class="tp-all" href="/questions">See all 600+ questions in the question bank{ic("arrow-right")}</a></p></section>
 </main>
 """ + FOOT
-    return slug, out, title, desc
+    return slug, SU.add_assets(out), title, desc
 
 # ---------- Pages by experience level ----------
 # Topic weights are the same ones the roadmap engine uses (assets/readiness.js, BASE_WEIGHTS).
