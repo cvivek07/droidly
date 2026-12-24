@@ -16,7 +16,8 @@ html body.ar.ar-min.ar-wide .sidebar{display:none}
 @media (min-width:1296px){
   html body.ar.ar-min.ar-wide .page{grid-template-columns:var(--ls-side) minmax(0,var(--ls-col)) var(--ls-side)}
   html body.ar.ar-min.ar-wide .content{grid-column:2}
-  html body.ar.ar-min.ar-wide .sidebar{display:block;grid-column:1;grid-row:1;align-self:start;position:sticky;top:104px;max-width:none;max-height:calc(100vh - 136px);overflow:auto;scrollbar-width:thin}
+  html body.ar.ar-min.ar-wide .sidebar{display:block;grid-column:1;grid-row:1;align-self:start;position:sticky;top:104px;max-width:none;max-height:calc(100vh - 136px);overflow:auto;scrollbar-width:none;-ms-overflow-style:none}
+  html body.ar.ar-min.ar-wide .sidebar::-webkit-scrollbar{display:none;width:0;height:0}
   html body.ar.ar-min.ar-wide .ar-toc-m{display:none}
 }
 
