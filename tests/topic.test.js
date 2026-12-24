@@ -7,8 +7,8 @@ R.ensurePlan(index, true);
 const e = R.get().plan.path[0], pp = () => R.pathProgress(R.get()).items[0];
 R.setStatuses(Object.fromEntries(e.steps.map(id => [id, 'got_it'])));
 assert.equal(pp().complete, false, 'questions alone do not complete it');
-R.recordDiag([0, 1, 2, 3, 4].map(i => ({ id: e.id + 'x' + i, type: 'mcq', topic: e.id, d: 'medium', c: i < 2, k: 'think' })), { run: 'a-' + e.id + '-0' });
-assert.equal(pp().complete, true, 'all questions + finished quiz completes it');
+R.recordDiag([0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ id: e.id + 'x' + i, type: 'mcq', topic: e.id, d: 'medium', c: i < 2, k: 'think' })), { run: 'a-' + e.id + '-0' });
+assert.equal(pp().complete, true, 'all questions + finished quiz (8 answers) completes it');
 // 80% of the questions is enough; going below that re-opens it
 const need = R.needDone(e.steps.length);
 R.setStatuses(Object.fromEntries(e.steps.slice(need).map(id => [id, null])));
@@ -23,12 +23,12 @@ R.ensurePlan(index);
 assert.equal(R.get().plan.path.map(x => x.id).join(), order, 'assessment answers keep the plan order');
 assert(R.isAssessRun('a-kotlin-1') && !R.isAssessRun('r123'));
 console.log('3 passed');
-// The quiz sizes readiness.js assumes match the challenge bank: 2 code challenges + one 3-step scenario = 5 answers.
+// The quiz sizes readiness.js assumes match the challenge bank: 5 code challenges + one 3-step scenario = 8 answers.
 const bank = require('../assets/challenges.json').items;
 Object.keys(index.topics).forEach(tid => {
   const code = bank.filter(i => i.topic === tid && i.kind !== 'scenario').length;
   const sc = bank.filter(i => i.topic === tid && i.kind === 'scenario');
-  const n = (code >= 2 && sc.length ? 2 + sc[0].steps.length : 0);
+  const n = (code >= 5 && sc.length ? 5 + sc[0].steps.length : 0);
   assert.equal(R.quizSize(tid), Math.min(n, R.QUIZ_FULL), 'quiz size for ' + tid);
 });
 console.log('quiz sizes match the challenge bank');

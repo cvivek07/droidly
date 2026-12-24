@@ -185,6 +185,7 @@ def ld_for(title, desc, slug, crumb):
     ]
 
 def byline(extra=''):
+    return ""   # no author line on pages (V, 24 Dec 2026)
     return (f'<p class="tp-by"><span class="tp-av" aria-hidden="true">VC</span><span>By <a href="{AUTHOR[1]}" target="_blank" rel="noopener">{AUTHOR[0]}</a>, Android engineer</span>'
             f'<span class="tp-dot"></span><span>Updated {TODAY.strftime("%B %Y")}{extra}</span><span class="tp-dot"></span><a href="/accuracy">How answers are checked</a></p>')
 

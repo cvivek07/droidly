@@ -1407,6 +1407,328 @@
      ]
     }
    ]
+  },
+  {
+   "id": "c-kotlin-5",
+   "topic": "kotlin",
+   "kind": "output",
+   "diff": "medium",
+   "q": "What does this print?",
+   "code": "sealed interface Shape\ndata class Circle(val r: Int) : Shape\ndata class Square(val side: Int) : Shape\n\nfun area(s: Shape) = when (s) {\n    is Circle -> 3 * s.r * s.r\n    is Square -> s.side * s.side\n}\n\nfun main() {\n    val shapes = listOf(Circle(1), Square(2), Circle(2))\n    println(shapes.sumOf { area(it) })\n    println(shapes.groupBy { it::class.simpleName }.mapValues { it.value.size })\n}",
+   "why": "Areas are 3, 4 and 12, which sum to 19. groupBy keeps the order in which keys first appear, so Circle comes before Square. The when needs no else branch because the sealed interface is exhaustive.",
+   "options": [
+    "19\n{Circle=1, Square=1, Circle=1}",
+    "19\n{Circle=2, Square=1}",
+    "15\n{Circle=2, Square=1}",
+    "19\n{Square=1, Circle=2}"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "c-kotlin-6",
+   "topic": "kotlin",
+   "kind": "output",
+   "diff": "hard",
+   "q": "What does this print?",
+   "code": "fun main() {\n    val a = \"kotlin\"\n    val b = StringBuilder(\"kot\").append(\"lin\").toString()\n    println(a == b)\n    println(a === b)\n    val x: Int? = 1000\n    val y: Int? = 1000\n    println(x == y)\n}",
+   "why": "== calls equals(), so both string and boxed Int comparisons are true. === compares references: b is a new String object built at runtime, so it is a different instance from the literal \"kotlin\".",
+   "options": [
+    "true\ntrue\ntrue",
+    "true\nfalse\ntrue",
+    "false\nfalse\ntrue",
+    "true\nfalse\nfalse"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "c-coroutines-5",
+   "topic": "coroutines",
+   "kind": "output",
+   "diff": "hard",
+   "q": "What does this print?",
+   "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    try {\n        coroutineScope {\n            launch { delay(50); println(\"A\") }\n            launch { delay(10); throw IllegalStateException(\"boom\") }\n        }\n    } catch (e: IllegalStateException) {\n        println(\"caught ${e.message}\")\n    }\n    println(\"end\")\n}",
+   "why": "In coroutineScope a failing child cancels its siblings, so \"A\" never prints. coroutineScope then rethrows the exception, which the try/catch around it can handle.",
+   "options": [
+    "caught boom\nend",
+    "A\ncaught boom\nend",
+    "A\nend",
+    "caught boom\nA\nend"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c-coroutines-6",
+   "topic": "coroutines",
+   "kind": "output",
+   "diff": "medium",
+   "q": "What does this print?",
+   "code": "import kotlinx.coroutines.*\n\nsuspend fun price(): Int { delay(100); return 40 }\nsuspend fun tax(): Int { delay(100); return 2 }\n\nfun main() = runBlocking {\n    val start = System.currentTimeMillis()\n    val p = async { price() }\n    val t = async { tax() }\n    val total = p.await() + t.await()\n    val took = System.currentTimeMillis() - start\n    println(total)\n    println(if (took < 180) \"parallel\" else \"sequential\")\n}",
+   "why": "Both async blocks start immediately, so the two 100 ms delays overlap and the total takes about 100 ms. Calling price() and tax() directly one after the other would take about 200 ms.",
+   "options": [
+    "40\nparallel",
+    "It does not compile",
+    "42\nparallel",
+    "42\nsequential"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c-flows-5",
+   "topic": "flows",
+   "kind": "output",
+   "diff": "medium",
+   "q": "What does this print?",
+   "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nfun main() = runBlocking {\n    val names = flowOf(\"a\", \"b\")\n    val counts = flowOf(1, 2, 3)\n    names.zip(counts) { n, c -> \"$n$c\" }.collect { println(it) }\n}",
+   "why": "zip pairs items one to one and stops when the shorter flow ends, so 3 is never used. combine would instead emit with the latest value of each flow.",
+   "options": [
+    "a1\nb2",
+    "a1\nb2\nb3",
+    "a1\na2\na3\nb1\nb2\nb3",
+    "a3\nb3"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c-flows-6",
+   "topic": "flows",
+   "kind": "output",
+   "diff": "hard",
+   "q": "What does this print?",
+   "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nfun main() = runBlocking {\n    val events = MutableSharedFlow<Int>()\n    events.emit(1)\n    val job = launch { events.collect { println(\"got $it\") } }\n    delay(10)\n    events.emit(2)\n    delay(10)\n    job.cancel()\n}",
+   "why": "A MutableSharedFlow with no replay drops values when nobody is collecting, so 1 is lost (emit returns at once with no subscribers). Only 2 reaches the collector. Use replay or a StateFlow if late collectors need a value.",
+   "options": [
+    "got 1\ngot 2",
+    "got 1",
+    "Nothing: emit suspends forever",
+    "got 2"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "c-compose-5",
+   "topic": "compose",
+   "kind": "bug",
+   "diff": "medium",
+   "q": "The search box loses what the user typed when the phone rotates. Which line should change?",
+   "code": "@Composable\nfun SearchBar(onSearch: (String) -> Unit) {\n    var query by remember { mutableStateOf(\"\") }\n    TextField(\n        value = query,\n        onValueChange = { query = it },\n        trailingIcon = { IconButton(onClick = { onSearch(query) }) { Icon(Icons.Default.Search, null) } }\n    )\n}",
+   "why": "remember keeps state across recompositions, but not when the Activity is recreated. rememberSaveable stores it in the saved instance state.",
+   "answer": 3,
+   "fix": "var query by rememberSaveable { mutableStateOf(\"\") }   // or keep it in the ViewModel"
+  },
+  {
+   "id": "c-compose-6",
+   "topic": "compose",
+   "kind": "fix",
+   "diff": "hard",
+   "q": "Scrolling a list of 1,000 items is janky. Each row computes a formatted price from a list on every recomposition. What is the best fix?",
+   "code": "@Composable\nfun CartRow(item: CartItem, rates: List<Rate>) {\n    val price = formatPrice(item.amount, rates.first { it.code == item.currency })\n    Text(\"${item.name}: $price\")\n}",
+   "why": "Work in the body of a composable runs again on every recomposition. Precompute it outside the UI, or cache it with remember keyed on its inputs; also make sure the inputs are stable so unchanged rows can be skipped.",
+   "options": [
+    "Do the formatting once in the ViewModel and pass a ready UI model (or wrap it in remember(item, rates) { ... })",
+    "Use Column with verticalScroll instead of LazyColumn",
+    "Wrap the row in key(item.id) { }",
+    "Mark CartRow with @NonRestartableComposable"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c-android-5",
+   "topic": "android",
+   "kind": "bug",
+   "diff": "medium",
+   "q": "This broadcast receiver crashes on Android 14 when the app registers it. Which line is the problem?",
+   "code": "class PlayerActivity : AppCompatActivity() {\n    private val receiver = HeadsetReceiver()\n\n    override fun onStart() {\n        super.onStart()\n        registerReceiver(receiver, IntentFilter(\"com.app.ACTION_PAUSE\"))\n    }\n}",
+   "why": "From Android 14 (target SDK 34), receivers registered at runtime for non-system broadcasts must say whether other apps can send to them, or registration throws a SecurityException.",
+   "answer": 6,
+   "fix": "ContextCompat.registerReceiver(this, receiver, IntentFilter(\"com.app.ACTION_PAUSE\"), ContextCompat.RECEIVER_NOT_EXPORTED)\n// and unregisterReceiver(receiver) in onStop()"
+  },
+  {
+   "id": "c-android-6",
+   "topic": "android",
+   "kind": "predict",
+   "diff": "medium",
+   "q": "The user opens this screen, presses Home, and the system later kills the process. They come back from Recents. What do they see?",
+   "code": "class EditorActivity : AppCompatActivity() {\n    private val vm: EditorViewModel by viewModels()   // holds draft text in a plain var\n\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.editor)\n    }\n}",
+   "why": "Process death destroys the ViewModel. The system recreates the Activity with its saved Bundle, so views with ids restore some state, but anything only in the ViewModel is lost unless it uses SavedStateHandle or disk.",
+   "options": [
+    "The EditorActivity is recreated, but the draft in the ViewModel is gone (the EditText may restore its own text if it has an id)",
+    "Exactly the state they left, because ViewModels survive process death",
+    "A crash, because the ViewModel was destroyed",
+    "The app restarts on the launcher screen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c-architecture-5",
+   "topic": "architecture",
+   "kind": "bug",
+   "diff": "medium",
+   "q": "Which line pulls Android resources into the domain layer?",
+   "code": "class GetGreetingUseCase(private val repo: UserRepository) {\n    operator fun invoke(context: Context): String {\n        val name = repo.currentName()\n        return context.getString(R.string.greeting, name)\n    }\n}",
+   "why": "The domain layer now needs a Context and Android resources, so it cannot be unit-tested on the JVM and mixes UI text into business logic.",
+   "answer": 4,
+   "fix": "// return data, let the UI format it\noperator fun invoke(): Greeting = Greeting(repo.currentName())\n// UI: stringResource(R.string.greeting, greeting.name)"
+  },
+  {
+   "id": "c-architecture-6",
+   "topic": "architecture",
+   "kind": "fix",
+   "diff": "medium",
+   "q": "Two screens both need the cart total and show different numbers because each ViewModel computes it its own way. What is the right fix?",
+   "code": "// CartViewModel\nval total = items.sumOf { it.price * it.qty }\n// CheckoutViewModel\nval total = items.sumOf { it.price } - discount",
+   "why": "Business rules belong in one tested place below the UI. Both screens then read the same answer, and changing the rule changes it everywhere.",
+   "options": [
+    "Copy CartViewModel's formula into CheckoutViewModel",
+    "Compute the total in the Composable that shows it",
+    "Move the rule into one place (a domain use case or the repository) that both ViewModels call",
+    "Share one ViewModel between both screens with a global singleton"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c-di-5",
+   "topic": "di",
+   "kind": "predict",
+   "diff": "medium",
+   "q": "How many instances of SessionStore exist after two screens inject it?",
+   "code": "@Module\n@InstallIn(SingletonComponent::class)\nobject StoreModule {\n    @Provides\n    fun store(@ApplicationContext c: Context): SessionStore = SessionStore(c)\n}",
+   "why": "InstallIn decides where a binding is available, not how many times it is created. Add @Singleton to the @Provides function to get one shared instance.",
+   "options": [
+    "One per Activity",
+    "Two: @Provides without a scope annotation creates a new instance for each injection",
+    "One: modules installed in SingletonComponent always create singletons",
+    "None until the first screen is destroyed"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "c-di-6",
+   "topic": "di",
+   "kind": "bug",
+   "diff": "medium",
+   "q": "Hilt cannot create this ViewModel. Which line is missing something?",
+   "code": "class ProfileViewModel @Inject constructor(\n    private val repo: ProfileRepository\n) : ViewModel()\n\n@AndroidEntryPoint\nclass ProfileFragment : Fragment() {\n    private val vm: ProfileViewModel by viewModels()\n}",
+   "why": "Hilt only builds ViewModels annotated with @HiltViewModel. Without it, by viewModels() falls back to the default factory, which needs a no-argument constructor.",
+   "answer": 1,
+   "fix": "@HiltViewModel\nclass ProfileViewModel @Inject constructor(\n    private val repo: ProfileRepository\n) : ViewModel()"
+  },
+  {
+   "id": "c-networking-5",
+   "topic": "networking",
+   "kind": "fix",
+   "diff": "medium",
+   "q": "Users on slow networks wait 2 minutes before seeing an error. What should you change?",
+   "code": "val client = OkHttpClient.Builder()\n    .build()   // default timeouts",
+   "why": "OkHttp has 10 second defaults per phase, but a slow body or retries can stretch a call far longer. callTimeout caps the whole call, so the UI can fail fast and offer a retry.",
+   "options": [
+    "Increase the timeouts so slow requests can finish",
+    "Set connect, read and write timeouts (for example 10 to 20 s) and a callTimeout for the whole call, then show a retry state",
+    "Switch from OkHttp to HttpURLConnection",
+    "Retry automatically forever until it works"
+   ],
+   "answer": 1
+  },
+  {
+   "id": "c-networking-6",
+   "topic": "networking",
+   "kind": "bug",
+   "diff": "hard",
+   "q": "After this interceptor runs, callers get an empty response body. Which line is the problem?",
+   "code": "class LogInterceptor : Interceptor {\n    override fun intercept(chain: Interceptor.Chain): Response {\n        val response = chain.proceed(chain.request())\n        Log.d(\"HTTP\", response.body?.string() ?: \"\")\n        return response\n    }\n}",
+   "why": "A response body is a one-shot stream. Reading it with string() consumes it, so the caller gets an empty or closed body.",
+   "answer": 4,
+   "fix": "val peek = response.peekBody(1_000_000)   // copies up to 1 MB without consuming\nLog.d(\"HTTP\", peek.string())"
+  },
+  {
+   "id": "c-storage-5",
+   "topic": "storage",
+   "kind": "predict",
+   "diff": "medium",
+   "q": "Two writes run at the same time from different coroutines. What ends up stored?",
+   "code": "val Context.store by preferencesDataStore(\"settings\")\nval COUNT = intPreferencesKey(\"count\")\n\nsuspend fun increment(ctx: Context) = ctx.store.edit { prefs ->\n    prefs[COUNT] = (prefs[COUNT] ?: 0) + 1\n}\n// increment() called twice at once, starting from 0",
+   "why": "DataStore serialises edit calls and each block reads the latest data, so read-modify-write updates are safe. SharedPreferences gives no such guarantee.",
+   "options": [
+    "It depends on the thread they run on",
+    "1: the second write overwrites the first",
+    "2: DataStore runs edit blocks one at a time, as a transaction",
+    "An exception: concurrent edits are not allowed"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c-storage-6",
+   "topic": "storage",
+   "kind": "fix",
+   "diff": "hard",
+   "q": "Saving an order and its 30 line items takes 600 ms and sometimes leaves an order without items after a crash. What is the right fix?",
+   "code": "suspend fun save(order: Order, items: List<Item>) {\n    dao.insertOrder(order)\n    items.forEach { dao.insertItem(it) }\n}",
+   "why": "One transaction makes the writes all-or-nothing and is much faster, because SQLite commits once instead of 31 times.",
+   "options": [
+    "Call dao.insertItem with a delay between each one",
+    "Run each insert on its own background thread",
+    "Insert the items first, then the order",
+    "Do it in one transaction (@Transaction on a DAO method, or db.withTransaction { }) and insert the items as a list"
+   ],
+   "answer": 3
+  },
+  {
+   "id": "c-performance-5",
+   "topic": "performance",
+   "kind": "bug",
+   "diff": "medium",
+   "q": "This screen leaks every time the user opens and closes it. Which line causes the leak?",
+   "code": "class MapActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        LocationTracker.listeners.add { loc -> showOnMap(loc) }\n    }\n}\n\nobject LocationTracker { val listeners = mutableListOf<(Location) -> Unit>() }",
+   "why": "The lambda calls showOnMap, so it captures the Activity. A static list keeps it forever, and the listener is never removed.",
+   "answer": 4,
+   "fix": "private val listener: (Location) -> Unit = { showOnMap(it) }\noverride fun onStart() { super.onStart(); LocationTracker.listeners.add(listener) }\noverride fun onStop() { LocationTracker.listeners.remove(listener); super.onStop() }"
+  },
+  {
+   "id": "c-performance-6",
+   "topic": "performance",
+   "kind": "fix",
+   "diff": "medium",
+   "q": "A feed of 200 photos uses 900 MB and crashes with OutOfMemoryError on older phones. What is the best fix?",
+   "code": "val bitmap = BitmapFactory.decodeFile(photo.path)   // 4000 x 3000 photo\nimageView.setImageBitmap(bitmap)   // shown at 360 x 270",
+   "why": "A 4000 x 3000 ARGB bitmap is about 48 MB in memory, no matter how small it looks. Decoding at the display size cuts that by more than 100 times.",
+   "options": [
+    "Convert every photo to PNG",
+    "Add android:largeHeap=\"true\"",
+    "Decode at the size it is shown (inSampleSize, or let Coil or Glide downsample and cache), and reuse memory with an LRU cache",
+    "Call System.gc() after each image"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c-buildtools-5",
+   "topic": "buildtools",
+   "kind": "fix",
+   "diff": "medium",
+   "q": "Two modules ask for different versions of OkHttp and the build picks one silently. What keeps versions consistent across 20 modules?",
+   "code": "// :feature-a\nimplementation(\"com.squareup.okhttp3:okhttp:4.10.0\")\n// :feature-b\nimplementation(\"com.squareup.okhttp3:okhttp:4.12.0\")",
+   "why": "Gradle resolves conflicts to the highest version, which can surprise you. One catalog keeps every module on the same declared version; dynamic versions make builds unreproducible.",
+   "options": [
+    "Use the + dynamic version: okhttp:4.+",
+    "Copy the version string into each module by hand",
+    "A version catalog (libs.versions.toml) used by every module, plus a BOM (okhttp-bom) where the library offers one",
+    "Exclude OkHttp from one of the modules"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c-buildtools-6",
+   "topic": "buildtools",
+   "kind": "predict",
+   "diff": "medium",
+   "q": "What does the debug build of this app use?",
+   "code": "android {\n    defaultConfig { buildConfigField(\"String\", \"API_URL\", \"\\\"https://api.app.com\\\"\") }\n    buildTypes {\n        debug { buildConfigField(\"String\", \"API_URL\", \"\\\"https://staging.app.com\\\"\") }\n    }\n    productFlavors {\n        create(\"demo\") { dimension = \"mode\" }\n    }\n}",
+   "why": "Values merge from defaultConfig, then flavors, then the build type, and later ones override earlier ones. The debug build type sets its own API_URL.",
+   "options": [
+    "https://staging.app.com: the build type overrides the value from defaultConfig",
+    "https://api.app.com: defaultConfig always wins",
+    "Whichever value Gradle reads last at runtime",
+    "A build error: the field is defined twice"
+   ],
+   "answer": 0
   }
  ]
 }

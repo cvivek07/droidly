@@ -130,12 +130,15 @@
   }
 
   /** A deterministic pick: n code challenges (not in `avoid`) and one scenario for a topic, rotating with seed. */
-  function forTopic(items, topic, seed, avoid) {
-    avoid = avoid || {};
+  function forTopic(items, topic, seed, avoid, n) {
+    avoid = avoid || {}; n = n || 5;
     var code = items.filter(function (x) { return x.topic === topic && x.kind !== 'scenario'; });
     var sc = items.filter(function (x) { return x.topic === topic && x.kind === 'scenario'; });
-    var fresh = code.filter(function (x) { return !avoid[x.id]; }); if (fresh.length < 2) fresh = code;
-    var s = (seed || 0) % Math.max(fresh.length, 1), picked = fresh.slice(s).concat(fresh.slice(0, s)).slice(0, 2);
+    // ones answered right before go last, then rotate by attempt so retakes change
+    var fresh = code.filter(function (x) { return !avoid[x.id]; }), seen = code.filter(function (x) { return avoid[x.id]; });
+    var s = (seed || 0) % Math.max(fresh.length, 1);
+    var picked = fresh.slice(s).concat(fresh.slice(0, s)).concat(seen).slice(0, n);
+    // easier first: the scenario comes last
     return picked.concat(sc.slice(0, 1));
   }
 
