@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
 <link rel="prefetch" href="/courses/kotlin-coroutines/suspend-functions"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
@@ -60,8 +60,8 @@ viewModelScope.launch {
 </div>
 <script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 0, "checks": [{"id": "k-why-1", "topic": "coroutines", "kind": "output", "diff": "easy", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() {\n    var done = 0\n    runBlocking {\n        repeat(100_000) {\n            launch {\n                delay(1_000)\n                done++\n            }\n        }\n    }\n    println(done)\n}", "why": "Each coroutine is a small object, so 100,000 of them waiting one second is fine. runBlocking waits for all its children, and they all run on its one thread, so the counter is safe and ends at 100000. The whole thing takes about one second, not 100,000.", "options": ["A number below 100000", "100000", "It crashes with OutOfMemoryError", "0"], "answer": 1}, {"id": "k-why-2", "topic": "coroutines", "kind": "predict", "diff": "easy", "q": "This runs when the user taps a button. What happens?", "code": "button.setOnClickListener {\n    val report = api.downloadReportBlocking()  // takes 6 s\n    textView.text = report.title\n}", "why": "Click listeners run on the main thread, so a 6 second blocking call stops every frame and touch. Past 5 seconds of an unanswered input event Android can show an ANR. (Real network calls on the main thread usually throw NetworkOnMainThreadException in strict mode, but any slow blocking work freezes the UI.)", "options": ["The download moves to a background thread on its own", "The screen freezes for 6 seconds and Android may show an ANR dialog", "It crashes immediately with NetworkOnMainThreadException in every case", "Nothing visible: the text appears after 6 seconds"], "answer": 1}]}</script>
 <script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
-<script src="/assets/course-anim.js?v=b252cef6" defer></script>
-<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
 <script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

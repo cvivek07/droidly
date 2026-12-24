@@ -6,12 +6,12 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
 <meta name="theme-color" content="#1e3d2e"/>
-<title>launch, async and runBlocking | Kotlin Coroutines course</title>
+<title>launch, async and runBlocking | Coroutines and Flow course</title>
 <meta name="description" content="Lesson 3 of the free Kotlin Coroutines and Flow course for Android interviews: starting coroutines, running calls in parallel, and the one builder to avoid."/>
 <link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/launch-and-async"/>
 <meta property="og:type" content="article"/>
 <meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/launch-and-async"/>
-<meta property="og:title" content="launch, async and runBlocking | Kotlin Coroutines course"/>
+<meta property="og:title" content="launch, async and runBlocking | Coroutines and Flow course"/>
 <meta property="og:description" content="Lesson 3 of the free Kotlin Coroutines and Flow course for Android interviews: starting coroutines, running calls in parallel, and the one builder to avoid."/>
 <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
 <meta property="og:site_name" content="Droidly"/>
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
 <link rel="prefetch" href="/courses/kotlin-coroutines/dispatchers-and-withcontext"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
@@ -52,8 +52,8 @@
 </div>
 <script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 2, "checks": [{"id": "k-builders-1", "topic": "coroutines", "kind": "output", "diff": "medium", "q": "What does this print?", "code": "import kotlinx.coroutines.*\nimport kotlin.system.measureTimeMillis\n\nfun main() = runBlocking {\n    val took = measureTimeMillis {\n        val a = async { delay(300); 1 }.await()\n        val b = async { delay(300); 2 }.await()\n        println(a + b)\n    }\n    println(if (took >= 600) \"about 600 ms\" else \"about 300 ms\")\n}", "why": "Each await() is called right after its async starts, so the second delay only begins when the first one is over. The calls run one after the other: about 600 ms. Start both, then await, to get about 300 ms.", "options": ["12\nabout 600 ms", "3\nabout 600 ms", "about 300 ms\n3", "3\nabout 300 ms"], "answer": 1}, {"id": "k-builders-2", "topic": "coroutines", "kind": "output", "diff": "easy", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    val job = launch {\n        delay(200)\n        println(\"work\")\n    }\n    println(\"started\")\n    job.join()\n    println(\"joined\")\n}", "why": "launch returns at once, so \"started\" prints first. join() suspends until the job is done, so \"work\" prints before \"joined\".", "options": ["started\nwork\njoined", "started\njoined\nwork", "work\nstarted\njoined", "started\njoined"], "answer": 0}]}</script>
 <script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
-<script src="/assets/course-anim.js?v=b252cef6" defer></script>
-<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
 <script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

@@ -146,14 +146,14 @@
   /* ---------- final interview check ---------- */
   function finalCheck() {
     var host = $('[data-final]'); if (!host || !window.DroidlyChallenge) return;
-    var lid = LS[cur].id, topics = D.finalTopics || ['coroutines', 'flows'];
+    var lid = LS[cur].id, topics = D.finalTopics || { coroutines: 3, flows: 3 };
     function start() {
       host.innerHTML = '<p class="cr-sum">Loading the questions…</p>';
       window.DroidlyChallenge.load().then(function (all) {
         var seed = Math.floor(Date.now() / 1000), items = [];
         function rot(a, n) { var s = seed % Math.max(a.length, 1); return a.slice(s).concat(a.slice(0, s)).slice(0, n); }
-        topics.forEach(function (t) { items = items.concat(rot(all.filter(function (x) { return x.topic === t && x.kind !== 'scenario'; }), 3)); });
-        var sc = all.filter(function (x) { return x.kind === 'scenario' && topics.indexOf(x.topic) >= 0; });
+        Object.keys(topics).forEach(function (t) { items = items.concat(rot(all.filter(function (x) { return x.topic === t && x.kind !== 'scenario'; }), topics[t])); });
+        var sc = all.filter(function (x) { return x.kind === 'scenario' && topics[x.topic]; });
         if (sc.length) items.push(sc[seed % sc.length]);
         run(items);
       }).catch(function () { host.innerHTML = '<p class="cr-sum">Could not load the questions. Check your connection and reload the page.</p>'; });
@@ -174,10 +174,10 @@
       }
       function finish() {
         var pct = max ? Math.round(100 * pts / max) : 0;
-        var verdict = pct >= 80 ? 'Interview ready on coroutines and Flow. Keep it fresh with Daily practice.' : pct >= 55 ? 'A solid base. Go back to the lessons behind the ones you missed, then retake it.' : 'Worth another pass. Replay the animations in the lessons you found hardest, then retake it.';
+        var verdict = pct >= 80 ? 'Interview ready on ' + (D.topicName || C.name) + '. Keep it fresh with Daily practice.' : pct >= 55 ? 'A solid base. Go back to the lessons behind the ones you missed, then retake it.' : 'Worth another pass. Replay the animations in the lessons you found hardest, then retake it.';
         host.innerHTML = '<div class="cr-result"><div class="cr-kick">Interview check</div><div class="cr-big">' + pct + '%</div><p>' + esc(verdict) + '</p>' +
           '<p class="cr-hero-note" style="color:var(--muted)">' + (signedIn ? 'Saved with your course progress.' : 'Log in to save your score.') + '</p>' +
-          '<div class="cr-acts"><button type="button" class="cr-btn" data-again>Retake with new questions</button><a class="cr-btn ghost" href="/kotlin-coroutines-interview-questions">Practise coroutine questions</a><a class="cr-btn ghost" href="/courses/' + C.slug + '/">Back to the course</a></div></div>';
+          '<div class="cr-acts"><button type="button" class="cr-btn" data-again>Retake with new questions</button><a class="cr-btn ghost" href="' + esc((D.practice || {}).href || '/questions') + '">' + esc((D.practice || {}).label || 'Practise more questions') + '</a><a class="cr-btn ghost" href="/courses/' + C.slug + '/">Back to the course</a></div></div>';
         save(lid, { check_right: pts, check_total: max });
         track('course_final', { pct: pct });
         host.scrollIntoView({ block: 'start', behavior: 'smooth' });

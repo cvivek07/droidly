@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
 <link rel="prefetch" href="/courses/kotlin-coroutines/exceptions-and-supervisorjob"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
@@ -59,8 +59,8 @@
 </div>
 <script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 5, "checks": [{"id": "k-cancel-1", "topic": "coroutines", "kind": "output", "diff": "medium", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    val job = launch(Dispatchers.Default) {\n        val end = System.currentTimeMillis() + 300\n        var i = 0L\n        while (System.currentTimeMillis() < end) { i++ }\n        println(\"loop finished\")\n    }\n    delay(50)\n    job.cancelAndJoin()\n    println(\"cancelled\")\n}", "why": "The loop never suspends and never checks isActive, so cancel() has no effect on it. It runs for its full 300 ms and prints \"loop finished\". cancelAndJoin() waits for it, then \"cancelled\" prints.", "options": ["cancelled\nloop finished", "It throws CancellationException", "loop finished\ncancelled", "cancelled"], "answer": 2}, {"id": "k-cancel-2", "topic": "coroutines", "kind": "output", "diff": "hard", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    val job = launch {\n        try {\n            delay(1_000)\n        } finally {\n            delay(10)\n            println(\"saved\")\n        }\n    }\n    delay(50)\n    job.cancelAndJoin()\n    println(\"end\")\n}", "why": "The finally block runs, but the coroutine is already cancelled, so delay(10) throws CancellationException straight away and \"saved\" never prints. Wrap the cleanup in withContext(NonCancellable) to let it suspend.", "options": ["saved", "end\nsaved", "saved\nend", "end"], "answer": 3}]}</script>
 <script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
-<script src="/assets/course-anim.js?v=b252cef6" defer></script>
-<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
 <script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

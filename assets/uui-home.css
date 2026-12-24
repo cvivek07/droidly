@@ -479,9 +479,3 @@ a.hm-feature:focus-visible{outline:2px solid #2f5d46;outline-offset:3px}
 a.hm-feature:hover .hm-fgo .ic{transform:translateX(3px)}
 @media (max-width:767px){a.hm-feature{display:grid}.hm-fgo{grid-column:2;padding-top:10px}}
 @media (prefers-reduced-motion:reduce){a.hm-feature,a.hm-feature:hover{transform:none}}
-/* short courses: cards for courses that are not out yet */
-.hm-set.hm-soon{cursor:default;box-shadow:none}
-.hm-set.hm-soon:hover{transform:none;box-shadow:none}
-.hm-set.hm-soon .hm-set-img img{filter:saturate(.75);opacity:.85}
-.hm-set.hm-soon .hm-tag{background:var(--hm-fg);color:#fff}
-.hm-set.hm-soon .hm-set-b b{color:var(--hm-muted)}

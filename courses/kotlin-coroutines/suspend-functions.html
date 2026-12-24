@@ -6,12 +6,12 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
 <meta name="theme-color" content="#1e3d2e"/>
-<title>What suspend really does | Kotlin Coroutines course</title>
+<title>What suspend really does | Coroutines and Flow course</title>
 <meta name="description" content="Lesson 2 of the free Kotlin Coroutines and Flow course for Android interviews: suspension points, the Continuation, and why suspend is not &quot;background&quot;."/>
 <link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/suspend-functions"/>
 <meta property="og:type" content="article"/>
 <meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/suspend-functions"/>
-<meta property="og:title" content="What suspend really does | Kotlin Coroutines course"/>
+<meta property="og:title" content="What suspend really does | Coroutines and Flow course"/>
 <meta property="og:description" content="Lesson 2 of the free Kotlin Coroutines and Flow course for Android interviews: suspension points, the Continuation, and why suspend is not &quot;background&quot;."/>
 <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
 <meta property="og:site_name" content="Droidly"/>
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
 <link rel="prefetch" href="/courses/kotlin-coroutines/launch-and-async"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
@@ -58,8 +58,8 @@
 </div>
 <script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 1, "checks": [{"id": "k-suspend-1", "topic": "coroutines", "kind": "output", "diff": "medium", "q": "Both coroutines run on the same single thread. What does this print?", "code": "import kotlinx.coroutines.*\n\nsuspend fun step(name: String) {\n    println(\"$name start\")\n    delay(100)\n    println(\"$name end\")\n}\n\nfun main() = runBlocking<Unit> {\n    launch { step(\"A\") }\n    launch { step(\"B\") }\n}", "why": "When A reaches delay() it suspends and frees the thread, so B starts right away. After 100 ms A resumes first because it was scheduled first. One thread, two coroutines, no blocking.", "options": ["B start\nA start\nB end\nA end", "A start\nB start\nA end\nB end", "A start\nB start\nB end\nA end", "A start\nA end\nB start\nB end"], "answer": 1}, {"id": "k-suspend-2", "topic": "coroutines", "kind": "predict", "diff": "medium", "q": "hash() is called from viewModelScope.launch, on the main thread. What happens?", "code": "suspend fun hash(bytes: ByteArray): String {\n    // about 300 ms of CPU work\n    return sha256(bytes).toHex()\n}", "why": "suspend does not change threads. There is no suspension point and no withContext, so the work runs on the caller's thread, the main thread. Wrap it in withContext(Dispatchers.Default) to make it main-safe. (It compiles; the IDE only warns about a redundant suspend modifier.)", "options": ["It does not compile: suspend functions need a suspension point", "The main thread is blocked for about 300 ms", "It runs on Dispatchers.Default because it is a suspend function", "It runs on a new thread created for the call"], "answer": 1}]}</script>
 <script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
-<script src="/assets/course-anim.js?v=b252cef6" defer></script>
-<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
 <script src="/assets/site-nav.js?v=8d85abc3" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

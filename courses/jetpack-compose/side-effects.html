@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Side effects: Jetpack Compose course | Droidly</title>
+<meta name="description" content="Lesson 6 of the free Jetpack Compose course for Android interviews: launchedEffect, DisposableEffect, rememberCoroutineScope and friends."/>
+<link rel="canonical" href="https://droidly.io/courses/jetpack-compose/side-effects"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/jetpack-compose/side-effects"/>
+<meta property="og:title" content="Side effects: Jetpack Compose course | Droidly"/>
+<meta property="og:description" content="Lesson 6 of the free Jetpack Compose course for Android interviews: launchedEffect, DisposableEffect, rememberCoroutineScope and friends."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=3d347312"/>
+<link rel="prefetch" href="/courses/jetpack-compose/derived-state-and-performance"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Jetpack Compose", "item": "https://droidly.io/courses/jetpack-compose/"}, {"@type": "ListItem", "position": 3, "name": "Side effects", "item": "https://droidly.io/courses/jetpack-compose/side-effects"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Side effects", "description": "LaunchedEffect, DisposableEffect, rememberCoroutineScope and friends.", "url": "https://droidly.io/courses/jetpack-compose/side-effects", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Jetpack Compose", "url": "https://droidly.io/courses/jetpack-compose/"}, "timeRequired": "PT6M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/jetpack-compose/">Jetpack Compose</a><div class="cr-prog"><span class="cr-prog-t">Lesson 6 of 10</span><span class="cr-prog-b"><i data-course style="width:60%"></i></span></div><div class="cr-bar-nav"><a href="/courses/jetpack-compose/stability-and-skipping" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/jetpack-compose/derived-state-and-performance" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/jetpack-compose/">Jetpack Compose</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="thinking" href="/courses/jetpack-compose/thinking-in-compose"><span class="cr-ln"><span>1</span></span><span><b>Thinking in Compose</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="phases" href="/courses/jetpack-compose/recomposition-and-phases"><span class="cr-ln"><span>2</span></span><span><b>Recomposition and the three phases</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="state" href="/courses/jetpack-compose/state-and-remember"><span class="cr-ln"><span>3</span></span><span><b>State, remember and rememberSaveable</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="hoisting" href="/courses/jetpack-compose/state-hoisting"><span class="cr-ln"><span>4</span></span><span><b>State hoisting and one-way data flow</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="stability" href="/courses/jetpack-compose/stability-and-skipping"><span class="cr-ln"><span>5</span></span><span><b>Stability and skipping</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur" data-id="effects" href="/courses/jetpack-compose/side-effects" aria-current=page><span class="cr-ln"><span>6</span></span><span><b>Side effects</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="derived" href="/courses/jetpack-compose/derived-state-and-performance"><span class="cr-ln"><span>7</span></span><span><b>derivedStateOf and performance</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="lazy" href="/courses/jetpack-compose/lazy-lists"><span class="cr-ln"><span>8</span></span><span><b>Lazy lists</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="layout" href="/courses/jetpack-compose/modifiers-and-layout"><span class="cr-ln"><span>9</span></span><span><b>Modifiers and layout</b><small>5 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/jetpack-compose/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 6<i></i>6 min</span><h1>Side effects</h1><p class="cr-sum">LaunchedEffect, DisposableEffect, rememberCoroutineScope and friends.</p></header>
+<article class="cr-body"><p>A <strong>side effect</strong> is anything that escapes the composable: a network call, a listener registration, analytics. Composables run at unpredictable times, so effects go through APIs that tie them to the composition lifecycle.</p><figure class="ca" data-scene="effects" data-title="Animation: effects"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><div class="cr-table"><table><thead><tr><th>API</th><th>Use it for</th></tr></thead><tbody><tr><td>LaunchedEffect(key)</td><td>Suspend work tied to being on screen; restarts when the key changes</td></tr><tr><td>rememberCoroutineScope()</td><td>Starting a coroutine from a callback, like a click</td></tr><tr><td>DisposableEffect(key)</td><td>Register something and unregister it in onDispose</td></tr><tr><td>SideEffect</td><td>Publishing Compose state to non-Compose code after each successful recomposition</td></tr><tr><td>rememberUpdatedState(value)</td><td>Reading the latest value inside a long-running effect without restarting it</td></tr><tr><td>produceState / snapshotFlow</td><td>Turning outside data into State, or State into a Flow</td></tr></tbody></table></div><figure class="cr-code"><figcaption class="cr-code-h"><span>Register on enter, unregister on leave</span><span>Kotlin</span></figcaption><pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">LocationBadge</span>(client: <span class="tp">LocationClient</span>) {
+    <span class="kw">var</span> location <span class="kw">by</span> remember { mutableStateOf&lt;<span class="tp">Location</span>?&gt;(<span class="kw">null</span>) }
+    <span class="tp">DisposableEffect</span>(client) {
+        <span class="kw">val</span> listener = <span class="tp">LocationListener</span> { location = it }
+        client.addListener(listener)
+        onDispose { client.removeListener(listener) }
+    }
+    <span class="tp">Text</span>(location?.toString() ?: <span class="st">&quot;Locating…&quot;</span>)
+}</code></pre></figure><h2>Keys decide restarts</h2><p>Pass as keys everything the effect depends on that should restart it. <code>LaunchedEffect(Unit)</code> runs once per time the composable enters the composition, so it will keep using the values it captured. For values that change but should not restart the effect, use <code>rememberUpdatedState</code>.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Run once, but call the newest callback</span><span>Kotlin</span></figcaption><pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">Splash</span>(onTimeout: () -&gt; <span class="tp">Unit</span>) {
+    <span class="kw">val</span> currentOnTimeout <span class="kw">by</span> rememberUpdatedState(onTimeout)
+    <span class="tp">LaunchedEffect</span>(<span class="tp">Unit</span>) {
+        delay(<span class="nm">2_000</span>)
+        currentOnTimeout()      <span class="cm">// the latest lambda, not the first one</span>
+    }
+}</code></pre></figure><aside class="cr-note interview"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>In the interview: LaunchedEffect vs rememberCoroutineScope</b><p>LaunchedEffect starts by itself when the composable enters (or its key changes) and is cancelled when it leaves. rememberCoroutineScope gives you a scope to launch from event handlers, like scrolling to the top when a button is clicked; its coroutines are cancelled when the composable leaves.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>Never run side effects directly in a composable body.</li><li>Keys restart an effect; leaving the composition cancels it.</li><li>Use rememberUpdatedState for values a long effect should not restart on.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/jetpack-compose/stability-and-skipping"><small>Previous</small><b>Stability and skipping</b></a><a class="cr-fnext" href="/courses/jetpack-compose/derived-state-and-performance"><small>Complete and continue</small><b>derivedStateOf and performance</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "compose", "slug": "jetpack-compose", "name": "Jetpack Compose"}, "lessons": [{"id": "thinking", "slug": "thinking-in-compose", "title": "Thinking in Compose", "min": 4}, {"id": "phases", "slug": "recomposition-and-phases", "title": "Recomposition and the three phases", "min": 5}, {"id": "state", "slug": "state-and-remember", "title": "State, remember and rememberSaveable", "min": 5}, {"id": "hoisting", "slug": "state-hoisting", "title": "State hoisting and one-way data flow", "min": 5}, {"id": "stability", "slug": "stability-and-skipping", "title": "Stability and skipping", "min": 6}, {"id": "effects", "slug": "side-effects", "title": "Side effects", "min": 6}, {"id": "derived", "slug": "derived-state-and-performance", "title": "derivedStateOf and performance", "min": 5}, {"id": "lazy", "slug": "lazy-lists", "title": "Lazy lists", "min": 5}, {"id": "layout", "slug": "modifiers-and-layout", "title": "Modifiers and layout", "min": 5}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 5, "checks": [{"id": "p-eff-1", "topic": "compose", "kind": "predict", "diff": "hard", "q": "During the 3 seconds, the parent recomposes and passes a new onTimeout. Which lambda is called?", "code": "@Composable\nfun Banner(onTimeout: () -> Unit) {\n    LaunchedEffect(Unit) {\n        delay(3_000)\n        onTimeout()\n    }\n}", "why": "The key Unit never changes, so the effect is not restarted, and its coroutine still holds the lambda it captured at the start. Wrap it with rememberUpdatedState to call the latest one.", "options": ["Both, one after the other", "Neither: the effect restarts on recomposition", "The newest onTimeout", "The first onTimeout, captured when the effect started"], "answer": 3}, {"id": "p-eff-2", "topic": "compose", "kind": "bug", "diff": "medium", "q": "This adds a new listener on every recomposition and never removes any. Which line is the problem?", "code": "@Composable\nfun BatteryBadge(monitor: BatteryMonitor) {\n    var level by remember { mutableIntStateOf(100) }\n    monitor.addListener { level = it }\n    Text(\"$level%\")\n}", "why": "Code in a composable body runs on every recomposition, and each new level recomposes, so listeners pile up and leak. DisposableEffect registers once per monitor and removes the listener when the composable leaves.", "answer": 4, "fix": "DisposableEffect(monitor) {\n    val listener = BatteryListener { level = it }\n    monitor.addListener(listener)\n    onDispose { monitor.removeListener(listener) }\n}"}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-compose.js?v=e1f976f0" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

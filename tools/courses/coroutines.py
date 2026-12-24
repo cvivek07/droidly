@@ -38,6 +38,10 @@ COURSE = {
         'Why does viewModelScope use a SupervisorJob?',
         'StateFlow vs SharedFlow vs LiveData?',
     ],
+    'final': {'topics': {'coroutines': 3, 'flows': 3}, 'code': '3 code challenges on coroutines and 3 on Flow'},
+    'practice': ('/kotlin-coroutines-interview-questions', 'Practise coroutine questions'),
+    'topic_name': 'coroutines and Flow',
+    'more': [('/concept_coroutines', 'The full Coroutines and Flow lesson'), ('/kotlin-coroutines-interview-questions', 'Coroutine interview questions'), ('/kotlin-flow-interview-questions', 'Flow interview questions')],
     'lessons': [],
 }
 
