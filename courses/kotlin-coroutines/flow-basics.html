@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Flow: values over time: Coroutines and Flow course | Droidly</title>
+<meta name="description" content="Lesson 8 of the free Kotlin Coroutines and Flow course for Android interviews: cold flows, operators, flowOn and error handling."/>
+<link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/flow-basics"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/flow-basics"/>
+<meta property="og:title" content="Flow: values over time: Coroutines and Flow course | Droidly"/>
+<meta property="og:description" content="Lesson 8 of the free Kotlin Coroutines and Flow course for Android interviews: cold flows, operators, flowOn and error handling."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="prefetch" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Kotlin Coroutines and Flow", "item": "https://droidly.io/courses/kotlin-coroutines/"}, {"@type": "ListItem", "position": 3, "name": "Flow: values over time", "item": "https://droidly.io/courses/kotlin-coroutines/flow-basics"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Flow: values over time", "description": "Cold flows, operators, flowOn and error handling.", "url": "https://droidly.io/courses/kotlin-coroutines/flow-basics", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Kotlin Coroutines and Flow", "url": "https://droidly.io/courses/kotlin-coroutines/"}, "timeRequired": "PT6M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><div class="cr-prog"><span class="cr-prog-t">Lesson 8 of 10</span><span class="cr-prog-b"><i data-course style="width:80%"></i></span></div><div class="cr-bar-nav"><a href="/courses/kotlin-coroutines/exceptions-and-supervisorjob" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/kotlin-coroutines/stateflow-and-sharedflow" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="why" href="/courses/kotlin-coroutines/why-coroutines"><span class="cr-ln"><span>1</span></span><span><b>Why coroutines exist</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="suspend" href="/courses/kotlin-coroutines/suspend-functions"><span class="cr-ln"><span>2</span></span><span><b>What suspend really does</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="builders" href="/courses/kotlin-coroutines/launch-and-async"><span class="cr-ln"><span>3</span></span><span><b>launch, async and runBlocking</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="dispatchers" href="/courses/kotlin-coroutines/dispatchers-and-withcontext"><span class="cr-ln"><span>4</span></span><span><b>Dispatchers and withContext</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="scopes" href="/courses/kotlin-coroutines/scopes-and-structured-concurrency"><span class="cr-ln"><span>5</span></span><span><b>Scopes and structured concurrency</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="cancel" href="/courses/kotlin-coroutines/cancellation"><span class="cr-ln"><span>6</span></span><span><b>Cancellation</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="exceptions" href="/courses/kotlin-coroutines/exceptions-and-supervisorjob"><span class="cr-ln"><span>7</span></span><span><b>Exceptions and SupervisorJob</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur" data-id="flow" href="/courses/kotlin-coroutines/flow-basics" aria-current=page><span class="cr-ln"><span>8</span></span><span><b>Flow: values over time</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="hot" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"><span class="cr-ln"><span>9</span></span><span><b>StateFlow and SharedFlow</b><small>6 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/kotlin-coroutines/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 8<i></i>6 min</span><h1>Flow: values over time</h1><p class="cr-sum">Cold flows, operators, flowOn and error handling.</p></header>
+<article class="cr-body"><p>A suspend function returns one value. A <code>Flow</code> returns <strong>many values over time</strong>: search results as you type, a database table that changes, a location every few seconds.</p><figure class="ca" data-scene="flow" data-title="Animation: flow"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><p>A plain <code>flow { }</code> is <strong>cold</strong>. Building it runs nothing. The block runs when someone calls <code>collect</code>, and it runs again, from the start, for every collector.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>A producer, an operator and a collector</span><span>Kotlin</span></figcaption><pre><code><span class="kw">fun</span> prices(symbol: <span class="tp">String</span>): <span class="tp">Flow</span>&lt;<span class="tp">Double</span>&gt; = flow {
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        emit(api.price(symbol))
+        delay(<span class="nm">5_000</span>)
+    }
+}
+
+viewModelScope.launch {
+    prices(<span class="st">&quot;ACME&quot;</span>)
+        .map { it.roundTo(<span class="nm">2</span>) }
+        .collect { _price.value = it }
+}</code></pre></figure><h2>Operators</h2><p><strong>Intermediate</strong> operators return a new Flow and run nothing yet: <code>map</code>, <code>filter</code>, <code>onEach</code>, <code>debounce</code>, <code>distinctUntilChanged</code>, <code>flatMapLatest</code>, <code>combine</code>. <strong>Terminal</strong> operators start the flow and suspend: <code>collect</code>, <code>first</code>, <code>toList</code>, or <code>launchIn(scope)</code>.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>The classic search box</span><span>Kotlin</span></figcaption><pre><code><span class="kw">val</span> results: <span class="tp">Flow</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Item</span>&gt;&gt; = query
+    .debounce(<span class="nm">300</span>)                    <span class="cm">// wait until typing pauses</span>
+    .filter { it.length &gt;= <span class="nm">2</span> }
+    .distinctUntilChanged()
+    .flatMapLatest { repo.search(it) }  <span class="cm">// cancel the old search</span></code></pre></figure><h2>flowOn changes the producer&#x27;s thread</h2><p><code>flowOn(Dispatchers.IO)</code> runs everything <strong>above</strong> it on IO, while <code>collect</code> stays where it was called. Do not call <code>withContext</code> around <code>emit</code> inside <code>flow { }</code>; Flow checks this and throws, because values must reach the collector in its own context.</p><h2>Errors</h2><p><code>catch { }</code> handles exceptions from <strong>upstream</strong> operators and can emit a fallback value. <code>retry(3)</code> re-collects the upstream after a failure. An exception thrown inside <code>collect</code> itself is not caught by <code>catch</code>, it goes to the coroutine.</p><aside class="cr-note interview"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>In the interview: Why flatMapLatest for search?</b><p>Each new query cancels the search still running for the old one, so results for &quot;ab&quot; never overwrite results for &quot;abc&quot;. flatMapConcat would queue them, and flatMapMerge would run them all at once and let them finish in any order.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>A cold flow runs only when collected, once per collector.</li><li>Intermediate operators build the chain; terminal operators run it.</li><li>flowOn moves the producer; catch only covers upstream.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/kotlin-coroutines/exceptions-and-supervisorjob"><small>Previous</small><b>Exceptions and SupervisorJob</b></a><a class="cr-fnext" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"><small>Complete and continue</small><b>StateFlow and SharedFlow</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 7, "checks": [{"id": "k-flow-1", "topic": "coroutines", "kind": "output", "diff": "medium", "q": "What does this print?", "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nfun main() = runBlocking {\n    val f = flow {\n        println(\"start\")\n        emit(1); emit(2); emit(3)\n    }\n    println(\"created\")\n    f.map { it * 10 }.filter { it != 20 }.collect { println(it) }\n    println(\"first ${f.first()}\")\n}", "why": "Building the flow prints nothing, so \"created\" comes first. collect starts the producer: \"start\", then 10 and 30 (20 is filtered out). first() collects again, so the cold flow prints \"start\" a second time before returning 1.", "options": ["created\nstart\n10\n20\n30\nstart\nfirst 1", "start\ncreated\n10\n30\nfirst 1", "created\nstart\n10\n30\nstart\nfirst 1", "created\nstart\n10\n30\nfirst 1"], "answer": 2}, {"id": "k-flow-2", "topic": "coroutines", "kind": "output", "diff": "hard", "q": "What does this print?", "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\n@OptIn(ExperimentalCoroutinesApi::class)\nfun main() = runBlocking {\n    flowOf(\"a\", \"ab\", \"abc\")\n        .onEach { delay(100) }\n        .flatMapLatest { q -> flow { delay(150); emit(\"results for $q\") } }\n        .collect { println(it) }\n}", "why": "A new query arrives every 100 ms, but each search takes 150 ms. flatMapLatest cancels the running search when the next query comes in, so only the last one, \"abc\", finishes.", "options": ["results for a\nresults for abc", "Nothing", "results for a\nresults for ab\nresults for abc", "results for abc"], "answer": 3}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=b252cef6" defer></script>
+<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

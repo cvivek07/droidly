@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Why coroutines exist: Coroutines and Flow course | Droidly</title>
+<meta name="description" content="Lesson 1 of the free Kotlin Coroutines and Flow course for Android interviews: the main thread, frozen screens, and what a coroutine changes."/>
+<link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/why-coroutines"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/why-coroutines"/>
+<meta property="og:title" content="Why coroutines exist: Coroutines and Flow course | Droidly"/>
+<meta property="og:description" content="Lesson 1 of the free Kotlin Coroutines and Flow course for Android interviews: the main thread, frozen screens, and what a coroutine changes."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<link rel="prefetch" href="/courses/kotlin-coroutines/suspend-functions"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Kotlin Coroutines and Flow", "item": "https://droidly.io/courses/kotlin-coroutines/"}, {"@type": "ListItem", "position": 3, "name": "Why coroutines exist", "item": "https://droidly.io/courses/kotlin-coroutines/why-coroutines"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Why coroutines exist", "description": "The main thread, frozen screens, and what a coroutine changes.", "url": "https://droidly.io/courses/kotlin-coroutines/why-coroutines", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Kotlin Coroutines and Flow", "url": "https://droidly.io/courses/kotlin-coroutines/"}, "timeRequired": "PT4M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><div class="cr-prog"><span class="cr-prog-t">Lesson 1 of 10</span><span class="cr-prog-b"><i data-course style="width:10%"></i></span></div><div class="cr-bar-nav"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span><a href="/courses/kotlin-coroutines/suspend-functions" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l is-cur" data-id="why" href="/courses/kotlin-coroutines/why-coroutines" aria-current=page><span class="cr-ln"><span>1</span></span><span><b>Why coroutines exist</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="suspend" href="/courses/kotlin-coroutines/suspend-functions"><span class="cr-ln"><span>2</span></span><span><b>What suspend really does</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="builders" href="/courses/kotlin-coroutines/launch-and-async"><span class="cr-ln"><span>3</span></span><span><b>launch, async and runBlocking</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="dispatchers" href="/courses/kotlin-coroutines/dispatchers-and-withcontext"><span class="cr-ln"><span>4</span></span><span><b>Dispatchers and withContext</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="scopes" href="/courses/kotlin-coroutines/scopes-and-structured-concurrency"><span class="cr-ln"><span>5</span></span><span><b>Scopes and structured concurrency</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="cancel" href="/courses/kotlin-coroutines/cancellation"><span class="cr-ln"><span>6</span></span><span><b>Cancellation</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="exceptions" href="/courses/kotlin-coroutines/exceptions-and-supervisorjob"><span class="cr-ln"><span>7</span></span><span><b>Exceptions and SupervisorJob</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="flow" href="/courses/kotlin-coroutines/flow-basics"><span class="cr-ln"><span>8</span></span><span><b>Flow: values over time</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="hot" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"><span class="cr-ln"><span>9</span></span><span><b>StateFlow and SharedFlow</b><small>6 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/kotlin-coroutines/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 1<i></i>4 min</span><h1>Why coroutines exist</h1><p class="cr-sum">The main thread, frozen screens, and what a coroutine changes.</p></header>
+<article class="cr-body"><p>Android draws your app on one thread, the <strong>main thread</strong>. To stay smooth it has about 16 ms to draw each frame. Anything slow that runs there, a network call, a large JSON parse, a database query, stops frames from being drawn.</p><figure class="ca" data-scene="main-thread" data-title="Animation: main-thread"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><p>Block the main thread for a moment and the app stutters. Block it for 5 seconds and Android shows the &quot;App isn&#x27;t responding&quot; dialog (an ANR). So slow work has to wait somewhere else, and the result has to come back to the main thread to update the UI.</p><h2>How we used to do it</h2><ul><li><strong>Threads.</strong> Each platform thread is expensive (it reserves its own stack, often around 1 MB), and you still have to post back to the main thread to touch views.</li><li><strong>Callbacks.</strong> They work, but two or three dependent calls turn into nested blocks, and errors and cancellation get handled in every level.</li><li><strong>RxJava.</strong> Powerful, but a large API to learn for what is often &quot;call this, then that&quot;.</li></ul><figure class="cr-code"><figcaption class="cr-code-h"><span>The same flow with callbacks and with a coroutine</span><span>Kotlin</span></figcaption><pre><code><span class="cm">// Callbacks: each step nests inside the last</span>
+api.user(id) { user -&gt;
+    api.posts(user.id) { posts -&gt;
+        runOnUiThread { show(user, posts) }
+    }
+}
+
+<span class="cm">// Coroutine: the same steps, top to bottom</span>
+viewModelScope.launch {
+    <span class="kw">val</span> user = api.user(id)        <span class="cm">// waits without blocking</span>
+    <span class="kw">val</span> posts = api.posts(user.id)
+    show(user, posts)              <span class="cm">// back on the main thread</span>
+}</code></pre></figure><h2>What a coroutine is</h2><p>A coroutine is a piece of work that can <strong>pause without blocking the thread it runs on</strong>. While it waits for the network, the thread goes back to drawing frames and handling taps. When the response arrives, the coroutine continues from where it stopped.</p><p>Coroutines are cheap. They are objects on the heap, not threads, so many of them can share one thread. Launching 100,000 coroutines that each wait one second is fine. Starting 100,000 threads is not.</p><aside class="cr-note interview"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>In the interview: Say it better than &quot;light-weight threads&quot;</b><p>A sharper answer: &quot;A coroutine is a suspendable computation. It runs on a thread, but when it suspends it releases the thread, so thousands of coroutines can share a few threads. The code stays sequential, and cancellation and errors follow the structure of the code.&quot;</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>The main thread must never wait on slow work, or the UI freezes.</li><li>A coroutine suspends instead of blocking, so the thread stays free.</li><li>Coroutine code reads top to bottom, unlike nested callbacks.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/kotlin-coroutines/"><small>Back to</small><b>Course overview</b></a><a class="cr-fnext" href="/courses/kotlin-coroutines/suspend-functions"><small>Complete and continue</small><b>What suspend really does</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 0, "checks": [{"id": "k-why-1", "topic": "coroutines", "kind": "output", "diff": "easy", "q": "What does this print?", "code": "import kotlinx.coroutines.*\n\nfun main() {\n    var done = 0\n    runBlocking {\n        repeat(100_000) {\n            launch {\n                delay(1_000)\n                done++\n            }\n        }\n    }\n    println(done)\n}", "why": "Each coroutine is a small object, so 100,000 of them waiting one second is fine. runBlocking waits for all its children, and they all run on its one thread, so the counter is safe and ends at 100000. The whole thing takes about one second, not 100,000.", "options": ["A number below 100000", "100000", "It crashes with OutOfMemoryError", "0"], "answer": 1}, {"id": "k-why-2", "topic": "coroutines", "kind": "predict", "diff": "easy", "q": "This runs when the user taps a button. What happens?", "code": "button.setOnClickListener {\n    val report = api.downloadReportBlocking()  // takes 6 s\n    textView.text = report.title\n}", "why": "Click listeners run on the main thread, so a 6 second blocking call stops every frame and touch. Past 5 seconds of an unanswered input event Android can show an ANR. (Real network calls on the main thread usually throw NetworkOnMainThreadException in strict mode, but any slow blocking work freezes the UI.)", "options": ["The download moves to a background thread on its own", "The screen freezes for 6 seconds and Android may show an ANR dialog", "It crashes immediately with NetworkOnMainThreadException in every case", "Nothing visible: the text appears after 6 seconds"], "answer": 1}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=b252cef6" defer></script>
+<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
