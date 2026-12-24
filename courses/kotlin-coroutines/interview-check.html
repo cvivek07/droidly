@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Interview check: Coroutines and Flow course | Droidly</title>
+<meta name="description" content="Lesson 10 of the free Kotlin Coroutines and Flow course for Android interviews: interview-style code challenges and a scenario on coroutines and Flow."/>
+<link rel="canonical" href="https://droidly.io/courses/kotlin-coroutines/interview-check"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/kotlin-coroutines/interview-check"/>
+<meta property="og:title" content="Interview check: Coroutines and Flow course | Droidly"/>
+<meta property="og:description" content="Lesson 10 of the free Kotlin Coroutines and Flow course for Android interviews: interview-style code challenges and a scenario on coroutines and Flow."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=70511793"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Kotlin Coroutines and Flow", "item": "https://droidly.io/courses/kotlin-coroutines/"}, {"@type": "ListItem", "position": 3, "name": "Interview check", "item": "https://droidly.io/courses/kotlin-coroutines/interview-check"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Interview check", "description": "Interview-style code challenges and a scenario on coroutines and Flow.", "url": "https://droidly.io/courses/kotlin-coroutines/interview-check", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "Kotlin Coroutines and Flow", "url": "https://droidly.io/courses/kotlin-coroutines/"}, "timeRequired": "PT10M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><div class="cr-prog"><span class="cr-prog-t">Lesson 10 of 10</span><span class="cr-prog-b"><i data-course style="width:100%"></i></span></div><div class="cr-bar-nav"><a href="/courses/kotlin-coroutines/stateflow-and-sharedflow" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/kotlin-coroutines/">Kotlin Coroutines and Flow</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="why" href="/courses/kotlin-coroutines/why-coroutines"><span class="cr-ln"><span>1</span></span><span><b>Why coroutines exist</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="suspend" href="/courses/kotlin-coroutines/suspend-functions"><span class="cr-ln"><span>2</span></span><span><b>What suspend really does</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="builders" href="/courses/kotlin-coroutines/launch-and-async"><span class="cr-ln"><span>3</span></span><span><b>launch, async and runBlocking</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="dispatchers" href="/courses/kotlin-coroutines/dispatchers-and-withcontext"><span class="cr-ln"><span>4</span></span><span><b>Dispatchers and withContext</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="scopes" href="/courses/kotlin-coroutines/scopes-and-structured-concurrency"><span class="cr-ln"><span>5</span></span><span><b>Scopes and structured concurrency</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="cancel" href="/courses/kotlin-coroutines/cancellation"><span class="cr-ln"><span>6</span></span><span><b>Cancellation</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="exceptions" href="/courses/kotlin-coroutines/exceptions-and-supervisorjob"><span class="cr-ln"><span>7</span></span><span><b>Exceptions and SupervisorJob</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="flow" href="/courses/kotlin-coroutines/flow-basics"><span class="cr-ln"><span>8</span></span><span><b>Flow: values over time</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="hot" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"><span class="cr-ln"><span>9</span></span><span><b>StateFlow and SharedFlow</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur is-final" data-id="final" href="/courses/kotlin-coroutines/interview-check" aria-current=page><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 10<i></i>10 min</span><h1>Interview check</h1><p class="cr-sum">Interview-style code challenges and a scenario on coroutines and Flow.</p></header>
+<article class="cr-body"><p>Six code challenges and one interview scenario, picked from the Droidly challenge bank on coroutines and Flow. Retakes pick different ones. Each answer shows why, and your score is saved with the course.</p></article>
+<section class="cr-final" data-final><div class="cr-final-start"><b>What you will get</b><ul><li>3 code challenges on coroutines and 3 on Flow: read the code, find the bug, pick the fix</li><li>1 production scenario in 3 steps, the way an interviewer drills in</li><li>An explanation after every answer, and a score at the end</li></ul><button type="button" class="cr-btn" data-start>Start the interview check</button></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/kotlin-coroutines/stateflow-and-sharedflow"><small>Previous</small><b>StateFlow and SharedFlow</b></a><a class="cr-fnext is-done" href="/courses/kotlin-coroutines/"><small>Finished?</small><b>Back to the course</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "coroutines", "slug": "kotlin-coroutines", "name": "Kotlin Coroutines and Flow"}, "lessons": [{"id": "why", "slug": "why-coroutines", "title": "Why coroutines exist", "min": 4}, {"id": "suspend", "slug": "suspend-functions", "title": "What suspend really does", "min": 5}, {"id": "builders", "slug": "launch-and-async", "title": "launch, async and runBlocking", "min": 5}, {"id": "dispatchers", "slug": "dispatchers-and-withcontext", "title": "Dispatchers and withContext", "min": 5}, {"id": "scopes", "slug": "scopes-and-structured-concurrency", "title": "Scopes and structured concurrency", "min": 6}, {"id": "cancel", "slug": "cancellation", "title": "Cancellation", "min": 5}, {"id": "exceptions", "slug": "exceptions-and-supervisorjob", "title": "Exceptions and SupervisorJob", "min": 6}, {"id": "flow", "slug": "flow-basics", "title": "Flow: values over time", "min": 6}, {"id": "hot", "slug": "stateflow-and-sharedflow", "title": "StateFlow and SharedFlow", "min": 6}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 9, "checks": [], "finalTopics": ["coroutines", "flows"]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=b252cef6" defer></script>
+<script src="/assets/course.js?v=1e8e3122" defer></script>
+<script src="/assets/site-nav.js?v=8d85abc3" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

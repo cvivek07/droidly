@@ -81,3 +81,5 @@ button.xc-l:hover{background:rgba(255,255,255,.05)}
   .xc-opt{font-size:14px;line-height:22px}
   .xc-acts .xc-btn{flex:1}
 }
+/* code stays monospace on pages with the site font override (uui-site sets DM Sans on everything but pre/code) */
+body.uui-site .xc .xc-code .xc-lines,body.uui-site .xc .xc-code .xc-lines *,body.uui-site .xc .xc-opt.mono .xc-ot,body.uui-site .xc .xc-fix pre *,body.uui-site .xc .xc-ot code,body.uui-site .xc .xc-q code,body.uui-site .xc .xc-fb code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace !important}
