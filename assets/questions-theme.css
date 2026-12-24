@@ -106,11 +106,6 @@ nav::before{display:none !important}
 .rd-pill{font-size:13px !important;padding:8px 8px 8px 14px !important;background:#0f2a1d !important}
 @media (max-width:900px){
   .qn-links{display:none}
-  .qm-topics{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px 2px;background:#f4f7f5}
-  .qm-topics::-webkit-scrollbar{display:none}
-  .qm-topic{flex:none;font:inherit;font-size:13.5px;font-weight:700;color:#374151;background:#fff;border:1.5px solid #dfe5e1;border-radius:100px;padding:8px 13px;cursor:pointer}
-  .qm-topic small{font-weight:600;color:#5b6472;font-size:12px}
-  .qm-topic[aria-selected=true]{background:#e8f2ec;border-color:#c9e0d1;color:#1d4a30}
   .sidebar-toggle-btn{display:none !important}
   .content-toolbar{padding:10px 16px !important}
   .topic-section{padding:0 16px 40px !important}
@@ -136,3 +131,39 @@ nav::before{display:none !important}
 .content.qf-searching .topic-section{padding-bottom:4px !important}
 /* Speed: the browser skips layout and painting for question cards that are off screen (the text stays in the page for search engines and find-in-page). auto remembers each card's real height once it has been seen. */
 .q-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
+/* phones: Topics bar in the sticky toolbar + a drawer like the courses */
+.qm-bar,.qm-drawer,.qm-scrim{display:none}
+@media (max-width:900px){
+  .qm-bar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px}
+  .qm-open{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid #dfe5e1;border-radius:10px;background:#fff;color:#1b2520;font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+  .qm-open svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .qm-cur{flex:1;min-width:0;font-size:15px;font-weight:700;color:#1b2520;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qm-cnt{flex:none;font-size:13px;font-weight:600;color:#5b8a72}
+  .qm-drawer{display:block;position:fixed;z-index:1001;top:0;left:0;bottom:0;width:min(340px,88vw);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:18px 14px 32px;background:#fff;box-shadow:0 0 40px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+  .qm-drawer::-webkit-scrollbar{display:none}
+  body.qm-drawer-open .qm-drawer{transform:none}
+  .qm-scrim{display:block;position:fixed;inset:0;z-index:1000;background:rgba(20,30,25,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+  body.qm-drawer-open .qm-scrim{opacity:1;pointer-events:auto}
+  body.qm-drawer-open{overflow:hidden}
+  .qm-dh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 6px 14px;margin-bottom:8px;border-bottom:1px solid #e6e8e1}
+  .qm-dh b{display:block;font-size:16px;line-height:22px;color:#1b2520}
+  .qm-dh small{display:block;margin-top:3px;font-size:13px;color:#6b7570}
+  .qm-x{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e6e8e1;border-radius:10px;background:#fff;color:#1b2520;cursor:pointer;flex:none}
+  .qm-x svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .qm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .qm-t{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#3a4640}
+  .qm-t:hover{background:#f7f8f5}
+  .qm-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #e6e8e1;background:#fff;font-size:12px;font-weight:600;color:#6b7570}
+  .qm-n svg{display:none;width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .qm-tb{flex:1;min-width:0}
+  .qm-tb b{display:block;font-size:14.5px;line-height:20px;font-weight:500;color:#1b2520}
+  .qm-tb small{display:block;font-size:12.5px;line-height:18px;color:#6b7570}
+  .qm-p{display:block;height:4px;margin-top:6px;border-radius:4px;background:#eceee9;overflow:hidden}
+  .qm-p i{display:block;height:100%;width:0;background:#5b8a72;border-radius:4px}
+  .qm-t.on{background:#eef4ef}
+  .qm-t.on b{font-weight:600;color:#1e3d2e}
+  .qm-t.on .qm-n{border-color:#2f5d46;color:#2f5d46}
+  .qm-t.done .qm-n{background:#5b8a72;border-color:#5b8a72}
+  .qm-t.done .qm-n span{display:none}
+  .qm-t.done .qm-n svg{display:block}
+}
