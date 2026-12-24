@@ -72,7 +72,10 @@ SD_SET = {'slug': 'top-5-android-system-design-interview-questions', 'n': 5, 'na
 
 import sets_ui as SU
 
+CHEV = '<svg class="st-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+
 def page(S, picked, data, admin):
+    """Each question opens in place with its full answer (as on the Questions page)."""
     items, by, most_n = [], {}, 0
     for i, (tid, it) in enumerate(picked, 1):
         a = next((q['a'] for q in data[tid]['qs'] if q['n'] == it['n']), '')
@@ -80,12 +83,16 @@ def page(S, picked, data, admin):
         by[tid] = by.get(tid, 0) + 1
         chips = (f'<span class="st-t">{esc(data[tid]["name"])}</span><span class="st-d {it["d"]}">{it["d"].capitalize()}</span>'
                  + (f'<span class="st-m">{ic("star", 12)}Most asked</span>' if m else ''))
-        items.append(f'<li class="st-q" data-t="{tid}" id="q-{i}"><div class="st-q-h"><span class="st-num">{i}</span><div class="st-chips">{chips}</div></div>'
-                     f'<h3>{esc(it["q"])}</h3><p class="st-hint">{ic("mic", 16)}Say your answer out loud first, then check it.</p>'
-                     f'<details class="st-ans"><summary>{ic("eye", 16)}<span>Show answer</span></summary><div class="st-ans-b"><p>{esc(short_answer(a))}</p>'
-                     f'<a class="st-full" href="/{TOPICS[tid][0]}#q{it["n"]}">Full answer with code{ic("arrow-right", 16)}</a></div></details>'
-                     f'<div class="st-judge" hidden><button type="button" class="st-btn st-btn-p" data-v="1">{ic("check", 16)}I knew it</button>'
-                     f'<button type="button" class="st-btn st-btn-g" data-v="0">{ic("rotate-ccw", 16)}Revisit later</button></div></li>')
+        items.append(f'<li class="st-q" data-t="{tid}" id="q-{i}">'
+                     f'<h3 class="st-qh"><button type="button" class="st-q-h" aria-expanded="false" aria-controls="a-{i}">'
+                     f'<span class="st-num">{i}</span><span class="st-q-t"><span class="st-qq">{esc(it["q"])}</span><span class="st-chips">{chips}</span></span>{CHEV}</button></h3>'
+                     f'<p class="st-hint">{ic("mic", 16)}Say your answer out loud first, then open the model answer.'
+                     f'<button type="button" class="st-btn st-btn-p st-show">{ic("eye", 16)}Show answer</button></p>'
+                     f'<div class="st-a" id="a-{i}" role="region"><div class="st-a-in"><div class="st-a-b"><span class="st-a-l">Answer</span>{a}'
+                     f'<div class="st-a-f"><span class="st-judge"><button type="button" class="st-btn st-btn-p" data-v="1">{ic("check", 16)}I knew it</button>'
+                     f'<button type="button" class="st-btn st-btn-g" data-v="0">{ic("rotate-ccw", 16)}Revisit later</button></span>'
+                     f'<button type="button" class="st-next">Next question<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>'
+                     f'</div></div></div></li>')
     chips = ''.join(f'<button type="button" class="st-chip" data-f="{t}" aria-pressed="false">{esc(data[t]["name"])} <span>{by[t]}</span></button>' for t in TECH if t in by)
     bar = (f'<div class="st-bar"><div class="st-filter" role="group" aria-label="Show topic"><button type="button" class="st-chip" data-f="" aria-pressed="true">All <span>{S["n"]}</span></button>{chips}</div></div>')
     acts = (f'<button type="button" class="st-btn st-btn-w" data-st-play>{ic("play")}Practise one by one</button>'
@@ -116,7 +123,6 @@ def wrap(S, top, body):
 {crumb(S['name'])}
 {top}
 {SU.sets_nav(SETS + [SD_SET], S['slug'])}
-{byline()}
 {body}
 {more_topics(S['slug'])}
 </main>

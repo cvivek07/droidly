@@ -121,6 +121,7 @@ def crumbs(items):
         {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(items)]}
 
 def byline():
+    return ""   # no author line on pages (V, 24 Dec 2026)
     return (f'<p class="tp-by">By <a href="{AUTHOR[1]}" target="_blank" rel="noopener">{AUTHOR[0]}</a>, Android engineer · '
             f'Updated {TODAY.strftime("%B %Y")}</p>')
 
