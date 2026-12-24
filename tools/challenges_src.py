@@ -1061,3 +1061,99 @@ ch(id='c-buildtools-6', topic='buildtools', kind='predict', diff='medium',
             'A build error: the field is defined twice',
             'Whichever value Gradle reads last at runtime'], answer=0,
    why='Values merge from defaultConfig, then flavors, then the build type, and later ones override earlier ones. The debug build type sets its own API_URL.')
+
+# ---------------------------------------------------------------- RecyclerView (for the RecyclerView course's interview check)
+ch(id='c-recyclerview-1', topic='recyclerview', kind='bug', diff='medium',
+   q='After a new item is inserted at the top with notifyItemInserted(0), tapping a row opens the wrong item. Which line is the problem?',
+   code='''override fun onBindViewHolder(holder: ProductVH, position: Int) {
+    val product = products[position]
+    holder.title.text = product.title
+    holder.itemView.setOnClickListener { onClick(products[position]) }
+}''',
+   answer=4,
+   fix='''// in the ViewHolder's init block, once per ViewHolder
+itemView.setOnClickListener {
+    val pos = bindingAdapterPosition
+    if (pos != RecyclerView.NO_POSITION) onClick(products[pos])
+}''',
+   why='The lambda captures the position from the last bind. notifyItemInserted shifts rows without rebinding them, so the captured number is now one off. Read bindingAdapterPosition when the click happens, and set the listener once in the ViewHolder instead of on every bind.')
+ch(id='c-recyclerview-2', topic='recyclerview', kind='fix', diff='easy',
+   q='Checking the task in row 1 also shows a checked box on row 13 after scrolling. Which fix is right?',
+   code='''override fun onBindViewHolder(holder: TaskVH, position: Int) {
+    val task = tasks[position]
+    holder.title.text = task.title
+    holder.check.setOnCheckedChangeListener { _, checked -> onToggle(task.id, checked) }
+}''',
+   options=['Set holder.check.setOnCheckedChangeListener(null), then holder.check.isChecked = task.done, then set the listener again, in every bind',
+            'Call setIsRecyclable(false) on every ViewHolder',
+            'Call notifyDataSetChanged() after every toggle',
+            'Increase setItemViewCacheSize so views are not reused'],
+   answer=0,
+   why='Views are reused, so a CheckBox keeps whatever state it had for its last item. Every bind must set the state from the model. Clearing the listener first stops the new isChecked from firing the old item\'s callback. The other options hide the bug or kill recycling.')
+ch(id='c-recyclerview-3', topic='recyclerview', kind='predict', diff='easy',
+   q='One item\'s price changed and the code calls notifyDataSetChanged(). What happens?',
+   code='''fun onPriceChanged(index: Int, price: Money) {
+    items[index] = items[index].copy(price = price)
+    adapter.notifyDataSetChanged()
+}''',
+   options=['Every visible row is rebound and there are no item animations; with no stable ids, all ViewHolders are treated as invalid',
+            'Only the changed row is rebound, with a change animation',
+            'Nothing happens until the user scrolls',
+            'The RecyclerView is recreated from scratch, including its LayoutManager'],
+   answer=0,
+   why='notifyDataSetChanged tells RecyclerView "anything may have changed". It cannot animate or keep the work small, so it rebinds everything on screen. notifyItemChanged(index), or better ListAdapter with DiffUtil, updates just the row that changed.')
+ch(id='c-recyclerview-4', topic='recyclerview', kind='fix', diff='medium',
+   q='Items are added, but the list never updates. Which fix is right?',
+   code='''private val current = mutableListOf<Message>()
+
+fun onNewMessage(m: Message) {
+    current.add(m)
+    adapter.submitList(current)      // adapter is a ListAdapter
+}''',
+   options=['Submit a new list each time: adapter.submitList(current.toList()), or keep an immutable List in the ViewModel and replace it',
+            'Call adapter.notifyDataSetChanged() after submitList',
+            'Make the DiffUtil callback always return false',
+            'Call submitList(null) before every submitList(current)'],
+   answer=0,
+   why='ListAdapter ignores submitList when it gets the same list instance it already has, and diffing a list that was mutated in place compares it with itself. Pass a new list. notifyDataSetChanged and submitList(null) work around it at the cost of animations and extra work.')
+ch(id='c-recyclerview-5', topic='recyclerview', kind='bug', diff='medium',
+   q='Editing a product\'s name makes its row disappear and reappear instead of updating in place. Which line is wrong?',
+   code='''object ProductDiff : DiffUtil.ItemCallback<Product>() {
+    override fun areItemsTheSame(old: Product, new: Product) = old == new
+    override fun areContentsTheSame(old: Product, new: Product) = old == new
+}''',
+   answer=2,
+   fix='''override fun areItemsTheSame(old: Product, new: Product) = old.id == new.id''',
+   why='areItemsTheSame asks "is this the same item?", which is about identity, so compare ids. Comparing every field makes an edited item look like a different one, so DiffUtil removes the old row and inserts a new one. areContentsTheSame is where full equality belongs.')
+ch(id='c-recyclerview-6', topic='recyclerview', kind='fix', diff='hard',
+   q='A home screen has a vertical list of 20 horizontal carousels. Scrolling stutters every time a new carousel comes on screen. Which change helps most?',
+   code='''class CarouselVH(val binding: RowCarouselBinding) : RecyclerView.ViewHolder(binding.root) {
+    fun bind(row: Carousel) {
+        binding.inner.layoutManager = LinearLayoutManager(binding.root.context, HORIZONTAL, false)
+        binding.inner.adapter = CardAdapter(row.cards)
+    }
+}''',
+   options=['Share one RecycledViewPool across the inner RecyclerViews, set the LayoutManager and adapter once in the ViewHolder, submit new data in bind, and set initialPrefetchItemCount',
+            'Replace the inner RecyclerViews with LinearLayouts that inflate every card',
+            'Call setHasFixedSize(false) on the outer list',
+            'Disable the item animator on the outer list'],
+   answer=0,
+   why='Each new carousel creates its own adapter, LayoutManager and card ViewHolders from scratch, and each inner list has a private pool. A shared pool lets cards be reused across carousels, reusing the adapter avoids rebuilding it on every bind, and initialPrefetchItemCount lets the inner cards be prefetched before the row appears.')
+ch(id='s-recyclerview-1', topic='recyclerview', kind='scenario', diff='hard',
+   title='The chat screen jumps',
+   setup='Users say the chat screen flickers and jumps when a message arrives: every bubble flashes, images reload, and the list scrolls back to the bottom while they are reading older messages.',
+   steps=[
+    dict(q='What do you look at first?', options=[
+      ('How updates reach the adapter: if each new message calls notifyDataSetChanged, move to ListAdapter with a DiffUtil callback that compares message ids.', 2, 'Right: a full refresh rebinds every bubble and kills animations. DiffUtil turns one new message into one insert.'),
+      ('Increase setItemViewCacheSize(100) so views are not rebound.', 1, 'Can hide some rebinds, but costs memory and does not fix how updates are sent.'),
+      ('Replace the RecyclerView with a ScrollView and a LinearLayout.', 0, 'That builds every message at once and gets slower as the chat grows.')]),
+    dict(q='Inserts are fine now, but images in other bubbles still flicker when their read receipts update. Why, and what do you do?', options=[
+      ('The whole bubble is rebound for a small change. Return a payload from getChangePayload and update only the receipt in onBindViewHolder(holder, position, payloads), and let the image loader skip identical requests.', 2, 'Good: partial binds leave the image view alone, and Coil or Glide keep the same request on screen.'),
+      ('Turn off the item animator so changes are instant.', 1, 'Removes the crossfade but the image is still reloaded on every receipt update.'),
+      ('Load images synchronously in onBindViewHolder so they are ready before drawing.', 0, 'That blocks the main thread on every bind.')],
+      next='Interviewer: "Last thing: the list jumps to the bottom while I am reading old messages."'),
+    dict(q='How should new messages scroll the list?', options=[
+      ('Check before submitting whether the last item is visible; submit with a commit callback and scroll to the end only if the user was already at the bottom, otherwise show a "new messages" chip.', 2, 'Strong: respects what the user is doing and scrolls only after the diff is applied.'),
+      ('Always call scrollToPosition(itemCount - 1) after submitList.', 1, 'Fine for a sender\'s own message, but it yanks readers away from older messages, and may run before the diff is applied.'),
+      ('Recreate the adapter for each new message so the position resets.', 0, 'Throws away all ViewHolders and the scroll position every time.')]),
+   ])

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Use cases and the domain layer: MVVM course | Droidly</title>
+<meta name="description" content="Lesson 7 of the free MVVM and App Architecture course for Android interviews: when a use case pays off, and how to keep it small."/>
+<link rel="canonical" href="https://droidly.io/courses/mvvm-architecture/use-cases-and-the-domain-layer"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/mvvm-architecture/use-cases-and-the-domain-layer"/>
+<meta property="og:title" content="Use cases and the domain layer: MVVM course | Droidly"/>
+<meta property="og:description" content="Lesson 7 of the free MVVM and App Architecture course for Android interviews: when a use case pays off, and how to keep it small."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="prefetch" href="/courses/mvvm-architecture/mvvm-mvi-mvp"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "MVVM and App Architecture", "item": "https://droidly.io/courses/mvvm-architecture/"}, {"@type": "ListItem", "position": 3, "name": "Use cases and the domain layer", "item": "https://droidly.io/courses/mvvm-architecture/use-cases-and-the-domain-layer"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Use cases and the domain layer", "description": "When a use case pays off, and how to keep it small.", "url": "https://droidly.io/courses/mvvm-architecture/use-cases-and-the-domain-layer", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "MVVM and App Architecture", "url": "https://droidly.io/courses/mvvm-architecture/"}, "timeRequired": "PT4M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/mvvm-architecture/">MVVM and App Architecture</a><div class="cr-prog"><span class="cr-prog-t">Lesson 7 of 10</span><span class="cr-prog-b"><i data-course style="width:70%"></i></span></div><div class="cr-bar-nav"><a href="/courses/mvvm-architecture/repository-and-single-source-of-truth" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/mvvm-architecture/mvvm-mvi-mvp" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/mvvm-architecture/">MVVM and App Architecture</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="why" href="/courses/mvvm-architecture/why-architecture"><span class="cr-ln"><span>1</span></span><span><b>Why app architecture matters</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="layers" href="/courses/mvvm-architecture/layers"><span class="cr-ln"><span>2</span></span><span><b>The layers: UI, domain, data</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="viewmodel" href="/courses/mvvm-architecture/viewmodel-in-depth"><span class="cr-ln"><span>3</span></span><span><b>The ViewModel in depth</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="state" href="/courses/mvvm-architecture/ui-state"><span class="cr-ln"><span>4</span></span><span><b>Modelling UI state</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="events" href="/courses/mvvm-architecture/one-off-events"><span class="cr-ln"><span>5</span></span><span><b>Events and one-off effects</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="repo" href="/courses/mvvm-architecture/repository-and-single-source-of-truth"><span class="cr-ln"><span>6</span></span><span><b>Repository and single source of truth</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur" data-id="usecases" href="/courses/mvvm-architecture/use-cases-and-the-domain-layer" aria-current=page><span class="cr-ln"><span>7</span></span><span><b>Use cases and the domain layer</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="patterns" href="/courses/mvvm-architecture/mvvm-mvi-mvp"><span class="cr-ln"><span>8</span></span><span><b>MVVM vs MVI vs MVP</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="testing" href="/courses/mvvm-architecture/testing-viewmodels"><span class="cr-ln"><span>9</span></span><span><b>Testing ViewModels</b><small>5 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/mvvm-architecture/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 7<i></i>4 min</span><h1>Use cases and the domain layer</h1><p class="cr-sum">When a use case pays off, and how to keep it small.</p></header>
+<article class="cr-body"><p>A <strong>use case</strong> (or interactor) is a small class with one job, usually one public <code>operator fun invoke</code>. It holds business logic that more than one ViewModel needs, or that combines several repositories.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>One rule, one place, used by the cart and the checkout</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">GetCartTotalUseCase</span> <span class="an">@Inject</span> constructor(
+    <span class="kw">private</span> <span class="kw">val</span> cart: <span class="tp">CartRepository</span>,
+    <span class="kw">private</span> <span class="kw">val</span> promos: <span class="tp">PromoRepository</span>,
+) {
+    <span class="kw">operator</span> <span class="kw">fun</span> invoke(): <span class="tp">Flow</span>&lt;<span class="tp">Money</span>&gt; =
+        combine(cart.items, promos.active) { items, promo -&gt; promo.apply(items.sumOf { it.price * it.qty }) }
+}
+
+<span class="cm">// In two different ViewModels</span>
+<span class="kw">val</span> total = getCartTotal().stateIn(viewModelScope, <span class="tp">SharingStarted</span>.<span class="tp">WhileSubscribed</span>(<span class="nm">5_000</span>), <span class="tp">Money</span>.<span class="tp">ZERO</span>)</code></pre></figure><h2>When to add one</h2><ul><li><strong>Yes:</strong> logic shared by several screens, logic that combines repositories, rules you want to test in isolation.</li><li><strong>No:</strong> a use case that only calls one repository function with the same arguments. That is a pass-through file that adds nothing.</li></ul><p>Use cases are plain Kotlin and should not know about Android or the UI. Make them main-safe (switch dispatchers inside, or rely on main-safe repositories) so any ViewModel can call them.</p><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: Duplicated rules</b><p>If the cart screen and the checkout screen each compute the total in their own ViewModel, the two numbers drift apart the first time someone changes one. That is exactly the case a use case is for.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>A use case does one thing, usually through invoke().</li><li>Add one for shared or combining logic, not as a pass-through.</li><li>Keep it plain Kotlin and main-safe.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/mvvm-architecture/repository-and-single-source-of-truth"><small>Previous</small><b>Repository and single source of truth</b></a><a class="cr-fnext" href="/courses/mvvm-architecture/mvvm-mvi-mvp"><small>Complete and continue</small><b>MVVM vs MVI vs MVP</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "mvvm", "slug": "mvvm-architecture", "name": "MVVM and App Architecture"}, "lessons": [{"id": "why", "slug": "why-architecture", "title": "Why app architecture matters", "min": 4}, {"id": "layers", "slug": "layers", "title": "The layers: UI, domain, data", "min": 5}, {"id": "viewmodel", "slug": "viewmodel-in-depth", "title": "The ViewModel in depth", "min": 6}, {"id": "state", "slug": "ui-state", "title": "Modelling UI state", "min": 5}, {"id": "events", "slug": "one-off-events", "title": "Events and one-off effects", "min": 5}, {"id": "repo", "slug": "repository-and-single-source-of-truth", "title": "Repository and single source of truth", "min": 6}, {"id": "usecases", "slug": "use-cases-and-the-domain-layer", "title": "Use cases and the domain layer", "min": 4}, {"id": "patterns", "slug": "mvvm-mvi-mvp", "title": "MVVM vs MVI vs MVP", "min": 5}, {"id": "testing", "slug": "testing-viewmodels", "title": "Testing ViewModels", "min": 5}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 6, "checks": [{"id": "m-uc-1", "topic": "mvvm", "kind": "predict", "diff": "easy", "q": "Is this use case worth having?", "code": "class GetUserUseCase @Inject constructor(private val repo: UserRepository) {\n    suspend operator fun invoke(id: String): User = repo.getUser(id)\n}", "why": "A use case earns its place by holding logic: combining sources, applying rules, being shared. A pure pass-through only adds indirection. Some teams still require them for consistency, which is a valid team choice, but say why.", "options": ["Usually not: it only forwards one call, so it adds a file and no logic", "Yes: every repository call needs a use case", "No: use cases cannot be suspend functions", "Yes: it makes the call faster"], "answer": 0}, {"id": "m-uc-2", "topic": "mvvm", "kind": "predict", "diff": "medium", "q": "Where should the rule \"orders over ₹500 ship free\" live, if the cart, checkout and order summary all show shipping?", "code": "// CartViewModel, CheckoutViewModel and SummaryViewModel each compute shipping today", "why": "A business rule needed by several screens belongs in one place below the UI layer, where it can be tested once. The server should usually enforce it too, but the app needs one source for what it shows.", "options": ["In the composable that shows the price", "In the Retrofit interface", "In each ViewModel, kept in sync by code review", "In one use case (or domain model function) used by all three"], "answer": 3}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-mvvm.js?v=7f3898f3" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

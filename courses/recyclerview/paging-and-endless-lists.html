@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Paging and endless lists: RecyclerView course | Droidly</title>
+<meta name="description" content="Lesson 7 of the free RecyclerView course for Android interviews: loading page by page with Paging 3, and the states in between."/>
+<link rel="canonical" href="https://droidly.io/courses/recyclerview/paging-and-endless-lists"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/recyclerview/paging-and-endless-lists"/>
+<meta property="og:title" content="Paging and endless lists: RecyclerView course | Droidly"/>
+<meta property="og:description" content="Lesson 7 of the free RecyclerView course for Android interviews: loading page by page with Paging 3, and the states in between."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="prefetch" href="/courses/recyclerview/decorations-swipe-and-animations"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "RecyclerView", "item": "https://droidly.io/courses/recyclerview/"}, {"@type": "ListItem", "position": 3, "name": "Paging and endless lists", "item": "https://droidly.io/courses/recyclerview/paging-and-endless-lists"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Paging and endless lists", "description": "Loading page by page with Paging 3, and the states in between.", "url": "https://droidly.io/courses/recyclerview/paging-and-endless-lists", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "RecyclerView", "url": "https://droidly.io/courses/recyclerview/"}, "timeRequired": "PT5M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/recyclerview/">RecyclerView</a><div class="cr-prog"><span class="cr-prog-t">Lesson 7 of 10</span><span class="cr-prog-b"><i data-course style="width:70%"></i></span></div><div class="cr-bar-nav"><a href="/courses/recyclerview/recycling-bugs" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/recyclerview/decorations-swipe-and-animations" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/recyclerview/">RecyclerView</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="how" href="/courses/recyclerview/how-recycling-works"><span class="cr-ln"><span>1</span></span><span><b>How recycling works</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="holder" href="/courses/recyclerview/viewholders-done-right"><span class="cr-ln"><span>2</span></span><span><b>ViewHolders done right</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="diff" href="/courses/recyclerview/diffutil-and-listadapter"><span class="cr-ln"><span>3</span></span><span><b>DiffUtil and ListAdapter</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="types" href="/courses/recyclerview/view-types-and-concatadapter"><span class="cr-ln"><span>4</span></span><span><b>View types and ConcatAdapter</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="perf" href="/courses/recyclerview/recyclerview-performance"><span class="cr-ln"><span>5</span></span><span><b>Performance and nested lists</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="bugs" href="/courses/recyclerview/recycling-bugs"><span class="cr-ln"><span>6</span></span><span><b>The classic recycling bugs</b><small>5 min</small></span></a></li><li><a class="cr-l is-cur" data-id="paging" href="/courses/recyclerview/paging-and-endless-lists" aria-current=page><span class="cr-ln"><span>7</span></span><span><b>Paging and endless lists</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="touch" href="/courses/recyclerview/decorations-swipe-and-animations"><span class="cr-ln"><span>8</span></span><span><b>Decorations, swipe and animations</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="lazy" href="/courses/recyclerview/recyclerview-vs-lazycolumn"><span class="cr-ln"><span>9</span></span><span><b>RecyclerView vs LazyColumn</b><small>4 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/recyclerview/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 7<i></i>5 min</span><h1>Paging and endless lists</h1><p class="cr-sum">Loading page by page with Paging 3, and the states in between.</p></header>
+<article class="cr-body"><p>Long lists from a server are loaded in pages. You can do it by hand with a scroll listener, but <strong>Paging 3</strong> handles the hard parts: loading ahead, retrying, deduplicating requests, and showing loading and error rows.</p><figure class="ca" data-scene="paging" data-title="Animation: paging"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><figure class="cr-code"><figcaption class="cr-code-h"><span>A PagingSource, a Pager, cachedIn</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">ProductPagingSource</span>(<span class="kw">private</span> <span class="kw">val</span> api: <span class="tp">Api</span>) : <span class="tp">PagingSource</span>&lt;<span class="tp">Int</span>, <span class="tp">Product</span>&gt;() {
+    <span class="kw">override</span> <span class="kw">suspend</span> <span class="kw">fun</span> load(params: <span class="tp">LoadParams</span>&lt;<span class="tp">Int</span>&gt;): <span class="tp">LoadResult</span>&lt;<span class="tp">Int</span>, <span class="tp">Product</span>&gt; = <span class="kw">try</span> {
+        <span class="kw">val</span> page = params.key ?: <span class="nm">1</span>
+        <span class="kw">val</span> res = api.products(page, params.loadSize)
+        <span class="tp">LoadResult</span>.<span class="tp">Page</span>(res.items, prevKey = <span class="kw">if</span> (page == <span class="nm">1</span>) <span class="kw">null</span> <span class="kw">else</span> page - <span class="nm">1</span>, nextKey = <span class="kw">if</span> (res.items.isEmpty()) <span class="kw">null</span> <span class="kw">else</span> page + <span class="nm">1</span>)
+    } <span class="kw">catch</span> (e: <span class="tp">IOException</span>) {
+        <span class="tp">LoadResult</span>.<span class="tp">Error</span>(e)
+    }
+    <span class="kw">override</span> <span class="kw">fun</span> getRefreshKey(state: <span class="tp">PagingState</span>&lt;<span class="tp">Int</span>, <span class="tp">Product</span>&gt;) =
+        state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(<span class="nm">1</span>) }
+}
+
+<span class="cm">// ViewModel</span>
+<span class="kw">val</span> products = <span class="tp">Pager</span>(<span class="tp">PagingConfig</span>(pageSize = <span class="nm">20</span>, prefetchDistance = <span class="nm">10</span>)) { <span class="tp">ProductPagingSource</span>(api) }
+    .flow.cachedIn(viewModelScope)</code></pre></figure><figure class="cr-code"><figcaption class="cr-code-h"><span>PagingDataAdapter plus a retry footer</span><span>Kotlin</span></figcaption><pre><code>lifecycleScope.launch { viewModel.products.collectLatest(adapter::submitData) }
+recyclerView.adapter = adapter.withLoadStateFooter(<span class="tp">RetryFooterAdapter</span> { adapter.retry() })</code></pre></figure><ul><li><code>prefetchDistance</code>: how close to the end, in items, before the next page loads.</li><li><code>cachedIn(viewModelScope)</code>: keeps loaded pages across rotation so they are not fetched again.</li><li><code>RemoteMediator</code>: for offline-first paging, the network fills Room and the list pages from Room.</li><li><code>loadStateFlow</code>: show a full-screen spinner, an error with retry, or an empty state.</li></ul><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: Manual paging bugs</b><p>A hand-written scroll listener usually fires the next request several times while the first is still loading, and forgets errors. If you write one, guard with an isLoading flag and a hasMore flag, and expose the loading and error rows as list items.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>Paging 3: PagingSource, Pager, PagingDataAdapter.</li><li>cachedIn keeps pages across rotation; RemoteMediator for offline.</li><li>Show load states as headers or footers.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/recyclerview/recycling-bugs"><small>Previous</small><b>The classic recycling bugs</b></a><a class="cr-fnext" href="/courses/recyclerview/decorations-swipe-and-animations"><small>Complete and continue</small><b>Decorations, swipe and animations</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "recyclerview", "slug": "recyclerview", "name": "RecyclerView"}, "lessons": [{"id": "how", "slug": "how-recycling-works", "title": "How recycling works", "min": 5}, {"id": "holder", "slug": "viewholders-done-right", "title": "ViewHolders done right", "min": 5}, {"id": "diff", "slug": "diffutil-and-listadapter", "title": "DiffUtil and ListAdapter", "min": 6}, {"id": "types", "slug": "view-types-and-concatadapter", "title": "View types and ConcatAdapter", "min": 5}, {"id": "perf", "slug": "recyclerview-performance", "title": "Performance and nested lists", "min": 6}, {"id": "bugs", "slug": "recycling-bugs", "title": "The classic recycling bugs", "min": 5}, {"id": "paging", "slug": "paging-and-endless-lists", "title": "Paging and endless lists", "min": 5}, {"id": "touch", "slug": "decorations-swipe-and-animations", "title": "Decorations, swipe and animations", "min": 4}, {"id": "lazy", "slug": "recyclerview-vs-lazycolumn", "title": "RecyclerView vs LazyColumn", "min": 4}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 6, "checks": [{"id": "r-page-1", "topic": "recyclerview", "kind": "predict", "diff": "medium", "q": "The user rotates the phone halfway through a paged list. Without cachedIn, what happens?", "code": "val products = Pager(PagingConfig(pageSize = 20)) { ProductPagingSource(api) }.flow\n// collected in the Fragment with collectLatest(adapter::submitData)", "why": "PagingData is not stored anywhere, so the new view's collection starts a fresh load. cachedIn(viewModelScope) keeps the loaded pages in the ViewModel and replays them to the new collector.", "options": ["A new collection starts after rotation, so pages are loaded again from the start", "The loaded pages are kept", "It crashes: PagingData can only be collected once", "The list stays empty"], "answer": 0}, {"id": "r-page-2", "topic": "recyclerview", "kind": "predict", "diff": "easy", "q": "With these settings, when does the second page start loading?", "code": "PagingConfig(pageSize = 20, prefetchDistance = 5)", "why": "prefetchDistance is how many items from the edge of the loaded data the list may get before Paging loads the next page, so the user rarely sees a spinner.", "options": ["Only when the user reaches the last item", "When the user taps \"Load more\"", "Immediately, together with the first page", "When the user is within 5 items of the end of what has been loaded"], "answer": 3}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-recyclerview.js?v=6f6b6df8" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

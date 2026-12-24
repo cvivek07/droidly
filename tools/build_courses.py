@@ -9,7 +9,7 @@ import html, importlib.util, json, os, random, re, subprocess, sys, tempfile, da
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-COURSES = ['coroutines', 'fundamentals', 'compose']
+COURSES = ['coroutines', 'fundamentals', 'compose', 'mvvm', 'recyclerview']
 KOTLINC, KXC = os.environ.get('KOTLINC'), os.environ.get('KXC', '')
 TODAY = datetime.date.today().isoformat()
 

@@ -250,10 +250,98 @@
   </url>
   <url>
     <loc>https://droidly.io/machine_coding</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/interview-check</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/layers</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/mvvm-mvi-mvp</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/one-off-events</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/repository-and-single-source-of-truth</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/testing-viewmodels</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/ui-state</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/use-cases-and-the-domain-layer</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/viewmodel-in-depth</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/mvvm-architecture/why-architecture</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/practice</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/decorations-swipe-and-animations</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/diffutil-and-listadapter</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/how-recycling-works</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/interview-check</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/paging-and-endless-lists</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/recyclerview-performance</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/recyclerview-vs-lazycolumn</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/recycling-bugs</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/view-types-and-concatadapter</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/courses/recyclerview/viewholders-done-right</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
@@ -354,7 +442,7 @@
   </url>
   <url>
     <loc>https://droidly.io/accuracy</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-interview-questions-for-experienced</loc>
@@ -366,18 +454,18 @@
   </url>
   <url>
     <loc>https://droidly.io/mock_interview</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/privacy</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/refund</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/terms</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>

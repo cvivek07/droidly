@@ -297,6 +297,8 @@
 .ca .ca-padarea{fill:#fff6df;stroke:#e2c46e;stroke-dasharray:4 3}
 .ca .ca-green{fill:#9ed2b5}
 .ca .ca-tap{fill:rgba(47,93,70,.14);stroke:var(--pri);stroke-width:2.5}
+.ca .ca-box{fill:#fff;stroke:#9aa29d;stroke-width:2}
+.ca .ca-box.is-on{fill:var(--sage);stroke:var(--sage)}
 @media (prefers-reduced-motion: reduce){.ca svg [data-a]{transition-duration:.01s !important}.ca .ca-spin.is-on{animation:none}}
 
 /* ---------- drawer (narrow screens) ---------- */

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Events and one-off effects: MVVM course | Droidly</title>
+<meta name="description" content="Lesson 5 of the free MVVM and App Architecture course for Android interviews: user events up, and navigation or snackbars without losing or repeating them."/>
+<link rel="canonical" href="https://droidly.io/courses/mvvm-architecture/one-off-events"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/mvvm-architecture/one-off-events"/>
+<meta property="og:title" content="Events and one-off effects: MVVM course | Droidly"/>
+<meta property="og:description" content="Lesson 5 of the free MVVM and App Architecture course for Android interviews: user events up, and navigation or snackbars without losing or repeating them."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="prefetch" href="/courses/mvvm-architecture/repository-and-single-source-of-truth"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "MVVM and App Architecture", "item": "https://droidly.io/courses/mvvm-architecture/"}, {"@type": "ListItem", "position": 3, "name": "Events and one-off effects", "item": "https://droidly.io/courses/mvvm-architecture/one-off-events"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Events and one-off effects", "description": "User events up, and navigation or snackbars without losing or repeating them.", "url": "https://droidly.io/courses/mvvm-architecture/one-off-events", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "MVVM and App Architecture", "url": "https://droidly.io/courses/mvvm-architecture/"}, "timeRequired": "PT5M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/mvvm-architecture/">MVVM and App Architecture</a><div class="cr-prog"><span class="cr-prog-t">Lesson 5 of 10</span><span class="cr-prog-b"><i data-course style="width:50%"></i></span></div><div class="cr-bar-nav"><a href="/courses/mvvm-architecture/ui-state" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/mvvm-architecture/repository-and-single-source-of-truth" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/mvvm-architecture/">MVVM and App Architecture</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="why" href="/courses/mvvm-architecture/why-architecture"><span class="cr-ln"><span>1</span></span><span><b>Why app architecture matters</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="layers" href="/courses/mvvm-architecture/layers"><span class="cr-ln"><span>2</span></span><span><b>The layers: UI, domain, data</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="viewmodel" href="/courses/mvvm-architecture/viewmodel-in-depth"><span class="cr-ln"><span>3</span></span><span><b>The ViewModel in depth</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="state" href="/courses/mvvm-architecture/ui-state"><span class="cr-ln"><span>4</span></span><span><b>Modelling UI state</b><small>5 min</small></span></a></li><li><a class="cr-l is-cur" data-id="events" href="/courses/mvvm-architecture/one-off-events" aria-current=page><span class="cr-ln"><span>5</span></span><span><b>Events and one-off effects</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="repo" href="/courses/mvvm-architecture/repository-and-single-source-of-truth"><span class="cr-ln"><span>6</span></span><span><b>Repository and single source of truth</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="usecases" href="/courses/mvvm-architecture/use-cases-and-the-domain-layer"><span class="cr-ln"><span>7</span></span><span><b>Use cases and the domain layer</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="patterns" href="/courses/mvvm-architecture/mvvm-mvi-mvp"><span class="cr-ln"><span>8</span></span><span><b>MVVM vs MVI vs MVP</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="testing" href="/courses/mvvm-architecture/testing-viewmodels"><span class="cr-ln"><span>9</span></span><span><b>Testing ViewModels</b><small>5 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/mvvm-architecture/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 5<i></i>5 min</span><h1>Events and one-off effects</h1><p class="cr-sum">User events up, and navigation or snackbars without losing or repeating them.</p></header>
+<article class="cr-body"><p>Two kinds of events cross the View and ViewModel boundary. <strong>User events</strong> go up as plain function calls: <code>viewModel.onSaveClicked()</code>. <strong>One-off effects</strong> come down: navigate after saving, show a snackbar. The second kind is where bugs hide.</p><figure class="ca" data-scene="one-off" data-title="Animation: one-off"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><div class="cr-table"><table><thead><tr><th>Approach</th><th>Rotation</th><th>No one listening</th><th>Notes</th></tr></thead><tbody><tr><td>LiveData or StateFlow holding the event</td><td>Replays it: navigates twice</td><td>Kept</td><td>The classic bug</td></tr><tr><td>SharedFlow(replay = 0)</td><td>Fine</td><td>Lost</td><td>Events emitted in the background vanish</td></tr><tr><td>Channel + receiveAsFlow()</td><td>Fine</td><td>Buffered until collected</td><td>Common and practical</td></tr><tr><td>Event as state, consumed by the UI</td><td>Fine</td><td>Kept</td><td>Google&#x27;s recommended approach</td></tr></tbody></table></div><h2>Event as state</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>The UI acts, then tells the ViewModel it handled it</span><span>Kotlin</span></figcaption><pre><code><span class="kw">data</span> <span class="kw">class</span> <span class="tp">CheckoutUi</span>(
+    <span class="kw">val</span> placing: <span class="tp">Boolean</span> = <span class="kw">false</span>,
+    <span class="kw">val</span> placedOrderId: <span class="tp">String</span>? = <span class="kw">null</span>,     <span class="cm">// the UI navigates when this is set</span>
+)
+
+<span class="cm">// ViewModel</span>
+<span class="kw">fun</span> onOrderNavigated() = _ui.update { it.copy(placedOrderId = <span class="kw">null</span>) }
+
+<span class="cm">// Compose</span>
+<span class="tp">LaunchedEffect</span>(ui.placedOrderId) {
+    ui.placedOrderId?.let { id -&gt; onNavigateToOrder(id); viewModel.onOrderNavigated() }
+}</code></pre></figure><h2>Channel</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>Each effect is delivered once, to one collector</span><span>Kotlin</span></figcaption><pre><code><span class="kw">private</span> <span class="kw">val</span> _effects = <span class="tp">Channel</span>&lt;<span class="tp">CheckoutEffect</span>&gt;(<span class="tp">Channel</span>.<span class="tp">BUFFERED</span>)
+<span class="kw">val</span> effects = _effects.receiveAsFlow()
+
+<span class="kw">fun</span> onPlaced(id: <span class="tp">String</span>) = viewModelScope.launch { _effects.send(<span class="tp">CheckoutEffect</span>.<span class="tp">OpenOrder</span>(id)) }</code></pre></figure><aside class="cr-note interview"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>In the interview: Which would you pick?</b><p>Say the trade-off. Event as state survives anything and is easy to test, at the cost of a &quot;consumed&quot; call. A Channel is less code, but an effect can still be lost if it is received just as the collector stops, so collect it with the lifecycle and on the main dispatcher.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>User events: plain functions on the ViewModel.</li><li>Do not keep one-off effects in LiveData or StateFlow.</li><li>Use event-as-state or a Channel, collected with the lifecycle.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/mvvm-architecture/ui-state"><small>Previous</small><b>Modelling UI state</b></a><a class="cr-fnext" href="/courses/mvvm-architecture/repository-and-single-source-of-truth"><small>Complete and continue</small><b>Repository and single source of truth</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "mvvm", "slug": "mvvm-architecture", "name": "MVVM and App Architecture"}, "lessons": [{"id": "why", "slug": "why-architecture", "title": "Why app architecture matters", "min": 4}, {"id": "layers", "slug": "layers", "title": "The layers: UI, domain, data", "min": 5}, {"id": "viewmodel", "slug": "viewmodel-in-depth", "title": "The ViewModel in depth", "min": 6}, {"id": "state", "slug": "ui-state", "title": "Modelling UI state", "min": 5}, {"id": "events", "slug": "one-off-events", "title": "Events and one-off effects", "min": 5}, {"id": "repo", "slug": "repository-and-single-source-of-truth", "title": "Repository and single source of truth", "min": 6}, {"id": "usecases", "slug": "use-cases-and-the-domain-layer", "title": "Use cases and the domain layer", "min": 4}, {"id": "patterns", "slug": "mvvm-mvi-mvp", "title": "MVVM vs MVI vs MVP", "min": 5}, {"id": "testing", "slug": "testing-viewmodels", "title": "Testing ViewModels", "min": 5}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 4, "checks": [{"id": "m-ev-1", "topic": "mvvm", "kind": "predict", "diff": "medium", "q": "After saving, the screen navigates to the receipt. The user goes back to this screen and rotates. What happens?", "code": "val navigateToReceipt = MutableLiveData<Boolean>()\n\nfun onSaved() { navigateToReceipt.value = true }\n\n// Fragment\nviewModel.navigateToReceipt.observe(viewLifecycleOwner) { if (it) findNavController().navigate(R.id.receipt) }", "why": "LiveData keeps its latest value and gives it to every new observer. After rotation the new view observes, gets true, and navigates again. Clear the event once handled, or use a Channel.", "options": ["It crashes with IllegalStateException", "It navigates to the receipt again: LiveData replays its last value to the new observer", "Nothing: the event was already used", "It navigates only if the user taps Save again"], "answer": 1}, {"id": "m-ev-2", "topic": "mvvm", "kind": "predict", "diff": "medium", "q": "The ViewModel finishes an upload while the app is in the background and nobody is collecting. What does the user see when they return?", "code": "private val _toast = MutableSharedFlow<String>()\nval toast = _toast.asSharedFlow()\n\nfun onUploadDone() = viewModelScope.launch { _toast.emit(\"Upload complete\") }", "why": "With replay = 0 and no subscribers, emit returns immediately and the value is gone. A Channel would buffer it until the UI collects again, and event-as-state would keep it in the UiState.", "options": ["Two toasts", "The toast, as soon as they return", "The app crashes", "No toast: a SharedFlow with no replay drops events when there are no collectors"], "answer": 3}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-mvvm.js?v=7f3898f3" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

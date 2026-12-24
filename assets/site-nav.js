@@ -99,7 +99,9 @@
   var COURSES = [
     ['/courses/kotlin-coroutines/', 'Kotlin Coroutines and Flow', '10 lessons, about 60 min'],
     ['/courses/android-fundamentals/', 'Android Fundamentals', '10 lessons, about 60 min'],
-    ['/courses/jetpack-compose/', 'Jetpack Compose', '10 lessons, about 55 min']
+    ['/courses/jetpack-compose/', 'Jetpack Compose', '10 lessons, about 55 min'],
+    ['/courses/mvvm-architecture/', 'MVVM and Architecture', '10 lessons, about 55 min'],
+    ['/courses/recyclerview/', 'RecyclerView', '10 lessons, about 55 min']
   ];
   var SETS = [
     ['/top-50-android-interview-questions', 'Top 50 questions', 'every topic'],
