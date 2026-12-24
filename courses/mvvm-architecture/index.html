@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>MVVM and Android Architecture Course for Interviews</title>
+<meta name="description" content="A free short course on MVVM for Android interviews: layers, ViewModel, UI state, one-off events, repositories, use cases, MVI and testing."/>
+<link rel="canonical" href="https://droidly.io/courses/mvvm-architecture/"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/mvvm-architecture/"/>
+<meta property="og:title" content="MVVM and Android Architecture Course for Interviews"/>
+<meta property="og:description" content="A free short course on MVVM for Android interviews: layers, ViewModel, UI state, one-off events, repositories, use cases, MVI and testing."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "MVVM and App Architecture", "item": "https://droidly.io/courses/mvvm-architecture/"}]}, {"@context": "https://schema.org", "@type": "Course", "name": "MVVM and App Architecture", "description": "A free short course on MVVM for Android interviews: layers, ViewModel, UI state, one-off events, repositories, use cases, MVI and testing.", "url": "https://droidly.io/courses/mvvm-architecture/", "provider": {"@type": "Organization", "name": "Droidly", "sameAs": "https://droidly.io"}, "isAccessibleForFree": true, "inLanguage": "en", "timeRequired": "PT55M", "educationalLevel": "Intermediate", "teaches": ["Explain the UI, domain and data layers and how dependencies point", "Use a ViewModel correctly: scope, lifecycle and what it must not hold", "Model screen state as one immutable UiState in a StateFlow", "Handle one-off events without losing or repeating them", "Build an offline-first repository and test a ViewModel"], "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD", "category": "Free"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT55M"}, "syllabusSections": [{"@type": "Syllabus", "name": "Why app architecture matters", "description": "The \"god Activity\" problem, and what separating concerns buys you.", "timeRequired": "PT4M"}, {"@type": "Syllabus", "name": "The layers: UI, domain, data", "description": "What goes in each layer, and why dependencies point one way.", "timeRequired": "PT5M"}, {"@type": "Syllabus", "name": "The ViewModel in depth", "description": "Its lifecycle and scope, viewModelScope, and what it must never hold.", "timeRequired": "PT6M"}, {"@type": "Syllabus", "name": "Modelling UI state", "description": "One immutable UiState, exposed as a StateFlow, updated in one place.", "timeRequired": "PT5M"}, {"@type": "Syllabus", "name": "Events and one-off effects", "description": "User events up, and navigation or snackbars without losing or repeating them.", "timeRequired": "PT5M"}, {"@type": "Syllabus", "name": "Repository and single source of truth", "description": "Offline-first data: the database as the source of truth, the network as a refresh.", "timeRequired": "PT6M"}, {"@type": "Syllabus", "name": "Use cases and the domain layer", "description": "When a use case pays off, and how to keep it small.", "timeRequired": "PT4M"}, {"@type": "Syllabus", "name": "MVVM vs MVI vs MVP", "description": "How the three patterns differ, and how to answer \"which would you use?\"", "timeRequired": "PT5M"}, {"@type": "Syllabus", "name": "Testing ViewModels", "description": "Fakes, test dispatchers, runTest and Turbine.", "timeRequired": "PT5M"}, {"@type": "Syllabus", "name": "Interview check", "description": "Interview-style code challenges and a scenario on Android architecture.", "timeRequired": "PT10M"}]}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<header class="cr-hero"><div class="cr-hero-in"><div>
+<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"/></svg><a href="/#courses">Courses</a><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"/></svg><span aria-current="page">MVVM</span></nav>
+<span class="cr-pill">Short course · Free</span>
+<h1>MVVM and App Architecture</h1>
+<p>Ten short lessons on how a modern Android app is structured: the layers, the ViewModel, UI state, one-off events, the repository as the single source of truth, use cases, MVVM vs MVI, and testing. Animations show how data and events move, and every lesson ends with a quick check.</p>
+<div class="cr-stats"><div><b>10</b><span>short lessons</span></div><div><b>55 min</b><span>in total</span></div><div><b>7</b><span>animations</span></div><div><b>SDE 1 to SDE 3</b><span>level</span></div></div>
+<div class="cr-hero-acts"><a class="cr-btn" data-cta href="/courses/mvvm-architecture/why-architecture"><span>Start the course</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><span class="cr-hero-note" data-cta-note>Free. Log in to save your progress.</span></div>
+</div><div class="cr-hero-img"><img src="/assets/img/home/course-mvvm.webp" width="800" height="533" alt=""/></div></div></header>
+<main class="cr-ov" id="top"><section>
+<h2>Lessons</h2>
+<div class="cr-ovp"><span class="cr-prog-b"><i data-course style="width:0%"></i></span><span data-done-n>10 lessons</span></div>
+<ol class="cr-ovl"><li><a href="/courses/mvvm-architecture/why-architecture" data-id="why"><span class="cr-ln"><span>1</span></span><span><b>Why app architecture matters</b><small>The &quot;god Activity&quot; problem, and what separating concerns buys you.</small></span><span class="cr-min">4 min</span></a></li><li><a href="/courses/mvvm-architecture/layers" data-id="layers"><span class="cr-ln"><span>2</span></span><span><b>The layers: UI, domain, data</b><small>What goes in each layer, and why dependencies point one way.</small></span><span class="cr-min">5 min</span></a></li><li><a href="/courses/mvvm-architecture/viewmodel-in-depth" data-id="viewmodel"><span class="cr-ln"><span>3</span></span><span><b>The ViewModel in depth</b><small>Its lifecycle and scope, viewModelScope, and what it must never hold.</small></span><span class="cr-min">6 min</span></a></li><li><a href="/courses/mvvm-architecture/ui-state" data-id="state"><span class="cr-ln"><span>4</span></span><span><b>Modelling UI state</b><small>One immutable UiState, exposed as a StateFlow, updated in one place.</small></span><span class="cr-min">5 min</span></a></li><li><a href="/courses/mvvm-architecture/one-off-events" data-id="events"><span class="cr-ln"><span>5</span></span><span><b>Events and one-off effects</b><small>User events up, and navigation or snackbars without losing or repeating them.</small></span><span class="cr-min">5 min</span></a></li><li><a href="/courses/mvvm-architecture/repository-and-single-source-of-truth" data-id="repo"><span class="cr-ln"><span>6</span></span><span><b>Repository and single source of truth</b><small>Offline-first data: the database as the source of truth, the network as a refresh.</small></span><span class="cr-min">6 min</span></a></li><li><a href="/courses/mvvm-architecture/use-cases-and-the-domain-layer" data-id="usecases"><span class="cr-ln"><span>7</span></span><span><b>Use cases and the domain layer</b><small>When a use case pays off, and how to keep it small.</small></span><span class="cr-min">4 min</span></a></li><li><a href="/courses/mvvm-architecture/mvvm-mvi-mvp" data-id="patterns"><span class="cr-ln"><span>8</span></span><span><b>MVVM vs MVI vs MVP</b><small>How the three patterns differ, and how to answer &quot;which would you use?&quot;</small></span><span class="cr-min">5 min</span></a></li><li><a href="/courses/mvvm-architecture/testing-viewmodels" data-id="testing"><span class="cr-ln"><span>9</span></span><span><b>Testing ViewModels</b><small>Fakes, test dispatchers, runTest and Turbine.</small></span><span class="cr-min">5 min</span></a></li><li><a href="/courses/mvvm-architecture/interview-check" data-id="final"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>Interview-style code challenges and a scenario on Android architecture.</small></span><span class="cr-min">10 min</span></a></li></ol>
+</section>
+<aside class="cr-side">
+<div class="cr-box"><h3>You will be able to</h3><ul><li>Explain the UI, domain and data layers and how dependencies point</li><li>Use a ViewModel correctly: scope, lifecycle and what it must not hold</li><li>Model screen state as one immutable UiState in a StateFlow</li><li>Handle one-off events without losing or repeating them</li><li>Build an offline-first repository and test a ViewModel</li></ul></div>
+<div class="cr-box qs"><h3>Interview questions it prepares you for</h3><ul><li>Why MVVM? What problem does it solve?</li><li>Why must a ViewModel not hold a Context or a View?</li><li>How do you handle navigation and snackbar events?</li><li>What is a single source of truth?</li><li>When do you need a use case?</li><li>MVVM vs MVI vs MVP?</li></ul></div>
+<div class="cr-box"><h3>Want more depth?</h3><ul><li><a href="/concept_mvvm">The full MVVM lesson</a></li><li><a href="/android-architecture-interview-questions">Android architecture interview questions</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger interview questions</a></li></ul></div>
+</aside></main>
+<script type="application/json" id="cr-data">{"course": {"id": "mvvm", "slug": "mvvm-architecture", "name": "MVVM and App Architecture"}, "lessons": [{"id": "why", "slug": "why-architecture", "title": "Why app architecture matters", "min": 4}, {"id": "layers", "slug": "layers", "title": "The layers: UI, domain, data", "min": 5}, {"id": "viewmodel", "slug": "viewmodel-in-depth", "title": "The ViewModel in depth", "min": 6}, {"id": "state", "slug": "ui-state", "title": "Modelling UI state", "min": 5}, {"id": "events", "slug": "one-off-events", "title": "Events and one-off effects", "min": 5}, {"id": "repo", "slug": "repository-and-single-source-of-truth", "title": "Repository and single source of truth", "min": 6}, {"id": "usecases", "slug": "use-cases-and-the-domain-layer", "title": "Use cases and the domain layer", "min": 4}, {"id": "patterns", "slug": "mvvm-mvi-mvp", "title": "MVVM vs MVI vs MVP", "min": 5}, {"id": "testing", "slug": "testing-viewmodels", "title": "Testing ViewModels", "min": 5}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": -1, "checks": []}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-mvvm.js?v=7f3898f3" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

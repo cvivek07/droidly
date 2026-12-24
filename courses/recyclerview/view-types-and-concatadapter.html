@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>View types and ConcatAdapter: RecyclerView course | Droidly</title>
+<meta name="description" content="Lesson 4 of the free RecyclerView course for Android interviews: several kinds of row in one list, headers, footers and loading rows."/>
+<link rel="canonical" href="https://droidly.io/courses/recyclerview/view-types-and-concatadapter"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/recyclerview/view-types-and-concatadapter"/>
+<meta property="og:title" content="View types and ConcatAdapter: RecyclerView course | Droidly"/>
+<meta property="og:description" content="Lesson 4 of the free RecyclerView course for Android interviews: several kinds of row in one list, headers, footers and loading rows."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="prefetch" href="/courses/recyclerview/recyclerview-performance"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "RecyclerView", "item": "https://droidly.io/courses/recyclerview/"}, {"@type": "ListItem", "position": 3, "name": "View types and ConcatAdapter", "item": "https://droidly.io/courses/recyclerview/view-types-and-concatadapter"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "View types and ConcatAdapter", "description": "Several kinds of row in one list, headers, footers and loading rows.", "url": "https://droidly.io/courses/recyclerview/view-types-and-concatadapter", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "RecyclerView", "url": "https://droidly.io/courses/recyclerview/"}, "timeRequired": "PT5M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/recyclerview/">RecyclerView</a><div class="cr-prog"><span class="cr-prog-t">Lesson 4 of 10</span><span class="cr-prog-b"><i data-course style="width:40%"></i></span></div><div class="cr-bar-nav"><a href="/courses/recyclerview/diffutil-and-listadapter" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/recyclerview/recyclerview-performance" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/recyclerview/">RecyclerView</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="how" href="/courses/recyclerview/how-recycling-works"><span class="cr-ln"><span>1</span></span><span><b>How recycling works</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="holder" href="/courses/recyclerview/viewholders-done-right"><span class="cr-ln"><span>2</span></span><span><b>ViewHolders done right</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="diff" href="/courses/recyclerview/diffutil-and-listadapter"><span class="cr-ln"><span>3</span></span><span><b>DiffUtil and ListAdapter</b><small>6 min</small></span></a></li><li><a class="cr-l is-cur" data-id="types" href="/courses/recyclerview/view-types-and-concatadapter" aria-current=page><span class="cr-ln"><span>4</span></span><span><b>View types and ConcatAdapter</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="perf" href="/courses/recyclerview/recyclerview-performance"><span class="cr-ln"><span>5</span></span><span><b>Performance and nested lists</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="bugs" href="/courses/recyclerview/recycling-bugs"><span class="cr-ln"><span>6</span></span><span><b>The classic recycling bugs</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="paging" href="/courses/recyclerview/paging-and-endless-lists"><span class="cr-ln"><span>7</span></span><span><b>Paging and endless lists</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="touch" href="/courses/recyclerview/decorations-swipe-and-animations"><span class="cr-ln"><span>8</span></span><span><b>Decorations, swipe and animations</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="lazy" href="/courses/recyclerview/recyclerview-vs-lazycolumn"><span class="cr-ln"><span>9</span></span><span><b>RecyclerView vs LazyColumn</b><small>4 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/recyclerview/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 4<i></i>5 min</span><h1>View types and ConcatAdapter</h1><p class="cr-sum">Several kinds of row in one list, headers, footers and loading rows.</p></header>
+<article class="cr-body"><p>Feeds mix rows: posts, ads, a &quot;you are all caught up&quot; footer. Each kind is a <strong>view type</strong> with its own layout and ViewHolder. RecyclerView keeps a separate pool per type, so a post view is never reused for an ad.</p><figure class="ca" data-scene="viewtypes" data-title="Animation: viewtypes"><noscript><p>Turn on JavaScript to play this animation.</p></noscript></figure><figure class="cr-code"><figcaption class="cr-code-h"><span>A sealed type for rows, one view type each</span><span>Kotlin</span></figcaption><pre><code><span class="kw">sealed</span> <span class="kw">interface</span> <span class="tp">FeedRow</span> {
+    <span class="kw">data</span> <span class="kw">class</span> <span class="tp">Post</span>(<span class="kw">val</span> post: <span class="tp">PostUi</span>) : <span class="tp">FeedRow</span>
+    <span class="kw">data</span> <span class="kw">class</span> <span class="tp">Ad</span>(<span class="kw">val</span> ad: <span class="tp">AdUi</span>) : <span class="tp">FeedRow</span>
+    <span class="kw">data</span> <span class="kw">object</span> <span class="tp">CaughtUp</span> : <span class="tp">FeedRow</span>
+}
+
+<span class="kw">override</span> <span class="kw">fun</span> getItemViewType(position: <span class="tp">Int</span>) = <span class="kw">when</span> (getItem(position)) {
+    <span class="kw">is</span> <span class="tp">FeedRow</span>.<span class="tp">Post</span> -&gt; <span class="tp">R</span>.layout.row_post        <span class="cm">// layout ids are handy, unique type keys</span>
+    <span class="kw">is</span> <span class="tp">FeedRow</span>.<span class="tp">Ad</span> -&gt; <span class="tp">R</span>.layout.row_ad
+    <span class="tp">FeedRow</span>.<span class="tp">CaughtUp</span> -&gt; <span class="tp">R</span>.layout.row_caught_up
+}</code></pre></figure><h2>ConcatAdapter</h2><p>Instead of one adapter that knows about headers, items and footers, compose small adapters: <code>ConcatAdapter(headerAdapter, itemsAdapter, footerAdapter)</code>. Each one stays simple, and Paging 3 uses this for its load-state headers and footers (<code>withLoadStateFooter</code>).</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Small adapters, combined</span><span>Kotlin</span></figcaption><pre><code><span class="kw">val</span> concat = <span class="tp">ConcatAdapter</span>(
+    <span class="tp">ConcatAdapter</span>.<span class="tp">Config</span>.<span class="tp">Builder</span>().setIsolateViewTypes(<span class="kw">true</span>).build(),
+    <span class="tp">SearchHeaderAdapter</span>(), resultsAdapter, <span class="tp">LoadingFooterAdapter</span>()
+)</code></pre></figure><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: Using position as the view type</b><p>Returning a different view type for every position (or a random number) means no two rows can share a pool, so nothing is ever recycled. View types should describe the kind of row, and there should be few of them.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>One view type per kind of row; each type has its own pool.</li><li>Model rows as a sealed type.</li><li>Compose headers and footers with ConcatAdapter.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/recyclerview/diffutil-and-listadapter"><small>Previous</small><b>DiffUtil and ListAdapter</b></a><a class="cr-fnext" href="/courses/recyclerview/recyclerview-performance"><small>Complete and continue</small><b>Performance and nested lists</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "recyclerview", "slug": "recyclerview", "name": "RecyclerView"}, "lessons": [{"id": "how", "slug": "how-recycling-works", "title": "How recycling works", "min": 5}, {"id": "holder", "slug": "viewholders-done-right", "title": "ViewHolders done right", "min": 5}, {"id": "diff", "slug": "diffutil-and-listadapter", "title": "DiffUtil and ListAdapter", "min": 6}, {"id": "types", "slug": "view-types-and-concatadapter", "title": "View types and ConcatAdapter", "min": 5}, {"id": "perf", "slug": "recyclerview-performance", "title": "Performance and nested lists", "min": 6}, {"id": "bugs", "slug": "recycling-bugs", "title": "The classic recycling bugs", "min": 5}, {"id": "paging", "slug": "paging-and-endless-lists", "title": "Paging and endless lists", "min": 5}, {"id": "touch", "slug": "decorations-swipe-and-animations", "title": "Decorations, swipe and animations", "min": 4}, {"id": "lazy", "slug": "recyclerview-vs-lazycolumn", "title": "RecyclerView vs LazyColumn", "min": 4}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 3, "checks": [{"id": "r-type-1", "topic": "recyclerview", "kind": "bug", "diff": "medium", "q": "This list never reuses a view: onCreateViewHolder runs for every row while scrolling. Which line causes it?", "code": "class FeedAdapter : ListAdapter<FeedRow, RecyclerView.ViewHolder>(Diff) {\n    override fun getItemViewType(position: Int): Int = position\n    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =\n        if (getItem(viewType) is FeedRow.Ad) AdVH.create(parent) else PostVH.create(parent)\n}", "why": "The view type is the key for the RecycledViewPool. Returning the position makes every row its own type, so no view can ever be reused for another row. Return one constant per kind of row.", "answer": 2, "fix": "override fun getItemViewType(position: Int) = when (getItem(position)) {\n    is FeedRow.Ad -> TYPE_AD\n    else -> TYPE_POST\n}"}, {"id": "r-type-2", "topic": "recyclerview", "kind": "predict", "diff": "easy", "q": "The pool holds 5 views per view type by default. A grid shows 30 photo tiles at once. What is likely to happen during a fast fling?", "code": "recyclerView.layoutManager = GridLayoutManager(context, 5)\n// one view type: photo tile", "why": "When a whole row of 5 or more tiles scrolls off at once, more than 5 ViewHolders of the same type become free, and extras beyond the pool size are discarded. Grids often need a larger pool for their main view type.", "options": ["Only 5 tiles are shown", "The pool overflows and ViewHolders are thrown away and created again; raise it with recycledViewPool.setMaxRecycledViews(type, 30)", "Nothing: the pool grows on its own", "It crashes"], "answer": 1}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-recyclerview.js?v=6f6b6df8" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Decorations, swipe and animations | RecyclerView course</title>
+<meta name="description" content="Lesson 8 of the free RecyclerView course for Android interviews: itemDecoration, ItemTouchHelper and ItemAnimator."/>
+<link rel="canonical" href="https://droidly.io/courses/recyclerview/decorations-swipe-and-animations"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/courses/recyclerview/decorations-swipe-and-animations"/>
+<meta property="og:title" content="Decorations, swipe and animations | RecyclerView course"/>
+<meta property="og:description" content="Lesson 8 of the free RecyclerView course for Android interviews: itemDecoration, ItemTouchHelper and ItemAnimator."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="prefetch" href="/courses/recyclerview/recyclerview-vs-lazycolumn"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "RecyclerView", "item": "https://droidly.io/courses/recyclerview/"}, {"@type": "ListItem", "position": 3, "name": "Decorations, swipe and animations", "item": "https://droidly.io/courses/recyclerview/decorations-swipe-and-animations"}]}, {"@context": "https://schema.org", "@type": "LearningResource", "name": "Decorations, swipe and animations", "description": "ItemDecoration, ItemTouchHelper and ItemAnimator.", "url": "https://droidly.io/courses/recyclerview/decorations-swipe-and-animations", "learningResourceType": "Lesson", "isPartOf": {"@type": "Course", "name": "RecyclerView", "url": "https://droidly.io/courses/recyclerview/"}, "timeRequired": "PT4M", "inLanguage": "en", "isAccessibleForFree": true, "dateModified": "2026-12-24", "provider": {"@type": "Organization", "name": "Droidly", "url": "https://droidly.io"}}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<div class="cr-bar"><div class="cr-bar-in"><button type="button" class="cr-menu" aria-controls="crRail" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lessons</button><a class="cr-bar-c" href="/courses/recyclerview/">RecyclerView</a><div class="cr-prog"><span class="cr-prog-t">Lesson 8 of 10</span><span class="cr-prog-b"><i data-course style="width:80%"></i></span></div><div class="cr-bar-nav"><a href="/courses/recyclerview/paging-and-endless-lists" aria-label="Previous lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><a href="/courses/recyclerview/recyclerview-vs-lazycolumn" aria-label="Next lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></div></div></div><div class="cr-layout">
+<aside class="cr-rail" id="crRail" aria-label="Lessons"><div class="cr-rail-h"><a href="/courses/recyclerview/">RecyclerView</a><small data-done-n>10 lessons</small></div><ol class="cr-ls"><li><a class="cr-l" data-id="how" href="/courses/recyclerview/how-recycling-works"><span class="cr-ln"><span>1</span></span><span><b>How recycling works</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="holder" href="/courses/recyclerview/viewholders-done-right"><span class="cr-ln"><span>2</span></span><span><b>ViewHolders done right</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="diff" href="/courses/recyclerview/diffutil-and-listadapter"><span class="cr-ln"><span>3</span></span><span><b>DiffUtil and ListAdapter</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="types" href="/courses/recyclerview/view-types-and-concatadapter"><span class="cr-ln"><span>4</span></span><span><b>View types and ConcatAdapter</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="perf" href="/courses/recyclerview/recyclerview-performance"><span class="cr-ln"><span>5</span></span><span><b>Performance and nested lists</b><small>6 min</small></span></a></li><li><a class="cr-l" data-id="bugs" href="/courses/recyclerview/recycling-bugs"><span class="cr-ln"><span>6</span></span><span><b>The classic recycling bugs</b><small>5 min</small></span></a></li><li><a class="cr-l" data-id="paging" href="/courses/recyclerview/paging-and-endless-lists"><span class="cr-ln"><span>7</span></span><span><b>Paging and endless lists</b><small>5 min</small></span></a></li><li><a class="cr-l is-cur" data-id="touch" href="/courses/recyclerview/decorations-swipe-and-animations" aria-current=page><span class="cr-ln"><span>8</span></span><span><b>Decorations, swipe and animations</b><small>4 min</small></span></a></li><li><a class="cr-l" data-id="lazy" href="/courses/recyclerview/recyclerview-vs-lazycolumn"><span class="cr-ln"><span>9</span></span><span><b>RecyclerView vs LazyColumn</b><small>4 min</small></span></a></li><li><a class="cr-l is-final" data-id="final" href="/courses/recyclerview/interview-check"><span class="cr-ln"><span>10</span></span><span><b>Interview check</b><small>10 min</small></span></a></li></ol></aside><div class="cr-scrim"></div>
+<main class="cr-main" id="top">
+<header class="cr-head"><span class="cr-kick">Lesson 8<i></i>4 min</span><h1>Decorations, swipe and animations</h1><p class="cr-sum">ItemDecoration, ItemTouchHelper and ItemAnimator.</p></header>
+<article class="cr-body"><h2>ItemDecoration for spacing and dividers</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>Spacing that does not live in every item layout</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">SpaceDecoration</span>(<span class="kw">private</span> <span class="kw">val</span> space: <span class="tp">Int</span>) : <span class="tp">RecyclerView</span>.<span class="tp">ItemDecoration</span>() {
+    <span class="kw">override</span> <span class="kw">fun</span> getItemOffsets(out: <span class="tp">Rect</span>, view: <span class="tp">View</span>, parent: <span class="tp">RecyclerView</span>, state: <span class="tp">RecyclerView</span>.<span class="tp">State</span>) {
+        <span class="kw">val</span> pos = parent.getChildAdapterPosition(view)
+        out.top = <span class="kw">if</span> (pos == <span class="nm">0</span>) space <span class="kw">else</span> <span class="nm">0</span>
+        out.bottom = space
+    }
+}</code></pre></figure><p>Decorations draw around items (<code>onDraw</code>, <code>onDrawOver</code>) and add offsets, without changing item layouts. <code>DividerItemDecoration</code> and <code>MaterialDividerItemDecoration</code> cover common dividers.</p><h2>Swipe and drag with ItemTouchHelper</h2><figure class="cr-code"><figcaption class="cr-code-h"><span>The ViewModel changes the list; DiffUtil animates it</span><span>Kotlin</span></figcaption><pre><code><span class="kw">val</span> helper = <span class="tp">ItemTouchHelper</span>(<span class="kw">object</span> : <span class="tp">ItemTouchHelper</span>.<span class="tp">SimpleCallback</span>(<span class="tp">ItemTouchHelper</span>.<span class="tp">UP</span> or <span class="tp">ItemTouchHelper</span>.<span class="tp">DOWN</span>, <span class="tp">ItemTouchHelper</span>.<span class="tp">LEFT</span>) {
+    <span class="kw">override</span> <span class="kw">fun</span> onMove(rv: <span class="tp">RecyclerView</span>, from: <span class="tp">ViewHolder</span>, to: <span class="tp">ViewHolder</span>): <span class="tp">Boolean</span> {
+        viewModel.move(from.bindingAdapterPosition, to.bindingAdapterPosition); <span class="kw">return</span> <span class="kw">true</span>
+    }
+    <span class="kw">override</span> <span class="kw">fun</span> onSwiped(vh: <span class="tp">ViewHolder</span>, dir: <span class="tp">Int</span>) = viewModel.delete(vh.bindingAdapterPosition)
+})
+helper.attachToRecyclerView(recyclerView)</code></pre></figure><h2>ItemAnimator</h2><p><code>DefaultItemAnimator</code> animates inserts, removes, moves and changes, but only when it is told what happened (granular notifies or DiffUtil). Change animations crossfade the row, which can make images flicker; payloads or <code>supportsChangeAnimations = false</code> avoid that.</p><aside class="cr-note tip"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tip: Undo instead of confirm</b><p>For swipe to delete, remove the row at once and show a Snackbar with Undo. Keep the item until the Snackbar is dismissed, then delete it for good.</p></aside></article>
+<section class="cr-take"><h2>Key takeaways</h2><ul><li>ItemDecoration for spacing and dividers.</li><li>ItemTouchHelper for swipe and drag; change data through the ViewModel.</li><li>Animations need exact change information.</li></ul></section><section class="cr-check" id="check"><div class="cr-check-h"><h2>Quick check</h2><span>2 questions</span></div><div class="cr-cq"><p class="cr-sum">Loading…</p></div></section>
+<div class="cr-save" hidden><span>Log in to save your progress and your check scores.</span><button type="button" class="cr-btn ghost" data-login>Log in</button></div>
+<nav class="cr-foot" aria-label="Lesson navigation"><a class="cr-fprev" href="/courses/recyclerview/paging-and-endless-lists"><small>Previous</small><b>Paging and endless lists</b></a><a class="cr-fnext" href="/courses/recyclerview/recyclerview-vs-lazycolumn"><small>Complete and continue</small><b>RecyclerView vs LazyColumn</b></a></nav>
+<p class="cr-keys">Tip: <kbd>←</kbd> <kbd>→</kbd> move between lessons</p>
+</main>
+</div>
+<script type="application/json" id="cr-data">{"course": {"id": "recyclerview", "slug": "recyclerview", "name": "RecyclerView"}, "lessons": [{"id": "how", "slug": "how-recycling-works", "title": "How recycling works", "min": 5}, {"id": "holder", "slug": "viewholders-done-right", "title": "ViewHolders done right", "min": 5}, {"id": "diff", "slug": "diffutil-and-listadapter", "title": "DiffUtil and ListAdapter", "min": 6}, {"id": "types", "slug": "view-types-and-concatadapter", "title": "View types and ConcatAdapter", "min": 5}, {"id": "perf", "slug": "recyclerview-performance", "title": "Performance and nested lists", "min": 6}, {"id": "bugs", "slug": "recycling-bugs", "title": "The classic recycling bugs", "min": 5}, {"id": "paging", "slug": "paging-and-endless-lists", "title": "Paging and endless lists", "min": 5}, {"id": "touch", "slug": "decorations-swipe-and-animations", "title": "Decorations, swipe and animations", "min": 4}, {"id": "lazy", "slug": "recyclerview-vs-lazycolumn", "title": "RecyclerView vs LazyColumn", "min": 4}, {"id": "final", "slug": "interview-check", "title": "Interview check", "min": 10, "final": true}], "cur": 7, "checks": [{"id": "r-touch-1", "topic": "recyclerview", "kind": "predict", "diff": "easy", "q": "Why are there no insert or remove animations?", "code": "fun onDelete(index: Int) {\n    items.removeAt(index)\n    adapter.notifyDataSetChanged()\n}", "why": "The animator can only animate changes it knows about. notifyItemRemoved(index), or a new list through ListAdapter, tells it which row went away so it can animate the gap closing.", "options": ["DefaultItemAnimator only animates moves", "Animations need setHasFixedSize(true)", "Animations are off by default", "notifyDataSetChanged gives the ItemAnimator no information about what changed"], "answer": 3}, {"id": "r-touch-2", "topic": "recyclerview", "kind": "predict", "diff": "medium", "q": "Thumbnails flash briefly whenever a row's like count changes. What causes the flash?", "code": "// ListAdapter, areContentsTheSame = a == b, no getChangePayload\n// liking a post updates likeCount and submits a new list", "why": "Without a payload, a content change rebinds the full row and DefaultItemAnimator crossfades between two ViewHolders. Returning a payload from getChangePayload lets you update only the count in the same ViewHolder, with no crossfade.", "options": ["The RecyclerView is recreated", "The image cache is cleared", "DiffUtil removes and reinserts the row", "A change animation crossfades the old and new view and rebinds the whole row, image included"], "answer": 3}]}</script>
+<script src="/assets/challenge-ui.js?v=a9afd104" defer></script>
+<script src="/assets/course-anim.js?v=d63d4fca" defer></script>
+<script src="/assets/course-anim-recyclerview.js?v=6f6b6df8" defer></script>
+<script src="/assets/course.js?v=84393c53" defer></script>
+<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
