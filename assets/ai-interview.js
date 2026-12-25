@@ -132,6 +132,7 @@
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
       if (SR) base += ' Voice typing uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly only keeps the text.';
       if (f) f.textContent = base;
+      if (cfg.perDay === 0) { var hp = $('.ai-hero p'); if (hp) hp.textContent = hp.textContent.replace(/,? one interview a day\.?/, '.'); }
     }).catch(function () { /* keep the defaults */ });
   }
   function renderSetup() {

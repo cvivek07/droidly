@@ -1,7 +1,7 @@
 // ai-interview: the AI mock interviewer (a 15-minute text round on Android concepts).
 //
 // POST, signed in (Authorization: Bearer <user access token>), JSON body:
-//   {"action":"config"}                                -> { ai: true|false, providers: ["Groq", ...], unlimited: true|false }
+//   {"action":"config"}                                -> { ai: true|false, providers: ["Groq", ...], perDay: n, unlimited: true|false }
 //   {"action":"start","topic":"mixed"|"<topic id>","level":"SDE 1"|"SDE 2"|"SDE 3"|"Staff"}
 //        -> today's session (resumed if one is running), or 429 {error:"limit"} after one a day
 //   {"action":"reply","session":"<id>","text":"..."}   AI mode: the interviewer's next message (503 {error:"busy"} if no AI answers)
@@ -17,6 +17,7 @@
 //   GROQ_API_KEY / GROQ_MODEL, MISTRAL_API_KEY / MISTRAL_MODEL, ANTHROPIC_API_KEY / ANTHROPIC_MODEL   (see logic.js)
 //   AI_PROVIDERS            order to try, default "groq,mistral,anthropic"
 //   AI_DAILY_CAP            AI interviews per day across all users (protects free quotas), default 40
+//   AI_PER_DAY              interviews per user per day; unset or 0 = no daily check (current), 1 = one a day
 //   AI_INTERVIEW_UNLIMITED  comma-separated emails with no daily limit (default: the owner)
 // Writes use the service role; tables mock_sessions / mock_turns are read-only to users.
 // Deploy with verify_jwt off: the function checks the user's token itself (so CORS preflight works).
@@ -32,6 +33,7 @@ const SITE = 'https://droidly.io'
 const env = (k: string) => Deno.env.get(k) || ''
 const UNLIMITED = new Set((env('AI_INTERVIEW_UNLIMITED') || 'cvivek07@gmail.com').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))
 const DAILY_CAP = Math.max(0, parseInt(env('AI_DAILY_CAP') || '40', 10) || 0)
+const PER_DAY = Math.max(0, parseInt(env('AI_PER_DAY') || '0', 10) || 0)   // off for now (V, 25 Dec 2026); set AI_PER_DAY=1 to turn it on
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
@@ -108,7 +110,7 @@ Deno.serve(async (req) => {
   const labels = () => providerList(env).map((p: any) => p.label)
 
   try {
-    if (action === 'config') return json({ ai: providerList(env).length > 0, providers: labels(), unlimited: UNLIMITED.has(String(user.email || '').toLowerCase()) })
+    if (action === 'config') return json({ ai: providerList(env).length > 0, providers: labels(), perDay: PER_DAY, unlimited: !PER_DAY || UNLIMITED.has(String(user.email || '').toLowerCase()) })
 
     // ---------------------------------------------------------------- start
     if (action === 'start') {
@@ -119,7 +121,7 @@ Deno.serve(async (req) => {
       const running = (today || []).find((s: any) => s.status === 'active' && (s.mode === 'self' || minutesLeft(s) > -GRACE_MINUTES))
       if (running) return json({ session: view(running, await turnsOf(running.id)), resumed: true })
       const unlimited = UNLIMITED.has(String(user.email || '').toLowerCase())
-      if ((today || []).length >= 1 && !unlimited) return json({ error: 'limit', last: (today || [])[0].id }, 429)
+      if (PER_DAY && (today || []).length >= PER_DAY && !unlimited) return json({ error: 'limit', last: (today || [])[0].id }, 429)
 
       // AI when a provider is set and today's AI interviews (all users) are under the cap; otherwise self-review
       let mode = providerList(env).length ? 'ai' : 'self', why = mode === 'self' ? 'no_ai' : ''
