@@ -49,3 +49,40 @@ assert.equal(L.emptyScorecard(mixed).overall, 0)
 assert.equal(L.todayIST(new Date('2026-12-24T19:00:00Z')), '2026-12-25')
 assert.equal(L.todayIST(new Date('2026-12-24T18:00:00Z')), '2026-12-24')
 console.log('ai-interview: ok')
+
+// ---- free providers + self-review (25 Dec 2026)
+{
+  const L = await import('../supabase/functions/ai-interview/logic.js');
+  // only providers with a key, in the configured order
+  assert.deepEqual(L.providerList({}).map((p) => p.name), []);
+  assert.deepEqual(L.providerList({ MISTRAL_API_KEY: 'm', GROQ_API_KEY: 'g' }).map((p) => p.name), ['groq', 'mistral']);
+  assert.deepEqual(L.providerList({ AI_PROVIDERS: 'mistral, groq', MISTRAL_API_KEY: 'm', GROQ_API_KEY: 'g' }).map((p) => p.name), ['mistral', 'groq']);
+  assert.equal(L.providerList({ GROQ_API_KEY: 'g', GROQ_MODEL: 'llama-x' })[0].model, 'llama-x');
+  assert.deepEqual(L.providerList({ AI_PROVIDERS: 'bogus', GROQ_API_KEY: 'g' }).map((p) => p.name), []);
+  // OpenAI-style request: JSON mode, the schema spelled out, system first
+  const g = L.providerList({ GROQ_API_KEY: 'g' })[0];
+  const body = L.requestFor(g, { system: 'SYS', messages: [{ role: 'user', content: 'hi' }], tool: L.TURN_TOOL, maxTokens: 400 });
+  assert.equal(body.response_format.type, 'json_object');
+  assert.equal(body.messages[0].role, 'system');
+  assert.ok(body.messages[0].content.includes('"move_on"') && body.messages[0].content.includes('JSON'));
+  assert.equal(L.headersFor(g).Authorization, 'Bearer g');
+  // Claude keeps tool use
+  const c = L.providerList({ ANTHROPIC_API_KEY: 'a' })[0];
+  assert.equal(L.requestFor(c, { system: 'S', messages: [], tool: L.TURN_TOOL, maxTokens: 10 }).tool_choice.name, 'interviewer_turn');
+  // reading answers
+  assert.deepEqual(L.readResponse(g, { choices: [{ message: { content: '```json\n{"reply":"ok","move_on":true}\n```' } }], usage: { prompt_tokens: 5, completion_tokens: 2 } }),
+    { input: { reply: 'ok', move_on: true }, usage: { in: 5, out: 2 } });
+  assert.equal(L.readResponse(g, { choices: [{ message: { content: 'sorry, no JSON here' } }] }).input, null);
+  assert.deepEqual(L.parseJson('Here you go: {"a":1} thanks'), { a: 1 });
+  assert.equal(L.readResponse(c, { content: [{ type: 'tool_use', input: { reply: 'x' } }], usage: { input_tokens: 3, output_tokens: 1 } }).input.reply, 'x');
+  // self-review scorecard from ratings
+  const qs = [{ id: 'a:1', topic: 'kotlin', q: 'A' }, { id: 'a:2', topic: 'kotlin', q: 'B' }, { id: 'a:3', topic: 'kotlin', q: 'C' }];
+  const sc = L.selfScorecard(qs, { 0: 'got', 1: 'partly', 2: 'missed' });
+  assert.equal(sc.mode, 'self'); assert.equal(sc.criteria, null);
+  assert.equal(sc.overall, 50);                                      // (5+3+1)/3 = 3 -> 50
+  assert.deepEqual(sc.questions.map((q) => q.rating), ['got', 'partly', 'missed']);
+  assert.equal(L.selfScorecard(qs, { 0: 'got', 1: 'got', 2: 'got' }).overall, 100);
+  assert.equal(L.selfScorecard(qs, {}).overall, 0);                  // nothing rated counts as skipped
+  assert.equal(L.selfScorecard(qs, { 0: 'bogus' }).questions[0].rating, 'skipped');
+}
+console.log('ai-interview providers + self-review: ok');

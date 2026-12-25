@@ -196,3 +196,89 @@ export function emptyScorecard(questions) {
   return normalizeScorecard({ verdict: 'No answers were given, so there is nothing to grade yet. Try again tomorrow and answer each question out loud in your own words.', criteria: {
     correctness: { score: 1, note: 'No answers.' }, depth: { score: 1, note: 'No answers.' }, tradeoffs: { score: 1, note: 'No answers.' }, communication: { score: 1, note: 'No answers.' } }, questions: [], next_steps: [] }, questions, new Set())
 }
+
+// ---------------------------------------------------------------- AI providers (Dec 2026: free tiers first)
+// Groq and Mistral speak the OpenAI chat-completions format; Claude is optional. Order and models come from secrets:
+//   AI_PROVIDERS (default "groq,mistral,anthropic"), GROQ_API_KEY / GROQ_MODEL, MISTRAL_API_KEY / MISTRAL_MODEL,
+//   ANTHROPIC_API_KEY / ANTHROPIC_MODEL. Only providers with a key are used; the next one is tried when one is busy.
+export const PROVIDER_DEFAULTS = {
+  groq: { label: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', key: 'GROQ_API_KEY', modelVar: 'GROQ_MODEL', style: 'openai' },
+  mistral: { label: 'Mistral', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-medium-latest', key: 'MISTRAL_API_KEY', modelVar: 'MISTRAL_MODEL', style: 'openai' },
+  anthropic: { label: 'Claude', url: 'https://api.anthropic.com/v1/messages', model: 'claude-sonnet-5-5', key: 'ANTHROPIC_API_KEY', modelVar: 'ANTHROPIC_MODEL', style: 'anthropic' },
+}
+export function providerList(env) {
+  const get = (k) => (typeof env === 'function' ? env(k) : env[k]) || ''
+  const order = String(get('AI_PROVIDERS') || 'groq,mistral,anthropic').split(',').map((s) => s.trim().toLowerCase()).filter((s) => PROVIDER_DEFAULTS[s])
+  return [...new Set(order)].filter((n) => get(PROVIDER_DEFAULTS[n].key)).map((n) => {
+    const d = PROVIDER_DEFAULTS[n]
+    return { name: n, label: d.label, url: d.url, style: d.style, key: get(d.key), model: get(d.modelVar) || d.model }
+  })
+}
+
+// What the JSON answer must look like, written out for models without tool calling.
+function describe(schema, pad = '') {
+  if (schema.type === 'object') {
+    return '{\n' + Object.entries(schema.properties || {}).map(([k, v]) =>
+      `${pad}  "${k}": ${describe(v, pad + '  ')}${v.description ? ' // ' + v.description : ''}`).join(',\n') + `\n${pad}}`
+  }
+  if (schema.type === 'array') return '[ ' + describe(schema.items || { type: 'string' }, pad) + ', ... ]' + (schema.maxItems ? ` (at most ${schema.maxItems})` : '')
+  if (schema.type === 'integer') return schema.minimum != null ? `integer ${schema.minimum} to ${schema.maximum}` : 'integer'
+  return schema.type
+}
+export function jsonInstruction(tool) {
+  return `\n\nRespond with one JSON object only, no other text, in exactly this shape:\n${describe(tool.input_schema)}`
+}
+
+// The model's text as an object: tolerates code fences and text around the JSON.
+export function parseJson(text) {
+  const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+  try { return JSON.parse(t) } catch (e) { /* look for the object inside */ }
+  const a = t.indexOf('{'), b = t.lastIndexOf('}')
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)) } catch (e) { /* not JSON */ } }
+  return null
+}
+
+// One request body for a provider. messages: [{ role: 'user'|'assistant', content }]
+export function requestFor(p, { system, messages, tool, maxTokens }) {
+  if (p.style === 'anthropic') {
+    return { model: p.model, max_tokens: maxTokens, system, tools: [tool], tool_choice: { type: 'tool', name: tool.name }, messages }
+  }
+  const body = {
+    model: p.model, temperature: 0.4, max_tokens: maxTokens + (/gpt-oss/.test(p.model) ? 600 : 0),
+    response_format: { type: 'json_object' },
+    messages: [{ role: 'system', content: system + jsonInstruction(tool) }, ...messages],
+  }
+  if (p.name === 'groq' && /gpt-oss/.test(p.model)) body.reasoning_effort = 'low'
+  return body
+}
+export function headersFor(p) {
+  return p.style === 'anthropic'
+    ? { 'x-api-key': p.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }
+    : { Authorization: 'Bearer ' + p.key, 'content-type': 'application/json' }
+}
+// -> { input, usage: { in, out } } from a provider's response JSON
+export function readResponse(p, d) {
+  if (p.style === 'anthropic') {
+    const tool = (d.content || []).find((c) => c.type === 'tool_use')
+    return { input: tool ? tool.input : null, usage: { in: (d.usage || {}).input_tokens || 0, out: (d.usage || {}).output_tokens || 0 } }
+  }
+  const msg = ((d.choices || [])[0] || {}).message || {}
+  return { input: parseJson(msg.content), usage: { in: (d.usage || {}).prompt_tokens || 0, out: (d.usage || {}).completion_tokens || 0 } }
+}
+
+// ---------------------------------------------------------------- self-review (no AI needed)
+// The candidate answers, compares with the model answer and rates themselves: got | partly | missed | skipped.
+export const RATINGS = { got: 5, partly: 3, missed: 1, skipped: 1 }
+export function selfScorecard(questions, ratings) {
+  const qs = questions.map((q, i) => {
+    const r = RATINGS[ratings[i]] ? ratings[i] : 'skipped'
+    return { index: i, id: q.id, topic: q.topic, q: q.q, score: RATINGS[r], rating: r, went_well: [], improve: [] }
+  })
+  const avg = qs.reduce((s, q) => s + q.score, 0) / Math.max(1, qs.length)
+  const overall = clamp((avg - 1) / 4 * 100, 0, 100)
+  const got = qs.filter((q) => q.rating === 'got').length, missed = qs.filter((q) => q.rating === 'missed' || q.rating === 'skipped').length
+  const verdict = got === qs.length ? 'You rated every answer as matching the model answer. Next time, try a harder level or a topic you know less well.'
+    : missed === qs.length ? 'You rated every answer as missed. Read the model answers below, then try the same topic again tomorrow.'
+    : `You matched the model answer on ${got} of ${qs.length} questions. Read the model answers for the rest and note what you left out.`
+  return { mode: 'self', overall, verdict, criteria: null, questions: qs, next_steps: [] }
+}
