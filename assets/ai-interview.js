@@ -13,6 +13,7 @@
     ['architecture', 'Architecture'], ['di', 'Dependency injection'], ['networking', 'Networking'], ['storage', 'Data storage'], ['performance', 'Performance'], ['buildtools', 'Build tools']];
   var NAME = {}; TOPICS.forEach(function (t) { NAME[t[0]] = t[1]; });
   var LEVELS = ['SDE 1', 'SDE 2', 'SDE 3', 'Staff'];
+  var STYLES = [['product', 'Product company'], ['startup', 'Startup'], ['bigtech', 'Big tech']];
   var CRIT = [['correctness', 'Correctness'], ['depth', 'Depth'], ['tradeoffs', 'Trade-offs'], ['communication', 'Communication']];
   var LEARN = { android: ['/courses/android-fundamentals/', 'Android Fundamentals course'], coroutines: ['/courses/kotlin-coroutines/', 'Coroutines and Flow course'], flows: ['/courses/kotlin-coroutines/', 'Coroutines and Flow course'],
     compose: ['/courses/jetpack-compose/', 'Jetpack Compose course'], architecture: ['/courses/mvvm-architecture/', 'MVVM and Architecture course'] };
@@ -20,7 +21,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function fmt(s) { return esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').split(/\n{2,}/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join(''); }
   function track(e, p) { try { gtag('event', e, p || {}); } catch (x) { /* no analytics */ } }
-  var state = { topic: 'mixed', level: 'SDE 2', sess: null, auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
+  var state = { topic: 'mixed', level: 'SDE 2', style: 'product', answer: 'voice', voice: true, sess: null, auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
   var cfg = { ai: true, providers: [] };
   var RATE = [['got', 'Nailed it'], ['partly', 'Partly'], ['missed', 'Missed it']];
   var RATED = { got: 'Nailed it', partly: 'Partly', missed: 'Missed it', skipped: 'Skipped' };
@@ -104,6 +105,7 @@
       ta.value = joinText(dict.base, dict.final + interim).slice(0, 3000);
       ta.dispatchEvent(new Event('input'));                    // not trusted: the base text stays as it was
       ta.scrollTop = ta.scrollHeight;
+      autoArm();
     };
     rec.onerror = function (e) {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -120,13 +122,70 @@
     try { rec.start(); micState(true); ta.focus({ preventScroll: true }); track('ai_voice_start'); } catch (x) { dict.on = false; micState(false, 'Voice typing could not start. You can still type your answer.'); }
   }
   function dictStop() {
-    var r = dict.rec; dict.on = false;
+    var r = dict.rec; dict.on = false; if (typeof autoCancel === 'function' && talk) autoCancel(); face('');
     if (r) { try { r.stop(); } catch (x) { /* already stopped */ } }
     micState(false); dict = { rec: null, on: false, ta: null, btn: dict.btn, base: '', final: '' };
   }
   // typing by hand while listening: keep what was typed and add new speech after it
-  document.addEventListener('input', function (e) { if (e.isTrusted && dict.on && e.target === dict.ta) { dict.base = e.target.value; dict.final = ''; } }, true);
+  document.addEventListener('input', function (e) { if (e.isTrusted && dict.on && e.target === dict.ta) { dict.base = e.target.value; dict.final = ''; autoCancel(); } }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) dictStop(); });
+
+  /* ---------- voice conversation: the interviewer speaks, then listens; your answer is sent when you pause ---------- */
+  var TTS = window.speechSynthesis, AUTO_MS = 3500;
+  function canTalk() { return !!(SR && TTS && window.SpeechSynthesisUtterance); }
+  var talk = { voiceObj: null, timer: null, until: 0, tick: null };
+  function pickVoice() {
+    if (talk.voiceObj || !TTS) return talk.voiceObj;
+    var vs = TTS.getVoices() || [], want = speechLang();
+    talk.voiceObj = vs.filter(function (v) { return v.lang === want; })[0] || vs.filter(function (v) { return /^en-(IN|GB)/.test(v.lang); })[0] ||
+      vs.filter(function (v) { return /^en/.test(v.lang) && /Google|Natural|Samantha|Daniel/i.test(v.name); })[0] || vs.filter(function (v) { return /^en/.test(v.lang); })[0] || null;
+    return talk.voiceObj;
+  }
+  if (TTS && TTS.addEventListener) TTS.addEventListener('voiceschanged', function () { talk.voiceObj = null; pickVoice(); });
+  function face(mode) { var f = $('#aiFace'); if (!f) return; f.classList.toggle('speaking', mode === 'speaking'); f.classList.toggle('listening', mode === 'listening'); }
+  function sayable(text) {
+    return String(text || '').replace(/`([^`]+)`/g, '$1').replace(/```[\s\S]*?```/g, ' (code example on screen) ').replace(/\s+/g, ' ').trim();
+  }
+  // Speak the interviewer's message (in sentence-sized pieces: long utterances get cut off in some browsers).
+  function speak(text, done) {
+    if (!TTS || !state.voice) { if (done) done(); return; }
+    shush(); dictStop();
+    var parts = sayable(text).match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [];
+    if (!parts.length) { if (done) done(); return; }
+    var i = 0, v = pickVoice();
+    face('speaking');
+    (function next() {
+      if (!state.voice) { face(''); return; }
+      if (i >= parts.length) { face(''); if (done) done(); return; }
+      var u = new SpeechSynthesisUtterance(parts[i++].trim());
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = speechLang();
+      u.rate = 1.02; u.onend = next; u.onerror = function () { face(''); if (done) done(); };
+      TTS.speak(u);
+    })();
+  }
+  function shush() { if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } face(''); }
+  // After the interviewer speaks: listen, and send once the candidate pauses.
+  function listenForAnswer() {
+    if (!state.voice || state.answer !== 'voice' || state.busy || !state.sess || state.sess.mode === 'self' || state.sess.status !== 'active') return;
+    var ta = $('#aiInput'), mic = $('#aiComposer [data-mic]');
+    if (!ta || !mic || $('#aiComposer').hidden) return;
+    dictStart(ta, mic); dict.auto = true; face('listening');
+  }
+  function autoArm() {                                         // called on every bit of speech
+    if (!dict.auto || !dict.ta || !dict.ta.value.trim()) return;
+    talk.until = Date.now() + AUTO_MS;
+    if (!talk.tick) talk.tick = setInterval(autoTick, 250);
+    autoTick();
+  }
+  function autoTick() {
+    var box = $('#aiAuto'); if (!box) return;
+    if (!dict.auto || !dict.on) { autoCancel(); return; }
+    var left = Math.max(0, talk.until - Date.now());
+    box.hidden = false;
+    box.innerHTML = '<i style="width:' + Math.round(100 - left / AUTO_MS * 100) + '%"></i><span>' + (left > 0 ? 'Sending when you pause · tap Stop to keep editing' : 'Sending…') + '</span>';
+    if (left <= 0) { autoCancel(); send(false); }
+  }
+  function autoCancel() { clearInterval(talk.tick); talk.tick = null; var box = $('#aiAuto'); if (box) { box.hidden = true; box.innerHTML = ''; } if (dict) dict.auto = false; }
 
   /* ---------- views ---------- */
   function show(id) { ['aiSetup', 'aiRoom', 'aiCard'].forEach(function (x) { $('#' + x).hidden = x !== id; }); window.scrollTo(0, 0); }
@@ -149,6 +208,9 @@
   function renderSetup() {
     chips($('#aiTopics'), TOPICS, state.topic, 'topic');
     chips($('#aiLevels'), LEVELS, state.level, 'level');
+    chips($('#aiStyles'), STYLES, state.style, 'style');
+    if (canTalk()) { $('#aiModeField').hidden = false; chips($('#aiModes'), [['voice', 'Voice'], ['text', 'Typing']], state.answer, 'answer'); }
+    else state.answer = 'text';
     var go = $('#aiStart');
     notice('');
     if (!state.auth) { go.textContent = 'Log in to start'; go.dataset.mode = 'login'; renderHistory(); return; }
@@ -181,7 +243,7 @@
   function bubble(role, text, extra) {
     var log = $('#aiLog'), el = document.createElement('div');
     el.className = 'ai-msg ' + (role === 'interviewer' ? 'them' : 'me') + (extra ? ' ' + extra : '');
-    el.innerHTML = (role === 'interviewer' ? '<span class="ai-av" aria-hidden="true">AI</span>' : '') + '<div class="ai-b">' + (text === '(skipped)' ? '<p><em>Skipped</em></p>' : fmt(text)) + '</div>';
+    el.innerHTML = (role === 'interviewer' ? '<span class="ai-av" aria-hidden="true">' + esc(initials()) + '</span>' : '') + '<div class="ai-b">' + (text === '(skipped)' ? '<p><em>Skipped</em></p>' : fmt(text)) + '</div>';
     log.appendChild(el); el.scrollIntoView({ block: 'end', behavior: 'smooth' });
     return el;
   }
@@ -189,9 +251,16 @@
     var t = $('#aiTyping'); if (on && !t) { t = bubble('interviewer', '…', 'typing'); t.id = 'aiTyping'; t.querySelector('.ai-b').innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span>'; }
     if (!on && t) t.remove();
   }
+  function initials() { var p = state.sess && state.sess.persona; return p && p.name ? p.name.slice(0, 1).toUpperCase() : 'AI'; }
   function progress() {
-    var s = state.sess; $('#aiQn').textContent = 'Question ' + Math.min(s.q_index + 1, s.total) + ' of ' + s.total;
-    $('#aiTopicLbl').textContent = (NAME[(s.topics || ['mixed'])[0]] || 'Mixed') + ' · ' + (s.level || '');
+    var s = state.sess, p = s.persona, ph = s.mode === 'self' ? 'questions' : (s.phase || 'questions');
+    var step = ph === 'warmup' ? 'Introductions' : ph === 'closing' ? 'Your questions' : 'Question ' + Math.min(s.q_index + 1, s.total) + ' of ' + s.total;
+    var what = (NAME[(s.topics || ['mixed'])[0]] || 'Mixed') + ' · ' + (s.level || '');
+    $('#aiTopicLbl').innerHTML = p && p.name && s.mode !== 'self' ? esc(p.name) + '<span class="ai-qmeta"> · ' + esc(p.title || 'Interviewer') + '</span>' : esc(what);
+    $('#aiQn').innerHTML = esc(step) + (p && s.mode !== 'self' ? '<span class="ai-qmeta"> · ' + esc(what) + '</span>' : '');
+    $('#aiFaceIn').textContent = s.mode === 'self' ? '✓' : initials();
+    $('#aiFace').hidden = false;
+    var sk = $('#aiSkip'); if (sk) sk.textContent = ph === 'warmup' ? 'Skip the intro' : ph === 'closing' ? 'No questions, finish' : 'Skip this question';
   }
   function tick() {
     var s = state.sess; if (!s) return;
@@ -209,8 +278,15 @@
     (s.turns || []).forEach(function (t) { bubble(t.role, t.content); });
     progress(); clearInterval(state.timer); state.timer = setInterval(tick, 1000); tick();
     var ta = $('#aiInput'); ta.value = ''; ta.focus({ preventScroll: true }); count();
-    if (s.status === 'scoring') finish();
+    $('#aiVoice').hidden = !canTalk(); voiceBtn();
+    if (s.status === 'scoring') { finish(); return; }
+    var lastT = (s.turns || []).filter(function (t) { return t.role === 'interviewer'; }).pop();
+    if (lastT && state.answer === 'voice') speak(lastT.content, listenForAnswer);
   }
+  var SPK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/>';
+  function voiceBtn() { var b = $('#aiVoice'); if (!b) return;
+    b.innerHTML = SPK + (state.voice ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>' : '<path d="M22 9l-6 6M16 9l6 6"/></svg>') + '<span>' + (state.voice ? 'Voice on' : 'Voice off') + '</span>';
+    b.setAttribute('aria-label', state.voice ? 'Interviewer voice on' : 'Interviewer voice off'); b.setAttribute('aria-pressed', String(state.voice)); b.classList.toggle('off', !state.voice); }
   function count() { var n = $('#aiInput').value.length; $('#aiCount').textContent = n > 2400 ? n + ' / 3000' : ''; $('#aiSend').disabled = !$('#aiInput').value.trim() || state.busy; }
   function send(skip) {
     if (state.busy || !state.sess) return;
@@ -220,8 +296,8 @@
     state.busy = true; count();
     var mine = bubble('candidate', skip ? '(skipped)' : text); ta.value = ''; count(); typing(true);
     call(skip ? 'skip' : 'reply', skip ? { session: state.sess.id } : { session: state.sess.id, text: text }).then(function (r) {
-      typing(false); bubble('interviewer', r.reply); state.sess.q_index = r.q_index; progress(); state.busy = false; count();
-      if (r.done) { state.sess.status = 'scoring'; finish(); } else ta.focus({ preventScroll: true });
+      typing(false); bubble('interviewer', r.reply); state.sess.q_index = r.q_index; if (r.phase) state.sess.phase = r.phase; progress(); state.busy = false; count();
+      if (r.done) { state.sess.status = 'scoring'; speak(r.reply); finish(); } else { ta.focus({ preventScroll: true }); speak(r.reply, listenForAnswer); }
     }).catch(function (e) {
       typing(false); state.busy = false; count();
       if (e.code === 'time_up' || e.code === 'over') { finish(); return; }
@@ -377,7 +453,7 @@
       });
       return;
     }
-    if (e.target.closest('#aiBack')) { show('aiSetup'); renderSetup(); return; }
+    if (e.target.closest('#aiBack')) { shush(); show('aiSetup'); renderSetup(); return; }
     var ts = e.target.closest('[data-toself]'); if (ts) { switchToSelf(ts.dataset.toself); return; }
     if (e.target.closest('[data-retry]')) { var eb = e.target.closest('.ai-msg'); if (eb) eb.remove(); state.kept = ''; send(false); return; }
     if (e.target.closest('#aiSelfSend')) { selfAnswer(); return; }
@@ -392,9 +468,11 @@
     var go = $('#aiStart'), mode = go.dataset.mode;
     if (mode === 'login') { var b = $('.snav-auth .btn-nav'); if (b) b.click(); return; }
     if (mode === 'limit' || state.busy) return;
+    state.voice = state.answer === 'voice' && canTalk();         // typing mode: the interviewer writes, it doesn't talk
+    if (state.voice) { try { TTS.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* unlock speech on this tap */ } }
     state.busy = true; go.disabled = true; var label = go.textContent; go.textContent = 'Starting…';
-    var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level });
-    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level }); enterRoom(r.session, r.why || ''); })
+    var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level, style: state.style });
+    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, answer: state.answer }); enterRoom(r.session, r.why || ''); })
       .catch(function (e) {
         state.busy = false; go.disabled = false; go.textContent = label;
         if (e.code === 'limit') { history().then(function (h) { state.history = h; renderSetup(); }); return; }
@@ -413,8 +491,12 @@
     endBtn.addEventListener('click', function () {
       if (state.busy) return;
       if (!armed) { endBtn.textContent = 'Tap again to end'; endBtn.classList.add('armed'); armed = setTimeout(function () { armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed'); }, 3000); return; }
-      clearTimeout(armed); armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed');
+      clearTimeout(armed); armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed'); shush();
       bubble('interviewer', 'Okay, let\'s stop here. Let me put your feedback together.'); finish();
+    });
+    $('#aiVoice').addEventListener('click', function () {
+      state.voice = !state.voice; voiceBtn();
+      if (!state.voice) { shush(); dictStop(); } track('ai_voice_toggle', { on: state.voice });
     });
     var ta = $('#aiInput');
     ta.addEventListener('input', function () { count(); ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; });

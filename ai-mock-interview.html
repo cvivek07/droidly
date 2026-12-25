@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
 <link rel="stylesheet" href="/assets/sets.css?v=20583dcc"/>
 <link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
-<link rel="stylesheet" href="/assets/ai-interview.css?v=e5268368"/>
+<link rel="stylesheet" href="/assets/ai-interview.css?v=4ff752b5"/>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -40,14 +40,18 @@
   <header class="ai-hero">
     <span class="ai-kick">AI mock interview · Beta</span>
     <h1>Practise a real Android interview</h1>
-    <p>An AI interviewer asks 3 questions, digs in with follow-ups the way a real interviewer does, and gives you a detailed scorecard at the end. 15 minutes, one interview a day.</p>
+    <p>A live, spoken interview with an AI interviewer: a quick intro, 3 technical questions with real follow-ups, time for your own questions, and a detailed scorecard at the end. About 20 minutes, one interview a day.</p>
   </header>
   <div class="ai-setup">
     <div class="ai-field"><b>Topic</b><div class="ai-chips" id="aiTopics"></div></div>
     <div class="ai-field"><b>Your level</b><div class="ai-chips" id="aiLevels"></div></div>
+    <div class="ai-field"><b>Interview style</b><div class="ai-chips" id="aiStyles"></div></div>
+    <div class="ai-field" id="aiModeField" hidden><b>Answer by</b><div class="ai-chips" id="aiModes"></div><small class="ai-sub">Voice: the interviewer talks, you answer out loud, and your answer is sent when you pause.</small></div>
     <ul class="ai-expect">
+      <li><b>Intro</b><span>meet your interviewer and introduce yourself</span></li>
       <li><b>3 questions</b><span>from the Droidly bank, picked for your level</span></li>
       <li><b>Follow-ups</b><span>up to 2 per question, based on your answer</span></li>
+      <li><b>Your questions</b><span>ask the interviewer about the team and role</span></li>
       <li><b>Scorecard</b><span>correctness, depth, trade-offs and communication, with model answers</span></li>
     </ul>
     <div class="ai-notice" id="aiNotice" hidden></div>
@@ -58,19 +62,20 @@
 </section>
 
 <section id="aiRoom" hidden>
-  <div class="ai-bar"><div><b id="aiTopicLbl"></b><small id="aiQn"></small></div><span class="ai-timer" id="aiTimer">15:00</span><button type="button" class="ai-end" id="aiEnd">End</button></div>
+  <div class="ai-bar"><span class="ai-face" id="aiFace" aria-hidden="true"><b id="aiFaceIn">AI</b><i class="ai-wave"><i></i><i></i><i></i></i></span><div><b id="aiTopicLbl"></b><small id="aiQn"></small></div><button type="button" class="ai-vbtn" id="aiVoice" hidden aria-pressed="true" title="Interviewer voice">Voice on</button><span class="ai-timer" id="aiTimer">20:00</span><button type="button" class="ai-end" id="aiEnd">End</button></div>
   <div class="ai-log" id="aiLog" aria-live="polite"></div>
   <div class="ai-self" id="aiSelf" hidden aria-live="polite"></div>
   <div class="ai-scoring" id="aiScoring" hidden><span class="ai-dots"><i></i><i></i><i></i></span><p>Writing your feedback. This takes about 20 seconds.</p></div>
   <div class="ai-composer" id="aiComposer">
     <textarea id="aiInput" rows="3" maxlength="3000" placeholder="Type your answer…" aria-label="Your answer"></textarea>
+    <div class="ai-auto" id="aiAuto" hidden aria-live="polite"></div>
     <div class="ai-cbar"><button type="button" class="ai-link" id="aiSkip">Skip this question</button><span class="ai-count" id="aiCount"></span><span class="ai-hint">Ctrl + Enter to send</span><button type="button" class="cr-btn" id="aiSend" disabled>Send</button></div>
   </div>
 </section>
 
 <section id="aiCard" hidden><div id="aiCardBody"></div></section>
 </main>
-<script src="/assets/ai-interview.js?v=80fd5444" defer></script>
+<script src="/assets/ai-interview.js?v=37455c03" defer></script>
 <script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">

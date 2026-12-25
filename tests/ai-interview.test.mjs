@@ -102,3 +102,21 @@ console.log('ai-interview providers + self-review: ok');
   assert.equal(L.turnFromText(''), null);
 }
 console.log('ai-interview json fallback: ok');
+
+// ---- real interview flow (25 Dec 2026)
+{
+  const L = await import('../supabase/functions/ai-interview/logic.js');
+  const p = L.pickPersona('bigtech', 3);
+  assert.equal(p.style, 'bigtech'); assert.ok(p.name && p.company.includes('large tech'));
+  assert.equal(L.pickPersona('nonsense', 1).style, 'product');
+  const hi = L.intro('SDE 2', 'compose', 'Q1?', p);
+  assert.ok(hi.includes(p.name) && hi.includes('tell me a little about yourself') && !hi.includes('Q1?'), 'warm-up first, question later');
+  assert.ok(L.intro('SDE 2', 'compose', 'Q1?').includes('First question: Q1?'), 'no persona: old intro');
+  for (const sys of [L.warmupSystem('SDE 2', p), L.closingSystem('SDE 2', p), L.interviewerSystem('SDE 2', p)]) {
+    assert.ok(sys.includes(p.name), 'persona in every prompt');
+    assert.ok(/candidate>/.test(sys) || sys.includes('<candidate>'), 'injection guard kept');
+  }
+  assert.ok(/salary/i.test(L.closingSystem('SDE 2', p)), 'no made-up pay numbers');
+  assert.equal(L.MINUTES, 20);
+}
+console.log('ai-interview real flow: ok');
