@@ -43,11 +43,22 @@
       .then(function (r) { var s = r && r.data && r.data.session; return s ? { token: s.access_token, uid: s.user.id } : null; })
       .catch(function () { return null; });
   }
-  function call(action, extra) {
-    return session().then(function (a) {
+  // A sign-in token can look valid here but be refused by the server (session ended or rotated in another tab):
+  // refresh it once through Supabase and try again before giving up.
+  function refreshed() {
+    return (window.supabase && window.supabase.createClient ? Promise.resolve() : loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'))
+      .then(function () { var c = window.DroidlyDb || (window.DroidlyDb = window.supabase.createClient(SB_URL, SB_ANON)); return c.auth.refreshSession(); })
+      .then(function (r) { var s = r && r.data && r.data.session; return s ? { token: s.access_token, uid: s.user.id } : null; })
+      .catch(function () { return null; });
+  }
+  function call(action, extra, retried) {
+    return (retried ? refreshed() : session()).then(function (a) {
       if (!a) { var e = new Error('signin'); e.code = 'signin'; throw e; }
       return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.token, apikey: SB_ANON }, body: JSON.stringify(Object.assign({ action: action }, extra || {})) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) { var e = new Error(b.error || 'failed'); e.code = b.error || 'failed'; e.body = b; throw e; } return b; }); });
+    }).catch(function (e) {
+      if (e.code === 'signin' && !retried) return call(action, extra, true);
+      throw e;
     });
   }
   function history() {
