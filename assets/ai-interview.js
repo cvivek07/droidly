@@ -60,6 +60,63 @@
   function todayIST() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
   function minutesLeft(s) { return (s.minutes || 15) - (Date.now() - new Date(s.started_at).getTime()) / 60000; }
 
+  /* ---------- voice typing: speak the answer, the box fills in as you talk ----------
+     Uses the browser's own speech recognition (Chrome, Edge, Safari; not Firefox). Nothing is recorded or stored by
+     Droidly: only the text lands in the answer box, where it can be edited before sending. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var MIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>';
+  var dict = { rec: null, on: false, ta: null, btn: null, base: '', final: '' };
+  function speechLang() {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'en-IN';
+    var l = navigator.language || 'en-US'; return /^en/i.test(l) ? l : 'en-US';
+  }
+  function micHtml() { return SR ? '<button type="button" class="ai-mic" data-mic aria-pressed="false" title="Speak your answer">' + MIC + '<span>Speak</span></button>' : ''; }
+  function micState(on, msg) {
+    var b = dict.btn; if (!b) return;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.querySelector('span').innerHTML = on ? '<i class="ai-ml">Listening… tap to stop</i><i class="ai-ms">Stop</i>' : 'Speak';
+    var bar = b.closest('.ai-cbar'), m = bar && bar.parentNode.querySelector('.ai-micmsg');
+    if (msg) { if (!m && bar) { m = document.createElement('p'); m.className = 'ai-micmsg'; bar.parentNode.insertBefore(m, bar.nextSibling); } if (m) m.textContent = msg; }
+    else if (m) m.remove();
+  }
+  function joinText(a, b) { b = String(b || '').replace(/^\s+/, ''); if (!b) return a; return a + (a && !/\s$/.test(a) ? ' ' : '') + b; }
+  function dictStart(ta, btn) {
+    if (!SR || !ta) return;
+    dictStop();
+    var rec = new SR();
+    rec.lang = speechLang(); rec.continuous = true; rec.interimResults = true;
+    dict = { rec: rec, on: true, ta: ta, btn: btn, base: ta.value, final: '' };
+    rec.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) dict.final += r[0].transcript + ' '; else interim += r[0].transcript; }
+      ta.value = joinText(dict.base, dict.final + interim).slice(0, 3000);
+      ta.dispatchEvent(new Event('input'));                    // not trusted: the base text stays as it was
+      ta.scrollTop = ta.scrollHeight;
+    };
+    rec.onerror = function (e) {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      var msg = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone access is blocked. Allow it for droidly.io in your browser\'s site settings, then tap Speak again.'
+        : e.error === 'network' ? 'Voice typing needs an internet connection. You can still type your answer.'
+        : 'Voice typing stopped. Tap Speak to try again, or type your answer.';
+      dict.on = false; micState(false, msg); track('ai_voice_error', { error: e.error });
+    };
+    rec.onend = function () {                                  // browsers stop after a pause; keep listening until tapped
+      if (dict.rec !== rec) return;
+      if (dict.on) { dict.base = ta.value; dict.final = ''; try { rec.start(); return; } catch (x) { /* fall through */ } }
+      dict.on = false; micState(false);
+    };
+    try { rec.start(); micState(true); ta.focus({ preventScroll: true }); track('ai_voice_start'); } catch (x) { dict.on = false; micState(false, 'Voice typing could not start. You can still type your answer.'); }
+  }
+  function dictStop() {
+    var r = dict.rec; dict.on = false;
+    if (r) { try { r.stop(); } catch (x) { /* already stopped */ } }
+    micState(false); dict = { rec: null, on: false, ta: null, btn: dict.btn, base: '', final: '' };
+  }
+  // typing by hand while listening: keep what was typed and add new speech after it
+  document.addEventListener('input', function (e) { if (e.isTrusted && dict.on && e.target === dict.ta) { dict.base = e.target.value; dict.final = ''; } }, true);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) dictStop(); });
+
   /* ---------- views ---------- */
   function show(id) { ['aiSetup', 'aiRoom', 'aiCard'].forEach(function (x) { $('#' + x).hidden = x !== id; }); window.scrollTo(0, 0); }
   function chips(host, list, cur, key) {
@@ -73,6 +130,7 @@
       cfg = c || cfg;
       var f = $('#aiFine'), base = 'Answer in your own words, as you would out loud. Your answers are saved in your account so you can see your feedback later. Don\'t include personal or confidential company details.';
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
+      if (SR) base += ' Voice typing uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly only keeps the text.';
       if (f) f.textContent = base;
     }).catch(function () { /* keep the defaults */ });
   }
@@ -144,6 +202,7 @@
   function count() { var n = $('#aiInput').value.length; $('#aiCount').textContent = n > 2400 ? n + ' / 3000' : ''; $('#aiSend').disabled = !$('#aiInput').value.trim() || state.busy; }
   function send(skip) {
     if (state.busy || !state.sess) return;
+    dictStop();
     var ta = $('#aiInput'), text = ta.value.trim();
     if (!skip && !text) return;
     state.busy = true; count();
@@ -168,6 +227,7 @@
   }
   function finish() {
     if (!state.sess) return;
+    dictStop();
     clearInterval(state.timer); state.busy = true; $('#aiComposer').hidden = true; $('#aiSelf').hidden = true; $('#aiScoring').hidden = false; $('#aiScoring').innerHTML = scoringHtml;
     var id = state.sess.id, tries = 0;
     (function go() {
@@ -211,6 +271,7 @@
     return (s.turns || []).filter(function (t) { return t.role === 'candidate' && t.q_index === i && t.content !== '(skipped)'; }).map(function (t) { return t.content; });
   }
   function renderSelf() {
+    dictStop();
     var s = state.sess, i = s.q_index, q = s.questions[i], box = $('#aiSelf');
     var mine = myAnswer(s, i), up = minutesLeft(s) <= 0, open = mine.length || state.reveal === i;
     var h = '<p class="ai-why">' + esc(WHY[state.why] || WHY['']) + '</p>' +
@@ -224,7 +285,7 @@
       h += '<p class="ai-up">Time is up for answering.</p><div class="ai-row end"><button type="button" class="cr-btn ghost" data-reveal>Show the model answer</button></div>';
     } else {
       h += '<textarea id="aiSelfInput" rows="6" maxlength="3000" placeholder="Type your answer, as you would say it out loud…" aria-label="Your answer"></textarea>' +
-        '<div class="ai-cbar"><button type="button" class="ai-link" data-reveal>Skip, show the model answer</button><span class="ai-count"></span><button type="button" class="cr-btn" id="aiSelfSend">Check my answer</button></div>';
+        '<div class="ai-cbar"><button type="button" class="ai-link" data-reveal>Skip, show the model answer</button>' + micHtml() + '<span class="ai-count"></span><button type="button" class="cr-btn" id="aiSelfSend">Check my answer</button></div>';
     }
     box.innerHTML = h;
     if (open) answerFor(q.id, q.topic).then(function (a) { var m = $('#aiSelfModel'); if (m) m.innerHTML = a || '<p>No model answer for this one.</p>'; });
@@ -232,6 +293,7 @@
     progress();
   }
   function selfAnswer() {
+    dictStop();
     var inp = $('#aiSelfInput'), text = inp ? inp.value.trim() : '';
     if (!text) { if (inp) { inp.focus(); inp.placeholder = 'Write something first, or skip to see the model answer.'; } return; }
     if (state.busy) return; state.busy = true;
@@ -307,6 +369,8 @@
     var ts = e.target.closest('[data-toself]'); if (ts) { switchToSelf(ts.dataset.toself); return; }
     if (e.target.closest('[data-retry]')) { var eb = e.target.closest('.ai-msg'); if (eb) eb.remove(); state.kept = ''; send(false); return; }
     if (e.target.closest('#aiSelfSend')) { selfAnswer(); return; }
+    var mic = e.target.closest('[data-mic]');
+    if (mic) { if (dict.on && dict.btn === mic) dictStop(); else dictStart(mic.closest('.ai-composer, .ai-self').querySelector('textarea'), mic); return; }
     if (e.target.closest('[data-reveal]')) { state.reveal = state.sess.q_index; renderSelf(); return; }
     var rb = e.target.closest('[data-rate]'); if (rb) { selfRate(rb.dataset.rate); return; }
   });
@@ -328,6 +392,7 @@
   }
   function init() {
     scoringHtml = $('#aiScoring').innerHTML;
+    if (SR) { var send0 = $('#aiSend'); send0.insertAdjacentHTML('beforebegin', micHtml()); }
     $('#aiStart').addEventListener('click', start);
     $('#aiSend').addEventListener('click', function () { send(false); });
     $('#aiSkip').addEventListener('click', function () { send(true); });
