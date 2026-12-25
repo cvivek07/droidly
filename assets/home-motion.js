@@ -11,7 +11,7 @@
     ['.hm-logos .hm-logos-t', '', 0], ['.hm-logos .hm-logo-row a', '', .06],
     ['.hm-sec .hm-kick, .hm-sec .hm-h2, .hm-sec .hm-link', '', .06],
     ['.hm-features .hm-feature', '', .08],
-    ['.hm-sets .hm-set', '', .1],
+    ['.hm-sets:not(.hm-car) .hm-set', '', .1],
     ['.hm-steps .hm-step', '', .12],
     ['.hm-quote', 's', 0],
     ['.hm-lessons a', '', .04],

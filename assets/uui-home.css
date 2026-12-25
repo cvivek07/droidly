@@ -479,3 +479,30 @@ a.hm-feature:focus-visible{outline:2px solid #2f5d46;outline-offset:3px}
 a.hm-feature:hover .hm-fgo .ic{transform:translateX(3px)}
 @media (max-width:767px){a.hm-feature{display:grid}.hm-fgo{grid-column:2;padding-top:10px}}
 @media (prefers-reduced-motion:reduce){a.hm-feature,a.hm-feature:hover{transform:none}}
+
+/* homepage short courses: looping spotlight carousel (V, 25 Dec 2026). Without the script it stays the grid. */
+.hm-car-nav,.hm-car-dots{display:none}
+.hm-courses.car-on{overflow:hidden}
+.car-on .hm-sec-h > .hm-link{display:none}
+.car-on .hm-car-nav{display:flex;gap:12px}
+.hm-car-btn{width:48px;height:48px;border-radius:50%;border:1px solid var(--hm-border);background:#fff;color:var(--hm-fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.hm-car-btn:hover{border-color:var(--hm-sage)}
+.hm-car-btn:focus-visible,.hm-car-dots button:focus-visible{outline:2px solid var(--hm-primary);outline-offset:3px}
+.car-on .hm-car{display:block;position:relative;height:var(--car-h,470px);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.car-on .hm-car .hm-set{position:absolute;top:0;left:50%;width:var(--car-w,520px);transform-origin:center top;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s,box-shadow .45s;-webkit-user-drag:none}
+.car-on .hm-car .hm-set img{pointer-events:none;-webkit-user-drag:none}
+.car-on .hm-car .hm-set.on{box-shadow:0 24px 60px rgba(30,40,60,.14)}
+.car-on .hm-car .hm-go{padding:8px 14px;border-radius:10px;background:var(--hm-primary);color:#fff;font-size:15px;font-weight:600}
+.car-on .hm-car-dots{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px}
+.hm-car-dots button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.hm-car-dots button span{display:block;width:8px;height:8px;border-radius:4px;background:#cfd6cf;transition:width .3s,background .3s}
+.hm-car-dots button.on span{width:28px;background:var(--hm-primary)}
+.hm-car-pos{margin-left:8px;font-size:14px;color:var(--hm-muted);white-space:nowrap}
+@media (max-width:767px){
+  .car-on .hm-car-nav{display:none}
+  .car-on .hm-car .hm-set-f{flex-direction:column;align-items:stretch;gap:0}
+  .car-on .hm-car .hm-set-f > span:first-child{display:none}
+  .car-on .hm-car .hm-go{justify-content:center;min-height:48px;font-size:16px}
+  .car-on .hm-car .hm-set-b b{font-size:19px;line-height:26px}
+}
+@media (prefers-reduced-motion:reduce){.car-on .hm-car .hm-set,.hm-car-dots button span{transition:none}}

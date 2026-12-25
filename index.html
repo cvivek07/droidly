@@ -618,7 +618,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 .ha .ha-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ha .ha-plan ul{margin-bottom:0}
 </style>
-<link rel="stylesheet" href="/assets/uui-home.css?v=67017b0f"/>
+<link rel="stylesheet" href="/assets/uui-home.css?v=2a68376a"/>
 <script src="/assets/user-menu.js?v=2aaab9ba" defer></script>
 <link rel="stylesheet" href="/assets/home-motion.css?v=93f7746d">
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
@@ -754,34 +754,36 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     <div class="hm-sec-h">
       <div><span class="hm-kick">New</span><h2 class="hm-h2">Short courses on the core topics</h2></div>
       <a class="hm-link" href="/courses/kotlin-coroutines/">Start with Coroutines<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+      <div class="hm-car-nav"><button type="button" class="hm-car-btn" data-car="-1" aria-label="Previous course"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="hm-car-btn" data-car="1" aria-label="Next course"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
     </div>
-    <div class="hm-sets">
+    <div class="hm-sets hm-car" id="hmCourses" aria-roledescription="carousel" aria-label="Short courses">
       <a class="hm-set" href="/courses/kotlin-coroutines/" onclick="try{gtag('event','home_course',{c:'coroutines'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-coroutines.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
         <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Kotlin Coroutines and Flow</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min · 9 animations</small></span>
-        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/android-fundamentals/" onclick="try{gtag('event','home_course',{c:'fundamentals'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-fundamentals.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
         <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Android Fundamentals</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min · 8 animations</small></span>
-        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/jetpack-compose/" onclick="try{gtag('event','home_course',{c:'compose'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-compose.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
         <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Jetpack Compose</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 9 animations</small></span>
-        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/mvvm-architecture/" onclick="try{gtag('event','home_course',{c:'mvvm'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-mvvm.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
         <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>MVVM and App Architecture</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 7 animations</small></span>
-        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/recyclerview/" onclick="try{gtag('event','home_course',{c:'recyclerview'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-recyclerview.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
         <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>RecyclerView</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 6 animations</small></span>
-        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
+        <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
     </div>
+    <div class="hm-car-dots" id="hmCourseDots"></div>
   </div>
 </section>
 
@@ -1543,7 +1545,8 @@ window.addEventListener('load', function () {
 })();
 </script>
 <script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
-<script src="/assets/home-motion.js?v=ddd43011" defer></script>
+<script src="/assets/home-motion.js?v=3da3ad49" defer></script>
+<script src="/assets/home-carousel.js?v=99079c40" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>
 </html>
