@@ -1091,6 +1091,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     const name = data.user.user_metadata?.full_name || email.split('@')[0];
     closeAuthModal();
     updateNavForUser(data.user);
+    if (await welcomeNew(data.user)) return;
     const returnTo = safeReturn();
     if (returnTo) {
       window.location.href = '/' + returnTo;
@@ -1137,6 +1138,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
       // Email confirmation disabled in Supabase › logged in immediately
       closeAuthModal();
       updateNavForUser(data.user);
+      if (await welcomeNew(data.user)) return;
       const returnTo = safeReturn();
       if (returnTo) {
         window.location.href = '/' + returnTo;
@@ -1224,19 +1226,12 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     grid.scrollBy({ left: dir * 332, behavior: 'smooth' });
   }
 
-  // ── New accounts: send to the roadmap once ──────────
-  function maybeWelcomeToRoadmap(user) {
-    try {
-      if (!user || new URLSearchParams(window.location.search).get('return')) return;
-      if (!user.created_at || Date.now() - Date.parse(user.created_at) > 24 * 3600 * 1000) return;
-      const R = window.Readiness; if (!R) return;
-      // Whether they already have a goal is read from their account, not from this browser.
-      R.sync().then(function (res) {
-        if (!res || !res.ok || R.get().goals) return;
-        gtag('event', 'roadmap_welcome_redirect');
-        window.location.href = '/roadmap?welcome=1';
-      }).catch(function () { /* never block sign-in */ });
-    } catch (e) { /* never block sign-in */ }
+  // ── New accounts: roadmap first (shared logic in site-nav.js, which loads after this script) ──
+  // Resolves true when it is sending the person to /roadmap, so callers skip their own redirect.
+  function welcomeNew(user) {
+    function run() { return window.DroidlyWelcome ? window.DroidlyWelcome(user) : Promise.resolve(false); }
+    if (window.DroidlyWelcome || document.readyState === 'complete') return run();
+    return new Promise(function (ok) { window.addEventListener('load', function () { run().then(ok); }, { once: true }); });
   }
 
   // ── Auth gate: go to questions or prompt sign-in ────
@@ -1286,7 +1281,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     db.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         updateNavForUser(session.user);
-        if (event === 'SIGNED_IN') maybeWelcomeToRoadmap(session.user);
+        if (event === 'SIGNED_IN') welcomeNew(session.user);
       } else if (event === 'SIGNED_OUT') {
         updateNavForUser(null);
       } else if (event === 'PASSWORD_RECOVERY') {
@@ -1303,10 +1298,10 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
       // If already logged in and there's a return destination, go there immediately
       const returnTo = safeReturn();
       if (returnTo) {
-        window.location.href = '/' + returnTo;
+        welcomeNew(session.user).then(function (sent) { if (!sent) window.location.href = '/' + returnTo; });
         return;
       }
-      maybeWelcomeToRoadmap(session.user);
+      welcomeNew(session.user);
     }
 
     // Auto-open auth modal if redirected from another page (e.g. questions page)
@@ -1419,11 +1414,18 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 <script>
 (function () {
   // Returning users: one specific next step (what to do now), not a bare progress count.
-  function paint() {
+  function paint(synced) {
     try {
       var R = window.Readiness; if (!R) return;
       var s = R.load(), el = document.getElementById('resumeStrip'), cta = document.getElementById('heroPrimaryCta');
       if (!s.owner) return;   // signed-out visitors see nothing personal
+      if (cta && !s.goals && synced) {   // signed in, no roadmap yet (checked against their account): make that the one thing to do
+        var lb0 = cta.querySelector('.lbl'); (lb0 || cta).textContent = 'Build my roadmap';
+        cta.href = '/roadmap?welcome=1';
+        cta.onclick = function () { try { gtag('event', 'hero_cta_build_roadmap'); } catch (e) {} };
+        var note = document.querySelector('.hm-hero .hm-note'); if (note) note.textContent = "You haven't built your roadmap yet · Takes about 2 minutes";
+        return;
+      }
       var n = R.nudgeFor(s, new Date());
       if (cta && s.goals) { var lb = cta.querySelector('.lbl'); (lb || cta).textContent = 'Continue my plan'; cta.href = n.href; }
       if (!el) return;   // the homepage no longer shows the next-topic strip
@@ -1447,7 +1449,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   }
   window.addEventListener('load', function () {
     paint();
-    if (window.Readiness) window.Readiness.sync().then(paint);   // signed-in user on a new device: pull their goal
+    if (window.Readiness) window.Readiness.sync().then(function (res) { paint(!!(res && res.ok)); });   // pull their goal from their account first
   });
 })();
 </script>
@@ -1540,7 +1542,7 @@ window.addEventListener('load', function () {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
 })();
 </script>
-<script src="/assets/site-nav.js?v=c6d00679" defer></script>
+<script src="/assets/site-nav.js?v=5840064c" defer></script>
 <script src="/assets/home-motion.js?v=ddd43011" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>

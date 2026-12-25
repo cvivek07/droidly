@@ -356,3 +356,44 @@
   window.addEventListener('resize', function () { if (isOpen) place(); document.body.classList.toggle('snav-locked', isOpen && mobile()); });
   window.addEventListener('scroll', function () { if (isOpen && !mobile()) place(); }, { passive: true });
 })();
+
+/* New accounts go to the roadmap first: right after someone signs up (or signs in for the first time) on any page,
+ * if their account is under a day old and they haven't built a roadmap yet, send them to /roadmap?welcome=1.
+ * "Right after" = their sign-in happened in the last 2 minutes, so later page visits are left alone.
+ * Whether they have a roadmap is read from their account (user_goals), never from this browser.
+ * Skipped on the roadmap and daily practice pages (both set people up themselves) and while a page is finishing
+ * something the person clicked before signing in (?do=...). The homepage calls DroidlyWelcome() itself. */
+(function () {
+  'use strict';
+  var KEY = 'sb-dquheflcmcppldrnckzf-auth-token', URL_ = 'https://dquheflcmcppldrnckzf.supabase.co';
+  var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxdWhlZmxjbWNwcGxkcm5ja3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjI1MDcsImV4cCI6MjA5MTY5ODUwN30.SRhP7mzqlaNzGYEec56IV348aAl66YmFv9ApBuXbN1c';
+  var pending = null;   // one check per page: later callers get the same answer
+  function session() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user && j.access_token ? j : null; } catch (e) { return null; } }
+  function skipPage() {
+    if (/^\/(roadmap|practice)(\.html)?(\/|$)/.test(location.pathname)) return true;
+    try { var ref = new URL(document.referrer); if (ref.host === location.host && /^\/roadmap/.test(ref.pathname)) return true; } catch (e) { /* no referrer */ }   // just left the roadmap
+    try { return new URL(location.href).searchParams.has('do'); } catch (e) { return false; }
+  }
+  function isNew(u, now) {
+    var made = Date.parse(u.created_at || ''), last = Date.parse(u.last_sign_in_at || '');
+    return made && last && now - made < 24 * 3600e3 && now - last < 2 * 60e3;
+  }
+  // Resolves true when it is sending the person to the roadmap (callers then stop their own redirect).
+  window.DroidlyWelcome = function (user) {
+    if (pending) return pending;
+    var s = session(), u = user || (s && s.user);
+    if (!u || !s || skipPage() || !isNew(u, Date.now())) return Promise.resolve(false);
+    return (pending = fetch(URL_ + '/rest/v1/user_goals?select=user_id&limit=1&user_id=eq.' + encodeURIComponent(u.id), {
+      headers: { apikey: ANON, Authorization: 'Bearer ' + s.access_token }, cache: 'no-store'
+    }).then(function (r) { return r.ok ? r.json() : [1]; }).then(function (rows) {
+      if (rows && rows.length) return false;
+      try { gtag('event', 'roadmap_welcome_redirect', { from: location.pathname }); } catch (e) { /* no analytics */ }
+      location.href = '/roadmap?welcome=1';
+      return true;
+    }).catch(function () { return false; }));   // never block anything
+  };
+  if (location.pathname === '/' || /^\/index(\.html)?$/.test(location.pathname)) return;   // homepage handles its own sign-in
+  window.addEventListener('droidly:signed-in', function (e) { window.DroidlyWelcome(e.detail && e.detail.user); });
+  // back from Google or an email link: the page's own client saves the session a moment later
+  [0, 1500, 4000].forEach(function (ms) { setTimeout(function () { if (!pending && session()) window.DroidlyWelcome(); }, ms); });
+})();
