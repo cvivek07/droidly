@@ -177,6 +177,8 @@
 
   function deepLink() {
     var p = new URLSearchParams(location.search); var q = p.get('q'), topic = p.get('topic');
+    var h = /^#q(\d+)$/.exec(location.hash);                       // a topic page: /kotlin-interview-questions#q3
+    if (h && window.DROIDLY_TOPIC) { q = h[1]; topic = window.DROIDLY_TOPIC; }
     if (!q || !topic) return;
     var c = cards[topic + ':' + q]; if (!c) return;
     if (typeof window.switchTopic === 'function') { try { window.switchTopic(topic); } catch (e) { /* paywall may intercept */ } }

@@ -31,7 +31,7 @@ for idx, (tid, pos) in enumerate(starts):
             body = m.group(1)
             num = re.search(r'q-number">Q(\d+)', body)
             diff = re.search(r'q-diff diff-(\w+)', body)
-            text = re.search(r'class="q-text">(.*?)</div>', body, re.S)
+            text = re.search(r'class="q-text">(.*?)</(?:div|h[23])>', body, re.S)
             if not (num and text):
                 continue
             q = re.sub(r'<[^>]+>', '', text.group(1))

@@ -153,7 +153,7 @@ nav::before{display:none !important}
 .qm-dh b{display:block;font-size:16px;line-height:22px;color:#1b2520}
 .qm-dh small{display:block;margin-top:3px;font-size:13px;color:#6b7570}
 .qm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.qm-t{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#3a4640}
+.qm-t{display:flex;gap:12px;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:#3a4640;text-decoration:none}
 .qm-t:hover{background:#f7f8f5}
 .qm-n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #e6e8e1;background:#fff;font-size:12px;font-weight:600;color:#6b7570}
 .qm-n svg{display:none;width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -176,3 +176,22 @@ html body.uui-site .sidebar.qm-sided{scrollbar-width:none;-ms-overflow-style:non
 html body.uui-site .sidebar.qm-sided::-webkit-scrollbar{display:none;width:0;height:0}
 html body.uui-site .sidebar.qm-sided{overflow-y:auto !important;overscroll-behavior:contain}
 @media (min-width:901px){.qm-side .qm-t{padding:8px 10px}.qm-side .qm-p{margin-top:5px}}
+
+/* Topic pages (/kotlin-interview-questions ...) and /questions: headings that look like before, breadcrumb, related links */
+h2.q-text,h3.q-text,h2.topic-title{margin:0;font-family:inherit}
+.qx-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 14px;font-size:13px;line-height:20px;color:#5b6660}
+.qx-crumb a{color:#5b6660;text-decoration:none}.qx-crumb a:hover{color:#2e6040;text-decoration:underline}
+.qx-crumb .ic{width:14px;height:14px;color:#9aa39e}
+.qx-crumb [aria-current]{color:#1c2420;font-weight:600}
+.qx-related{margin:40px 0 24px;padding-top:28px;border-top:1px solid #e6e9e4}
+.qx-related h2{font-size:18px;line-height:28px;font-weight:700;color:#1c2420;margin:0 0 12px}
+.qx-related h2 + .qx-grid{margin-bottom:24px}
+.qx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.qx-grid a{display:block;padding:10px 14px;border:1px solid #e6e9e4;border-radius:10px;color:#2a332e;text-decoration:none;font-size:14px;line-height:20px;font-weight:500;background:#fff}
+.qx-grid a:hover{border-color:#2e6040;color:#2e6040}
+.qx-grid a[aria-current]{border-color:#2e6040;background:#f1f6f2;color:#2e6040;font-weight:600}
+.qx-all a{display:inline-flex;align-items:center;gap:6px;color:#2e6040;font-weight:600;text-decoration:none;font-size:14px}
+.qf-searching .qx-related{display:none}
+.qx-h1{margin:0 0 6px;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#2e6040}
+.topic-header .qx-crumb{margin-bottom:10px}
+.qf-searching .qx-h1{display:none}

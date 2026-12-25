@@ -489,8 +489,11 @@
     return true;
   }
 
+  // Each topic has its own page; a question is #q<n> on it (tools/build_topic_pages.py builds them)
+  var TOPIC_URL = {"android":"/android-fundamentals-interview-questions","kotlin":"/kotlin-interview-questions","compose":"/jetpack-compose-interview-questions","coroutines":"/kotlin-coroutines-interview-questions","flows":"/kotlin-flow-interview-questions","architecture":"/android-architecture-interview-questions","di":"/hilt-dagger-interview-questions","networking":"/android-networking-interview-questions","storage":"/android-room-datastore-interview-questions","buildtools":"/gradle-android-build-interview-questions","performance":"/android-performance-interview-questions","hr":"/android-developer-behavioral-interview-questions","sysdesign":"/android-system-design-interview-questions"};
+  function topicUrl(topic, n) { return (TOPIC_URL[topic] || '/questions') + (n ? '#q' + n : ''); }
   function hrefFor(it, topic) {
-    return it.href ? it.href : '/questions?topic=' + topic + '&q=' + it.n + '#' + topic;
+    return it.href ? it.href : topicUrl(topic, it.n);
   }
   function taskFrom(it, topic, type) {
     return { id: it.id, type: type, topic: topic, title: it.q, diff: it.d,
@@ -950,7 +953,7 @@
   return {
     TOPIC_ORDER: TOPIC_ORDER, DEFAULT_GOALS: DEFAULT_GOALS, RATING_PRIOR: RATING_PRIOR,
     LEVELS: LEVELS, weightsFor: weightsFor, topicStats: topicStats, readiness: readiness, readinessByLevel: readinessByLevel,
-    skillsToImprove: skillsToImprove, stepMin: stepMin, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, focusFor: focusFor, isDone: isDone, nudgeFor: nudgeFor,
+    skillsToImprove: skillsToImprove, stepMin: stepMin, topicUrl: topicUrl, buildPlan: buildPlan, buildPath: buildPath, pathProgress: pathProgress, focusFor: focusFor, isDone: isDone, nudgeFor: nudgeFor,
     ymd: ymd, parseYmd: parseYmd, daysBetween: daysBetween,
     load: load, get: function () { return state; }, onChange: onChange, configure: configure, sync: sync,
     flush: function () { clearTimeout(pushTimer); return flushPush(); },   // send pending writes now (e.g. right after a deliberate action)
