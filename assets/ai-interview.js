@@ -142,7 +142,7 @@
     if (!state.auth) { go.textContent = 'Log in to start'; go.dataset.mode = 'login'; renderHistory(); return; }
     var h = state.history, today = todayIST();
     var running = h.filter(function (s) { return s.day === today && s.status !== 'done' && s.status !== 'failed' && (s.mode === 'self' || s.status === 'scoring' || minutesLeft({ started_at: s.started_at, minutes: 15 }) > -5); })[0];
-    var used = h.filter(function (s) { return s.day === today && s.status !== 'failed'; })[0];
+    var used = cfg.unlimited ? null : h.filter(function (s) { return s.day === today && s.status !== 'failed'; })[0];   // no daily limit for the owner
     if (running) { go.textContent = 'Resume your interview'; go.dataset.mode = 'resume'; go.dataset.id = running.id; }
     else if (used) {
       go.textContent = 'Next interview unlocks tomorrow'; go.dataset.mode = 'limit';

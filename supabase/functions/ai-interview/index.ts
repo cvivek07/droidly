@@ -1,7 +1,7 @@
 // ai-interview: the AI mock interviewer (a 15-minute text round on Android concepts).
 //
 // POST, signed in (Authorization: Bearer <user access token>), JSON body:
-//   {"action":"config"}                                -> { ai: true|false, providers: ["Groq", ...] }
+//   {"action":"config"}                                -> { ai: true|false, providers: ["Groq", ...], unlimited: true|false }
 //   {"action":"start","topic":"mixed"|"<topic id>","level":"SDE 1"|"SDE 2"|"SDE 3"|"Staff"}
 //        -> today's session (resumed if one is running), or 429 {error:"limit"} after one a day
 //   {"action":"reply","session":"<id>","text":"..."}   AI mode: the interviewer's next message (503 {error:"busy"} if no AI answers)
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
   const labels = () => providerList(env).map((p: any) => p.label)
 
   try {
-    if (action === 'config') return json({ ai: providerList(env).length > 0, providers: labels() })
+    if (action === 'config') return json({ ai: providerList(env).length > 0, providers: labels(), unlimited: UNLIMITED.has(String(user.email || '').toLowerCase()) })
 
     // ---------------------------------------------------------------- start
     if (action === 'start') {
