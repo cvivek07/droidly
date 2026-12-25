@@ -618,7 +618,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 .ha .ha-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ha .ha-plan ul{margin-bottom:0}
 </style>
-<link rel="stylesheet" href="/assets/uui-home.css?v=b0a09432"/>
+<link rel="stylesheet" href="/assets/uui-home.css?v=fe9a3e17"/>
 <script src="/assets/user-menu.js?v=2aaab9ba" defer></script>
 <link rel="stylesheet" href="/assets/home-motion.css?v=93f7746d">
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
@@ -736,7 +736,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
         <h3>Daily practice</h3>
         <p>3 questions, a code challenge and a scenario.</p>
         <span class="wb-new">New set in</span>
-        <span class="wb-timer" id="wbTimer" aria-hidden="true"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></span>
+        <span class="wb-timer" id="wbTimer" data-countdown aria-hidden="true"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></span>
         <span class="wb-pl" aria-hidden="true"><span><i class="on"></i>3 interview questions</span><span><i></i>1 code challenge</span><span><i></i>1 real scenario</span></span>
         <span class="wb-go">Practise today<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
       </a>
@@ -755,15 +755,37 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   }
 }</pre>
       </a>
-      <a class="wb-t wb-s" href="/android-system-design-interview-questions" onclick="try{gtag('event','home_why',{t:'system_design'})}catch(e){}">
-        <span class="wb-stx">
+      <div class="wb-t wb-s">
+        <div class="wb-stx">
           <h3>System design</h3>
-          <p><span class="wb-lg">13 full chapters with clear diagrams, for SDE 2 and up: scope, API, architecture and the deep dives interviewers push on.</span><span class="wb-sm">13 chapters with clear diagrams, for SDE 2 and up.</span></p>
-          <span class="wb-tags"><span>Analytics SDK</span><span>Image loader</span><span>Chat app</span><span>Ride sharing</span><span>Offline news</span><span>+8 more</span></span>
-          <span class="wb-go">Read the chapters<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
-        </span>
-        <img src="/assets/img/home/why-sysdesign.webp" width="1000" height="581" alt="Architecture diagram from the Analytics SDK chapter" loading="lazy">
-      </a>
+          <p class="wb-sub">13 chapters · SDE 2 and up</p>
+          <p class="wb-lg">Full walkthroughs with clear diagrams, in the order you answer in the room.</p>
+          <ol class="wb-steps"><li><b>1</b><span>Scope<span class="wb-x"> and requirements</span></span></li><li><b>2</b><span><span class="wb-x">Public </span>API</span></li><li><b>3</b><span>Architecture</span></li><li><b>4</b><span>Deep dives<span class="wb-x"> and trade-offs</span></span></li></ol>
+          <a class="wb-go" href="/android-system-design-interview-questions" onclick="try{gtag('event','home_why',{t:'system_design'})}catch(e){}">Read the chapters<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+        </div>
+        <div class="wb-sdr">
+          <a class="wb-dg" href="/sysdesign_analyticsdk" onclick="try{gtag('event','home_why',{t:'sd_analytics'})}catch(e){}" aria-label="Open the chapter: Design an Analytics SDK">
+            <span class="wb-dg-h"><span class="wb-dg-dots" aria-hidden="true"><i></i><i></i><i></i></span>Design an Analytics SDK<span class="wb-dg-open">Open chapter →</span></span>
+            <span class="wb-dg-b" aria-hidden="true">
+              <span class="wb-lane-l">Recording: fast, memory only</span>
+              <span class="wb-lane">
+                <span class="wb-n g" style="--d:0"><b>Public API</b><small>validate, never throw</small></span><i class="wb-ar" style="--d:1"></i>
+                <span class="wb-n g" style="--d:2"><b>Enricher</b><small>id, time, session</small></span><i class="wb-ar" style="--d:3"></i>
+                <span class="wb-n g" style="--d:4"><b>Inbox</b><small>bounded channel</small></span><i class="wb-ar" style="--d:5"></i>
+                <span class="wb-n g" style="--d:6"><b>Writer</b><small>consent gate</small></span>
+              </span>
+              <span class="wb-turn" style="--d:7"></span>
+              <span class="wb-lane-l am">Sending: slow, may retry</span>
+              <span class="wb-lane wb-lane2">
+                <span class="wb-n w wb-db" style="--d:8"><b>Event store</b><small>SQLite</small></span><i class="wb-ar" style="--d:9"></i>
+                <span class="wb-n g" style="--d:10"><b>Uploader</b><small>one at a time, backoff</small><em>Flush: 20 events · 30 s</em></span><i class="wb-ar" style="--d:11"></i>
+                <span class="wb-n w wb-be" style="--d:12"><b>Ingestion API</b><small>backend</small></span>
+              </span>
+            </span>
+          </a>
+          <span class="wb-more"><a href="/sysdesign_chat_hi_style">Chat app</a><a href="/sysdesign_payment">Payment system</a><a href="/sysdesign_imageloader">Image loader</a><a href="/sysdesign_instafeed">Instagram feed</a><a href="/sysdesign_ridesharing">Ride sharing</a><a href="/android-system-design-interview-questions">+7 more</a></span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1593,7 +1615,7 @@ window.addEventListener('load', function () {
 </script>
 <script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
 <script src="/assets/home-motion.js?v=8234beae" defer></script>
-<script src="/assets/home-bento.js?v=c74015c3" defer></script>
+<script src="/assets/home-bento.js?v=73eb9678" defer></script>
 <script src="/assets/home-carousel.js?v=dbfce2de" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>
