@@ -618,7 +618,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 .ha .ha-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ha .ha-plan ul{margin-bottom:0}
 </style>
-<link rel="stylesheet" href="/assets/uui-home.css?v=24493564"/>
+<link rel="stylesheet" href="/assets/uui-home.css?v=b0a09432"/>
 <script src="/assets/user-menu.js?v=2aaab9ba" defer></script>
 <link rel="stylesheet" href="/assets/home-motion.css?v=93f7746d">
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}</script>
@@ -705,18 +705,65 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   </div>
 </section>
 
-<!-- 3. WHY DROIDLY -->
+<!-- 3. WHY DROIDLY: bento grid (V, 25 Dec 2026) -->
 <section class="hm-sec" id="features">
   <div class="hm-wrap">
     <span class="hm-kick">Why Droidly</span>
     <h2 class="hm-h2">Built for Android interviews, not generic prep</h2>
-    <div class="hm-features">
-      <a class="hm-feature" href="/questions"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#list"/></svg></span><h3>Question bank</h3><p>600+ questions across 13 topics, each with a clear answer, Kotlin code and an interview tip.</p><span class="hm-fgo">Browse questions<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
-      <a class="hm-feature" href="/roadmap"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#map"/></svg></span><h3>Your interview roadmap</h3><p>All 13 topics in priority order, with the most asked questions first. Interview tomorrow? Each topic trims to its top 20.</p><span class="hm-fgo">Build your plan<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
-      <a class="hm-feature" href="/concept_coroutines"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#book-open"/></svg></span><h3>Concept lessons</h3><p>How each concept really works, common mistakes and a model interview answer. Read it or listen to it.</p><span class="hm-fgo">Start with Coroutines<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
-      <a class="hm-feature" href="/practice"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#calendar"/></svg></span><h3>Daily practice</h3><p>Every day: three interview questions, a code challenge and a real scenario. The questions you miss come back until they stick.</p><span class="hm-fgo">Practise today<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
-      <a class="hm-feature" href="/machine-coding/"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#code"/></svg></span><h3>Machine coding</h3><p>Kotlin problems like an LRU cache or a rate limiter, with tests you can run.</p><span class="hm-fgo">See the problems<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
-      <a class="hm-feature" href="/android-system-design-interview-questions"><span class="hm-fic"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg></span><h3>System design</h3><p>13 in-depth chapters with clear diagrams, from an analytics SDK to a ride-sharing app.</p><span class="hm-fgo">Read the chapters<svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></a>
+    <div class="wb">
+      <a class="wb-t wb-q" href="/questions" onclick="try{gtag('event','home_why',{t:'questions'})}catch(e){}">
+        <span class="wb-big">600+</span>
+        <h3>interview questions</h3>
+        <p>Every one with a clear answer, Kotlin code and an interview tip. Most asked first.</p>
+        <span class="wb-chips"><span>Android</span><span>Kotlin</span><span>Coroutines</span><span>Flow</span><span>Compose</span><span>Architecture</span><span>DI</span><span>Networking</span><span>Storage</span><span>Performance</span><span>Build tools</span><span>Behavioural</span><span>System design</span></span>
+        <span class="wb-ql" aria-hidden="true">
+          <span><i class="wb-df wb-easy">Easy</i>What is a Kotlin coroutine? How is it different from a thread?</span>
+          <span><i class="wb-df wb-medium">Medium</i>What is a memory leak in Android? What are the most common causes?</span>
+          <span><i class="wb-df wb-hard">Hard</i>What is State Hoisting in Compose? Why is it important?</span>
+        </span>
+        <span class="wb-go">Browse questions<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
+      </a>
+      <a class="wb-t wb-dark wb-r" href="/roadmap" onclick="try{gtag('event','home_why',{t:'roadmap'})}catch(e){}">
+        <h3>Your interview roadmap</h3>
+        <p>All 13 topics in priority order, planned up to your interview date.</p>
+        <span class="wb-row" aria-hidden="true">
+          <svg class="wb-ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#e9c46a" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="93" transform="rotate(-90 46 46)"/><text x="46" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">61</text><text x="46" y="64" text-anchor="middle" font-size="9" fill="#b7c7bd">readiness</text></svg>
+          <span class="wb-plan"><span><i class="on"></i>Coroutine cancellation</span><span><i class="on"></i>Memory leaks</span><span><i></i>Compose vs Views</span></span>
+        </span>
+        <span class="wb-go">Build your plan<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
+      </a>
+      <a class="wb-t wb-p" href="/practice" onclick="try{gtag('event','home_why',{t:'practice'})}catch(e){}">
+        <h3>Daily practice</h3>
+        <p>3 questions, a code challenge and a scenario.</p>
+        <span class="wb-new">New set in</span>
+        <span class="wb-timer" id="wbTimer" aria-hidden="true"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></span>
+        <span class="wb-pl" aria-hidden="true"><span><i class="on"></i>3 interview questions</span><span><i></i>1 code challenge</span><span><i></i>1 real scenario</span></span>
+        <span class="wb-go">Practise today<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
+      </a>
+      <a class="wb-t wb-dark wb-m" href="/machine-coding/" onclick="try{gtag('event','home_why',{t:'machine_coding'})}catch(e){}">
+        <h3>Machine coding</h3>
+        <p>9 Kotlin problems, checked by tests.</p>
+        <span class="wb-pass"><i></i>8 of 8 tests passed</span>
+<pre class="wb-code" aria-hidden="true"><span class="k">class</span> <span class="f">LRUCache</span>(<span class="k">val</span> cap: Int) {
+  <span class="k">private val</span> map =
+    LinkedHashMap&lt;Int, Int&gt;(16, .75f, <span class="k">true</span>)
+  <span class="k">fun</span> <span class="f">get</span>(k: Int) = map[k] ?: -1
+  <span class="k">fun</span> <span class="f">put</span>(k: Int, v: Int) {
+    map[k] = v
+    <span class="k">if</span> (map.size &gt; cap)
+      map.remove(map.keys.first())
+  }
+}</pre>
+      </a>
+      <a class="wb-t wb-s" href="/android-system-design-interview-questions" onclick="try{gtag('event','home_why',{t:'system_design'})}catch(e){}">
+        <span class="wb-stx">
+          <h3>System design</h3>
+          <p><span class="wb-lg">13 full chapters with clear diagrams, for SDE 2 and up: scope, API, architecture and the deep dives interviewers push on.</span><span class="wb-sm">13 chapters with clear diagrams, for SDE 2 and up.</span></p>
+          <span class="wb-tags"><span>Analytics SDK</span><span>Image loader</span><span>Chat app</span><span>Ride sharing</span><span>Offline news</span><span>+8 more</span></span>
+          <span class="wb-go">Read the chapters<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span>
+        </span>
+        <img src="/assets/img/home/why-sysdesign.webp" width="1000" height="581" alt="Architecture diagram from the Analytics SDK chapter" loading="lazy">
+      </a>
     </div>
   </div>
 </section>
@@ -759,27 +806,27 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     <div class="hm-sets hm-car" id="hmCourses" aria-roledescription="carousel" aria-label="Short courses">
       <a class="hm-set" href="/courses/kotlin-coroutines/" onclick="try{gtag('event','home_course',{c:'coroutines'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-coroutines.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
-        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Kotlin Coroutines and Flow</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min · 9 animations</small></span>
+        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Kotlin Coroutines and Flow</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min</small></span>
         <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/android-fundamentals/" onclick="try{gtag('event','home_course',{c:'fundamentals'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-fundamentals.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
-        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Android Fundamentals</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min · 8 animations</small></span>
+        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Android Fundamentals</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 60 min</small></span>
         <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/jetpack-compose/" onclick="try{gtag('event','home_course',{c:'compose'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-compose.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
-        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Jetpack Compose</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 9 animations</small></span>
+        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>Jetpack Compose</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min</small></span>
         <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/mvvm-architecture/" onclick="try{gtag('event','home_course',{c:'mvvm'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-mvvm.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
-        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>MVVM and App Architecture</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 7 animations</small></span>
+        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>MVVM and App Architecture</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min</small></span>
         <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
       <a class="hm-set" href="/courses/recyclerview/" onclick="try{gtag('event','home_course',{c:'recyclerview'})}catch(e){}">
         <span class="hm-set-img"><img src="/assets/img/home/course-recyclerview.webp" width="800" height="533" alt="" loading="lazy"><span class="hm-tag">New</span></span>
-        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>RecyclerView</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min · 6 animations</small></span>
+        <span class="hm-set-b"><span class="hm-set-k">Course · 10 lessons</span><b>RecyclerView</b><small><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#clock"/></svg>About 55 min</small></span>
         <span class="hm-set-f"><span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#play-circle"/></svg>Quick check in every lesson</span><span class="hm-go">Start course<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span>
       </a>
     </div>
@@ -1545,7 +1592,8 @@ window.addEventListener('load', function () {
 })();
 </script>
 <script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
-<script src="/assets/home-motion.js?v=3da3ad49" defer></script>
+<script src="/assets/home-motion.js?v=8234beae" defer></script>
+<script src="/assets/home-bento.js?v=c74015c3" defer></script>
 <script src="/assets/home-carousel.js?v=0fa9a18f" defer></script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
 </body>
