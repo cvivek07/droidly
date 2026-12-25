@@ -489,7 +489,7 @@ a.hm-feature:hover .hm-fgo .ic{transform:translateX(3px)}
 .hm-car-btn:hover{border-color:var(--hm-sage)}
 .hm-car-btn:focus-visible,.hm-car-dots button:focus-visible{outline:2px solid var(--hm-primary);outline-offset:3px}
 .car-on .hm-car{display:block;position:relative;height:var(--car-h,470px);touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.car-on .hm-car .hm-set{position:absolute;top:0;left:50%;width:var(--car-w,520px);transform-origin:center top;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s,box-shadow .45s;-webkit-user-drag:none}
+.car-on .hm-car .hm-set{position:absolute;top:50%;left:50%;width:var(--car-w,500px);transform-origin:center center;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s,box-shadow .45s;-webkit-user-drag:none}
 .car-on .hm-car .hm-set img{pointer-events:none;-webkit-user-drag:none}
 .car-on .hm-car .hm-set.on{box-shadow:0 24px 60px rgba(30,40,60,.14)}
 .car-on .hm-car .hm-go{padding:8px 14px;border-radius:10px;background:var(--hm-primary);color:#fff;font-size:15px;font-weight:600}

@@ -1,5 +1,7 @@
 /*! Droidly homepage: the short courses as a looping carousel. One course in the spotlight, one on each side.
- * Swipe, tap a side card, use the arrows, the dots or the arrow keys. No autoplay. Without this script the grid stays. */
+ * Swipe, tap a side card, use the arrows, the dots or the arrow keys. It moves on by itself every 5 seconds, and waits
+ * while the pointer or keyboard focus is on it, while it is off screen or the tab is hidden, and never with reduced motion.
+ * Without this script the grid stays. */
 (function () {
   'use strict';
   var list = document.getElementById('hmCourses'), dotsEl = document.getElementById('hmCourseDots');
@@ -18,13 +20,14 @@
   function rel(k) { var d = ((k - idx) % n + n) % n; return d > n / 2 ? d - n : d; }
   function layout() {
     var phone = window.innerWidth <= 767;
-    var w = phone ? Math.min(300, window.innerWidth - 90) : Math.min(520, list.clientWidth * 0.5);
-    var gap = phone ? w * 0.68 : w * 0.635;
+    var w = phone ? Math.min(270, window.innerWidth - 120) : Math.min(500, list.clientWidth * 0.46);
+    var side = phone ? 0.82 : 0.8, space = phone ? 12 : 32;
+    var gap = w / 2 + (w * side) / 2 + space;          // side cards sit clear of the spotlight card
     list.style.setProperty('--car-w', w + 'px');
     cards.forEach(function (el, k) {
       var d = rel(k), a = Math.abs(d);
-      var s = a === 0 ? 1 : a === 1 ? (phone ? 0.86 : 0.84) : 0.7;
-      el.style.transform = 'translateX(calc(-50% + ' + (d * gap) + 'px)) scale(' + s + ')';
+      var s = a === 0 ? 1 : a === 1 ? side : 0.7;
+      el.style.transform = 'translate(calc(-50% + ' + (d * gap) + 'px), -50%) scale(' + s + ')';
       el.style.opacity = a === 0 ? 1 : a === 1 ? (phone ? 0.6 : 0.55) : 0;
       el.style.zIndex = 10 - a;
       el.style.pointerEvents = a > 1 ? 'none' : 'auto';
@@ -33,25 +36,44 @@
       el.tabIndex = a === 0 ? 0 : -1;
       el.draggable = false;
     });
-    list.style.setProperty('--car-h', (cards[idx].offsetHeight + 12) + 'px');
+    var h = 0; cards.forEach(function (c) { h = Math.max(h, c.offsetHeight); });
+    list.style.setProperty('--car-h', (h + 24) + 'px');
     dots.forEach(function (b, k) { b.classList.toggle('on', k === idx); b.setAttribute('aria-current', k === idx ? 'true' : 'false'); });
     pos.textContent = (idx + 1) + ' of ' + n;
   }
-  function move(by) {
-    idx = ((idx + by) % n + n) % n; layout();
-    try { gtag('event', 'home_course_carousel', { c: idx + 1 }); } catch (e) {}
+  function move(by, auto) {
+    idx = ((idx + by) % n + n) % n; layout(); arm();
+    if (!auto) { try { gtag('event', 'home_course_carousel', { c: idx + 1 }); } catch (e) {} }
+  }
+
+  // auto scroll every 5 seconds; any move starts the 5 seconds again
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timer = 0, hover = false, focus = false, touching = false, seen = true;
+  function arm() {
+    clearTimeout(timer);
+    if (still || hover || focus || touching || !seen || document.hidden) return;
+    timer = setTimeout(function () { move(1, true); }, 5000);
+  }
+  sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; arm(); } });
+  sec.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hover = false; arm(); } });
+  sec.addEventListener('focusin', function () { focus = true; arm(); });
+  sec.addEventListener('focusout', function (e) { if (!sec.contains(e.relatedTarget)) { focus = false; arm(); } });
+  document.addEventListener('visibilitychange', arm);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; arm(); }, { threshold: 0.3 }).observe(list);
   }
 
   sec.querySelectorAll('.hm-car-btn').forEach(function (b) { b.addEventListener('click', function () { move(+b.getAttribute('data-car')); }); });
   dots.forEach(function (b) { b.addEventListener('click', function () { move(+b.getAttribute('data-k') - idx); }); });
 
-  list.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; swiped = false; });
+  list.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; swiped = false; if (e.pointerType !== 'mouse') { touching = true; arm(); } });
   list.addEventListener('pointerup', function (e) {
+    if (touching) { touching = false; arm(); }
     if (x0 === null) return;
     var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; move(dx < 0 ? 1 : -1); }
   });
-  list.addEventListener('pointercancel', function () { x0 = null; });
+  list.addEventListener('pointercancel', function () { x0 = null; if (touching) { touching = false; arm(); } });
   // a side card moves into the spotlight instead of opening; a swipe never opens a course
   list.addEventListener('click', function (e) {
     var c = e.target.closest('.hm-set'); if (!c) return;
@@ -67,5 +89,5 @@
 
   var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 100); });
   cards.forEach(function (c) { var im = c.querySelector('img'); if (im) { im.loading = 'eager'; if (!im.complete) im.addEventListener('load', layout); } });
-  layout();
+  layout(); arm();
 })();
