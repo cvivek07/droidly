@@ -140,3 +140,23 @@
 @media (max-width:600px){.ai-sq h2{font-size:19px;line-height:27px}.ai-rate .ai-row .cr-btn{flex:1 1 30%}}
 .ai-model,.ai-model p,.ai-model li{font-size:15px;line-height:24px}.ai-model p{margin:0 0 10px}
 .ai-model pre{max-width:100%;overflow-x:auto;white-space:pre}
+
+/* voice typing */
+.ai-mic{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ai-mic:hover{border-color:var(--sage)}
+.ai-mic.on{border-color:#c0392b;color:#c0392b;background:#fdf1ef}
+.ai-mic.on svg{animation:ai-pulse 1.2s ease-in-out infinite}
+@keyframes ai-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.ai-micmsg{margin:8px 0 0;font-size:13.5px;line-height:20px;color:#8f3a2e}
+.ai-cbar .ai-mic + .ai-count{margin-left:0}
+@media (max-width:600px){.ai-mic span{display:none}.ai-mic.on span{display:inline}.ai-mic{padding:0 11px}}
+.ai-cbar .ai-mic{margin-left:auto}.ai-cbar .ai-mic ~ .cr-btn{margin-left:0}
+@media (max-width:600px){
+  .ai-cbar{flex-wrap:wrap;gap:10px}
+  .ai-cbar .ai-link{order:3;flex-basis:100%;text-align:left}
+  .ai-cbar .ai-count{order:2}
+  .ai-cbar .ai-mic{margin-left:0}
+  .ai-cbar .cr-btn{margin-left:auto !important}
+}
+.ai-mic i{font-style:normal}.ai-mic .ai-ms{display:none}
+@media (max-width:600px){.ai-mic .ai-ml{display:none}.ai-mic .ai-ms{display:inline}}

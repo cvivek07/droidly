@@ -70,8 +70,8 @@ console.log('ai-interview: ok')
   const c = L.providerList({ ANTHROPIC_API_KEY: 'a' })[0];
   assert.equal(L.requestFor(c, { system: 'S', messages: [], tool: L.TURN_TOOL, maxTokens: 10 }).tool_choice.name, 'interviewer_turn');
   // reading answers
-  assert.deepEqual(L.readResponse(g, { choices: [{ message: { content: '```json\n{"reply":"ok","move_on":true}\n```' } }], usage: { prompt_tokens: 5, completion_tokens: 2 } }),
-    { input: { reply: 'ok', move_on: true }, usage: { in: 5, out: 2 } });
+  const rr = L.readResponse(g, { choices: [{ message: { content: '```json\n{"reply":"ok","move_on":true}\n```' } }], usage: { prompt_tokens: 5, completion_tokens: 2 } });
+  assert.deepEqual([rr.input, rr.usage], [{ reply: 'ok', move_on: true }, { in: 5, out: 2 }]);
   assert.equal(L.readResponse(g, { choices: [{ message: { content: 'sorry, no JSON here' } }] }).input, null);
   assert.deepEqual(L.parseJson('Here you go: {"a":1} thanks'), { a: 1 });
   assert.equal(L.readResponse(c, { content: [{ type: 'tool_use', input: { reply: 'x' } }], usage: { input_tokens: 3, output_tokens: 1 } }).input.reply, 'x');
@@ -86,3 +86,19 @@ console.log('ai-interview: ok')
   assert.equal(L.selfScorecard(qs, { 0: 'bogus' }).questions[0].rating, 'skipped');
 }
 console.log('ai-interview providers + self-review: ok');
+
+// ---- JSON mode fallback (Groq json_validate_failed, 25 Dec 2026)
+{
+  const L = await import('../supabase/functions/ai-interview/logic.js');
+  const g = L.providerList({ GROQ_API_KEY: 'g' })[0];
+  const req = { system: 'S', messages: [], tool: L.TURN_TOOL, maxTokens: 400 };
+  assert.ok(L.requestFor(g, req).response_format);
+  assert.equal(L.requestFor(g, req, true).response_format, undefined);
+  assert.ok(L.jsonModeFailed(400, '{"error":{"code":"json_validate_failed"}}'));
+  assert.ok(!L.jsonModeFailed(401, 'json_validate_failed'));
+  assert.ok(!L.jsonModeFailed(400, 'invalid api key'));
+  assert.deepEqual(L.turnFromText('Can you give an example where `also` helps?'), { reply: 'Can you give an example where `also` helps?', move_on: false });
+  assert.equal(L.turnFromText('{"reply": broken'), null);
+  assert.equal(L.turnFromText(''), null);
+}
+console.log('ai-interview json fallback: ok');

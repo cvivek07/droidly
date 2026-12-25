@@ -25,7 +25,7 @@ import {
   CORE, LEVELS, N_QUESTIONS, MINUTES, GRACE_MINUTES, MAX_ANSWER, MAX_TURNS,
   todayIST, htmlToText, pickQuestions, intro, interviewerSystem, TURN_TOOL, turnMessages, shouldMoveOn,
   scoringSystem, SCORE_TOOL, scoringMessages, normalizeScorecard, emptyScorecard,
-  providerList, requestFor, headersFor, readResponse, RATINGS, selfScorecard,
+  providerList, requestFor, headersFor, readResponse, jsonModeFailed, turnFromText, RATINGS, selfScorecard,
 } from './logic.js'
 
 const SITE = 'https://droidly.io'
@@ -50,25 +50,31 @@ async function reference(qid: string, topic: string) {
 }
 
 // Ask the AI: each provider in order, one retry on a busy answer, then the next provider. Throws 'busy' if none answers.
+// If a provider's JSON mode fails, the same provider is asked again without it and the JSON is read from the text.
 async function ask(req: { system: string, messages: any[], tool: any, maxTokens: number }) {
   const providers = providerList(env)
   if (!providers.length) throw new Error('busy')
   for (const p of providers) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let plain = false
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000)
-        const r = await fetch(p.url, { method: 'POST', headers: headersFor(p), body: JSON.stringify(requestFor(p, req)), signal: ctl.signal })
+        const r = await fetch(p.url, { method: 'POST', headers: headersFor(p), body: JSON.stringify(requestFor(p, req, plain)), signal: ctl.signal })
         clearTimeout(timer)
         if (r.ok) {
           const out = readResponse(p, await r.json())
-          if (out.input) return { ...out, provider: p.name }
-          console.warn('ai-interview: no JSON from', p.name)
+          const input = out.input || (req.tool.name === 'interviewer_turn' ? turnFromText(out.text) : null)
+          if (input) return { ...out, input, provider: p.name }
+          console.warn('ai-interview: no JSON from', p.name, plain ? '(plain)' : '')
+          if (!plain) { plain = true; continue }
         } else {
-          console.warn('ai-interview:', p.name, r.status, (await r.text()).slice(0, 200))
+          const t = await r.text()
+          console.warn('ai-interview:', p.name, r.status, t.slice(0, 200))
+          if (!plain && jsonModeFailed(r.status, t)) { plain = true; continue }
           if (r.status !== 429 && r.status < 500) break          // bad key or request: try the next provider
         }
       } catch (e) { console.warn('ai-interview:', p.name, String((e as Error).message || e).slice(0, 120)) }
-      if (attempt === 0) await new Promise((res) => setTimeout(res, 1200))
+      if (attempt < 2) await new Promise((res) => setTimeout(res, 1200))
     }
   }
   throw new Error('busy')
