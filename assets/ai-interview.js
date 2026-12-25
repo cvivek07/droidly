@@ -132,6 +132,7 @@
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
       if (SR) base += ' Voice typing uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly only keeps the text.';
       if (f) f.textContent = base;
+      if (cfg.perDay === 0) { var hp = $('.ai-hero p'); if (hp) hp.textContent = hp.textContent.replace(/,? one interview a day\.?/, '.'); }
     }).catch(function () { /* keep the defaults */ });
   }
   function renderSetup() {
@@ -142,7 +143,7 @@
     if (!state.auth) { go.textContent = 'Log in to start'; go.dataset.mode = 'login'; renderHistory(); return; }
     var h = state.history, today = todayIST();
     var running = h.filter(function (s) { return s.day === today && s.status !== 'done' && s.status !== 'failed' && (s.mode === 'self' || s.status === 'scoring' || minutesLeft({ started_at: s.started_at, minutes: 15 }) > -5); })[0];
-    var used = h.filter(function (s) { return s.day === today && s.status !== 'failed'; })[0];
+    var used = cfg.unlimited ? null : h.filter(function (s) { return s.day === today && s.status !== 'failed'; })[0];   // no daily limit for the owner
     if (running) { go.textContent = 'Resume your interview'; go.dataset.mode = 'resume'; go.dataset.id = running.id; }
     else if (used) {
       go.textContent = 'Next interview unlocks tomorrow'; go.dataset.mode = 'limit';
