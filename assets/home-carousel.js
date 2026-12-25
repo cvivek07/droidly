@@ -1,6 +1,7 @@
 /*! Droidly homepage: the short courses as a looping carousel. One course in the spotlight, one on each side.
- * Swipe, tap a side card, use the arrows, the dots or the arrow keys. It moves on by itself every 5 seconds, and waits
- * while the pointer or keyboard focus is on it, while it is off screen or the tab is hidden, and never with reduced motion.
+ * Swipe, tap a side card, use the arrows, the dots or the arrow keys. It moves on by itself every 5 seconds; any move starts
+ * the 5 seconds again. It waits while a finger is on it, while keyboard focus is in it, while it is off screen or the tab
+ * is hidden, and it does not move by itself when the device asks for reduced motion.
  * Without this script the grid stays. */
 (function () {
   'use strict';
@@ -48,15 +49,17 @@
 
   // auto scroll every 5 seconds; any move starts the 5 seconds again
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var timer = 0, hover = false, focus = false, touching = false, seen = true;
+  var timer = 0, focus = false, touching = false, seen = true;
   function arm() {
     clearTimeout(timer);
-    if (still || hover || focus || touching || !seen || document.hidden) return;
+    if (still || focus || touching || !seen || document.hidden) return;
     timer = setTimeout(function () { move(1, true); }, 5000);
   }
-  sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; arm(); } });
-  sec.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hover = false; arm(); } });
-  sec.addEventListener('focusin', function () { focus = true; arm(); });
+  // only keyboard focus pauses it; a tap or click on an arrow or dot never stops the auto scroll
+  sec.addEventListener('focusin', function (e) {
+    var kb = false; try { kb = e.target.matches(':focus-visible'); } catch (x) {}
+    if (kb) { focus = true; arm(); }
+  });
   sec.addEventListener('focusout', function (e) { if (!sec.contains(e.relatedTarget)) { focus = false; arm(); } });
   document.addEventListener('visibilitychange', arm);
   if ('IntersectionObserver' in window) {
