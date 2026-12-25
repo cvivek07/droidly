@@ -72,12 +72,13 @@
   }
 
   var TOP = [
-    ['/questions', 'Questions', '600+ with answers', /^\/questions/],
+    ['/questions', 'Questions', '600+ with answers', /^\/(questions|[a-z0-9-]+-interview-questions)(\.html)?$/],
     ['/roadmap', 'Roadmap', 'Your topic-by-topic plan', /^\/roadmap/],
     ['/practice', 'Practice', '5 questions a day from your weak topics', /^\/practice/],
     ['/machine-coding/', 'Machine coding', 'Kotlin problems with tests you can run', /^\/machine[-_]coding/]
   ];
-  // Browse > Topics open the question bank on that topic (/questions?topic=<id>), not the topic landing pages
+  // Browse > Topics open each topic's own page (the question bank with that topic)
+  var TOPIC_URL = {"android":"/android-fundamentals-interview-questions","kotlin":"/kotlin-interview-questions","compose":"/jetpack-compose-interview-questions","coroutines":"/kotlin-coroutines-interview-questions","flows":"/kotlin-flow-interview-questions","architecture":"/android-architecture-interview-questions","di":"/hilt-dagger-interview-questions","networking":"/android-networking-interview-questions","storage":"/android-room-datastore-interview-questions","buildtools":"/gradle-android-build-interview-questions","performance":"/android-performance-interview-questions","hr":"/android-developer-behavioral-interview-questions","sysdesign":"/android-system-design-interview-questions"};
   var TOPICS = [
     ['kotlin', 'Kotlin'], ['coroutines', 'Coroutines'], ['flows', 'Flow'], ['compose', 'Jetpack Compose'],
     ['android', 'Android fundamentals'], ['architecture', 'Architecture'], ['di', 'Hilt and Dagger'],
@@ -272,7 +273,7 @@
       group('courses', 'play-circle', 'Short courses', '10 lessons each, animated',
         '<div class="snav-list lv">' + COURSES.map(function (c) { return link(c[0], c[1], c[2]); }).join('') + '</div>', true) +
       group('topics', 'help-circle', 'Questions by topic', 'Model answers, most asked first',
-        '<div class="snav-list">' + TOPICS.map(function (t) { return link('/questions?topic=' + t[0], t[1]); }).join('') + '</div>') +
+        '<div class="snav-list">' + TOPICS.map(function (t) { return link(TOPIC_URL[t[0]], t[1]); }).join('') + '</div>') +
       group('sets', 'star', 'Ready-made sets', 'Quick sets and your level',
         '<div class="snav-list lv">' + SETS.map(function (x) { return link(x[0], x[1], x[2]); }).join('') + '</div>' +
         '<div class="snav-sub">By experience</div><div class="snav-list lv">' + LEVELS.map(function (l) { return link(l[0], l[1], l[2]); }).join('') + '</div>') +
@@ -281,7 +282,7 @@
         '<a class="snav-all" href="/#concepts">All concept lessons' + ic('arrow-right') + '</a></div>') +
     '</div>' +
     '<div class="snav-foot"><span>Not sure where to start? Set your goal and get a plan.</span><div>' +
-      '<a href="/questions?topic=sysdesign">System design chapters' + ic('arrow-right') + '</a><a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
+      '<a href="/android-system-design-interview-questions">System design chapters' + ic('arrow-right') + '</a><a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
   document.body.appendChild(panel);
   var scrim = document.createElement('div'); scrim.className = 'snav-scrim'; document.body.appendChild(scrim);
 

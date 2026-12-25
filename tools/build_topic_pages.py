@@ -206,46 +206,7 @@ FOOT = """<footer class="tp-foot"><a href="/" class="tp-logo"><img src="/assets/
 </html>
 """
 
-def topic_page(tid, d):
-    slug, h1, intro, covers, concept = TOPICS[tid]
-    qs = d['qs']; n = len(qs)
-    cnt = {k: sum(1 for q in qs if q['d'] == k) for k in ('easy', 'medium', 'hard')}
-    most = sum(q['m'] for q in qs)
-    title = f'{h1} and Answers | Droidly'
-    if len(title) > 60: title = f'{h1} | Droidly'
-    if len(title) > 60: title = h1
-    desc = f'{n} {h1.replace(" Interview Questions", "")} interview questions with answers and Kotlin code: {covers}. Free.'
-    if tid == 'hr': desc = f'{n} behavioral interview questions for Android developers, with sample answers: {covers}. Free.'
-    if len(desc) > 160: desc = desc[:-len(' Free.')]
-    if tid in SEO_TITLES: title, desc = SEO_TITLES[tid].format(n=n), seo_desc(tid, n, covers)
-    assert len(desc) <= 160, desc
-    assert len(title) <= 60, title
-    diff = ''.join(f'<span class="tp-d {k}">{cnt[k]} {k}</span>' for k in ('easy', 'medium', 'hard') if cnt[k])
-    toc = ''.join(f'<li><a href="#q{q["n"]}">{esc(q["q"])}</a>{" <em>Most asked</em>" if q["m"] else ""}</li>' for q in qs)
-    body = []
-    for i, q in enumerate(qs, 1):
-        bank = f'/questions?topic={tid}&amp;q={q["n"]}#{tid}'
-        body.append(f'<section class="tp-q" id="q{q["n"]}"><div class="tp-chips"><span class="tp-d {q["d"]}">{q["d"].capitalize()}</span>'
-                    f'{"<span class=tp-m>Most asked</span>" if q["m"] else ""}</div>'
-                    f'<h2>{i}. {esc(q["q"])}</h2><div class="tp-a">{q["a"]}</div>'
-                    f'<p class="tp-qfoot"><a href="{bank}">{ic("bookmark", 16)}Mark it done or save it in the question bank</a><a href="#top">{ic("arrow-up", 16)}Back to top</a></p></section>')
-        if i == 10:
-            body.append(practice_box(tid, h1))
-    learn = (f'<a class="tp-btn" href="/roadmap#topic/{tid}">{ic("book-open")}Read the lessons for this topic</a>' +
-             (f'<a class="tp-btn" href="/{concept}">{ic("layers")}Deep dive: {esc(d["name"])} concepts</a>' if concept else ''))
-    out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="tp-wrap" id="top">
-{crumb(h1.replace(" Interview Questions", ""))}
-<header class="tp-head"><span class="tp-sub">{n} questions with answers</span><h1>{esc(h1)}</h1><p class="tp-intro">{esc(intro)}</p>
-{byline()}
-<div class="tp-stats">{diff}<span class="tp-m">{most} most asked</span></div>
-<div class="tp-learn">{learn}</div></header>
-{practice_box(tid, h1, top=True)}
-<section class="tp-toc"><h2>All {n} questions</h2><ol>{toc}</ol></section>
-{''.join(body)}
-{more_topics(tid)}
-</main>
-""" + FOOT
-    return slug, out, title, desc
+# (the old article-style topic_page() was replaced by bank_page() below, Dec 2026)
 
 def practice_box(tid, h1, top=False):
     return (f'<aside class="tp-box"><div><b>{"Reading is not the same as answering." if top else "Remember these on interview day."}</b>'
@@ -401,11 +362,134 @@ def level_page(L, picked, data, sd):
 """ + FOOT
     return slug, out, title, desc
 
+
+# ---------------------------------------------------------------------------------------------------------------
+# Topic pages = the question bank with one topic (Dec 2026). Each /<slug> is built from questions.html, so it looks and
+# works exactly like the Questions page (table, filters, Done/Save, sidebar), but holds only that topic and has every
+# answer written into the page, each question as a heading, its own title and description, and #qN anchors.
+# Picking another topic opens that topic's page; /questions?topic=x and /questions#x redirect here.
+TOPIC_URL = {t: '/' + TOPICS[t][0] for t in TOPICS}
+TOPIC_URL['sysdesign'] = '/' + SD_SLUG
+
+def topic_seo(tid, d):
+    slug, h1, intro, covers, concept = TOPICS[tid]
+    n = len(d['qs'])
+    title, desc = SEO_TITLES[tid].format(n=n), seo_desc(tid, n, covers)
+    assert len(title) <= 60 and len(desc) <= 160, (title, desc)
+    return title, desc
+
+def related_html(current):
+    """Static links to every topic page (keyword anchors), the level pages and the full bank."""
+    tl = ''.join(f'<a href="/{TOPICS[t][0]}"{" aria-current=page" if t == current else ""}>{esc(TOPICS[t][1])}</a>' for t in ORDER)
+    tl += f'<a href="/{SD_SLUG}">Android System Design Interview Questions</a>'
+    lv = ''.join(f'<a href="/{L["slug"]}">{esc(L["short"])}</a>' for L in LEVELS)
+    all_ = '' if current is None else f'<p class="qx-all"><a href="/questions">All 600+ Android interview questions{ic("arrow-right", 16)}</a></p>'
+    return (f'<!-- qx-related -->\n<section class="qx-related" aria-label="More Android interview questions">'
+            f'<h2>Android interview questions by topic</h2><div class="qx-grid">{tl}</div>'
+            f'<h2>By experience level</h2><div class="qx-grid">{lv}</div>{all_}</section>\n<!-- /qx-related -->')
+
+def split_bank(qt):
+    starts = [(m.group(1), m.start()) for m in re.finditer(r'<div class="topic-section[^"]*" id="topic-(\w+)"', qt)]
+    end = qt.index('</div><!-- end .content -->')
+    end = qt.rindex('\n', 0, end) + 1
+    secs = {}
+    for i, (tid, pos) in enumerate(starts):
+        secs[tid] = qt[pos:(starts[i + 1][1] if i + 1 < len(starts) else end)]
+    return qt[:starts[0][1]], secs, qt[end:]
+
+def totals_js(data):
+    tot = {t: len(data[t]['qs']) for t in ORDER}
+    tot['sysdesign'] = len(data['sysdesign']['items'])
+    return json.dumps(tot, separators=(',', ':'))
+
+def bank_page(tid, d, qt, data):
+    slug, h1, intro, covers, concept = TOPICS[tid]
+    title, desc = topic_seo(tid, d)
+    url = SITE + '/' + slug
+    head, secs, tail = split_bank(qt)
+    # <head>: this topic's title, description, canonical, social tags and structured data
+    def sub1(pat, rep, s):
+        out, n = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
+        assert n == 1, pat
+        return out
+    head = sub1(r'<title>.*?</title>', f'<title>{esc(title)}</title>', head)
+    head = sub1(r'<link rel="canonical" href="[^"]*"/>', f'<link rel="canonical" href="{url}"/>', head)
+    head = sub1(r'<meta name="description" content="[^"]*"/>', f'<meta name="description" content="{esc(desc)}"/>', head)
+    head = sub1(r'<meta property="og:type" content="[^"]*"/>', '<meta property="og:type" content="article"/>', head)
+    head = sub1(r'<meta property="og:url" content="[^"]*"/>', f'<meta property="og:url" content="{url}"/>', head)
+    head = sub1(r'<meta property="og:title" content="[^"]*"/>', f'<meta property="og:title" content="{esc(title)}"/>', head)
+    head = sub1(r'<meta property="og:description" content="[^"]*"/>', f'<meta property="og:description" content="{esc(desc)}"/>', head)
+    head = sub1(r'<script type="application/ld\+json">.*?</script>',
+                f'<script type="application/ld+json">{json.dumps(ld_for(title, desc, slug, h1), ensure_ascii=False)}</script>', head)
+    head = sub1(r'<!-- qx-head -->.*?<!-- /qx-head -->', qx_head(data, tid), head)
+    # page header: breadcrumb, the topic's H1 and intro
+    sep = ic('chevron-right', 16)
+    crumbs = (f'<div class="qx-crumb" role="navigation" aria-label="Breadcrumb"><a href="/">Droidly</a>{sep}<a href="/questions">Android interview questions</a>{sep}'
+              f'<span aria-current="page">{esc(h1.replace(" Interview Questions", ""))}</span></div>')
+    # the topic: active, answers in the page, questions as headings, #qN anchors
+    sec = re.sub(r'\s*<!-- qx-h1 -->.*?<!-- /qx-h1 -->', '', secs[tid], flags=re.S)   # /questions' own H1
+    sec = sec.replace('<div class="topic-section" id=', '<div class="topic-section active" id=', 1)
+    ans = {str(q['n']): q['a'] for q in d['qs']}
+    def fill(m):
+        n = m.group(1).split(':')[1]
+        assert ans.get(n), (tid, n)
+        return f'<div class="qa-body">{ans[n]}</div>'
+    sec, k = re.subn(r'<div class="qa-body" data-a="([a-z]+:\d+)"><p class="qa-fallback">.*?</p></div>', fill, sec, flags=re.S)
+    assert k == len(d['qs']), (tid, k)
+    sec = re.sub(r'<h3 class="q-text">(.*?)</h3>', r'<h2 class="q-text">\1</h2>', sec, flags=re.S)
+    # the visible topic header carries the breadcrumb, the page's H1 and the intro
+    sec, k = re.subn(r'<div class="topic-badge">(.*?)</div>\s*<h2 class="topic-title">.*?</h2>\s*<p class="topic-desc">.*?</p>',
+                     lambda m: f'<div class="topic-badge">{m.group(1)}</div>\n        {crumbs}\n        <h1 class="topic-title">{esc(h1)}</h1>\n        <p class="topic-desc">{esc(intro)}</p>',
+                     sec, count=1, flags=re.S)
+    assert k == 1, tid
+    sec = re.sub(r'<div class="q-card"(?![^>]*\bid=)([^>]*)>(\s*<div class="q-card-header">.*?<span class="q-number">Q(\d+)</span>)',
+                 r'<div class="q-card" id="q\3"\1>\2', sec, flags=re.S)
+    sec = re.sub(r'<a href="/' + re.escape(slug) + r'">[^<]*</a>', '', sec)       # "All on one page" pointed here
+    sec = sec.replace('<p class="topic-links"></p>', '')
+    return slug, head + sec + related_html(tid) + '\n' + tail, title, desc
+
+REDIRECT_JS = """(function () {
+    try {
+      var U = window.TOPIC_URL, p = new URLSearchParams(location.search), t = p.get('topic'), h = location.hash.slice(1), q = p.get('q');
+      if (!U[t] && U[h]) t = h;
+      if (!U[t]) return;
+      var keep = p.get('do') ? '?do=' + encodeURIComponent(p.get('do')) : '';
+      var at = q && /^\\d+$/.test(q) ? '#q' + q : (h && !U[h] ? '#' + h : '');
+      location.replace(U[t] + keep + at);
+    } catch (e) { /* stay on /questions */ }
+  })();"""
+
+def qx_head(data, tid=None):
+    """Small script at the top of the bank pages: question totals per topic, each topic's own page and, on /questions,
+    sending old links (/questions?topic=kotlin&q=3, /questions#kotlin) to the topic page before the long page loads."""
+    js = f"window.QTOTALS = {totals_js(data)};\n  window.TOPIC_URL = {json.dumps(TOPIC_URL, separators=(',', ':'))};\n  "
+    js += f"window.DROIDLY_TOPIC = '{tid}';" if tid else "// old topic links open the topic's own page\n  " + REDIRECT_JS
+    return f'<!-- qx-head --><script>\n  {js}\n</script><!-- /qx-head -->'
+
+def update_bank(qt, data):
+    """/questions itself: topic names as h2, questions as h3, and the static topic links (idempotent)."""
+    qt = re.sub(r'<!-- qx-head -->.*?<!-- /qx-head -->', lambda m: qx_head(data), qt, count=1, flags=re.S)
+    qt = re.sub(r'<div class="topic-title">(.*?)</div>', r'<h2 class="topic-title">\1</h2>', qt)
+    # one visible H1 above the topic (the old page header is hidden by the design)
+    qt = re.sub(r'(<div class="page-header-inner">.*?)<h1>(.*?)</h1>', r'\1<div class="page-h1">\2</div>', qt, count=1, flags=re.S)
+    qt = re.sub(r'<!-- qx-h1 -->.*?<!-- /qx-h1 -->\n?', '', qt, flags=re.S)
+    qt = qt.replace('<div class="topic-header">', '<div class="topic-header">\n        <!-- qx-h1 --><h1 class="qx-h1">Android Interview Questions and Answers</h1><!-- /qx-h1 -->', 1)
+    # each topic's own page, linked by its name from the topic header
+    for t in ORDER:
+        qt = re.sub(r'<a href="/' + re.escape(TOPICS[t][0]) + r'">[^<]*</a>', f'<a href="/{TOPICS[t][0]}">{esc(TOPICS[t][1])}</a>', qt)
+    qt = re.sub(r'<div class="q-text">(.*?)</div>', r'<h3 class="q-text">\1</h3>', qt)
+    qt = re.sub(r'<!-- qx-related -->.*?<!-- /qx-related -->\n?', '', qt, flags=re.S)
+    end = qt.index('</div><!-- end .content -->'); end = qt.rindex('\n', 0, end) + 1
+    return qt[:end] + related_html(None) + '\n' + qt[end:]
+
 if __name__ == '__main__':
     data = load()
     made = []
+    qpath = os.path.join(ROOT, 'questions.html')
+    qt = update_bank(open(qpath, encoding='utf-8').read(), data)
+    open(qpath, 'w', encoding='utf-8').write(qt)
     for tid in ORDER:
-        slug, out, title, desc = topic_page(tid, data[tid])
+        slug, out, title, desc = bank_page(tid, data[tid], qt, data)
         open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out); made.append((slug, title, desc))
     slug, out, title, desc = sysdesign_page(data['sysdesign'])
     open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out); made.append((slug, title, desc))

@@ -318,7 +318,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
 <script src="/assets/challenge-ui.js?v=a9afd104"></script>
-<script src="/assets/readiness.js?v=dbde5d15"></script>
+<script src="/assets/readiness.js?v=4c5b73c4"></script>
 <script src="/assets/practice.js?v=bf3e0cd2"></script>
 <script src="/assets/reminder.js?v=4109fbde"></script>
 <script>
@@ -376,7 +376,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
   function nameOf(u) { var m = u.user_metadata || {}; return (m.full_name || m.name || u.email.split('@')[0]).trim(); }
   function initials(n) { return n.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase() || '?'; }
   function item(id) { var t = String(id).split(':')[0], it = null; ((index.topics[t] && index.topics[t].items) || []).some(function (x) { if (x.id === id) { it = x; return true; } return false; }); return it ? { it: it, topic: t, name: index.topics[t].name } : null; }
-  function bankHref(id) { var x = item(id); return x ? '/questions?topic=' + x.topic + '&q=' + x.it.n + '#' + x.topic : '/questions'; }
+  function bankHref(id) { var x = item(id); return x ? R.topicUrl(x.topic, x.it.n) : '/questions'; }
   var GUEST_TOPICS = ['kotlin', 'android', 'coroutines', 'compose', 'flows', 'architecture', 'di', 'networking', 'storage', 'performance'];
   function guestPick() {
     // Same 5 for everyone on a given day: one must-know question from each of 5 core topics, rotating daily.
@@ -760,7 +760,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 })();
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=5840064c" defer></script>
+<script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">

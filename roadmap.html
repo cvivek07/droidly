@@ -65,7 +65,7 @@
 
 <div class="rm-toast" id="toast" role="status"></div>
 
-<script src="assets/readiness.js?v=dbde5d15"></script>
+<script src="assets/readiness.js?v=4c5b73c4"></script>
 <script src="assets/diagnostic.js?v=c040da32"></script>
 <script src="/assets/challenge-ui.js?v=a9afd104"></script>
 <script src="assets/reminder.js?v=4109fbde"></script>
@@ -775,7 +775,7 @@
     var tid = String(id).split(':')[0], t = index.topics[tid], hit = null;
     if (t) t.items.forEach(function (it) { if (it.id === id) hit = it; });
     if (!hit) return null;
-    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), ext: !!hit.href, href: hit.href ? hit.href : ('/questions?topic=' + tid + '&q=' + hit.n + '#' + tid) };
+    return { id: id, topic: tid, title: hit.q, diff: hit.d, min: R.stepMin(hit, tid), ext: !!hit.href, href: hit.href ? hit.href : R.topicUrl(tid, hit.n) };
   }
   var DIFF_BADGE = { easy: 'success', medium: 'warning', hard: 'error' };
 
@@ -983,7 +983,7 @@
       '<p class="rm-muted">' + part + 'Most asked first. Open a question to read the answer, then tick it when you can answer it well.</p></div>' +
       '<div class="tp-prac-bar2"><div class="tp-chips" role="group" aria-label="Show">' + [['all', 'All'], ['todo', 'To do'], ['done', 'Done'], ['saved', 'Saved']].map(function (c) {
         return '<button type="button" class="tp-chip" data-pf="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + ' <span>' + counts[c[0]] + '</span></button>'; }).join('') + '</div>' +
-      '<a class="rm-link" href="/questions?topic=' + esc(id) + '#' + esc(id) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>';
+      '<a class="rm-link" href="' + esc(R.topicUrl(id)) + '">All ' + topic.items.length + ' questions' + ic('arrow-right', 'ic-16') + '</a></div>';
     if (!list.length) return head + '<p class="rm-empty">' + (f === 'saved' ? 'Nothing saved in this topic yet. Tap the bookmark on a question to keep it here.' : f === 'done' ? 'No questions done yet. Tick one when you can answer it well.' : 'Every question here is done.') + '</p>';
     var rows = function (arr) { return arr.map(function (t) { return taskHtml(t, s, false); }).join(''); };
     if ((f === 'all' || f === 'todo') && list.length > 12) {
@@ -1152,7 +1152,7 @@
     var parts = String(ref).split(':'), t = index.topics[parts[0]], hit = null;
     if (t) t.items.forEach(function (it) { if (it.id === ref) hit = it; });
     if (!hit) return null;
-    return hit.href ? hit.href : '/questions?topic=' + parts[0] + '&q=' + hit.n + '#' + parts[0];
+    return hit.href ? hit.href : R.topicUrl(parts[0], hit.n);
   }
   function startDiag(r) {
     var s = R.get(), g = Object.assign({}, R.DEFAULT_GOALS, s.goals), tid = r.topic;
@@ -1297,7 +1297,7 @@
 })();
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=5840064c" defer></script>
+<script src="/assets/site-nav.js?v=1bc5b10f" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">

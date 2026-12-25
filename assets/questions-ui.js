@@ -13,6 +13,10 @@
     ['architecture', 'Architecture'], ['di', 'Dependency Injection'], ['networking', 'Networking'], ['storage', 'Data Storage'],
     ['buildtools', 'Build Tools'], ['performance', 'Performance'], ['hr', 'HR & Behavioural'], ['sysdesign', 'System Design']];
   var NAME = {}; TOPICS.forEach(function (t) { NAME[t[0]] = t[1]; });
+  // Every topic has its own page (/kotlin-interview-questions ...). window.TOPIC_URL and window.QTOTALS come from the
+  // page head (tools/build_topic_pages.py); window.DROIDLY_TOPIC is set on a topic page, unset on /questions.
+  var URLS = window.TOPIC_URL || {}, PAGE_TOPIC = window.DROIDLY_TOPIC || '';
+  function topicHref(t) { return URLS[t] || '/questions'; }
   var FOLD_LINES = 14;
   var state = { q: '', f: 'all' };
 
@@ -22,7 +26,8 @@
   function track(n, p) { try { if (typeof gtag === 'function') gtag('event', n, p || {}); } catch (e) { /* ignore */ } }
   function R() { return window.Readiness; }
   function marks() { var r = R(); return (r && r.get && r.get().marks) || {}; }
-  function activeTopic() { var s = $('.topic-section.active'); return s ? s.id.replace('topic-', '') : 'android'; }
+  function activeTopic() { var s = $('.topic-section.active'); return s ? s.id.replace('topic-', '') : (PAGE_TOPIC || 'android'); }
+  function oneTopic() { return $$('.topic-section').length === 1; }
   function qCards(sec) { return $$('.q-card', sec); }
   function qid(card) { return card.dataset.qid; }
   function isDone(card) { var m = marks()[qid(card)]; return !!(m && m.s); }
@@ -158,7 +163,7 @@
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
   }
   function preload() {
-    var go = function () { var t = activeTopic(); if (t !== 'sysdesign') QA.load(t).catch(function () {}); };
+    var go = function () { var t = activeTopic(); if (t !== 'sysdesign' && $('#topic-' + t + ' .qa-body[data-a]')) QA.load(t).catch(function () {}); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
   }
   function visibleCards(sec) { return qCards(sec).filter(function (c) { return !c.classList.contains('qf-hide'); }); }
@@ -218,7 +223,12 @@
   }
   function firstUndone(sec) { var l = qCards(sec); for (var i = 0; i < l.length; i++) if (!isDone(l[i])) return l[i]; return null; }
   function counts(topic) {
-    var sec = document.getElementById('topic-' + topic); if (!sec) return { done: 0, total: 0 };
+    var sec = document.getElementById('topic-' + topic);
+    if (!sec) {                                     // another topic's page: totals from the head, done from the account's marks
+      var m = marks(), done = 0, tot = (window.QTOTALS || {})[topic] || 0;
+      if (topic !== 'sysdesign') Object.keys(m).forEach(function (k) { if (k.indexOf(topic + ':') === 0 && m[k].s) done++; });
+      return { done: done, total: tot };
+    }
     var l = qCards(sec); if (topic === 'sysdesign') return { done: 0, total: $$('.sd-card', sec).length };
     return { done: l.filter(isDone).length, total: l.length };
   }
@@ -229,7 +239,7 @@
     var tb = $('#contentToolbar'); if (!tb || tb.dataset.qui) return; tb.dataset.qui = '1';
     var box = el('div', 'qf');
     box.innerHTML = '<label class="qf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-      '<input type="search" id="qfSearch" placeholder="Search 600+ questions" aria-label="Search questions" autocomplete="off"><button type="button" class="qf-clear" aria-label="Clear search" hidden>×</button></label>' +
+      '<input type="search" id="qfSearch" placeholder="' + (oneTopic() ? 'Search these ' + qCards($('.topic-section')).length + ' questions' : 'Search 600+ questions') + '" aria-label="Search questions" autocomplete="off"><button type="button" class="qf-clear" aria-label="Clear search" hidden>×</button></label>' +
       '<div class="qf-chips" role="toolbar" aria-label="Filter questions">' + FILTERS.map(function (f) {
         return '<button type="button" class="qf-chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '"><span class="qf-l">' + f[1] + '</span><span class="qf-n"></span></button>';
       }).join('') + '</div><div class="qf-status" aria-live="polite"></div>';
@@ -273,9 +283,9 @@
   // the topic list used by the phone drawer and the desktop sidebar (same look as the course lessons list)
   function topicList() {
     return '<ol class="qm-list">' + TOPICS.map(function (x, i) {
-      return '<li><button type="button" class="qm-t" data-t="' + x[0] + '"><span class="qm-n"><span>' + (i + 1) + '</span>' +
+      return '<li><a class="qm-t" href="' + topicHref(x[0]) + '" data-t="' + x[0] + '"><span class="qm-n"><span>' + (i + 1) + '</span>' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' +
-        '<span class="qm-tb"><b>' + x[1] + '</b><small></small><i class="qm-p"><i></i></i></span></button></li>';
+        '<span class="qm-tb"><b>' + x[1] + '</b><small></small><i class="qm-p"><i></i></i></span></a></li>';
     }).join('') + '</ol>';
   }
   function sideList() {
@@ -287,7 +297,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.qm-t'); if (!b) return;
     if (document.body.classList.contains('qm-drawer-open')) { document.body.classList.remove('qm-drawer-open'); var o = $('.qm-open'); if (o) o.setAttribute('aria-expanded', 'false'); }
-    if (typeof window.switchTopic === 'function') window.switchTopic(b.dataset.t);
+    if (b.dataset.t === PAGE_TOPIC) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }   // already here
+    track('question_topic_open', { topic: b.dataset.t });                                       // the link opens that topic's page
   });
   function clearFilters() {
     state.f = 'all'; state.q = '';
@@ -342,7 +353,7 @@
     }
     var st = $('.qf-status');
     if (st) {
-      if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '" across all topics' : 'No questions match "' + state.q + '". Try another word.';
+      if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '"' + (oneTopic() ? '' : ' across all topics') : 'No questions match "' + state.q + '". Try another word.';
       else if (state.f !== 'all') st.textContent = shown ? '' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
       else st.textContent = '';
     }
@@ -394,6 +405,7 @@
     if (typeof window.switchTopic !== 'function' || window.switchTopic._qui) return;
     var orig = window.switchTopic;
     var wrapped = function (t, e) {
+      if (URLS[t] && t !== PAGE_TOPIC) { location.href = topicHref(t); return; }   // each topic lives on its own page
       var r = orig.apply(this, arguments);
       state.f = 'all'; state.q = ''; var inp = $('#qfSearch'); if (inp) inp.value = ''; var c = $('.qf-clear'); if (c) c.hidden = true;
       apply(); refresh(); preload();
