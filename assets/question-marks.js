@@ -88,9 +88,9 @@
         if (!loadFailed && kind) setPending(kind, id);
         var c = cards[id];
         if (loadFailed) { if (c) { c.hint.textContent = 'Could not load your saved progress. Refresh the page to try again.'; c.hint.style.display = ''; c.card.classList.add('open'); } }
-        else if (typeof window.openAuthModal === 'function') window.openAuthModal('signin');
+        else if (typeof window.openAuthModal === 'function') { window.DroidlySignupSource = 'questions_' + kind; window.openAuthModal('signup'); }
         else if (c) { c.hint.style.display = ''; c.card.classList.add('open'); }
-        try { window.gtag && gtag('event', 'marks_gate_shown'); } catch (e) { /* ignore */ }
+        try { window.gtag && gtag('event', 'marks_gate_shown', { kind: kind || '' }); } catch (e) { /* ignore */ }
       };
       if (signedIn === null) knownCbs.push(run); else run();
     };
@@ -131,7 +131,7 @@
         var link = document.createElement('a'); link.className = 'rd-link'; link.href = '/roadmap.html'; link.textContent = 'Your roadmap ›';
         var hint = document.createElement('div'); hint.className = 'rd-hint'; hint.style.display = 'none';
         hint.innerHTML = 'Sign in to save your progress and build your plan. It is free. <a href="#" class="rd-signin" style="color:#3d7a4f;font-weight:600">Sign in</a>';
-        hint.querySelector('.rd-signin').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (typeof window.openAuthModal === 'function') window.openAuthModal(); else location.href = '/?auth=signin&return=questions'; });
+        hint.querySelector('.rd-signin').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); window.DroidlySignupSource = 'questions_hint'; if (typeof window.openAuthModal === 'function') window.openAuthModal('signup'); else location.href = '/?auth=signin&return=questions'; });
         bar.appendChild(link); bar.appendChild(hint);
         inner.appendChild(bar);
         var chip = document.createElement('span'); chip.className = 'rd-chips'; meta.appendChild(chip);

@@ -22,8 +22,8 @@
 <link rel="canonical" href="https://droidly.io/practice"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/auth-dialog.js?v=50c569e3" defer></script>
-<script src="/assets/user-menu.js?v=2aaab9ba" defer></script>
+<script src="/assets/auth-dialog.js?v=d14f51a8" defer></script>
+<script src="/assets/user-menu.js?v=c21e487b" defer></script>
 <script src="/assets/voice.js?v=7e998d08" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>
@@ -407,11 +407,12 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
   if (fromLink) { guest = fromLink; try { var qs = location.search.replace(/([?&])g=[^&#]*&?/, '$1').replace(/[?&]$/, ''); history.replaceState(null, '', location.pathname + qs + location.hash); } catch (e) { /* ignore */ } }
   function googleSignIn() {
     track('practice_guest_signin', { method: 'google', done: guest ? Object.keys(guest.results).length : 0 });
+    window.DroidlySignupSource = 'practice';
     // A click always goes to Google's sign-in page: One Tap can be silently held back by Google after it was closed.
-    db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/practice' + (guest ? '?g=' + encodeURIComponent(guestParam()) : '') } })
+    db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/practice?su=practice' + (guest ? '&g=' + encodeURIComponent(guestParam()) : '') } })
       .then(function (r) { if (r.error) toast('Google sign-in failed. Try again.', true); });
   }
-  function emailSignIn() { track('practice_guest_signin', { method: 'email', done: guest ? Object.keys(guest.results).length : 0 }); openAuth('signup'); }
+  function emailSignIn() { track('practice_guest_signin', { method: 'email', done: guest ? Object.keys(guest.results).length : 0 }); window.DroidlySignupSource = 'practice'; openAuth('signup'); }
   function niceDate() { try { return new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }); } catch (e) { return today; } }
 
   /* ---------- Supabase ---------- */
@@ -552,7 +553,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     }).catch(function () { ready = true; gate(); });
   }
   function guestBanner() {
-    return '<div class="guest-bar"><span>You are trying Daily practice without an account. <b>Sign in to save your answers and keep a streak.</b></span><button class="link-btn" id="gbIn" type="button">Sign in</button></div>';
+    return '<div class="guest-bar"><span><b>Save your streak.</b> Missed questions come back tomorrow.</span><button class="link-btn" id="gbIn" type="button">Save with Google</button></div>';
   }
   function guestSave() {
     var got = countOf('got_it'), n = itemsOf(todayRow).length;
@@ -569,7 +570,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     if (!user) {
       guest.results[x.id] = result; todayRow.results = guest.results;
       track('practice_graded', { result: result, why: x.why, topic: ch ? (chOf(x.id) || {}).topic : x.id.split(':')[0], guest: true, kind: ch ? (chOf(x.id) || {}).kind : 'question' });
-      if (currentIdx() >= 0 && !ch) toast(result === 'got_it' ? 'Nice.' : 'No problem. Sign in and it comes back tomorrow.');
+      if (currentIdx() >= 0 && !ch) toast(result === 'got_it' ? 'Nice. Sign in to keep your streak.' : 'No problem. Sign in and it comes back tomorrow.');
       revealed = false; if (window.DroidlyVoice) DroidlyVoice.stop(); render(); window.scrollTo(0, 0);
       return;
     }
@@ -699,7 +700,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
     if (!its.length) { app.innerHTML = header() + emptyView(); return; }
     var i = currentIdx();
     app.innerHTML = (user ? '' : guestBanner()) + header() + (i < 0 ? (user ? doneView() : guestSave()) : question());
-    var gb = document.getElementById('gbIn'); if (gb) gb.onclick = function () { track('practice_gate_click', { action: 'banner' }); emailSignIn(); };
+    var gb = document.getElementById('gbIn'); if (gb) gb.onclick = function () { track('practice_gate_click', { action: 'banner' }); googleSignIn(); };
     if (!user && i < 0) { document.getElementById('gsG').onclick = googleSignIn; document.getElementById('gsE').onclick = emailSignIn; track('practice_guest_done', { got: countOf('got_it') }); return; }
     if (i < 0) { var m = document.getElementById('more'); if (m) m.onclick = more; var rc = document.getElementById('rmdCard'); if (rc && window.DroidlyReminder) DroidlyReminder.mount(rc); return; }
     var xh = document.getElementById('xcHost');
@@ -760,7 +761,7 @@ h1,h2,.q-text{font-family:'DM Sans',system-ui,sans-serif !important}
 })();
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=899e357d" defer></script>
+<script src="/assets/site-nav.js?v=46c3405b" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">

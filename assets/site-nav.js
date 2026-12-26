@@ -48,12 +48,12 @@
       aUser.querySelector('.nav-user-name').textContent = name;
       aUser.querySelector('.nav-avatar').textContent = (name.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2) || '?').toUpperCase();
       aUser.querySelector('.user-dropdown-email').textContent = u.email || '';
-      if (!window.__udmLoaded) { window.__udmLoaded = 1; loadJs('/assets/user-menu.js?v=2aaab9ba'); }   // version kept current by tools/version_assets.py
+      if (!window.__udmLoaded) { window.__udmLoaded = 1; loadJs('/assets/user-menu.js?v=c21e487b'); }   // version kept current by tools/version_assets.py
     };
     render();
     aIn.addEventListener('click', function () {
       aIn.disabled = true;
-      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=50c569e3'); })
+      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=d14f51a8'); })
         .then(function () { aIn.disabled = false; window.openAuthModal('signin'); })
         .catch(function () { aIn.disabled = false; location.href = '/roadmap'; });
     });

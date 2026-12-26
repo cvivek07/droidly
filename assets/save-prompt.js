@@ -1,11 +1,11 @@
 /*!
  * Questions page: after a signed-out visitor has read a few answers, a small bar at the bottom invites them to
  * create a free account. "Read" = an opened answer stayed on screen (half of it, or 40% of the screen) for 4 seconds.
- * Shown at 5 answers read and at least 75 s on the page; if closed, again after 10 more. Never shown to signed-in visitors. Nothing is stored.
+ * Shown at 2 answers read and at least 30 s on the page; if closed, again after 8 more (every visitor who saw it in Dec 2026 clicked it). Never shown to signed-in visitors. Nothing is stored.
  */
 (function () {
   'use strict';
-  var KEY = 'sb-dquheflcmcppldrnckzf-auth-token', FIRST = 5, AGAIN = 10, DWELL = 4000, MIN_TIME = 75000, opened = Date.now();
+  var KEY = 'sb-dquheflcmcppldrnckzf-auth-token', FIRST = 2, AGAIN = 8, DWELL = 4000, MIN_TIME = 30000, opened = Date.now();
   function signedIn() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return !!(j && j.user); } catch (e) { return false; } }
   function track(n, p) { try { if (typeof gtag === 'function') gtag('event', n, p || {}); } catch (e) { /* ignore */ } }
   if (!('IntersectionObserver' in window)) return;
@@ -39,13 +39,14 @@
       document.body.appendChild(bar);
       document.getElementById('svpG').onclick = function () {
         track('save_prompt_click', { action: 'google', read: count });
+        window.DroidlySignupSource = 'save_prompt';
         if (typeof window.handleGoogleAuth === 'function') window.handleGoogleAuth();
         else if (typeof window.openAuthModal === 'function') window.openAuthModal('signup');
       };
-      document.getElementById('svpE').onclick = function () { track('save_prompt_click', { action: 'email', read: count }); hide(); if (typeof window.openAuthModal === 'function') window.openAuthModal('signup'); };
+      document.getElementById('svpE').onclick = function () { track('save_prompt_click', { action: 'email', read: count }); window.DroidlySignupSource = 'save_prompt'; hide(); if (typeof window.openAuthModal === 'function') window.openAuthModal('signup'); };
       document.getElementById('svpX').onclick = function () { track('save_prompt_click', { action: 'close', read: count }); hide(); nextAt = count + AGAIN; };
     }
-    document.getElementById('svpTitle').textContent = 'You\'ve read ' + (count > 20 ? '20+' : count) + ' answers. Keep your progress.';
+    document.getElementById('svpTitle').textContent = 'You\'ve read ' + (count > 20 ? '20+' : count) + ' answers. Save your progress, free.';
     requestAnimationFrame(function () { bar.classList.add('show'); });
     track('save_prompt_shown', { read: count });
   }
