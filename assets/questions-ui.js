@@ -389,7 +389,7 @@
       (signed
         ? '<p class="qf-empty-p">Tap <b>Save</b> on any ' + name + ' answer and it will show up here, so you can revise it before your interview.</p>' +
           '<div class="qf-empty-a"><button type="button" class="qf-empty-btn pri" data-a="all">Browse all questions</button></div>'
-        : '<p class="qf-empty-p">Sign in to save questions and find them here on any device. It\'s free.</p>' +
+        : '<p class="qf-empty-p">Sign in to save questions and find them here on any device.</p>' +
           '<div class="qf-empty-a"><button type="button" class="qf-empty-btn g" data-a="google">' + G_ICON + 'Continue with Google</button>' +
           '<button type="button" class="qf-empty-btn link" data-a="email">Sign up with email</button></div>'));
     box.dataset.kind = kind;

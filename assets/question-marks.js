@@ -130,7 +130,7 @@
         }
         var link = document.createElement('a'); link.className = 'rd-link'; link.href = '/roadmap.html'; link.textContent = 'Your roadmap ›';
         var hint = document.createElement('div'); hint.className = 'rd-hint'; hint.style.display = 'none';
-        hint.innerHTML = 'Sign in to save your progress and build your plan. It is free. <a href="#" class="rd-signin" style="color:#3d7a4f;font-weight:600">Sign in</a>';
+        hint.innerHTML = 'Sign in to save your progress and build your plan. <a href="#" class="rd-signin" style="color:#3d7a4f;font-weight:600">Sign in</a>';
         hint.querySelector('.rd-signin').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); window.DroidlySignupSource = 'questions_hint'; if (typeof window.openAuthModal === 'function') window.openAuthModal('signup'); else location.href = '/?auth=signin&return=questions'; });
         bar.appendChild(link); bar.appendChild(hint);
         inner.appendChild(bar);

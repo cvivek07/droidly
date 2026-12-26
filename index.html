@@ -645,7 +645,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
   <div class="nav-right" id="navRight">
     <!-- Logged-out state -->
     <button class="btn-nav" id="navSignInBtn" onclick="openAuthModal('signin')" style="cursor:pointer; border:none; font-family:inherit;">Log in</button>
-    <a href="/roadmap" class="uui-btn uui-btn-primary" id="navStartBtn" onclick="try{gtag('event','nav_start_free')}catch(e){}">Start free</a>
+    <a href="/roadmap" class="uui-btn uui-btn-primary" id="navStartBtn" onclick="try{gtag('event','nav_start_free')}catch(e){}">Get started</a>
     <!-- Logged-in state (hidden by default) -->
     <div class="nav-user" id="navUserMenu" style="display:none;">
       <div class="nav-avatar" id="navAvatarInitial">?</div>
@@ -675,7 +675,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
         <a href="/roadmap" id="heroPrimaryCta" class="hm-btn hm-btn-p" onclick="try{gtag('event','hero_cta_roadmap')}catch(e){}"><span class="lbl">Start my plan</span><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
         <a href="/questions" class="hm-btn hm-btn-s" onclick="try{gtag('event','hero_browse_questions')}catch(e){}">Browse questions</a>
       </div>
-      <p class="hm-note">Free account · Takes about 2 minutes to set up</p>
+      <p class="hm-note">Takes about 2 minutes to set up</p>
       <dl class="hm-stats">
         <div><dt>600+</dt><dd>interview questions</dd></div>
         <div><dt>13</dt><dd>topics, most asked first</dd></div>
@@ -925,7 +925,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
 <section class="hm-sec hm-sec-tight hm-sec-last">
   <div class="hm-wrap">
     <div class="hm-cta">
-      <div><h2>Your interview is coming. Know what to study tonight.</h2><p>Free account. No credit card. Your plan is ready in about 2 minutes.</p></div>
+      <div><h2>Your interview is coming. Know what to study tonight.</h2><p>Your plan is ready in about 2 minutes.</p></div>
       <div class="hm-cta-b">
         <a href="/roadmap" class="hm-btn hm-btn-w" onclick="try{gtag('event','cta_click',{button:'final_start_plan'})}catch(e){}">Start my plan<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
         <a href="/questions" class="hm-btn hm-btn-o">Browse questions</a>
@@ -997,7 +997,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
         Continue with Google
       </button>
 
-      <div class="auth-switch">Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Create one free ›</a></div>
+      <div class="auth-switch">Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Create one ›</a></div>
     </div>
 
     <!-- SIGN UP FORM -->
@@ -1022,7 +1022,7 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
         <div class="auth-error" id="suPassErr">Password must be at least 6 characters.</div>
       </div>
       <button class="auth-submit" id="suBtn" onclick="handleSignUp()">
-        Create Free Account ›
+        Create Account ›
       </button>
 
       <div class="auth-divider">or continue with</div>
@@ -1184,13 +1184,13 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     if (pass.length < 6)                 { showErr('suPassErr','suPassword'); valid = false; }
     if (!valid) return;
 
-    setLoading('suBtn', true, 'Create Free Account ›');
+    setLoading('suBtn', true, 'Create Account ›');
     const { data, error } = await db.auth.signUp({
       email,
       password: pass,
       options: { data: { full_name: name } }
     });
-    setLoading('suBtn', false, 'Create Free Account ›');
+    setLoading('suBtn', false, 'Create Account ›');
 
     if (error) {
       if (error.message.toLowerCase().includes('already registered') ||
@@ -1613,7 +1613,7 @@ window.addEventListener('load', function () {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
 })();
 </script>
-<script src="/assets/site-nav.js?v=46c3405b" defer></script>
+<script src="/assets/site-nav.js?v=e5c261e9" defer></script>
 <script src="/assets/home-motion.js?v=8234beae" defer></script>
 <script src="/assets/home-bento.js?v=73eb9678" defer></script>
 <script src="/assets/home-carousel.js?v=dbfce2de" defer></script>
