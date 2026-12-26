@@ -24,6 +24,7 @@ ARTICLE = {
             '**Connect a device.** Turn on Developer options and USB debugging on the phone, or use Wireless debugging. An emulator works too.',
             '**Debug is not Run.** The green Run button installs and starts the app. The **Debug** button, the one with a bug icon, does the same and also connects the debugger, so breakpoints work.',
         ]),
+        ('shot', 'toolbar'),
         ('note', 'tip', 'Keep the keyboard shortcuts nearby', 'The debugger is much faster with shortcuts. The table in step 3 lists the default ones for Windows and Linux, and for macOS.'),
 
         ('h', 'Step 1: Start a debug session'),
@@ -38,6 +39,7 @@ ARTICLE = {
         ('p', 'Click in the gutter, the grey strip left of the line numbers, on the line where you want the app to pause. A red dot appears. When that line is about to run, the app freezes and Android Studio jumps to it.'),
         ('p', 'Take this bug: the cart shows the wrong total after a discount. The code looks right, so pause inside it and look at the real values.'),
         ('code', 'class CartViewModel(private val repo: CartRepository) : ViewModel() {\n\n    fun applyDiscount(percent: Int) {\n        val items = repo.items()\n        val subtotal = items.sumOf { it.price * it.quantity }   // set a breakpoint here\n        val discount = subtotal * (percent / 100)               // the bug: Int division\n        _state.update { it.copy(total = subtotal - discount) }\n    }\n}', 'CartViewModel.kt'),
+        ('shot', 'gutter'),
         ('p', 'There are four kinds of breakpoint. Line breakpoints cover most bugs, and the other three save a lot of time when you need them.'),
         ('table', ['Breakpoint', 'Pauses when', 'How to add it'],
          [['Line', 'That line is about to run', 'Click the gutter'],
@@ -57,6 +59,7 @@ ARTICLE = {
           ['Evaluate expression', 'Run any code at this point', 'Alt+F8', 'Option+F8'],
           ['Toggle breakpoint', 'Add or remove one on this line', 'Ctrl+F8', 'Cmd+F8'],
           ['View all breakpoints', 'List, edit or mute breakpoints', 'Ctrl+Shift+F8', 'Cmd+Shift+F8']]),
+        ('shot', 'debug'),
         ('note', 'tip', 'Step into, not into everything', 'Step into skips classes on the debugger\'s stepping filter, such as the Kotlin and Java standard library, so you stay in your own code. Use force step into only when you suspect the library itself.'),
 
         ('h', 'Step 4: Read the state'),
@@ -68,6 +71,7 @@ ARTICLE = {
             '**Watches.** Add an expression you want to track across many steps, such as `items.size` or `_state.value.total`. It updates every time the app pauses.',
             '**Set value.** Right-click a variable and choose Set Value to change it on the fly, for example to test what the screen does with an empty cart.',
         ]),
+        ('shot', 'evaluate'),
         ('code', '// The fix: multiply before dividing, or use a decimal type for money\nval discount = subtotal * percent / 100', 'CartViewModel.kt'),
         ('note', 'trap', 'The Frames list is your call stack', 'Click any frame below the top one to see the variables of the function that called this one. It answers "who passed this wrong value in?" without adding a single log line.'),
 
@@ -78,6 +82,7 @@ ARTICLE = {
             '**Logging breakpoint.** Turn off **Suspend** and turn on **Evaluate and log**, then enter an expression such as `"price=${item.price} qty=${item.quantity}"`. The value is printed to the debug console every time the line runs, and the app never stops.',
             '**Hit count and dependencies.** In the full breakpoint settings you can pause only after the Nth hit, or only after another breakpoint was hit first. Useful for "it breaks on the third screen rotation".',
         ]),
+        ('shot', 'bp_settings'),
         ('p', 'Logging breakpoints are the best replacement for temporary `Log.d` lines: no rebuild, nothing to forget to delete before you commit.'),
 
         ('h', 'Step 6: Stop where a crash starts'),
@@ -88,6 +93,8 @@ ARTICLE = {
             'Use the **class filter** to limit it to your own package, so it does not stop inside libraries that throw and catch internally.',
         ]),
 
+        ('shot', 'exception'),
+
         ('h', 'Step 7: Debug app startup'),
         ('p', 'If the bug is in `Application.onCreate` or the first Activity, it happens before you can attach. Make the app wait for you.'),
         ('list', [
@@ -95,6 +102,7 @@ ARTICLE = {
             'Start the app from the launcher. It shows "Waiting for debugger" and stays on that screen.',
             'In Android Studio, click **Attach debugger to Android process**. The app continues and stops on your first breakpoint.',
         ]),
+        ('shot', 'wait_phone'),
         ('code', '# Same thing from the terminal: wait for the debugger on the next launch only\nadb shell am set-debug-app -w com.example.app\n\n# And to turn it off again\nadb shell am clear-debug-app', 'Terminal', 'text'),
 
         ('h', 'Step 8: Threads and coroutines'),
@@ -115,6 +123,7 @@ ARTICLE = {
           ['`package:mine -tag:Choreographer`', 'Your app without the frame skip warnings'],
           ['`message:timeout age:5m`', 'Lines containing "timeout" from the last 5 minutes'],
           ['`(tag:Auth | level:error) & package:mine`', 'Auth logs or errors, only from your app']]),
+        ('shot', 'logcat'),
         ('p', 'Press Ctrl+Space in the field to see suggestions. When an exception is logged, the stack trace lines are links: click one to jump to that line of code.'),
 
         ('h', 'Step 10: Read a crash stack trace'),

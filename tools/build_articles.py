@@ -9,7 +9,8 @@ import datetime, html, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-ARTICLES = ['debugging_android_studio', 'baseline_profiles']            # newest first
+ARTICLES = ['debugging_android_studio', 'baseline_profiles']
+SKIP = {'shots'}   # helper modules in tools/articles, not articles            # newest first
 TODAY = datetime.date.today().isoformat()
 AUTHOR = {'name': 'Vivek Choudhary', 'role': 'Android engineer, founder of Droidly',
           'url': 'https://www.linkedin.com/in/vivek-choudhary-4686b477'}
@@ -22,6 +23,7 @@ def load(path, name):
 
 
 C = load(os.path.join(ROOT, 'tools', 'build_courses.py'), 'build_courses')   # esc, md, hl, block, crumbs
+SHOTS = load(os.path.join(ROOT, 'tools', 'articles', 'shots.py'), 'shots').SHOTS   # drawn Android Studio panels
 esc, md, hl = C.esc, C.md, C.hl
 
 
@@ -69,6 +71,8 @@ def diagram(kind, data=None):
 def block(b):
     if b[0] == 'h':
         return f'<h2 id="{slugify(b[1])}">{md(b[1])}</h2>'
+    if b[0] == 'shot':
+        return SHOTS[b[1]]()
     if b[0] == 'diagram':
         return diagram(b[1], b[2] if len(b) > 2 else None)
     if b[0] == 'code' and len(b) > 3 and b[3] == 'text':
