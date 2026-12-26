@@ -3,7 +3,8 @@
 lastmod = the page's last commit date (today if it has uncommitted changes). Pages that are private,
 hidden or only embedded elsewhere (profile, premium, explainers) are left out on purpose.
 Also includes the machine coding problem pages in machine-coding/ (index.html -> /machine-coding/)
-and the short courses in courses/<slug>/ (index.html -> /courses/<slug>/)."""
+and the short courses in courses/<slug>/ (index.html -> /courses/<slug>/), and the articles in articles/
+(index.html -> /articles/)."""
 import glob, os, subprocess, datetime
 
 SITE = 'https://droidly.io'
@@ -26,12 +27,13 @@ def group(n):
     if n.startswith('machine-coding/') or n == 'machine_coding': return (2, '' if n.endswith('/index') else n)
     if n in ('roadmap', 'practice'): return (2, n)
     if n.startswith('courses/'): return (2, n.split('/')[1] + ('' if n.endswith('/index') else '/' + n))
+    if n.startswith('articles/'): return (3, '' if n.endswith('/index') else n)
     if n.startswith('concept_'): return (3, n)
     if n.startswith('sysdesign_'): return (4, n)
     if n in ('privacy', 'terms', 'refund'): return (6, n)
     return (5, n)
 
-pages = [f[:-5] for f in glob.glob('*.html')] + [f[:-5] for f in glob.glob('machine-coding/*.html')] + [f[:-5] for f in glob.glob('courses/*/*.html')]
+pages = [f[:-5] for f in glob.glob('*.html')] + [f[:-5] for f in glob.glob('machine-coding/*.html')] + [f[:-5] for f in glob.glob('courses/*/*.html')] + [f[:-5] for f in glob.glob('articles/*.html')]
 pages.sort(key=group)
 rows = []
 for n in pages:
