@@ -351,12 +351,63 @@
       });
       state.f = keep; state.q = q;
     }
+    emptySaved(!searching && state.f === 'saved' && !shown, act);
     var st = $('.qf-status');
     if (st) {
       if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '"' + (oneTopic() ? '' : ' across all topics') : 'No questions match "' + state.q + '". Try another word.';
-      else if (state.f !== 'all') st.textContent = shown ? '' : (state.f === 'saved' ? 'No saved questions in this topic yet. Tap Save in any answer.' : state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
+      else if (state.f !== 'all') st.textContent = shown || state.f === 'saved' ? '' : (state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
       else st.textContent = '';
     }
+  }
+
+  /* Saved filter with nothing saved: a picture in the question area instead of a line of text. Signed-out visitors
+     get a sign-in button, because saving needs an account. */
+  var EMPTY_ART = '<svg class="qf-empty-art" width="168" height="128" viewBox="0 0 168 128" fill="none" aria-hidden="true">' +
+    '<circle cx="84" cy="66" r="58" fill="#eef6f1"/>' +
+    '<circle cx="28" cy="30" r="4" fill="#b5d8c1"/><circle cx="146" cy="40" r="3" fill="#86bd9b"/><circle cx="140" cy="104" r="5" fill="#d9ecdf"/>' +
+    '<rect x="42" y="40" width="76" height="60" rx="10" fill="#fff" stroke="#b5d8c1" stroke-width="1.5" transform="rotate(-7 80 70)"/>' +
+    '<rect x="48" y="34" width="76" height="62" rx="10" fill="#fff" stroke="#86bd9b" stroke-width="1.5"/>' +
+    '<rect x="60" y="50" width="34" height="6" rx="3" fill="#b5d8c1"/><rect x="60" y="63" width="50" height="5" rx="2.5" fill="#e4efe8"/>' +
+    '<rect x="60" y="74" width="42" height="5" rx="2.5" fill="#e4efe8"/><rect x="60" y="85" width="26" height="5" rx="2.5" fill="#e4efe8"/>' +
+    '<path d="M104 26h18v30l-9-7-9 7z" fill="#3a7d55"/><path d="M104 26h18v6h-18z" fill="#2e6040"/>' +
+    '</svg>';
+  var G_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.7 2.2-8.5 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+  function signedIn() {
+    var r = R(); if (r && r.get && r.get().owner) return true;
+    try { return !!localStorage.getItem('sb-dquheflcmcppldrnckzf-auth-token'); } catch (e) { return false; }   // the Supabase session, before the first sync
+  }
+  function emptySaved(on, topic) {
+    var box = $('.qf-empty');
+    if (!on) { if (box) box.remove(); return; }
+    var sec = document.getElementById('topic-' + topic); if (!sec) return;
+    var signed = signedIn(), kind = signed ? 'in' : 'out';
+    if (box && box.parentNode === sec && box.dataset.kind === kind) return;
+    if (box) box.remove();
+    var name = NAME[topic] || 'this topic';
+    box = el('div', 'qf-empty', EMPTY_ART +
+      '<h3 class="qf-empty-t">No saved questions yet</h3>' +
+      (signed
+        ? '<p class="qf-empty-p">Tap <b>Save</b> on any ' + name + ' answer and it will show up here, so you can revise it before your interview.</p>' +
+          '<div class="qf-empty-a"><button type="button" class="qf-empty-btn pri" data-a="all">Browse all questions</button></div>'
+        : '<p class="qf-empty-p">Sign in to save questions and find them here on any device. It\'s free.</p>' +
+          '<div class="qf-empty-a"><button type="button" class="qf-empty-btn g" data-a="google">' + G_ICON + 'Continue with Google</button>' +
+          '<button type="button" class="qf-empty-btn link" data-a="email">Sign up with email</button></div>'));
+    box.dataset.kind = kind;
+    box.setAttribute('role', 'status');
+    var first = sec.querySelector('.q-card'), host = first;   // goes just before the question list (which hides itself when empty)
+    while (host && host.parentNode !== sec) host = host.parentNode;
+    if (host) sec.insertBefore(box, host); else sec.appendChild(box);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var a = b.dataset.a;
+      if (a === 'all') { state.f = 'all'; apply(); track('saved_empty_click', { action: 'browse' }); return; }
+      track('saved_empty_click', { action: a });
+      window.DroidlySignupSource = 'questions_saved';
+      if (a === 'google' && typeof window.handleGoogleAuth === 'function') window.handleGoogleAuth();
+      else if (typeof window.openAuthModal === 'function') window.openAuthModal('signup');
+      else location.href = '/?auth=signin&return=questions';
+    });
+    track('saved_empty_shown', { signed_in: signed ? 1 : 0 });
   }
 
   /* ---------- 4. progress everywhere ---------- */

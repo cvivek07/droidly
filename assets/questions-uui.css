@@ -412,3 +412,21 @@ html body.uui-site .sd-card:hover .sdx-go .ic{transform:translateX(3px)}
   html body.uui-site .sdx-top{height:88px}}
 /* System design: no Listen button and no search bar (V, 23 Dec 2026); the cards follow the heading */
 html body.uui-site #topic-sysdesign .tts-topic,html body.uui-site #topic-sysdesign>.content-toolbar{display:none !important}
+
+/* Saved filter, nothing saved yet */
+.qf-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 24px 44px;margin:8px 0 24px;background:#fff;border:1px solid #e9eaeb;border-radius:16px}
+.qf-empty-art{display:block;margin-bottom:16px}
+.qf-empty-t{margin:0 0 6px !important;font-size:18px !important;line-height:28px !important;font-weight:600 !important;color:#181d27 !important}
+.qf-empty-p{margin:0 auto 20px !important;max-width:400px;font-size:15px !important;line-height:22px !important;color:#535862 !important}
+.qf-empty-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+.qf-empty-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 18px;border-radius:10px;font:600 15px/20px inherit;font-family:inherit;cursor:pointer;border:0}
+.qf-empty-btn.g{background:#fff;color:#181d27;box-shadow:0 0 0 1px #d5d7da inset,0 1px 2px rgba(10,13,18,.05)}
+.qf-empty-btn.g:hover{background:#f9fafb}
+.qf-empty-btn.pri{background:#2e6040;color:#fff;box-shadow:0 1px 2px rgba(10,13,18,.05)}
+.qf-empty-btn.pri:hover{background:#254f35}
+.qf-empty-btn.link{background:none;color:#2e6040;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.qf-empty-btn:focus-visible{outline:2px solid #3a7d55;outline-offset:2px}
+@media (max-width:640px){
+  .qf-empty{padding:32px 20px 36px}
+  .qf-empty-a{flex-direction:column;align-items:stretch;width:100%;max-width:320px}
+}
