@@ -98,9 +98,7 @@ def build(path):
     toc_list = re.search(r'<ul class="toc-list"[^>]*>([\s\S]*?)</ul>', s).group(1)
     toc_m = re.sub(r'\s(id|class)="(?!toc-item)[^"]*"', '', toc_list).replace('class="toc-item sub"', 'class="sub"').replace('class="toc-item"', '')
     lead = (f'\n<div class="ar-slot"></div>\n<details class="ar-toc-m"><summary>Contents{ic("chevron-down")}</summary><ul>{toc_m}</ul></details>\n')
-    author = ('\n<div class="ar-author"><span class="ar-av">VC<img src="/assets/founder.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span>'
-              '<div><b>Vivek Choudhary</b><span>Android engineer, founder of Droidly</span></div>'
-              f'<a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener">{ic("linkedin", 16)}LinkedIn</a></div>\n')
+    author = '\n<div class="ar-author ar-author-slot"></div>\n'   # no name on pages, only the homepage (V, 26 Dec 2026)
     s = s[:m.end()] + lead + s[m.end() + head_end.end():]
     page_div = s.rfind('<div class="page">', 0, m.start())
     s = s[:page_div] + header + s[page_div:]

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the Articles section: /articles/ (the hub) and one page per article in tools/articles/<name>.py.
+No author name on the pages (only the homepage names V); the schema keeps the author for Google.
 Articles are practical, production-focused write-ups (Baseline Profiles, debugging a production crash...),
 each with a TL;DR, Kotlin code, diagrams, an "In the interview" box, an FAQ and its sources.
 Text blocks reuse the course markup (assets/course.css); the article frame is assets/article-pages.css.
@@ -87,7 +88,6 @@ def head(title, desc, path, ld, og_type='article'):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}"/>
 <link rel="canonical" href="{url}"/>
-<meta name="author" content="{AUTHOR['name']}"/>
 <meta property="og:type" content="{og_type}"/>
 <meta property="og:url" content="{url}"/>
 <meta property="og:title" content="{esc(title)}"/>
@@ -154,13 +154,13 @@ def article_page(A, others):
 <div class="ax-tags"><span class="ax-tag">{ic(A['icon'])}{esc(A['category'])}</span><span class="ax-tag ghost">{esc(A['level'])}</span></div>
 <h1>{esc(A['title'])}</h1>
 <p class="ax-sum">{md(A['summary'])}</p>
-<div class="ax-meta">{avatar()}<span><b>{AUTHOR['name']}</b><small>{nice_date(A['published'])} · {mins} min read</small></span></div>
+<div class="ax-meta"><span>{nice_date(A['published'])}</span><i></i><span>{mins} min read</span></div>
 </div></header>
 <main class="ax-main" id="top">
 <section class="ax-tldr"><h2>TL;DR</h2>{tldr}</section>
 <details class="ax-toc"><summary>In this article</summary><ol>{toc}<li><a href="#in-the-interview">In the interview</a></li><li><a href="#faq">FAQ</a></li></ol></details>
 <article class="cr-body ax-body">{body}</article>
-{iv}{faq}{src}{author}
+{iv}{faq}{src}
 </main>
 {more}
 <script src="/assets/article-pages.js" defer></script>
@@ -195,7 +195,6 @@ def hub(all_):
 </div></header>
 <main class="ax-main ax-hub-main" id="top">
 {chips}<div class="ax-grid ax-list">{''.join(card(A) for A in all_)}</div>
-<aside class="ax-author ax-hub-author">{avatar()}<div><b>{AUTHOR['name']}</b><span>Written by an Android engineer with 10+ years of production work</span></div><a href="{AUTHOR['url']}" target="_blank" rel="noopener">{ic("linkedin")}LinkedIn</a></aside>
 </main>
 <script src="/assets/article-pages.js" defer></script>
 <script src="/assets/site-nav.js" defer></script>

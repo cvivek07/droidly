@@ -11,7 +11,8 @@
 .ax-tag.ghost{background:#fff;border:1px solid var(--line);color:var(--muted)}
 .ax-hero h1{margin:16px 0 0;font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .ax-sum{margin:16px auto 0;max-width:640px;font-size:19px;line-height:30px;color:var(--body)}
-.ax-meta{display:inline-flex;align-items:center;gap:12px;margin-top:24px;text-align:left}
+.ax-meta{display:inline-flex;align-items:center;gap:10px;margin-top:20px;font-size:14px;line-height:20px;color:var(--muted)}
+.ax-meta i{width:4px;height:4px;border-radius:50%;background:#c3cac4}
 .ax-meta b{display:block;font-size:15px;line-height:20px;color:var(--ink)}
 .ax-meta small{display:block;font-size:14px;line-height:20px;color:var(--muted)}
 .ax-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--dark);color:#fff;font-size:14px;font-weight:700}
