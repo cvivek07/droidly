@@ -1,0 +1,147 @@
+"""Article: how to find and fix ANRs. Timeouts and Play thresholds are from the Android docs in SOURCES
+(diagnose-and-fix-anrs, Android vitals ANR, Keep your app responsive). Example code and the sample trace are illustrations."""
+
+ARTICLE = {
+    'slug': 'fix-anr-android',
+    'title': 'How to Find and Fix ANRs in Android, Step by Step',
+    'seo_title': 'How to Fix ANR in Android: Causes, Traces and Fixes',
+    'desc': 'What causes an Android ANR, the timeout for each type, how to read the main thread in an ANR trace, and the Kotlin fixes for the most common causes.',
+    'summary': 'What "Application Not Responding" really means, how to find the line that caused it, and how to fix the usual suspects: disk on the main thread, locks, runBlocking, slow receivers and slow startup.',
+    'category': 'Performance',
+    'level': 'SDE 1 and up',
+    'published': '2026-12-26',
+    'icon': 'alert-octagon',
+    'tldr': [
+        'An ANR means the **main thread was blocked too long**. For a tap or key press, that limit is **5 seconds**.',
+        'Google Play counts the **user-perceived ANR rate**. Stay under **0.47%** of daily users overall and **8%** on any single phone model, or the app can become less visible on Play.',
+        'Open the ANR trace and read the **main thread first**. Its state tells you where to look: Runnable means busy, Blocked means waiting for a lock, Native often means a binder call or I/O.',
+        'Most ANRs come from a few causes: **disk or database on the main thread**, **lock contention**, **`runBlocking`**, **slow `onReceive()`**, and **slow app startup**.',
+        'Catch them early with **StrictMode** in debug builds, and report past ANRs yourself with **`ApplicationExitInfo`** on Android 11 and higher.',
+    ],
+    'body': [
+        ('h', 'What an ANR actually is'),
+        ('p', 'Your app has one main thread. It draws frames, handles taps, and runs lifecycle callbacks like `onCreate()` and `onReceive()`, one message at a time. If one message takes too long, everything behind it waits, including the next tap.'),
+        ('p', 'Android watches for this. When the main thread does not respond in time, the system raises an **ANR, Application Not Responding**. If the app is in the foreground, the user sees a dialog offering to close it. Either way, Android records it, and Google Play collects it from users who share usage data.'),
+        ('note', 'tip', 'An ANR is not a crash', 'No exception is thrown, so a try and catch will not help and your crash reporter may not see it. The app is alive but stuck. That is why ANRs need their own tools.'),
+
+        ('h', 'The ANR types and their timeouts'),
+        ('p', 'There is not one ANR, there are several, each with its own limit. Knowing the type tells you which code to look at.'),
+        ('table', ['Type', 'What timed out', 'Timeout'],
+         [['**Input dispatch**', 'The main thread did not handle a tap, swipe or key press', '5 seconds'],
+          ['**No focused window**', 'A kind of input ANR: there was no focused window to send the input to, often because the first frame was too slow', '5 seconds'],
+          ['**Broadcast receiver**, foreground', '`onReceive()` did not finish, or `goAsync()` work did not call `finish()`', '10 s (Android 13 and lower), 10 to 20 s (Android 14+)'],
+          ['**Broadcast receiver**, background', 'Same, for a broadcast without the foreground flag', '60 s (Android 13 and lower), 60 to 120 s (Android 14+)'],
+          ['**Execute service**', '`onCreate()`, `onStartCommand()` or `onBind()` too slow, including a cold start', '20 s foreground, 200 s background'],
+          ['**Content provider**', 'A query to the provider took too long', 'Set by the caller, no fixed default'],
+          ['**Slow job response**', '`onStartJob()`, `onStopJob()` or `setNotification()` answered too late', 'Not fixed in the docs']]),
+        ('p', 'Notice that the broadcast and service timeouts **include app startup**. If your process was not running, a slow `Application.onCreate()` eats into the same budget before your receiver or service even starts.'),
+
+        ('h', 'Why Google Play cares'),
+        ('p', 'Play Console shows ANRs in **Android vitals**. The number that matters most is the **user-perceived ANR rate**: the share of daily active users who hit at least one ANR the user was likely to notice. Today only input dispatch ANRs count as user-perceived.'),
+        ('table', ['Threshold', 'Limit', 'What happens above it'],
+         [['Overall, across all devices', '0.47% of daily users', 'The app can be less discoverable on Google Play'],
+          ['Per phone model', '8% of daily users on that model', 'Less discoverable on that model, and a warning may appear on the store listing']]),
+        ('p', 'The per-model limit is why one bad device family can hurt you even when the overall number looks fine. Check the device breakdown, not just the headline rate.'),
+
+        ('h', 'Step 1: Find the ANR'),
+        ('p', 'Start where the real data is. In **Play Console, Android vitals, Crashes and ANRs**, ANRs are grouped into clusters with a sample stack trace for each. Sort by users affected and fix the top cluster first. It is usually a small number of clusters that make up most of the rate.'),
+        ('p', 'To reproduce one locally, turn on **Show all ANRs** in Developer options so background ANRs also show a dialog. After it happens, pull the trace with adb. On recent Android versions there is one file per ANR.'),
+        ('code', 'adb root\nadb shell ls /data/anr\nadb pull /data/anr/<filename>\n\n# Or capture everything, including the ANR traces\nadb bugreport bugreport.zip', 'Get ANR traces from a device or emulator', 'text'),
+        ('note', 'tip', 'adb root needs a debug build of Android', 'It works on emulators and userdebug builds, not on a normal phone. On a retail phone use `adb bugreport` or the "Take bug report" developer option, which include the ANR traces.'),
+
+        ('h', 'Step 2: Read the main thread'),
+        ('p', 'An ANR trace is a snapshot of every thread at the moment time ran out. For input, service and most broadcast ANRs, the thread that matters is **main**, which is `tid=1`. Find it first and read its state.'),
+        ('table', ['Main thread state', 'What it usually means, and where to look next'],
+         [['**Runnable**', 'It was busy doing work, such as a heavy loop, parsing, layout or drawing. Read the top frames of the main thread.'],
+          ['**Blocked**', 'It was waiting for a lock that another thread holds. Find the line `held by thread N`, then read thread N.'],
+          ['**Waiting**', 'It was waiting on a latch, a future or `runBlocking`. Find the work it was waiting for. TimedWaiting is the same, with a time limit.'],
+          ['**Native**', 'It was inside native code, often a binder call to a system service or disk I/O. Read the frames just above the native call.'],
+          ['**Sleeping**', 'Something called `Thread.sleep()` on the main thread. The frame that called it is your bug.']]),
+        ('p', 'Here is a shortened example. The main thread is **Blocked**, waiting for a lock. The trace even says which thread holds it, and that thread is doing a network call while holding the lock.'),
+        ('code', '"main" prio=5 tid=1 Blocked\n  at com.example.app.auth.TokenCache.get(TokenCache.kt:14)\n  - waiting to lock <0x0c3f1a2b> (a java.lang.Object) held by thread 23\n  at com.example.app.home.HomeActivity.onResume(HomeActivity.kt:58)\n  at android.app.Activity.performResume(Activity.java:8422)\n  ...\n\n"OkHttp Dispatcher" prio=5 tid=23 Native\n  at java.net.SocketInputStream.socketRead0(Native method)\n  ...\n  at com.example.app.auth.AuthApi.refreshToken(AuthApi.kt:31)\n  at com.example.app.auth.TokenCache.get(TokenCache.kt:15)\n  - locked <0x0c3f1a2b> (a java.lang.Object)', 'Example ANR trace, shortened', 'text'),
+        ('note', 'trap', 'The top frame is where time ran out, not always the cause', 'The trace is taken at the timeout. If the main thread ran ten slow things in a row, it shows only the one that happened to be running at second five. When a cluster shows many different top frames, look for what they share further down, such as the same screen or the same startup path.'),
+        ('diagram', 'flow', [
+            ('Pick the top cluster', 'Android vitals, sorted by users affected'),
+            ('Find "main" tid=1', 'Read its state: Runnable, Blocked, Waiting or Native'),
+            ('Follow the clue', 'Top frames, the lock holder, or the work it waits for'),
+            ('Fix and verify', 'Reproduce with StrictMode on, then watch the cluster drop in the next release'),
+        ]),
+
+        ('h', 'Step 3: Fix the common causes'),
+        ('p', 'Most ANRs fall into a handful of patterns. Each one below shows what it looks like and the usual fix.'),
+
+        ('p', '**1. Disk or database work on the main thread.** A single read is often fast on your phone and slow on a cheap one with busy storage.'),
+        ('code', 'saveButton.setOnClickListener {\n    prefs.edit().putBoolean("onboarded", true).commit()   // disk write on main\n    val notes = db.noteDao().getAllBlocking()              // only works with allowMainThreadQueries()\n    adapter.submitList(notes)\n}', 'Before: blocking I/O in a click'),
+        ('code', 'saveButton.setOnClickListener {\n    lifecycleScope.launch {\n        settings.setOnboarded(true)        // DataStore: suspend, off the main thread\n        val notes = db.noteDao().getAll()  // Room suspend function runs on its own executor\n        adapter.submitList(notes)          // back on the main thread\n    }\n}', 'After: suspend functions, the main thread only updates the UI'),
+        ('p', 'Room refuses queries on the main thread unless you call `allowMainThreadQueries()`, so if that call is in your codebase, search for it first. Also note that `SharedPreferences.apply()` is not completely free: pending writes are flushed when an Activity stops, and a lot of them can block the main thread there. Jetpack DataStore avoids this.'),
+
+        ('p', '**2. Lock contention.** The main thread waits for a lock while a background thread holds it during slow work. This is the case in the trace above.'),
+        ('code', 'object TokenCache {\n    private val lock = Any()\n    private var token: String? = null\n\n    fun get(): String = synchronized(lock) {\n        token ?: api.refreshToken().also { token = it }   // network call while holding the lock\n    }\n}', 'Before: slow work inside synchronized'),
+        ('code', 'class TokenCache(private val api: AuthApi) {\n    private val mutex = Mutex()\n    @Volatile private var token: String? = null\n\n    fun peek(): String? = token   // the main thread can read without waiting\n\n    suspend fun get(): String = token ?: mutex.withLock {\n        token ?: withContext(Dispatchers.IO) { api.refreshToken() }.also { token = it }\n    }\n}', 'After: a coroutine Mutex suspends instead of blocking'),
+        ('p', 'The general rule: never do I/O while holding a lock that the main thread might also need. Keep locked sections short, or use a `Mutex`, which suspends the caller instead of blocking its thread.'),
+
+        ('p', '**3. `runBlocking` on the main thread.** It looks like coroutines, but it blocks the calling thread until the work is done.'),
+        ('code', 'override fun onCreate(savedInstanceState: Bundle?) {\n    super.onCreate(savedInstanceState)\n    val user = runBlocking { repo.getUser() }   // blocks main until the network returns\n    render(user)\n}', 'Before'),
+        ('code', 'override fun onCreate(savedInstanceState: Bundle?) {\n    super.onCreate(savedInstanceState)\n    lifecycleScope.launch {\n        render(repo.getUser())\n    }\n}', 'After'),
+
+        ('p', '**4. Slow broadcast receivers.** `onReceive()` runs on the main thread by default. Anything slow there can cause a broadcast ANR, and while it runs, taps wait too.'),
+        ('code', 'class SyncReceiver : BroadcastReceiver() {\n    override fun onReceive(context: Context, intent: Intent) {\n        val pending = goAsync()\n        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {\n            try {\n                SyncRepository.from(context).quickSync()\n            } finally {\n                pending.finish()   // always, or you get an ANR anyway\n            }\n        }\n    }\n}', 'Short work: goAsync and always call finish()'),
+        ('p', '`goAsync()` only moves the work off the main thread. It still has the same timeout. For anything longer, such as a full sync or an upload, hand it to **WorkManager** from `onReceive()` and return right away.'),
+        ('code', 'override fun onReceive(context: Context, intent: Intent) {\n    WorkManager.getInstance(context)\n        .enqueue(OneTimeWorkRequestBuilder<FullSyncWorker>().build())\n}', 'Long work: enqueue it'),
+
+        ('p', '**5. Slow app startup.** Startup counts toward broadcast and service timeouts, and a slow first frame causes no-focused-window ANRs. Look at `Application.onCreate()` and everything it initialises.'),
+        ('list', [
+            '**Initialise lazily.** Analytics, ads and feature SDKs rarely need to be ready before the first frame.',
+            '**Move work off the main thread.** Warming caches or reading config files can happen in a background coroutine.',
+            '**Watch dependency injection.** A large graph created eagerly at startup can be slow. Inject `Lazy<T>` or `Provider<T>` for heavy objects.',
+            '**Measure it.** A Macrobenchmark startup test tells you if a change made startup faster or slower.',
+        ]),
+
+        ('p', '**6. Too much work for one frame.** Building a huge list without recycling, an n squared diff, or decoding a large bitmap on the main thread can take seconds on a slow phone. Use `LazyColumn` or `RecyclerView` with `ListAdapter`, which computes the diff off the main thread, and let an image library such as Coil or Glide decode images in the background.'),
+
+        ('p', '**7. Binder calls on the main thread.** Calls to system services, such as `PackageManager` queries or `ContentResolver` queries, go through binder to another process. One call is usually quick. Many in a loop, or one to a busy service, can stall the main thread. Move them to a background dispatcher and avoid calling them in tight loops.'),
+
+        ('h', 'Step 4: Catch ANRs before users do'),
+        ('p', '**StrictMode** flags disk and network access on the main thread while you develop. Turn it on in debug builds only.'),
+        ('code', 'class App : Application() {\n    override fun onCreate() {\n        super.onCreate()\n        if (BuildConfig.DEBUG) {\n            StrictMode.setThreadPolicy(\n                StrictMode.ThreadPolicy.Builder()\n                    .detectDiskReads()\n                    .detectDiskWrites()\n                    .detectNetwork()\n                    .penaltyLog()   // use penaltyDeath() to make every violation impossible to miss\n                    .build()\n            )\n        }\n    }\n}', 'StrictMode in debug builds'),
+        ('p', 'On **Android 11 (API 30) and higher**, the system remembers why your process died last time, including ANRs, and gives you the trace. Read it on the next launch and send it to your own logging, so you see ANRs even from users who do not share data with Play.'),
+        ('code', 'fun reportPastAnrs(context: Context) {\n    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return\n    val am = context.getSystemService(ActivityManager::class.java)\n    am.getHistoricalProcessExitReasons(context.packageName, 0, 5)\n        .filter { it.reason == ApplicationExitInfo.REASON_ANR }\n        .forEach { info ->\n            val trace = info.traceInputStream?.bufferedReader()?.use { it.readText() }\n            Logger.report("ANR at ${info.timestamp}", trace)   // your own reporter\n        }\n}', 'Report previous ANRs with ApplicationExitInfo'),
+        ('note', 'trap', 'Call it off the main thread, and only once per ANR', 'Reading traces is I/O, so run it in a background coroutine. The same exit records come back on every launch, so store the last timestamp you reported and skip anything older.'),
+        ('p', 'For timing problems that StrictMode cannot see, such as a slow frame or lock waits, record a **Perfetto** trace of the slow flow. It shows exactly what the main thread did and for how long.'),
+
+        ('h', 'Quick checklist'),
+        ('list', [
+            'No `commit()`, file reads or database queries in click handlers or lifecycle callbacks.',
+            'No `runBlocking`, `Thread.sleep()`, `Future.get()` or `CountDownLatch.await()` on the main thread.',
+            'No network or disk work inside a `synchronized` block that the main thread can enter.',
+            '`onReceive()` returns fast. `goAsync()` work always calls `finish()`. Long work goes to WorkManager.',
+            '`Application.onCreate()` only does what the first screen needs.',
+            'StrictMode on in debug builds, `ApplicationExitInfo` reporting in release builds.',
+            'Check Android vitals after every release, including the per-device breakdown.',
+        ]),
+    ],
+    'interview': {
+        'intro': 'ANR questions show up in performance and debugging rounds, often as "users report the app freezes, what do you do?" Lead with the main thread and the trace.',
+        'qa': [
+            ('What causes an ANR?', 'The main thread is blocked too long: 5 seconds for an input event, longer for broadcasts and services. Common causes are disk or network on the main thread, lock contention, runBlocking, slow receivers and slow startup.'),
+            ('How do you debug an ANR from production?', 'Take the top cluster in Android vitals, open the trace, find the main thread and read its state. Blocked means find the lock holder. Runnable means look at the top frames. Waiting means find what it waits for.'),
+            ('Does goAsync() prevent broadcast ANRs?', 'It moves work off the main thread, but the same timeout applies and you must call finish(). Long work should go to WorkManager.'),
+            ('How is an ANR different from a crash?', 'No exception is thrown. The process is alive but unresponsive, so normal crash handling does not catch it. On Android 11 and higher, ApplicationExitInfo gives you the ANR trace on the next launch.'),
+        ],
+        'links': [('/android-performance-interview-questions', 'Android performance interview questions'), ('/articles/debug-android-app-android-studio', 'How to debug an Android app in Android Studio')],
+    },
+    'faq': [
+        ('What is the ANR timeout in Android?', '5 seconds for input events. Broadcast receivers get 10 seconds for foreground broadcasts on Android 13 and lower, 10 to 20 seconds on Android 14 and higher, and longer for background ones. Services get 20 seconds in the foreground and 200 in the background.'),
+        ('What is a good ANR rate on Google Play?', 'Stay below 0.47% user-perceived ANR rate overall and below 8% on every phone model. Above those, Play can reduce how visible your app is.'),
+        ('Can a background thread cause an ANR?', 'Not on its own, but it often is the real cause: when it holds a lock the main thread needs, or when it is slow to finish work the main thread is waiting for.'),
+        ('Do coroutines prevent ANRs?', 'Only if the work runs on a background dispatcher or in a suspend function that does not block. Blocking code inside a coroutine on Dispatchers.Main, or runBlocking, still blocks the main thread.'),
+    ],
+    'sources': [
+        ('Diagnose and fix ANRs, Android Developers', 'https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs'),
+        ('Find the unresponsive thread, Android Developers', 'https://developer.android.com/topic/performance/anrs/find-unresponsive-thread'),
+        ('Keep your app responsive, Android Developers', 'https://developer.android.com/training/articles/perf-anr'),
+        ('ANRs in Android vitals, Android Developers', 'https://developer.android.com/google/play/vitals/anr'),
+        ('Android vitals bad behavior thresholds, Android Developers', 'https://developer.android.com/google/play/vitals'),
+        ('Raising the bar on technical quality on Google Play, Android Developers Blog', 'https://android-developers.googleblog.com/2022/10/raising-bar-on-technical-quality-on-google-play.html'),
+    ],
+}
