@@ -187,11 +187,19 @@
  *   login   - any other fresh sign-in
  * "Fresh" = the sign-in happened while this page was open, or at most 15 s before it loaded (the landing page of a
  * Google redirect). Opening another page later does not count it again.
+ * Both carry method, page and source: the prompt that led to it (window.DroidlySignupSource, set by the prompt in-page,
+ * or ?su= carried through the Google redirect), e.g. questions_mark, save_prompt, roadmap, practice; 'other' if unknown.
  */
 (function () {
   'use strict';
   var KEY = 'sb-dquheflcmcppldrnckzf-auth-token', loadedAt = Date.now() - ((window.performance && performance.now && performance.now()) || 0);
   var sent = false, timer = null, ticks = 0;
+  // ?su=<source> comes back from Google sign-in (see auth-dialog.js); read it once and take it out of the address bar
+  var suParam = null;
+  try {
+    var q = new URL(location.href); suParam = q.searchParams.get('su');
+    if (suParam !== null) { suParam = suParam.replace(/[^a-z0-9_]/g, '').slice(0, 40) || null; q.searchParams.delete('su'); history.replaceState(history.state, '', q.pathname + q.search + q.hash); }
+  } catch (e) { /* old browser */ }
   function ms(t) { var n = t ? Date.parse(t) : NaN; return isNaN(n) ? null : n; }
   function current() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && j.user ? j.user : null; } catch (e) { return null; } }
   function check() {
@@ -201,7 +209,9 @@
     sent = true; clearInterval(timer);
     var born = ms(u.email_confirmed_at) || ms(u.created_at);
     var method = (u.app_metadata && u.app_metadata.provider) || 'email';
-    try { if (typeof gtag === 'function') gtag('event', born !== null && Math.abs(last - born) < 120000 ? 'sign_up' : 'login', { method: method }); } catch (e) { /* never break the page */ }
+    // Where it came from: the prompt that started it (set in-page, or carried through the Google redirect as ?su=)
+    var source = window.DroidlySignupSource || suParam || 'other';
+    try { if (typeof gtag === 'function') gtag('event', born !== null && Math.abs(last - born) < 120000 ? 'sign_up' : 'login', { method: method, source: source, page: location.pathname }); } catch (e) { /* never break the page */ }
   }
   window.DroidlyTrackSignIn = check;   // called right after an in-page sign-in (One Tap, email)
   check();

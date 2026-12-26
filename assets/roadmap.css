@@ -1060,3 +1060,18 @@ body.rm-page .rm-qa-foot :is(.qa-done,.qa-next):focus-visible{outline:2px solid 
 /* text buttons stay text buttons (the reminder card's Cancel was dark on dark) */
 body.rm-page .rm .btn.btn-tertiary{background:none !important;color:var(--rd-primary) !important;box-shadow:none !important}
 body.rm-page .rm .btn.btn-tertiary:hover{background:var(--rd-mint) !important;color:var(--rd-dark) !important}
+
+/* Guest plan: save bar at the top */
+.rm-gsave{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px 14px 20px;margin-bottom:20px;border-radius:12px;background:#ecfdf3;box-shadow:0 0 0 1px #abefc6 inset}
+.rm-gsave-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rm-gsave-t b{font-size:15px;line-height:22px;font-weight:600;color:#054f31}
+.rm-gsave-t span{font-size:14px;line-height:20px;color:#067647}
+.rm-gsave-a{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.rm-gsave-g{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:0;background:#fff;color:#181d27;font:600 14px/20px inherit;font-family:inherit;box-shadow:0 0 0 1px #d5d7da inset,0 1px 2px rgba(10,13,18,.05);cursor:pointer}
+.rm-gsave-g:hover{background:#f9fafb}
+.rm-gsave-e{height:40px;padding:0 8px;border:0;background:none;color:#067647;font:600 14px/20px inherit;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){
+  .rm-gsave{flex-direction:column;align-items:stretch;padding:14px 16px}
+  .rm-gsave-a{justify-content:space-between}
+  .rm-gsave-g{flex:1;justify-content:center}
+}

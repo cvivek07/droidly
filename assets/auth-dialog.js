@@ -77,7 +77,7 @@ async function handleForgot(e){
 }
 
 async function handleGoogleAuth(){
-  const{error}=await __adb().auth.signInWithOAuth({provider:'google',options:{redirectTo:(function(){const d=new URL(window.location.href).searchParams.get('do');return window.location.origin+window.location.pathname+(d?'?do='+encodeURIComponent(d):'')})()}});
+  const{error}=await __adb().auth.signInWithOAuth({provider:'google',options:{redirectTo:(function(){const d=new URL(window.location.href).searchParams.get('do'),q=[];if(d)q.push('do='+encodeURIComponent(d));if(window.DroidlySignupSource)q.push('su='+encodeURIComponent(window.DroidlySignupSource));return window.location.origin+window.location.pathname+(q.length?'?'+q.join('&'):'')})()}});
   if(error)showToast('Google sign-in failed: '+error.message,'error-toast');
 }
 

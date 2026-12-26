@@ -17,7 +17,7 @@
 <meta property="og:title" content="Your Android Interview Roadmap — Droidly"/>
 <meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/auth-dialog.js?v=50c569e3" defer></script>
+<script src="/assets/auth-dialog.js?v=d14f51a8" defer></script>
 <script src="/assets/voice.js?v=7e998d08" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
 <script>
@@ -26,7 +26,7 @@
   gtag('js', new Date());
   gtag('config', 'G-61G11MD574');
 </script>
-<script src="/assets/user-menu.js?v=2aaab9ba" defer></script>
+<script src="/assets/user-menu.js?v=c21e487b" defer></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
@@ -34,7 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
 <link rel="stylesheet" href="/assets/challenge-ui.css?v=0f38fa65"/>
-<link rel="stylesheet" href="/assets/roadmap.css?v=a626acd8"/>
+<link rel="stylesheet" href="/assets/roadmap.css?v=c0e5ad17"/>
 </head>
 <body class="uui-site uui-app rm-page">
 <nav>
@@ -224,12 +224,19 @@
     }).catch(function () { /* keep the goal at least */ });
   }
   function guestGoogle() {
-    track('roadmap_guest_signin', { method: 'google' });
+    track('roadmap_guest_signin', { method: 'google', where: this && this.dataset ? (this.dataset.w || '') : '' });
+    window.DroidlySignupSource = 'roadmap';
     // A click always goes to Google's sign-in page: One Tap can be silently held back by Google after it was closed.
-    db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/roadmap?rg=' + encodeURIComponent(guestParam()) + location.hash } })
+    db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/roadmap?su=roadmap&rg=' + encodeURIComponent(guestParam()) + location.hash } })
       .then(function (r) { if (r.error) toast('Google sign-in failed. Try again.'); });
   }
-  function guestEmail() { track('roadmap_guest_signin', { method: 'email' }); openAuth('signup'); }
+  function guestEmail() { track('roadmap_guest_signin', { method: 'email', where: this && this.dataset ? (this.dataset.w || '') : '' }); window.DroidlySignupSource = 'roadmap'; openAuth('signup'); }
+  var GICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.7 2.2-8.5 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+  // Guest plan page: the plan only lives in this tab until they sign in, so say so at the top with a one-tap Google button.
+  function guestSaveBar() {
+    return '<div class="rm-gsave" role="region" aria-label="Save your plan"><div class="rm-gsave-t"><b>Your plan is not saved yet</b><span>Save it free and keep your progress on any device.</span></div>' +
+      '<div class="rm-gsave-a"><button class="rm-gsave-g" data-g="google" data-w="top" type="button">' + GICON + 'Save my plan</button><button class="rm-gsave-e" data-g="email" data-w="top" type="button">Use email</button></div></div>';
+  }
   var GBTN = '<div class="rm-actions"><button class="btn" data-g="google" type="button">Continue with Google</button><button class="btn btn-secondary" data-g="email" type="button">Use email</button></div>';
   function bindGuest() { app.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = b.dataset.g === 'google' ? guestGoogle : guestEmail; }); }
   function saveCard(title, text) { return '<div class="rm-save"><b>' + title + '</b><span class="rm-muted">' + text + '</span>' + GBTN + '</div>'; }
@@ -762,7 +769,7 @@
       '<a class="rd-card rm-sc rm-sc-link"' + goHref('saved') + '><span class="rm-sc-ic">' + ic('bookmark') + '</span>' +
         '<span class="rm-sc-t"><b>Saved questions</b><small>' + (saved.length ? 'To revisit before your interview' : 'Save any question to keep it here') + '</small></span>' +
         (saved.length ? '<span class="rm-sc-count">' + saved.length + '</span>' : '') + CHEV + '</a>';
-    shell('<div class="rd">' + headHtml(pp, g, cur) + heroCard(pp, cur) +
+    shell('<div class="rd">' + (user ? '' : guestSaveBar()) + headHtml(pp, g, cur) + heroCard(pp, cur) +
       '<div class="rd-grid2">' + todayCard(cur) + readyCard(pp, r, streak) + '</div>' +
       topicsSection(pp) +
       (user ? '<div class="rd-grid3 rd-bottom">' + streakCard(days, streak) + side + '</div>' : '') + '</div>');
@@ -1297,7 +1304,7 @@
 })();
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=899e357d" defer></script>
+<script src="/assets/site-nav.js?v=46c3405b" defer></script>
 <footer class="uui-footer">
   <div class="uui-wrap">
     <div class="uui-footer-cols">
