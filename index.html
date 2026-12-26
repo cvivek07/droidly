@@ -1493,7 +1493,6 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
         var lb0 = cta.querySelector('.lbl'); (lb0 || cta).textContent = 'Build my roadmap';
         cta.href = '/roadmap?welcome=1';
         cta.onclick = function () { try { gtag('event', 'hero_cta_build_roadmap'); } catch (e) {} };
-        var note = document.querySelector('.hm-hero .hm-note'); if (note) note.textContent = "You haven't built your roadmap yet · Takes about 2 minutes";
         return;
       }
       var n = R.nudgeFor(s, new Date());
