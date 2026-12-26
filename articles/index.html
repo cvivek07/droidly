@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>Android Engineering Articles: Performance, Production, Architecture</title>
+<meta name="description" content="Practical Android articles from production work: performance, debugging, architecture and SDK design, with Kotlin code and what interviewers ask about each."/>
+<link rel="canonical" href="https://droidly.io/articles/"/>
+<meta name="author" content="Vivek Choudhary"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://droidly.io/articles/"/>
+<meta property="og:title" content="Android Engineering Articles: Performance, Production, Architecture"/>
+<meta property="og:description" content="Practical Android articles from production work: performance, debugging, architecture and SDK design, with Kotlin code and what interviewers ask about each."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Android Engineering Articles: Performance, Production, Architecture"/>
+<meta name="twitter:description" content="Practical Android articles from production work: performance, debugging, architecture and SDK design, with Kotlin code and what interviewers ask about each."/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="stylesheet" href="/assets/article-pages.css?v=b3d1dfb5"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://droidly.io/articles/"}]}, {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Droidly articles", "description": "Practical Android articles from production work: performance, debugging, architecture and SDK design, with Kotlin code and what interviewers ask about each.", "url": "https://droidly.io/articles/", "hasPart": [{"@type": "TechArticle", "headline": "Baseline Profiles in Android: What They Do and How to Measure the Gain", "url": "https://droidly.io/articles/baseline-profiles", "datePublished": "2026-12-26"}]}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page ax-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<header class="ax-hero ax-hub"><div class="ax-hero-in">
+<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"/></svg><span aria-current="page">Articles</span></nav>
+<h1>Articles</h1>
+<p class="ax-sum">How things work in real Android apps, beyond the interview answer: performance, production issues, architecture and SDK design. Each one ends with what interviewers ask about it.</p>
+</div></header>
+<main class="ax-main ax-hub-main" id="top">
+<div class="ax-grid ax-list"><a class="ax-card" href="/articles/baseline-profiles" data-cat="Performance"><span class="ax-card-top"><span class="ax-tag"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg>Performance</span><span class="ax-card-lv">SDE 2 and up</span></span><b>Baseline Profiles in Android: What They Do and How to Measure the Gain</b><small>Why an app is slowest on its first launch after an install or update, how a Baseline Profile fixes that, and how to measure the gain so you can show a real number.</small><span class="ax-card-ft">26 Dec 2026 · 6 min read<span class="ax-card-go">Read<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span></a></div>
+<aside class="ax-author ax-hub-author"><span class="ax-av">VC<img src="/assets/founder.jpg" alt="" width="40" height="40" loading="lazy" onerror="this.remove()"></span><div><b>Vivek Choudhary</b><span>Written by an Android engineer with 10+ years of production work</span></div><a href="https://www.linkedin.com/in/vivek-choudhary-4686b477" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#linkedin"/></svg>LinkedIn</a></aside>
+</main>
+<script src="/assets/article-pages.js?v=549b8529" defer></script>
+<script src="/assets/site-nav.js?v=899e357d" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
