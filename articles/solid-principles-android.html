@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta name="theme-color" content="#1e3d2e"/>
+<title>SOLID Principles in Android with Kotlin Examples</title>
+<meta name="description" content="The five SOLID principles explained simply, each with a bad and a better Android example in Kotlin: ViewModels, repositories, login, TextWatcher and Hilt."/>
+<link rel="canonical" href="https://droidly.io/articles/solid-principles-android"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://droidly.io/articles/solid-principles-android"/>
+<meta property="og:title" content="SOLID Principles in Android with Kotlin Examples"/>
+<meta property="og:description" content="The five SOLID principles explained simply, each with a bad and a better Android example in Kotlin: ViewModels, repositories, login, TextWatcher and Hilt."/>
+<meta property="og:image" content="https://droidly.io/assets/og-image.png"/>
+<meta property="og:site_name" content="Droidly"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="SOLID Principles in Android with Kotlin Examples"/>
+<meta name="twitter:description" content="The five SOLID principles explained simply, each with a bad and a better Android example in Kotlin: ViewModels, repositories, login, TextWatcher and Hilt."/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/topic-pages.css?v=3c2604ad"/>
+<link rel="stylesheet" href="/assets/course.css?v=5657e465"/>
+<link rel="stylesheet" href="/assets/article-pages.css?v=836123ca"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-61G11MD574"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-61G11MD574');</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://droidly.io/articles/"}, {"@type": "ListItem", "position": 3, "name": "SOLID Principles in Android, Explained with Real Kotlin Examples", "item": "https://droidly.io/articles/solid-principles-android"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "SOLID Principles in Android, Explained with Real Kotlin Examples", "description": "The five SOLID principles explained simply, each with a bad and a better Android example in Kotlin: ViewModels, repositories, login, TextWatcher and Hilt.", "url": "https://droidly.io/articles/solid-principles-android", "mainEntityOfPage": "https://droidly.io/articles/solid-principles-android", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}, "proficiencyLevel": "Intermediate", "timeRequired": "PT8M", "inLanguage": "en", "isAccessibleForFree": true, "about": "Architecture"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need SOLID for small Android apps?", "acceptedAnswer": {"@type": "Answer", "text": "Not all of it. Single responsibility and dependency inversion pay off early because they make code testable. Add the others when the code starts to grow."}}, {"@type": "Question", "name": "Is MVVM the same as following SOLID?", "acceptedAnswer": {"@type": "Answer", "text": "No. MVVM separates the UI from screen logic, which helps with single responsibility. You can still write a ViewModel that breaks every SOLID rule."}}, {"@type": "Question", "name": "Does Hilt make my code follow dependency inversion?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you inject interfaces. Hilt can inject concrete classes just as easily, which gives you injection without inversion."}}, {"@type": "Question", "name": "Should every repository have an interface?", "acceptedAnswer": {"@type": "Answer", "text": "Add one when you need a second implementation. A fake for unit tests counts, so most repositories that a ViewModel uses end up with one."}}]}]</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/uui-tokens.css?v=7c9bbf88"/>
+<link rel="stylesheet" href="/assets/uui-site.css?v=d3b9bb6c"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&text=Droidly&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/assets/wordmark.css?v=6c955ee5"/>
+</head>
+<body class="uui-site cr-page ax-page">
+<nav class="tp-nav"><a href="/" class="tp-logo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+<div class="tp-links"><a href="/questions">Questions</a><a href="/roadmap">Roadmap</a><a href="/practice">Practice</a></div>
+<a class="tp-cta" href="/roadmap">Get my plan</a></nav>
+<header class="ax-hero"><div class="ax-hero-in">
+<nav class="tp-crumb" aria-label="Breadcrumb"><a href="/">Droidly</a><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"/></svg><a href="/articles/">Articles</a><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"/></svg><span aria-current="page">Architecture</span></nav>
+<div class="ax-tags"><span class="ax-tag"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#layers"/></svg>Architecture</span><span class="ax-tag ghost">SDE 1 and up</span></div>
+<h1>SOLID Principles in Android, Explained with Real Kotlin Examples</h1>
+<p class="ax-sum">What each SOLID letter means in plain words, what breaking it looks like in an Android codebase, and the small change that fixes it.</p>
+<div class="ax-meta"><span>26 Dec 2026</span><i></i><span>8 min read</span></div>
+</div></header>
+<main class="ax-main" id="top">
+<section class="ax-tldr"><h2>TL;DR</h2><ul><li><strong>S, Single responsibility:</strong> a class should have one reason to change. A ViewModel that also talks to Retrofit, caches and formats dates has four.</li><li><strong>O, Open/closed:</strong> add new behaviour by adding code, not by editing a <code>when</code> block that already works.</li><li><strong>L, Liskov substitution:</strong> any implementation of an interface must keep its promises. If one throws where others do not, callers break.</li><li><strong>I, Interface segregation:</strong> do not force a class to implement methods it does not need. <code>TextWatcher</code> is Android&#x27;s own example.</li><li><strong>D, Dependency inversion:</strong> a ViewModel should depend on a repository interface, not build Retrofit itself. That is what makes it testable.</li></ul></section>
+<details class="ax-toc"><summary>In this article</summary><ol><li><a href="#what-solid-is-in-one-minute">What SOLID is, in one minute</a></li><li><a href="#s-single-responsibility-principle">S: Single Responsibility Principle</a></li><li><a href="#o-open-closed-principle">O: Open/Closed Principle</a></li><li><a href="#l-liskov-substitution-principle">L: Liskov Substitution Principle</a></li><li><a href="#i-interface-segregation-principle">I: Interface Segregation Principle</a></li><li><a href="#d-dependency-inversion-principle">D: Dependency Inversion Principle</a></li><li><a href="#how-the-five-fit-together">How the five fit together</a></li><li><a href="#when-not-to-bother">When not to bother</a></li><li><a href="#in-the-interview">In the interview</a></li><li><a href="#faq">FAQ</a></li></ol></details>
+<article class="cr-body ax-body"><h2 id="what-solid-is-in-one-minute">What SOLID is, in one minute</h2><p>SOLID is five rules for organising classes, named by Robert C. Martin. None of them is about Android, but Android code breaks them in very familiar ways: the 800-line Activity, the ViewModel that knows about Retrofit, the adapter with a <code>when</code> for every view type.</p><p>You do not need to apply all five everywhere. Use them as questions when a class starts to hurt: &quot;Why is this file so hard to change?&quot; usually has a SOLID answer.</p><div class="cr-table"><table><thead><tr><th></th><th>In plain words</th><th>What it fixes in Android</th></tr></thead><tbody><tr><td><strong>S</strong></td><td>One class, one job</td><td>An Activity or ViewModel that does everything</td></tr><tr><td><strong>O</strong></td><td>Extend without editing</td><td>A <code>when</code> you edit every time a new type arrives</td></tr><tr><td><strong>L</strong></td><td>Every implementation keeps the promise</td><td>A subclass or fake that throws where the real one does not</td></tr><tr><td><strong>I</strong></td><td>Small interfaces</td><td>Empty overrides you only write because the interface forces you</td></tr><tr><td><strong>D</strong></td><td>Depend on interfaces, not concrete classes</td><td>A ViewModel you cannot unit test without the network</td></tr></tbody></table></div><h2 id="s-single-responsibility-principle">S: Single Responsibility Principle</h2><p><strong>A class should have only one reason to change.</strong> &quot;Reason to change&quot; is the useful part. If the API changes, the caching rules change, and the date format changes, and all three mean editing the same class, that class has three jobs.</p><p>Here is a ViewModel that does too much. It builds its own network client, parses the response, saves to a cache, formats text for the screen, and sends analytics.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Before: one ViewModel, four jobs</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">ProfileViewModel</span>(<span class="kw">private</span> <span class="kw">val</span> prefs: <span class="tp">SharedPreferences</span>) : <span class="tp">ViewModel</span>() {
+
+    <span class="kw">private</span> <span class="kw">val</span> api = <span class="tp">Retrofit</span>.<span class="tp">Builder</span>()
+        .baseUrl(<span class="st">&quot;https://api.example.com/&quot;</span>)
+        .addConverterFactory(<span class="tp">GsonConverterFactory</span>.create())
+        .build()
+        .create(<span class="tp">ProfileApi</span>::<span class="kw">class</span>.java)
+
+    <span class="kw">val</span> state = <span class="tp">MutableStateFlow</span>&lt;<span class="tp">ProfileUiState</span>&gt;(<span class="tp">ProfileUiState</span>.<span class="tp">Loading</span>)
+
+    <span class="kw">fun</span> load(userId: <span class="tp">String</span>) = viewModelScope.launch {
+        <span class="kw">val</span> user = api.getUser(userId)                       <span class="cm">// networking</span>
+        prefs.edit().putString(<span class="st">&quot;user_$userId&quot;</span>, <span class="tp">Gson</span>().toJson(user)).apply()  <span class="cm">// caching</span>
+        <span class="kw">val</span> joined = <span class="tp">SimpleDateFormat</span>(<span class="st">&quot;d MMM yyyy&quot;</span>, <span class="tp">Locale</span>.getDefault())
+            .format(<span class="tp">Date</span>(user.joinedAt))                     <span class="cm">// formatting</span>
+        <span class="tp">Firebase</span>.analytics.logEvent(<span class="st">&quot;profile_loaded&quot;</span>, <span class="kw">null</span>)  <span class="cm">// analytics</span>
+        state.value = <span class="tp">ProfileUiState</span>.<span class="tp">Ready</span>(user.name, <span class="st">&quot;Joined $joined&quot;</span>)
+    }
+}</code></pre></figure><p>Split it so each class has one job. The ViewModel keeps only what it is for: turning data into screen state.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>After: each class has one reason to change</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">UserRepository</span>(
+    <span class="kw">private</span> <span class="kw">val</span> api: <span class="tp">ProfileApi</span>,
+    <span class="kw">private</span> <span class="kw">val</span> cache: <span class="tp">UserCache</span>,
+) {
+    <span class="kw">suspend</span> <span class="kw">fun</span> getUser(id: <span class="tp">String</span>): <span class="tp">User</span> =
+        api.getUser(id).also { cache.save(it) }
+}
+
+<span class="kw">class</span> <span class="tp">JoinDateFormatter</span> {
+    <span class="kw">fun</span> format(millis: <span class="tp">Long</span>): <span class="tp">String</span> =
+        <span class="st">&quot;Joined &quot;</span> + <span class="tp">SimpleDateFormat</span>(<span class="st">&quot;d MMM yyyy&quot;</span>, <span class="tp">Locale</span>.getDefault()).format(<span class="tp">Date</span>(millis))
+}
+
+<span class="kw">class</span> <span class="tp">ProfileViewModel</span>(
+    <span class="kw">private</span> <span class="kw">val</span> repo: <span class="tp">UserRepository</span>,
+    <span class="kw">private</span> <span class="kw">val</span> formatter: <span class="tp">JoinDateFormatter</span>,
+    <span class="kw">private</span> <span class="kw">val</span> analytics: <span class="tp">Analytics</span>,
+) : <span class="tp">ViewModel</span>() {
+
+    <span class="kw">val</span> state = <span class="tp">MutableStateFlow</span>&lt;<span class="tp">ProfileUiState</span>&gt;(<span class="tp">ProfileUiState</span>.<span class="tp">Loading</span>)
+
+    <span class="kw">fun</span> load(userId: <span class="tp">String</span>) = viewModelScope.launch {
+        <span class="kw">val</span> user = repo.getUser(userId)
+        analytics.track(<span class="st">&quot;profile_loaded&quot;</span>)
+        state.value = <span class="tp">ProfileUiState</span>.<span class="tp">Ready</span>(user.name, formatter.format(user.joinedAt))
+    }
+}</code></pre></figure><p>Now a new caching rule only touches <code>UserRepository</code>, and a new date format only touches <code>JoinDateFormatter</code>. You can test the formatter with a plain unit test, without starting a coroutine or mocking Retrofit.</p><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: One job is not one method</b><p>Single responsibility does not mean tiny classes with one function each. <code>UserRepository</code> can have <code>getUser</code>, <code>updateName</code> and <code>logout</code>. They all change for the same reason: how user data is stored and fetched.</p></aside><h2 id="o-open-closed-principle">O: Open/Closed Principle</h2><p><strong>Code should be open for extension but closed for modification.</strong> When a new case arrives, you should be able to add a new class instead of editing one that already works and is already tested.</p><p>A common place to see this in Android is login. The first version supports Google. Then email arrives, then phone OTP, and each time someone edits the same function.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Before: every new login method edits this class</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">LoginManager</span> {
+    <span class="kw">suspend</span> <span class="kw">fun</span> login(method: <span class="tp">String</span>, input: <span class="tp">String</span>): <span class="tp">Session</span> = <span class="kw">when</span> (method) {
+        <span class="st">&quot;google&quot;</span> -&gt; signInWithGoogle(input)
+        <span class="st">&quot;email&quot;</span>  -&gt; signInWithEmail(input)
+        <span class="st">&quot;phone&quot;</span>  -&gt; signInWithOtp(input)   <span class="cm">// added last month</span>
+        <span class="cm">// &quot;apple&quot; will be added here next, and so on</span>
+        <span class="kw">else</span> -&gt; error(<span class="st">&quot;Unknown method $method&quot;</span>)
+    }
+}</code></pre></figure><p>Give each method its own class behind one interface. Adding Apple sign-in now means writing one new class and registering it. <code>LoginManager</code> itself does not change.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>After: add a provider, do not edit the manager</span><span>Kotlin</span></figcaption><pre><code><span class="kw">interface</span> <span class="tp">LoginProvider</span> {
+    <span class="kw">val</span> id: <span class="tp">String</span>
+    <span class="kw">suspend</span> <span class="kw">fun</span> login(input: <span class="tp">String</span>): <span class="tp">Session</span>
+}
+
+<span class="kw">class</span> <span class="tp">GoogleLogin</span>(<span class="kw">private</span> <span class="kw">val</span> auth: <span class="tp">FirebaseAuth</span>) : <span class="tp">LoginProvider</span> {
+    <span class="kw">override</span> <span class="kw">val</span> id = <span class="st">&quot;google&quot;</span>
+    <span class="kw">override</span> <span class="kw">suspend</span> <span class="kw">fun</span> login(input: <span class="tp">String</span>) = /* <span class="tp">Google</span> sign-<span class="kw">in</span> */ <span class="tp">TODO</span>()
+}
+
+<span class="kw">class</span> <span class="tp">EmailLogin</span>(<span class="kw">private</span> <span class="kw">val</span> api: <span class="tp">AuthApi</span>) : <span class="tp">LoginProvider</span> {
+    <span class="kw">override</span> <span class="kw">val</span> id = <span class="st">&quot;email&quot;</span>
+    <span class="kw">override</span> <span class="kw">suspend</span> <span class="kw">fun</span> login(input: <span class="tp">String</span>) = /* email sign-<span class="kw">in</span> */ <span class="tp">TODO</span>()
+}
+
+<span class="kw">class</span> <span class="tp">LoginManager</span>(providers: <span class="tp">Set</span>&lt;<span class="tp">LoginProvider</span>&gt;) {
+    <span class="kw">private</span> <span class="kw">val</span> byId = providers.associateBy { it.id }
+
+    <span class="kw">suspend</span> <span class="kw">fun</span> login(method: <span class="tp">String</span>, input: <span class="tp">String</span>): <span class="tp">Session</span> =
+        byId[method]?.login(input) ?: error(<span class="st">&quot;Unknown method $method&quot;</span>)
+}</code></pre></figure><p>With Hilt you can collect every provider into that <code>Set</code> using <code>@IntoSet</code>, so registering a new one is a single annotated function in a module.</p><aside class="cr-note tip"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tip: A sealed class is often enough</b><p>If the list of cases is fixed and owned by you, such as the states of one screen, a <code>sealed interface</code> with an exhaustive <code>when</code> is fine. The compiler tells you every place to update. Reach for the interface approach when new cases keep arriving.</p></aside><h2 id="l-liskov-substitution-principle">L: Liskov Substitution Principle</h2><p><strong>If code works with a type, it must keep working with any subtype of it.</strong> In practice: every class that implements an interface has to keep the same promises. Same inputs accepted, no new surprise exceptions, same meaning for the result.</p><p>Say your app stores the login token behind an interface. Callers expect <code>save</code> to save and <code>read</code> to return the token or null.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Before: one implementation throws where the others do not</span><span>Kotlin</span></figcaption><pre><code><span class="kw">interface</span> <span class="tp">TokenStore</span> {
+    <span class="kw">fun</span> save(token: <span class="tp">String</span>)
+    <span class="kw">fun</span> read(): <span class="tp">String</span>?
+}
+
+<span class="kw">class</span> <span class="tp">PrefsTokenStore</span>(<span class="kw">private</span> <span class="kw">val</span> prefs: <span class="tp">SharedPreferences</span>) : <span class="tp">TokenStore</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> save(token: <span class="tp">String</span>) = prefs.edit().putString(<span class="st">&quot;token&quot;</span>, token).apply()
+    <span class="kw">override</span> <span class="kw">fun</span> read() = prefs.getString(<span class="st">&quot;token&quot;</span>, <span class="kw">null</span>)
+}
+
+<span class="cm">// Breaks the promise: callers written for TokenStore never expected an exception</span>
+<span class="kw">class</span> <span class="tp">SecureTokenStore</span>(<span class="kw">private</span> <span class="kw">val</span> keystore: <span class="tp">KeystoreHelper</span>) : <span class="tp">TokenStore</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> save(token: <span class="tp">String</span>) {
+        <span class="kw">if</span> (!keystore.isAvailable()) <span class="kw">throw</span> <span class="tp">UnsupportedOperationException</span>(<span class="st">&quot;No keystore&quot;</span>)
+        keystore.encryptAndStore(token)
+    }
+    <span class="kw">override</span> <span class="kw">fun</span> read(): <span class="tp">String</span>? = keystore.readDecrypted()
+}</code></pre></figure><p>Every caller that worked with <code>PrefsTokenStore</code> can now crash when you swap in <code>SecureTokenStore</code>. The fix is to make the possible failure part of the contract for everyone, so no implementation has a hidden rule.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>After: the contract says what can go wrong</span><span>Kotlin</span></figcaption><pre><code><span class="kw">interface</span> <span class="tp">TokenStore</span> {
+    /** <span class="tp">Returns</span> <span class="kw">false</span> <span class="kw">if</span> the token could not be stored. <span class="tp">Never</span> throws. */
+    <span class="kw">fun</span> save(token: <span class="tp">String</span>): <span class="tp">Boolean</span>
+    <span class="kw">fun</span> read(): <span class="tp">String</span>?
+}
+
+<span class="kw">class</span> <span class="tp">SecureTokenStore</span>(<span class="kw">private</span> <span class="kw">val</span> keystore: <span class="tp">KeystoreHelper</span>) : <span class="tp">TokenStore</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> save(token: <span class="tp">String</span>): <span class="tp">Boolean</span> {
+        <span class="kw">if</span> (!keystore.isAvailable()) <span class="kw">return</span> <span class="kw">false</span>
+        keystore.encryptAndStore(token)
+        <span class="kw">return</span> <span class="kw">true</span>
+    }
+    <span class="kw">override</span> <span class="kw">fun</span> read(): <span class="tp">String</span>? = keystore.readDecrypted()
+}</code></pre></figure><aside class="cr-note trap"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Common mistake: Test fakes count too</b><p>A <code>FakeTokenStore</code> in your tests is also an implementation. If the fake never fails but the real one can, your tests pass while production crashes. Make fakes follow the same contract, including the failure path.</p></aside><h2 id="i-interface-segregation-principle">I: Interface Segregation Principle</h2><p><strong>No class should be forced to depend on methods it does not use.</strong> Big interfaces make every implementer write empty methods, and every change to the interface touches all of them.</p><p>Android has a well known example. <code>TextWatcher</code> has three methods, and most of the time you only care about one.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Before: two empty methods you are forced to write</span><span>Kotlin</span></figcaption><pre><code>searchInput.addTextChangedListener(<span class="kw">object</span> : <span class="tp">TextWatcher</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> beforeTextChanged(s: <span class="tp">CharSequence</span>?, start: <span class="tp">Int</span>, count: <span class="tp">Int</span>, after: <span class="tp">Int</span>) {}
+    <span class="kw">override</span> <span class="kw">fun</span> onTextChanged(s: <span class="tp">CharSequence</span>?, start: <span class="tp">Int</span>, before: <span class="tp">Int</span>, count: <span class="tp">Int</span>) {}
+    <span class="kw">override</span> <span class="kw">fun</span> afterTextChanged(s: <span class="tp">Editable</span>?) {
+        viewModel.search(s.toString())
+    }
+})</code></pre></figure><p>The platform API cannot change, so AndroidX added small helpers on top. With core-ktx you ask only for the callback you need.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>After: core-ktx doAfterTextChanged</span><span>Kotlin</span></figcaption><pre><code>searchInput.doAfterTextChanged { text -&gt;
+    viewModel.search(text.toString())
+}</code></pre></figure><p><code>Animator.AnimatorListener</code> has the same problem, with four methods. That is why the platform has <code>AnimatorListenerAdapter</code>, and core-ktx has <code>doOnEnd</code>. In your own code, apply the same idea to repositories: a screen that only reads articles should not depend on an interface that can also delete and sync them.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Split by what each caller needs</span><span>Kotlin</span></figcaption><pre><code><span class="kw">interface</span> <span class="tp">ArticleReader</span> {
+    <span class="kw">fun</span> observeArticles(): <span class="tp">Flow</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Article</span>&gt;&gt;
+}
+
+<span class="kw">interface</span> <span class="tp">ArticleWriter</span> {
+    <span class="kw">suspend</span> <span class="kw">fun</span> save(article: <span class="tp">Article</span>)
+    <span class="kw">suspend</span> <span class="kw">fun</span> delete(id: <span class="tp">String</span>)
+}
+
+<span class="cm">// One class can implement both</span>
+<span class="kw">class</span> <span class="tp">ArticleRepository</span>(/* ... */) : <span class="tp">ArticleReader</span>, <span class="tp">ArticleWriter</span> { /* ... */ }
+
+<span class="cm">// The list screen only asks for what it uses, so its fake in tests is three lines</span>
+<span class="kw">class</span> <span class="tp">ArticleListViewModel</span>(<span class="kw">private</span> <span class="kw">val</span> reader: <span class="tp">ArticleReader</span>) : <span class="tp">ViewModel</span>()</code></pre></figure><h2 id="d-dependency-inversion-principle">D: Dependency Inversion Principle</h2><p><strong>High level code should depend on abstractions, not on concrete details.</strong> Your ViewModel describes what the screen does. It should not know whether articles come from Retrofit, Room or a fake list in a test.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Before: the ViewModel builds its own dependencies</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">ArticleListViewModel</span> : <span class="tp">ViewModel</span>() {
+    <span class="cm">// Built inside: you cannot replace it in a test</span>
+    <span class="kw">private</span> <span class="kw">val</span> repo = <span class="tp">ArticleRepository</span>(
+        api = <span class="tp">RetrofitClient</span>.create(<span class="tp">ArticleApi</span>::<span class="kw">class</span>.java),
+        dao = <span class="tp">AppDatabase</span>.get(<span class="tp">App</span>.context).articleDao(),
+    )
+}</code></pre></figure><p>Depend on an interface and receive it from outside. On Android, Hilt does the passing for you.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>After: depend on the interface, Hilt provides the implementation</span><span>Kotlin</span></figcaption><pre><code><span class="kw">interface</span> <span class="tp">ArticleReader</span> {
+    <span class="kw">fun</span> observeArticles(): <span class="tp">Flow</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Article</span>&gt;&gt;
+}
+
+<span class="an">@HiltViewModel</span>
+<span class="kw">class</span> <span class="tp">ArticleListViewModel</span> <span class="an">@Inject</span> constructor(
+    <span class="kw">private</span> <span class="kw">val</span> reader: <span class="tp">ArticleReader</span>,
+) : <span class="tp">ViewModel</span>() {
+    <span class="kw">val</span> articles = reader.observeArticles()
+        .stateIn(viewModelScope, <span class="tp">SharingStarted</span>.<span class="tp">WhileSubscribed</span>(<span class="nm">5_000</span>), emptyList())
+}
+
+<span class="an">@Module</span>
+<span class="an">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
+<span class="kw">abstract</span> <span class="kw">class</span> <span class="tp">DataModule</span> {
+    <span class="an">@Binds</span>
+    <span class="kw">abstract</span> <span class="kw">fun</span> bindReader(impl: <span class="tp">ArticleRepository</span>): <span class="tp">ArticleReader</span>
+}</code></pre></figure><p>The test is now simple. Pass a fake and check the state. No network, no database, no Android framework.</p><figure class="cr-code"><figcaption class="cr-code-h"><span>Testing with a fake (uses Turbine for .test)</span><span>Kotlin</span></figcaption><pre><code><span class="kw">class</span> <span class="tp">FakeReader</span>(<span class="kw">private</span> <span class="kw">val</span> items: <span class="tp">List</span>&lt;<span class="tp">Article</span>&gt;) : <span class="tp">ArticleReader</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> observeArticles() = flowOf(items)
+}
+
+<span class="an">@get</span>:<span class="tp">Rule</span>
+<span class="kw">val</span> mainRule = <span class="tp">MainDispatcherRule</span>()   <span class="cm">// swaps Dispatchers.Main so viewModelScope runs in a JVM test</span>
+
+<span class="an">@Test</span>
+<span class="kw">fun</span> showsArticles() = runTest {
+    <span class="kw">val</span> vm = <span class="tp">ArticleListViewModel</span>(<span class="tp">FakeReader</span>(listOf(<span class="tp">Article</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;SOLID&quot;</span>))))
+    vm.articles.test {
+        assertEquals(emptyList&lt;<span class="tp">Article</span>&gt;(), awaitItem())
+        assertEquals(<span class="st">&quot;SOLID&quot;</span>, awaitItem().first().title)
+    }
+}</code></pre></figure><aside class="cr-note tip"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tip: Inversion is not injection</b><p>Dependency injection is a technique: something else creates your dependencies and passes them in. Dependency inversion is the rule: depend on an abstraction. Hilt helps with the first. You still have to choose to depend on an interface.</p></aside><h2 id="how-the-five-fit-together">How the five fit together</h2><p>In a typical Android app built with the recommended architecture, the five rules show up in the same few places.</p><figure class="ax-fig ax-flow" aria-label="UI layer, then ViewModel, then Repository interface, then Implementations"><ol><li><span class="ax-fl-n">1</span><b>UI layer</b><small>Composable or Fragment only draws state and forwards clicks (S)</small></li><li><span class="ax-fl-n">2</span><b>ViewModel</b><small>Depends on small interfaces it actually uses (I, D)</small></li><li><span class="ax-fl-n">3</span><b>Repository interface</b><small>Clear promises every implementation keeps (L)</small></li><li><span class="ax-fl-n">4</span><b>Implementations</b><small>New data sources or providers are new classes, not edits (O)</small></li></ol></figure><h2 id="when-not-to-bother">When not to bother</h2><p>SOLID adds classes and interfaces, and each one is something to name and read. For a screen with one data source that will never change, an interface with a single implementation can be noise. A good rule: add the abstraction when you need a second implementation, and a test fake counts as the second one.</p></article>
+<section class="ax-iv" id="in-the-interview"><div class="ax-iv-h"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-circle"/></svg><h2>In the interview</h2></div><p>SOLID questions in Android interviews rarely ask for definitions alone. Expect &quot;show me where this breaks in an app&quot; follow-ups.</p><details><summary>Give an Android example of breaking single responsibility.</summary><p>An Activity or ViewModel that builds Retrofit, caches responses and formats UI text. Split networking and caching into a repository and formatting into its own class.</p></details><details><summary>How does dependency inversion help testing?</summary><p>If the ViewModel depends on an interface, a test can pass a fake that returns fixed data, so it runs as a plain JVM unit test without network or database.</p></details><details><summary>What is an Android API that breaks interface segregation?</summary><p>TextWatcher, and Animator.AnimatorListener. You must override every method. AndroidX core-ktx adds doAfterTextChanged and doOnEnd to fix it at the call site.</p></details><details><summary>Is a sealed class a violation of open/closed?</summary><p>Not when the set of cases is closed and owned by you, like screen states. The compiler forces every when to handle new cases. Use an interface when outside code keeps adding cases.</p></details><div class="ax-iv-links"><a href="/android-architecture-interview-questions">Android architecture interview questions<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a><a href="/android-fundamentals-interview-questions">Android fundamentals interview questions<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div></section><section class="ax-faq" id="faq"><h2>FAQ</h2><details><summary>Do I need SOLID for small Android apps?</summary><p>Not all of it. Single responsibility and dependency inversion pay off early because they make code testable. Add the others when the code starts to grow.</p></details><details><summary>Is MVVM the same as following SOLID?</summary><p>No. MVVM separates the UI from screen logic, which helps with single responsibility. You can still write a ViewModel that breaks every SOLID rule.</p></details><details><summary>Does Hilt make my code follow dependency inversion?</summary><p>Only if you inject interfaces. Hilt can inject concrete classes just as easily, which gives you injection without inversion.</p></details><details><summary>Should every repository have an interface?</summary><p>Add one when you need a second implementation. A fake for unit tests counts, so most repositories that a ViewModel uses end up with one.</p></details></section><section class="ax-src"><h2>Sources</h2><ol><li><a href="https://developer.android.com/topic/architecture" target="_blank" rel="noopener">Guide to app architecture, Android Developers</a></li><li><a href="https://developer.android.com/training/dependency-injection" target="_blank" rel="noopener">Dependency injection in Android, Android Developers</a></li><li><a href="https://developer.android.com/training/dependency-injection/hilt-android" target="_blank" rel="noopener">Dependency injection with Hilt, Android Developers</a></li><li><a href="https://developer.android.com/reference/android/text/TextWatcher" target="_blank" rel="noopener">TextWatcher reference, Android Developers</a></li><li><a href="https://developer.android.com/reference/android/animation/AnimatorListenerAdapter" target="_blank" rel="noopener">AnimatorListenerAdapter reference, Android Developers</a></li><li><a href="https://en.wikipedia.org/wiki/SOLID" target="_blank" rel="noopener">SOLID, Wikipedia</a></li></ol></section>
+</main>
+<section class="ax-more"><h2>More articles</h2><div class="ax-grid"><a class="ax-card" href="/articles/debug-android-app-android-studio" data-cat="Debugging"><span class="ax-card-top"><span class="ax-tag"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#crosshair"/></svg>Debugging</span><span class="ax-card-lv">SDE 1 and up</span></span><b>How to Debug an Android App in Android Studio, Step by Step</b><small>Everything you need to find a bug with the Android Studio debugger instead of guessing with log lines: from the first breakpoint to app startup, threads, Logcat and crash stack traces.</small><span class="ax-card-ft">26 Dec 2026 · 9 min read<span class="ax-card-go">Read<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span></a><a class="ax-card" href="/articles/baseline-profiles" data-cat="Performance"><span class="ax-card-top"><span class="ax-tag"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#zap"/></svg>Performance</span><span class="ax-card-lv">SDE 2 and up</span></span><b>Baseline Profiles in Android: What They Do and How to Measure the Gain</b><small>Why an app is slowest on its first launch after an install or update, how a Baseline Profile fixes that, and how to measure the gain so you can show a real number.</small><span class="ax-card-ft">26 Dec 2026 · 6 min read<span class="ax-card-go">Read<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></span></span></a></div></section>
+<script src="/assets/article-pages.js?v=549b8529" defer></script>
+<script src="/assets/site-nav.js?v=46c3405b" defer></script>
+<footer class="uui-footer">
+  <div class="uui-wrap">
+    <div class="uui-footer-cols">
+      <div class="uui-footer-col"><h4>Practise</h4><ul><li><a href="/questions">Question bank</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/practice">Daily practice</a></li><li><a href="/machine-coding/">Machine coding</a></li><li><a href="/mock_interview">Mock interview</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Topics</h4><ul><li><a href="/kotlin-interview-questions">Kotlin</a></li><li><a href="/kotlin-coroutines-interview-questions">Coroutines</a></li><li><a href="/jetpack-compose-interview-questions">Jetpack Compose</a></li><li><a href="/android-architecture-interview-questions">Architecture</a></li><li><a href="/hilt-dagger-interview-questions">Hilt and Dagger</a></li><li><a href="/android-performance-interview-questions">Performance</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Concepts</h4><ul><li><a href="/concept_kotlin">Kotlin</a></li><li><a href="/concept_coroutines">Coroutines and Flow</a></li><li><a href="/concept_compose">Jetpack Compose</a></li><li><a href="/concept_mvvm">MVVM</a></li><li><a href="/concept_room">Room and SQLite</a></li><li><a href="/concept_workmanager">WorkManager</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Interviews</h4><ul><li><a href="/android-system-design-interview-questions">System design</a></li><li><a href="/android-developer-behavioral-interview-questions">Behavioral</a></li><li><a href="/android-interview-questions-for-freshers">Freshers</a></li><li><a href="/android-interview-questions-for-experienced">Experienced</a></li><li><a href="/senior-android-interview-questions">Senior</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Droidly</h4><ul><li><a href="/#how-it-works">How it works</a></li><li><a href="/accuracy">How we check answers</a></li><li><a href="mailto:support@droidly.io">Contact support</a></li></ul></div>
+      <div class="uui-footer-col"><h4>Legal</h4><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/refund">Refunds</a></li></ul></div>
+    </div>
+    <div class="uui-footer-bottom">
+      <a href="/" class="uui-flogo"><img src="/assets/logo.png?v=30cf46d2" alt="Droidly" width="32" height="32"/>Droidly</a>
+      <p>© 2025–26 Droidly. Built for Android engineers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
