@@ -9,7 +9,7 @@ import datetime, html, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-ARTICLES = ['baseline_profiles']            # newest first
+ARTICLES = ['debugging_android_studio', 'baseline_profiles']            # newest first
 TODAY = datetime.date.today().isoformat()
 AUTHOR = {'name': 'Vivek Choudhary', 'role': 'Android engineer, founder of Droidly',
           'url': 'https://www.linkedin.com/in/vivek-choudhary-4686b477'}
@@ -44,7 +44,7 @@ def minutes(A):
 
 
 # ---------------------------------------------------------------- diagrams (HTML, no images)
-def diagram(kind):
+def diagram(kind, data=None):
     if kind == 'timeline':
         return ('<figure class="ax-fig ax-tl" aria-label="Without a profile, code is interpreted until a background compile days later. With a Baseline Profile, key code is compiled at install.">'
                 '<div class="ax-tl-row"><span class="ax-tl-l">Without a profile</span><div class="ax-tl-track">'
@@ -60,6 +60,9 @@ def diagram(kind):
         return ('<figure class="ax-fig ax-bars" aria-label="Time to initial display: no compilation 324.8 ms, full 315 ms, partial 312 ms, Baseline Profile 229 ms">'
                 f'<div class="ax-fig-h">Time to initial display, lower is better</div>{bars}'
                 '<figcaption>Google\'s measurement of the Now in Android sample on a Pixel 7, from the Android docs.</figcaption></figure>')
+    if kind == 'flow':
+        steps = ''.join(f'<li><span class="ax-fl-n">{i + 1}</span><b>{esc(t)}</b><small>{esc(s)}</small></li>' for i, (t, s) in enumerate(data))
+        return f'<figure class="ax-fig ax-flow" aria-label="{esc(", then ".join(t for t, _ in data))}"><ol>{steps}</ol></figure>'
     raise ValueError(kind)
 
 
@@ -67,7 +70,7 @@ def block(b):
     if b[0] == 'h':
         return f'<h2 id="{slugify(b[1])}">{md(b[1])}</h2>'
     if b[0] == 'diagram':
-        return diagram(b[1])
+        return diagram(b[1], b[2] if len(b) > 2 else None)
     if b[0] == 'code' and len(b) > 3 and b[3] == 'text':
         return f'<figure class="cr-code"><figcaption class="cr-code-h"><span>{esc(b[2])}</span><span>Text</span></figcaption><pre><code>{esc(b[1])}</code></pre></figure>'
     if b[0] == 'code' and '.gradle.kts' in (b[2] if len(b) > 2 else ''):
