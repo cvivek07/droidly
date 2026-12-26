@@ -984,7 +984,7 @@
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         Continue with Google
       </button>
-      <div class="auth-switch">Don't have an account? <a href="#" onclick="switchTab('signup');return false;">Create one free →</a></div>
+      <div class="auth-switch">Don't have an account? <a href="#" onclick="switchTab('signup');return false;">Create one →</a></div>
     </div>
     <div id="formSignup" style="display:none">
       <div class="auth-field">
@@ -1006,7 +1006,7 @@
         </div>
         <div class="auth-error" id="suPassErr">Password must be at least 6 characters.</div>
       </div>
-      <button class="auth-submit" id="suBtn" onclick="handleSignUp()">Create Free Account →</button>
+      <button class="auth-submit" id="suBtn" onclick="handleSignUp()">Create Account →</button>
       <div class="auth-divider">or continue with</div>
       <button class="auth-google" onclick="handleGoogleAuth()">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -1073,9 +1073,9 @@ async function handleSignUp(){
   if(!email||!email.includes('@')){showErr('suEmailErr','suEmail');valid=false}
   if(pass.length<6){showErr('suPassErr','suPassword');valid=false}
   if(!valid)return;
-  setLoading('suBtn',true,'Create Free Account →');
+  setLoading('suBtn',true,'Create Account →');
   const{data,error}=await db.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
-  setLoading('suBtn',false,'Create Free Account →');
+  setLoading('suBtn',false,'Create Account →');
   if(error){if(error.message.toLowerCase().includes('already')){showErr('suEmailExistsErr','suEmail')}else{showToast(error.message,'error-toast')}return}
   if(data.user&&!data.session){showVerifyState(email)}
   else if(data.session){closeAuthModal();updateNavForUser(data.user);showToast('🎉 Welcome to Droidly, '+name.split(' ')[0]+'!','success')}
@@ -1372,6 +1372,6 @@ const observer=new IntersectionObserver(entries=>{
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=46c3405b" defer></script>
+<script src="/assets/site-nav.js?v=e5c261e9" defer></script>
 </body>
 </html>

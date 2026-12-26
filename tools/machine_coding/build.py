@@ -152,7 +152,7 @@ def problem_page(p, probs):
 <section class="mc-sec"><h2>Hints</h2>{hints}</section>
 <section class="mc-sec mc-prob"><h2>Approach</h2>{p['approach']}</section>
 {sol}
-<aside class="tp-box"><div><b>Practise it under interview conditions.</b><span>Timer, editor and tests in your browser. Your solved problems are saved to your free account.</span></div><a href="/machine_coding#{p['slug']}">Open the editor</a></aside>
+<aside class="tp-box"><div><b>Practise it under interview conditions.</b><span>Timer, editor and tests in your browser. Your solved problems are saved to your account.</span></div><a href="/machine_coding#{p['slug']}">Open the editor</a></aside>
 <section class="tp-more"><h2>More machine coding problems</h2><div class="tp-grid">{others}</div>
 <p><a class="tp-all" href="/questions">Android interview questions with answers</a></p></section>
 </main>

@@ -1,7 +1,7 @@
 /*!
  * Droidly site navigation: the same top links, "Browse" menu and phone menu on every page.
  * Include once per page: <script src="/assets/site-nav.js" defer></script>
- * Also adds the Untitled UI header buttons ("Log in" + "Start free"); styles live in uui-site.css.
+ * Also adds the Untitled UI header buttons ("Log in" + "Get started"); styles live in uui-site.css.
  * Works with each page's own <nav> markup: it fills the page's link row (.nav-center / .qn-links / .tp-links,
  * or adds one) and appends the menu. Same on every page, the homepage included.
  * To add or rename a link, change the lists below.
@@ -15,7 +15,7 @@
 
   // ---- account area: the same on every page ----
   // Pages with their own sign-in code (homepage, app pages, articles) keep it. Pages without it (topic pages,
-  // machine coding problems, legal pages) get the same "Log in / Start free" buttons and account menu here.
+  // machine coding problems, legal pages) get the same "Log in / Get started" buttons and account menu here.
   // Signed-in state comes from the session Supabase saves for this site (the only thing kept in the browser);
   // supabase-js and the sign-in dialog load only when someone clicks "Log in" or "Log out".
   var SB_KEY = 'sb-dquheflcmcppldrnckzf-auth-token';
@@ -53,7 +53,7 @@
     render();
     aIn.addEventListener('click', function () {
       aIn.disabled = true;
-      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=d14f51a8'); })
+      loadSb().then(function () { return loadJs('/assets/auth-dialog.js?v=dbb4a1f9'); })
         .then(function () { aIn.disabled = false; window.openAuthModal('signin'); })
         .catch(function () { aIn.disabled = false; location.href = '/roadmap'; });
     });
@@ -234,12 +234,12 @@
   var right = nav.querySelector('.nav-right, .tp-cta');
   if (right && right.parentNode === nav) nav.insertBefore(burger, right); else nav.appendChild(burger);
 
-  // ---- header buttons (Untitled UI): "Log in" + green "Start free" ----
+  // ---- header buttons (Untitled UI): "Log in" + green "Get started" ----
   var signIn = nav.querySelector('.btn-nav');
   if (signIn && /sign\s*in/i.test(signIn.textContent)) signIn.textContent = 'Log in';
   if (signIn && !nav.querySelector('.tp-cta, .uui-start, #navStartBtn')) {
     var start = document.createElement('a');
-    start.href = '/roadmap'; start.className = 'uui-start'; start.textContent = 'Start free';
+    start.href = '/roadmap'; start.className = 'uui-start'; start.textContent = 'Get started';
     start.addEventListener('click', function () { try { gtag('event', 'nav_start_free'); } catch (e) {} });
     signIn.insertAdjacentElement('afterend', start);
     var sync = function () { start.style.display = getComputedStyle(signIn).display === 'none' ? 'none' : ''; };
