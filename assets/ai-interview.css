@@ -291,3 +291,15 @@
   .ai-cb span{display:none}
   .ai-ctrl .ai-end{height:38px}
 }
+
+/* Mic (28 Dec 2026) */
+.ai-cb.live{border-color:#c4392c;color:#c4392c;background:#fdf1ef}
+.ai-cb.live svg{animation:ai-pulse 1.2s ease-in-out infinite}
+.ai-tile.me.speaking{box-shadow:0 0 0 3px #7fc49b}
+.ai-micstate{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.ai-micstate[hidden]{display:none}
+.ai-micstate.live{color:#c4392c}
+.ai-micstate.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#c4392c;animation:ai-pulse 1.2s ease-in-out infinite}
+.ai-micnote{margin:8px 0 0;font-size:13.5px;line-height:20px;color:#8f3a2e}
+.ai-micnote[hidden]{display:none}
+@media (max-width:600px){.ai-micstate{font-size:12px}}
