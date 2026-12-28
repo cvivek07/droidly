@@ -64,7 +64,8 @@ export const STYLES = {
   product: { label: 'Product company', company: 'a consumer product company with a large Android app', focus: 'Care about app quality at scale: performance, testing, architecture that a team can keep working in.' },
   bigtech: { label: 'Big tech', company: 'a large tech company', focus: 'Expect structured, in-depth answers: internals, edge cases, and clear reasoning about trade-offs.' },
 }
-const NAMES = ['Priya', 'Arjun', 'Neha', 'Rahul', 'Ananya', 'Karan', 'Sara', 'Vikram', 'Meera', 'Daniel']
+// One interviewer for now: Priya, whose photo is /assets/interviewers/f1.jpg (listed in index.json)
+const NAMES = ['Priya']
 export function pickPersona(style, seed = Date.now()) {
   const st = STYLES[style] ? style : 'product'
   const r = rng(seed)
