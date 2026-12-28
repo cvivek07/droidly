@@ -337,3 +337,18 @@
   @keyframes ai-lvl{0%{height:25%}100%{height:100%}}
 }
 @media (prefers-reduced-motion:reduce){.ai-tile.talking .ai-eq i{height:70%}}
+
+/* 3D interviewer (28 Dec 2026): a talking 3D Priya over a blurred room; tap her to interrupt */
+.ai-3dwrap{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.ai-3d{position:absolute;inset:0}
+.ai-3d canvas{display:block}
+.ai-tile.them.is-3d{background:#24312a url(/assets/interviewers/room.jpg) center/cover}
+.ai-tile.them.is-3d .ai-3dwrap{opacity:1}
+.ai-tile.them.is-3d .ai-avatar{opacity:0;transition:opacity .6s ease}
+.ai-tile.them.talking{cursor:pointer}
+.ai-micstate.sending{color:var(--sage,#2e6040)}
+.ai-micstate.sending::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:ai-pulse .8s ease-in-out infinite}
+@media (max-width:900px){
+  .ai-tile.them.is-3d .ai-cap{bottom:8px;font-size:13px;line-height:18px;max-width:calc(100% - 24px)}
+  .ai-tile.them:has(.ai-cap.on) .ai-name{opacity:0}
+}

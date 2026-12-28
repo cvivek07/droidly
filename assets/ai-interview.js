@@ -183,6 +183,20 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) for (var j = 0; j < vids.length; j++) { vids[j].removeAttribute('autoplay'); vids[j].pause(); }
   }
 
+  /* The 3D interviewer: a talking 3D Priya (assets/ai-avatar.mjs), loaded when a call starts. Her lips follow the words
+     the browser voice is saying. If WebGL or the model is not available, the photo stays. */
+  var A3 = { on: false, wb: false, mpc: 62, t0: 0 };
+  function avatar3d(s) {
+    if (A3.on || A3.loading || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var tile = $('#aiThem'); if (!tile) return;
+    var layer = $('#ai3d'); if (!layer) { layer = document.createElement('div'); layer.id = 'ai3d'; layer.className = 'ai-3dwrap'; layer.setAttribute('aria-hidden', 'true'); tile.insertBefore(layer, tile.firstChild.nextSibling); }
+    A3.loading = true;
+    import('/assets/ai-avatar.mjs?v=8e90057e').then(function () { return window.DroidlyAvatar.mount(layer, '/assets/interviewers/priya.glb?v=5a3658de'); })
+      .then(function (ok) { A3.loading = false; if (!ok) return; A3.on = true; tile.classList.add('is-3d'); track('ai_avatar_3d', { ok: true }); })
+      .catch(function () { A3.loading = false; });
+  }
+  function av(fn) { var a = window.DroidlyAvatar; if (A3.on && a) { try { fn(a); } catch (e) { /* the call goes on without the avatar */ } } }
+
   function sayable(text) {
     return String(text || '').replace(/```[\s\S]*?```/g, ' (code example in the chat) ').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
   }
@@ -199,7 +213,7 @@
   if (TTS && TTS.addEventListener) TTS.addEventListener('voiceschanged', function () { callSt.voiceObj = null; });
   function talking(on) { var t = $('#aiThem'); if (t) t.classList.toggle('talking', !!on); }
   function caption(text) { var c = $('#aiCap'); if (!c) return; c.textContent = text || ''; c.classList.toggle('on', !!text && callSt.cc); }
-  function hush() { var was = $('#aiThem') && $('#aiThem').classList.contains('talking'); callSt.run++; clearTimeout(callSt.timer); if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } talking(false); caption(''); if (was && micSt.want) setTimeout(listen, 200); }
+  function hush() { var was = $('#aiThem') && $('#aiThem').classList.contains('talking'); callSt.run++; clearTimeout(callSt.timer); if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } av(function (a) { a.stop(); }); talking(false); caption(''); if (was && micSt.want) setTimeout(listen, 200); }
   // The interviewer says a message: spoken with the browser's voice (or silently, when muted), one sentence at a time, with captions.
   function say(text) {
     hush();
@@ -209,18 +223,27 @@
     pauseMic(); talking(true);
     (function next() {
       if (run !== callSt.run) return;
-      if (i >= parts.length) { talking(false); listen(); callSt.timer = setTimeout(function () { if (run === callSt.run) caption(''); }, 1600); return; }
+      if (i >= parts.length) { talking(false); av(function (a) { a.look(); }); listen(); callSt.timer = setTimeout(function () { if (run === callSt.run) caption(''); }, 1600); return; }
       var p = parts[i++].trim(); caption(p);
       if (callSt.voice && !silent && TTS && window.SpeechSynthesisUtterance) {
         var u = new SpeechSynthesisUtterance(p), started = false;
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
         var done = false, go = function () { if (done || run !== callSt.run) return; done = true; clearTimeout(callSt.timer); next(); };
-        u.rate = 1.02; u.onstart = function () { started = true; }; u.onend = go;
+        u.rate = 1.02;
+        u.onstart = function () { started = true; A3.t0 = Date.now(); if (!A3.wb) av(function (a) { a.sentence(p, p.length * A3.mpc); }); };
+        // browsers that report each word as it is spoken: move the lips word by word, in step with the voice
+        u.onboundary = function (e) {
+          if (run !== callSt.run || (e.name && e.name !== 'word')) return;
+          if (!A3.wb) { A3.wb = true; av(function (a) { a.stop(); }); }
+          var w = (p.slice(e.charIndex).match(/^[^\s]+/) || [''])[0];
+          av(function (a) { a.word(w, Math.min(700, Math.max(140, w.length * A3.mpc))); });
+        };
+        u.onend = function () { if (started && !A3.wb && p.length > 12) { var mpc = (Date.now() - A3.t0) / p.length; if (mpc > 35 && mpc < 140) A3.mpc = A3.mpc * 0.6 + mpc * 0.4; } go(); };
         // the voice failed (no voices installed, blocked): keep the avatar and captions going at reading pace
-        u.onerror = function (e) { if (!started && !(e && /interrupted|canceled/.test(e.error))) { silent = true; done = true; clearTimeout(callSt.timer); callSt.timer = setTimeout(next, readMs(p)); } else go(); };
+        u.onerror = function (e) { if (!started && !(e && /interrupted|canceled/.test(e.error))) { silent = true; done = true; clearTimeout(callSt.timer); av(function (a) { a.sentence(p, readMs(p) - 200); }); callSt.timer = setTimeout(next, readMs(p)); } else go(); };
         callSt.timer = setTimeout(go, readMs(p) * 1.8 + 2500);   // some browsers never fire onend: carry on anyway
         try { TTS.speak(u); } catch (e) { go(); }
-      } else callSt.timer = setTimeout(next, readMs(p));
+      } else { av(function (a) { a.sentence(p, readMs(p) - 200); }); callSt.timer = setTimeout(next, readMs(p)); }
     })();
   }
   function readMs(p) { return Math.max(1400, p.split(/\s+/).length * 330); }
@@ -259,11 +282,22 @@
     var ph = $('#aiMePh'); if (ph) ph.querySelector('span').textContent = 'Camera off';
     ctrls();
   }
-  /* Mic: answer by speaking. The browser's speech recognition turns speech into text in the answer box (Chrome, Edge,
-     Safari; not Firefox). Nothing is sent on its own: you edit if needed and tap Send. The mic pauses while the
-     interviewer talks and comes back on afterwards, so their voice is not typed into your answer. */
+  /* Mic: answer by speaking, like a call. The browser's speech recognition turns speech into text in the answer box
+     (Chrome, Edge, Safari; not Firefox). When you stop talking for a moment the answer is sent; typing in the box
+     stops that, so you can edit and tap Send. The mic pauses while the interviewer talks and comes back on afterwards,
+     so their voice is not typed into your answer. Tap the interviewer (or press Esc) to interrupt her. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var micSt = { want: false, on: false, rec: null, base: '', fin: '' };
+  var micSt = { want: false, on: false, rec: null, base: '', fin: '', auto: null, editing: false, asked: false };
+  var AUTO_MS = 2300;
+  // send the spoken answer after a short pause, unless the person is editing it
+  function autoArm() {
+    clearTimeout(micSt.auto); micSt.auto = null;
+    if (!micSt.want || micSt.editing || state.busy || !$('#aiInput').value.trim()) { autoUi(false); return; }
+    autoUi(true);
+    micSt.auto = setTimeout(function () { micSt.auto = null; autoUi(false); if (micSt.want && !micSt.editing && !state.busy && $('#aiInput').value.trim()) { track('ai_voice_autosend'); send(false); } }, AUTO_MS);
+  }
+  function autoCancel() { clearTimeout(micSt.auto); micSt.auto = null; autoUi(false); }
+  function autoUi(on) { var st = $('#aiMicState'); if (!st) return; st.classList.toggle('sending', !!on); if (on) { st.hidden = false; st.textContent = 'Sending when you pause · type to edit instead'; } else micUi(); }
   function speechLang() {
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
     if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'en-IN';
@@ -277,20 +311,22 @@
     b.innerHTML = ico(micSt.want ? ICON.micOn : ICON.micOff) + '<span>' + (!SR ? 'No voice here' : listening ? 'Listening' : paused ? 'Mic paused' : 'Mic off') + '</span>';
     b.setAttribute('aria-pressed', String(micSt.want)); b.classList.toggle('off', !micSt.want); b.classList.toggle('live', listening); tip(b);
     $('#aiMe').classList.toggle('speaking', listening);
-    var ta = $('#aiInput'); if (ta) ta.placeholder = listening ? 'Listening… speak your answer, then tap Send' : 'Type your answer, or tap Mic to speak it…';
-    var st = $('#aiMicState'); if (st) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks'; st.classList.toggle('live', listening); }
+    var ta = $('#aiInput'); if (ta) ta.placeholder = listening ? 'Listening… just answer out loud. It sends when you pause.' : 'Type your answer, or tap Mic to speak it…';
+    var st = $('#aiMicState'); if (st && !micSt.auto) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks · tap her to interrupt'; st.classList.toggle('live', listening); }
   }
   function listen() {                                   // start (or restart) recognition into the answer box
     if (!SR || !micSt.want || micSt.on || state.busy || $('#aiThem').classList.contains('talking')) { micUi(); return; }
     var ta = $('#aiInput'), rec = new SR();
     rec.lang = speechLang(); rec.continuous = true; rec.interimResults = true;
-    micSt.rec = rec; micSt.on = true; micSt.base = ta.value; micSt.fin = '';
+    micSt.rec = rec; micSt.on = true; micSt.base = ta.value; micSt.fin = ''; micSt.editing = false;
     rec.onresult = function (e) {
       if (micSt.rec !== rec) return;
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) micSt.fin += r[0].transcript + ' '; else interim += r[0].transcript; }
       ta.value = joinText(micSt.base, micSt.fin + interim).slice(0, 3000); count();
       ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; ta.scrollTop = ta.scrollHeight;
+      autoArm();
+      if (Date.now() - (micSt.lookAt || 0) > 2500) { micSt.lookAt = Date.now(); av(function (a) { a.look(); }); }   // she looks at you while you talk
     };
     rec.onerror = function (e) {
       if (micSt.rec !== rec || e.error === 'no-speech' || e.error === 'aborted') return;
@@ -308,7 +344,7 @@
     try { rec.start(); micNote(''); } catch (x) { micSt.on = false; micSt.rec = null; }
     micUi();
   }
-  function pauseMic() { var r = micSt.rec; micSt.on = false; micSt.rec = null; if (r) { try { r.stop(); } catch (x) { /* already stopped */ } } micUi(); }
+  function pauseMic() { autoCancel(); var r = micSt.rec; micSt.on = false; micSt.rec = null; if (r) { try { r.stop(); } catch (x) { /* already stopped */ } } micUi(); }
   function micToggle() {
     if (!SR) { micNote('Speaking your answer works in Chrome, Edge and Safari. In this browser, please type it.'); return; }
     micSt.want = !micSt.want;
@@ -316,7 +352,10 @@
     micUi();
   }
   // typing by hand while listening: keep what was typed and add new speech after it
-  document.addEventListener('input', function (e) { if (e.isTrusted && micSt.on && e.target.id === 'aiInput') { micSt.base = e.target.value; micSt.fin = ''; } }, true);
+  document.addEventListener('input', function (e) { if (e.isTrusted && micSt.on && e.target.id === 'aiInput') { micSt.base = e.target.value; micSt.fin = ''; micSt.editing = true; autoCancel(); } }, true);
+  // interrupt the interviewer: tap her tile or press Esc while she is talking
+  function interrupt() { var t = $('#aiThem'); if (t && t.classList.contains('talking')) { hush(); track('ai_interrupt'); if (!micSt.want && SR) { micSt.want = true; listen(); } } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#aiCall').hidden) interrupt(); });
 
   function leaveCall() { micSt.want = false; pauseMic(); hush(); camOff(); var w = $('.ai-wrap'); if (w) w.classList.remove('wide'); var r = $('#aiRoom'); if (r) r.classList.remove('in-call'); }
   window.addEventListener('pagehide', leaveCall);
@@ -330,6 +369,9 @@
     var host = $('#aiAvatar'); host.dataset.name = name; host.dataset.set = ''; host.classList.remove('has-vid', 'is-photo'); host.innerHTML = avatarSvg(name);
     $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
     loadVids().then(function (m) { var set = vidFor(name, (m && m.sets) || []); if (set && state.sess === s) showVideo(host, set, m.v); });
+    $('#aiThem').classList.toggle('is-3d', A3.on && !!FEMALE[name]);
+    if (FEMALE[name]) avatar3d(s);
+    if (SR && !micSt.asked) { micSt.asked = true; micSt.want = true; micUi(); }
     callSt.voiceObj = null; ctrls();
     var bar = $('.ai-bar'); $('#aiRoom').style.setProperty('--barh', (bar ? bar.offsetHeight : 64) + 'px');
   }
@@ -346,7 +388,7 @@
     return call('config').then(function (c) {
       cfg = c || cfg;
       var f = $('#aiFine'), base = 'Answer in your own words, and use the Code button for code. Your answers are saved in your account so you can see your feedback later. Don\'t include personal or confidential company details.';
-      if (SR) base += ' Speaking an answer uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly keeps only the text.';
+      if (SR) base += ' Speaking an answer uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly keeps only the text. The mic turns on when the interview starts (tap Mic to turn it off), and a spoken answer is sent when you pause; type in the box to edit it first.';
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
       if (f) f.textContent = base;
       if (cfg.perDay === 0) { var hp = $('.ai-hero p'); if (hp) hp.textContent = hp.textContent.replace(/,? one interview a day\.?/, '.'); }
@@ -644,6 +686,7 @@
       bubble('interviewer', 'Okay, let\'s stop here. Let me put your feedback together.'); finish();
     });
     $('#aiMicBtn').addEventListener('click', micToggle);
+    $('#aiThem').addEventListener('click', interrupt);
     $('#aiCamBtn').addEventListener('click', function () { if (callSt.cam) camOff(); else camOn(); });
     $('#aiVoiceBtn').addEventListener('click', function () { callSt.voice = !callSt.voice; if (!callSt.voice && TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } ctrls(); track('ai_voice_toggle', { on: callSt.voice }); });
     $('#aiCcBtn').addEventListener('click', function () { callSt.cc = !callSt.cc; ctrls(); var c = $('#aiCap'); c.classList.toggle('on', !!c.textContent && callSt.cc); });

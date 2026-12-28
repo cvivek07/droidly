@@ -16,8 +16,8 @@ def ver(path):
     return cache[path]
 changed = 0
 # scripts that load other scripts (site-nav.js loads user-menu.js / auth-dialog.js on some pages): version those strings first
-JSREF = re.compile(r'''(['"])(/assets/[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(['"])''')
-for p in sorted(glob.glob(os.path.join(ROOT, 'assets', '*.js'))):
+JSREF = re.compile(r'''(['"])(/assets/[\w./-]+\.(?:css|js|mjs|glb))(?:\?v=[0-9a-f]+)?(['"])''')
+for p in sorted(glob.glob(os.path.join(ROOT, 'assets', '*.js')) + glob.glob(os.path.join(ROOT, 'assets', '*.mjs')), key=lambda x: (not x.endswith('.mjs'), x)):
     s = open(p, encoding='utf-8').read()
     o = JSREF.sub(lambda m: m.group(0) if not ver(m.group(2)) or m.group(2).endswith(os.path.basename(p)) else f'{m.group(1)}{m.group(2)}?v={ver(m.group(2))}{m.group(3)}', s)
     o = LOGOJS.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={ver(m.group(2))}{m.group(3)}', o)
