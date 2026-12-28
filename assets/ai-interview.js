@@ -1,4 +1,4 @@
-/* Droidly AI mock interviewer (24-25 Dec 2026; text chat only since 28 Dec 2026): setup, the interview room, the scorecard and history.
+/* Droidly AI mock interviewer (24-25 Dec 2026; video-call layout with typed answers since 28 Dec 2026): setup, the interview room, the scorecard and history.
    Two modes: 'ai' (the AI interviewer asks and follows up) and 'self' (self-review: answer on the clock, compare with the
    model answer, rate yourself), used when no AI is switched on, today's AI interviews are booked up, or the AI is busy.
    Talks to the ai-interview edge function; history is read from mock_sessions (RLS: own rows). Nothing is kept in
@@ -129,6 +129,113 @@
     track('ai_code_block');
   }
 
+  /* ---------- the call: animated interviewer, browser voice with captions, your camera (never recorded) ---------- */
+  var TTS = window.speechSynthesis;
+  var callSt = { voice: true, cc: true, cam: null, timer: null, voiceObj: null, run: 0 };
+  var FEMALE = { Priya: 1, Neha: 1, Ananya: 1, Sara: 1, Meera: 1 };
+  var SKIN = ['#f1c7a5', '#e0ac84', '#c98d63', '#a86f4c', '#f3d2b8'], HAIR = ['#2b2118', '#3b2a1f', '#1d1a19', '#5a3a24', '#272320'], SHIRT = ['#2e6040', '#33506e', '#6a4a7a', '#7a5233', '#3d5a5a'];
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function avatarSvg(name) {
+    var h = hash(name || 'AI'), skin = SKIN[h % 5], hair = HAIR[(h >> 3) % 5], shirt = SHIRT[(h >> 6) % 5], f = FEMALE[name];
+    var back = f ? '<path d="M64 102C58 62 88 38 120 38s62 24 56 64l8 78q-64 22-128 0z" fill="' + hair + '"/>' : '';
+    var top = f ? '<path d="M68 106C62 64 90 40 120 40s58 24 52 66c-10-20-30-30-52-30s-42 10-52 30z" fill="' + hair + '"/>'
+      : '<path d="M70 98C66 60 92 44 120 44s54 16 50 54c-8-16-28-24-50-24s-42 8-50 24z" fill="' + hair + '"/>';
+    return '<svg viewBox="0 0 240 240" class="ai-face2" role="img" aria-label="' + esc(name || 'Interviewer') + '">' + back +
+      '<path d="M44 240c4-40 34-62 76-62s72 22 76 62z" fill="' + shirt + '"/>' +
+      '<path d="M104 160h32v26c-6 8-26 8-32 0z" fill="' + skin + '"/>' +
+      '<ellipse cx="120" cy="112" rx="50" ry="58" fill="' + skin + '"/>' +
+      '<ellipse cx="70" cy="116" rx="7" ry="11" fill="' + skin + '"/><ellipse cx="170" cy="116" rx="7" ry="11" fill="' + skin + '"/>' + top +
+      '<g class="ai-brows" fill="none" stroke="' + hair + '" stroke-width="4" stroke-linecap="round"><path d="M90 96q10-6 20 0"/><path d="M130 96q10-6 20 0"/></g>' +
+      '<g class="ai-eyes" fill="#1e1b18"><ellipse cx="100" cy="112" rx="5" ry="6"/><ellipse cx="140" cy="112" rx="5" ry="6"/></g>' +
+      '<path d="M120 120q-4 14 0 18" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-linecap="round"/>' +
+      '<g class="ai-mouth"><path d="M104 146q16 10 32 0" fill="none" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round"/><ellipse class="ai-mo" cx="120" cy="149" rx="11" ry="6" fill="#5e2a22"/></g>' +
+      '</svg>';
+  }
+  function sayable(text) {
+    return String(text || '').replace(/```[\s\S]*?```/g, ' (code example in the chat) ').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  function sentences(t) { return t.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || []; }
+  function pickVoice() {
+    if (callSt.voiceObj || !TTS) return callSt.voiceObj;
+    var vs = TTS.getVoices() || [], f = FEMALE[(state.sess && state.sess.persona && state.sess.persona.name) || ''];
+    var en = vs.filter(function (v) { return /^en/i.test(v.lang); });
+    var pref = en.filter(function (v) { return /^en-(IN|GB)/i.test(v.lang); }).concat(en);
+    var byGender = pref.filter(function (v) { return f ? /female|woman|samantha|veena|karen|moira|tessa|zira|aria|jenny|sonia|neerja|google uk english female/i.test(v.name) : /male|man|daniel|rishi|alex|guy|ryan|thomas|google uk english male/i.test(v.name) && !/female/i.test(v.name); });
+    callSt.voiceObj = byGender[0] || pref[0] || null;
+    return callSt.voiceObj;
+  }
+  if (TTS && TTS.addEventListener) TTS.addEventListener('voiceschanged', function () { callSt.voiceObj = null; });
+  function talking(on) { var t = $('#aiThem'); if (t) t.classList.toggle('talking', !!on); }
+  function caption(text) { var c = $('#aiCap'); if (!c) return; c.textContent = text || ''; c.classList.toggle('on', !!text && callSt.cc); }
+  function hush() { callSt.run++; clearTimeout(callSt.timer); if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } talking(false); caption(''); }
+  // The interviewer says a message: spoken with the browser's voice (or silently, when muted), one sentence at a time, with captions.
+  function say(text) {
+    hush();
+    if (!state.sess || state.sess.mode === 'self' || $('#aiCall').hidden) return;
+    var parts = sentences(sayable(text)), i = 0, run = callSt.run, silent = false, v = callSt.voice && TTS && window.SpeechSynthesisUtterance ? pickVoice() : null;
+    if (!parts.length) return;
+    talking(true);
+    (function next() {
+      if (run !== callSt.run) return;
+      if (i >= parts.length) { talking(false); callSt.timer = setTimeout(function () { if (run === callSt.run) caption(''); }, 1600); return; }
+      var p = parts[i++].trim(); caption(p);
+      if (callSt.voice && !silent && TTS && window.SpeechSynthesisUtterance) {
+        var u = new SpeechSynthesisUtterance(p), started = false;
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+        var done = false, go = function () { if (done || run !== callSt.run) return; done = true; clearTimeout(callSt.timer); next(); };
+        u.rate = 1.02; u.onstart = function () { started = true; }; u.onend = go;
+        // the voice failed (no voices installed, blocked): keep the avatar and captions going at reading pace
+        u.onerror = function (e) { if (!started && !(e && /interrupted|canceled/.test(e.error))) { silent = true; done = true; clearTimeout(callSt.timer); callSt.timer = setTimeout(next, readMs(p)); } else go(); };
+        callSt.timer = setTimeout(go, readMs(p) * 1.8 + 2500);   // some browsers never fire onend: carry on anyway
+        try { TTS.speak(u); } catch (e) { go(); }
+      } else callSt.timer = setTimeout(next, readMs(p));
+    })();
+  }
+  function readMs(p) { return Math.max(1400, p.split(/\s+/).length * 330); }
+  var ICON = {
+    camOn: '<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+    camOff: '<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10M1 1l22 22"/>',
+    volOn: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+    volOff: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+    cc: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10.5a2.5 2.5 0 1 0 0 3M17 10.5a2.5 2.5 0 1 0 0 3"/>'
+  };
+  function ico(path) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; }
+  function ctrls() {
+    var on = !!callSt.cam, b = $('#aiCamBtn'); if (!b) return;
+    b.innerHTML = ico(on ? ICON.camOn : ICON.camOff) + '<span>' + (on ? 'Camera on' : 'Camera off') + '</span>'; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', !on);
+    var vb = $('#aiVoiceBtn'); vb.innerHTML = ico(callSt.voice ? ICON.volOn : ICON.volOff) + '<span>' + (callSt.voice ? 'Voice on' : 'Muted') + '</span>'; vb.setAttribute('aria-pressed', String(callSt.voice)); vb.classList.toggle('off', !callSt.voice);
+    vb.hidden = !TTS;
+    var cb = $('#aiCcBtn'); cb.innerHTML = ico(ICON.cc) + '<span>' + (callSt.cc ? 'Captions on' : 'Captions off') + '</span>'; cb.setAttribute('aria-pressed', String(callSt.cc)); cb.classList.toggle('off', !callSt.cc);
+    $('#aiCap').hidden = !callSt.cc;
+  }
+  function camOn() {
+    var ph = $('#aiMePh');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { ph.querySelector('span').textContent = 'No camera here'; return; }
+    navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false }).then(function (st) {
+      if ($('#aiRoom').hidden) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      callSt.cam = st; var v = $('#aiCam'); v.srcObject = st; $('#aiMe').classList.add('live'); ctrls(); track('ai_camera', { on: 1 });
+    }).catch(function () { ph.querySelector('span').textContent = 'Camera blocked'; track('ai_camera', { on: 0, blocked: 1 }); });
+  }
+  function camOff() {
+    if (callSt.cam) { callSt.cam.getTracks().forEach(function (t) { t.stop(); }); callSt.cam = null; }
+    var v = $('#aiCam'); if (v) v.srcObject = null; var me = $('#aiMe'); if (me) me.classList.remove('live');
+    var ph = $('#aiMePh'); if (ph) ph.querySelector('span').textContent = 'Camera off';
+    ctrls();
+  }
+  function leaveCall() { hush(); camOff(); var w = $('.ai-wrap'); if (w) w.classList.remove('wide'); var r = $('#aiRoom'); if (r) r.classList.remove('in-call'); }
+  window.addEventListener('pagehide', leaveCall);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
+  function setupCall(s) {
+    var chat = s.mode !== 'self' && s.status === 'active';
+    $('#aiCall').hidden = !chat; $('#aiRoom').classList.toggle('in-call', chat); $('.ai-wrap').classList.toggle('wide', chat);
+    var end = $('#aiEnd'); (chat ? $('.ai-ctrl') : $('.ai-bar')).appendChild(end);
+    if (!chat) { leaveCall(); return; }
+    var p = s.persona || {}, name = p.name || 'Interviewer';
+    $('#aiAvatar').innerHTML = avatarSvg(name); $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
+    callSt.voiceObj = null; ctrls();
+    var bar = $('.ai-bar'); $('#aiRoom').style.setProperty('--barh', (bar ? bar.offsetHeight : 64) + 'px');
+  }
+
   /* ---------- views ---------- */
   function show(id) { ['aiSetup', 'aiRoom', 'aiCard'].forEach(function (x) { $('#' + x).hidden = x !== id; }); window.scrollTo(0, 0); }
   function chips(host, list, cur, key) {
@@ -192,6 +299,7 @@
     var t = $('#aiTyping'), p = state.sess && state.sess.persona;
     if (on && !t) { t = bubble('interviewer', '…', 'typing'); t.id = 'aiTyping'; t.querySelector('.ai-b').innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span><span class="ai-tl">' + esc(p && p.name ? p.name + ' is typing' : 'Typing') + '</span>'; }
     if (!on && t) t.remove();
+    var th = $('#aiThem'); if (th) th.classList.toggle('thinking', !!on);
   }
   function initials() { var p = state.sess && state.sess.persona; return p && p.name ? p.name.slice(0, 1).toUpperCase() : 'AI'; }
   function progress() {
@@ -221,7 +329,10 @@
     (s.turns || []).forEach(function (t) { bubble(t.role, t.content); });
     progress(); clearInterval(state.timer); state.timer = setInterval(tick, 1000); tick();
     var ta = $('#aiInput'); ta.value = ''; ta.focus({ preventScroll: true }); count();
+    setupCall(s);
     if (s.status === 'scoring') { finish(); return; }
+    var lastT = (s.turns || []).filter(function (t) { return t.role === 'interviewer'; }).pop();
+    if (lastT) say(lastT.content);
   }
   function count() { var ta = $('#aiInput'), n = ta.value.length; ta.classList.toggle('code', ta.value.indexOf('```') >= 0); $('#aiCount').textContent = n > 2400 ? n + ' / 3000' : ''; $('#aiSend').disabled = !$('#aiInput').value.trim() || state.busy; }
   // kind: a quick reply ('hint', 'rephrase', 'idk'); the answer box keeps any draft
@@ -235,7 +346,7 @@
     if (kind) track('ai_quick_reply', { kind: kind });
     call(skip ? 'skip' : 'reply', body).then(function (r) {
       if (kind === 'hint' || kind === 'rephrase') { (state.used[qi] = state.used[qi] || {})[kind] = true; }
-      typing(false); bubble('interviewer', r.reply); state.sess.q_index = r.q_index; if (r.phase) state.sess.phase = r.phase;
+      typing(false); bubble('interviewer', r.reply); say(r.reply); state.sess.q_index = r.q_index; if (r.phase) state.sess.phase = r.phase;
       state.sess.followups = r.q_index !== qi ? 0 : (r.followups != null ? r.followups : state.sess.followups);
       state.busy = false; progress(); count();
       if (r.done) { state.sess.status = 'scoring'; quick(); steps(); finish(); } else ta.focus({ preventScroll: true });
@@ -256,7 +367,7 @@
   }
   function finish() {
     if (!state.sess) return;
-    clearInterval(state.timer); state.busy = true; $('#aiComposer').hidden = true; $('#aiSelf').hidden = true; $('#aiScoring').hidden = false; $('#aiScoring').innerHTML = scoringHtml;
+    clearInterval(state.timer); state.busy = true; camOff(); $('#aiComposer').hidden = true; $('#aiSelf').hidden = true; $('#aiScoring').hidden = false; $('#aiScoring').innerHTML = scoringHtml;
     var id = state.sess.id, tries = 0;
     (function go() {
       call('finish', { session: id }).then(function (r) {
@@ -290,7 +401,7 @@
   }
   function enterSelf(s, why) {
     state.sess = s; state.why = why != null ? why : state.why; state.reveal = -1; show('aiRoom');
-    $('#aiLog').hidden = true; $('#aiComposer').hidden = true; $('#aiScoring').hidden = true; $('#aiSelf').hidden = false;
+    $('#aiLog').hidden = true; $('#aiComposer').hidden = true; $('#aiScoring').hidden = true; $('#aiSelf').hidden = false; setupCall(s);
     progress(); clearInterval(state.timer); state.timer = setInterval(tick, 1000); tick();
     if (s.status === 'scoring') { finish(); return; }
     renderSelf();
@@ -352,7 +463,7 @@
   function openCard(id, card) {
     var s = state.history.filter(function (x) { return x.id === id; })[0] || state.sess || {};
     card = card || s.scorecard; if (!card) return;
-    show('aiCard');
+    leaveCall(); show('aiCard');
     var topic = (s.topics || ['mixed'])[0];
     var weak = card.questions.filter(function (q) { return q.score <= 3; }).map(function (q) { return q.topic; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
     var learn = weak.map(function (t) { return LEARN[t] || [(window.Readiness && Readiness.topicUrl ? Readiness.topicUrl(t) : '/questions'), NAME[t] + ' questions']; });
@@ -391,7 +502,7 @@
       });
       return;
     }
-    if (e.target.closest('#aiBack')) { show('aiSetup'); renderSetup(); return; }
+    if (e.target.closest('#aiBack')) { leaveCall(); show('aiSetup'); renderSetup(); return; }
     var ts = e.target.closest('[data-toself]'); if (ts) { switchToSelf(ts.dataset.toself); return; }
     if (e.target.closest('[data-retry]')) { var eb = e.target.closest('.ai-msg'); if (eb) eb.remove(); state.kept = ''; send(false, state.retryKind || undefined); return; }
     var qb = e.target.closest('[data-quick]');
@@ -409,6 +520,7 @@
     var go = $('#aiStart'), mode = go.dataset.mode;
     if (mode === 'login') { var b = $('.snav-auth .btn-nav'); if (b) b.click(); return; }
     if (mode === 'limit' || state.busy) return;
+    if (TTS && window.SpeechSynthesisUtterance && callSt.voice) { try { TTS.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* unlocks speech on this tap */ } }
     state.busy = true; go.disabled = true; var label = go.textContent; go.textContent = 'Starting…';
     var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level, style: state.style });
     p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, answer: 'text' }); enterRoom(r.session, r.why || ''); })
@@ -424,13 +536,16 @@
     $('#aiStart').addEventListener('click', start);
     $('#aiSend').addEventListener('click', function () { send(false); });
     // ending early needs a second tap, so a stray tap does not end the interview
-    var endBtn = $('#aiEnd'), armed = null;
+    var endBtn = $('#aiEnd'), armed = null, endLabel = endBtn.textContent;
     endBtn.addEventListener('click', function () {
       if (state.busy) return;
-      if (!armed) { endBtn.textContent = 'Tap again to end'; endBtn.classList.add('armed'); armed = setTimeout(function () { armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed'); }, 3000); return; }
-      clearTimeout(armed); armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed');
+      if (!armed) { endBtn.textContent = 'Tap again to end'; endBtn.classList.add('armed'); armed = setTimeout(function () { armed = null; endBtn.textContent = endLabel; endBtn.classList.remove('armed'); }, 3000); return; }
+      clearTimeout(armed); armed = null; endBtn.textContent = endLabel; endBtn.classList.remove('armed'); hush();
       bubble('interviewer', 'Okay, let\'s stop here. Let me put your feedback together.'); finish();
     });
+    $('#aiCamBtn').addEventListener('click', function () { if (callSt.cam) camOff(); else camOn(); });
+    $('#aiVoiceBtn').addEventListener('click', function () { callSt.voice = !callSt.voice; if (!callSt.voice && TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } ctrls(); track('ai_voice_toggle', { on: callSt.voice }); });
+    $('#aiCcBtn').addEventListener('click', function () { callSt.cc = !callSt.cc; ctrls(); var c = $('#aiCap'); c.classList.toggle('on', !!c.textContent && callSt.cc); });
     var ta = $('#aiInput');
     ta.addEventListener('input', function () { count(); ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; });
     ta.addEventListener('keydown', function (e) {

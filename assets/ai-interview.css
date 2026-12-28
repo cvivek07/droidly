@@ -233,3 +233,61 @@
   .ai-hint{display:none}
 }
 #aiInput.code{font-family:'JetBrains Mono',ui-monospace,monospace !important;font-size:14px;line-height:22px}
+
+/* Video-call layout (28 Dec 2026): interviewer tile, your camera tile, call controls, chat beside it */
+#aiRoom.in-call{--barh:64px}
+.ai-wrap.wide{max-width:1180px}
+.ai-split{display:block}
+#aiRoom.in-call .ai-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.ai-call{position:sticky;top:calc(var(--navh) + var(--barh) + 16px);margin-top:20px}
+.ai-call[hidden]{display:none}
+.ai-stage{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#2a4334 0%,#16241c 70%);box-shadow:0 12px 32px rgba(16,24,40,.18)}
+.ai-tile{position:absolute}
+.ai-tile.them{inset:0;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s}
+.ai-tile.them.talking{box-shadow:inset 0 0 0 3px #7fc49b}
+.ai-avatar{height:78%;aspect-ratio:1;margin-top:-4%}
+.ai-face2{display:block;width:100%;height:100%}
+.ai-face2 .ai-eyes{transform-origin:120px 112px;animation:ai-blink 5s infinite}
+.ai-face2 .ai-mo{transform-origin:120px 149px;transform:scaleY(.15);transition:transform .12s}
+.ai-tile.talking .ai-face2 .ai-mo{animation:ai-talk .34s ease-in-out infinite alternate}
+.ai-tile.talking .ai-face2 .ai-mouth path{opacity:0}
+.ai-tile.thinking .ai-face2 .ai-eyes{transform:translate(4px,-3px)}
+.ai-tile.thinking .ai-face2 .ai-brows{transform:translateY(-3px)}
+@keyframes ai-blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes ai-talk{0%{transform:scaleY(.25)}35%{transform:scaleY(.95)}70%{transform:scaleY(.45)}100%{transform:scaleY(.8)}}
+.ai-name{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-cap{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:24px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.ai-cap.on{opacity:1}
+.ai-cap[hidden]{display:none}
+.ai-tile.me{right:12px;top:12px;width:28%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0f1a14;border:1px solid rgba(255,255,255,.14)}
+.ai-tile.me video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.ai-tile.me.live video{display:block}
+.ai-tile.me .ai-name{left:6px;bottom:6px;padding:2px 8px;font-size:12px}
+.ai-meph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#a9bfb1;font-size:12px;line-height:16px;font-weight:600;padding-bottom:18px}
+.ai-tile.me.live .ai-meph{display:none}
+.ai-ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ai-cb{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ai-cb:hover{border-color:var(--sage)}
+.ai-cb.off{background:#f3f4f2;color:var(--muted)}
+.ai-cb[hidden]{display:none}
+.ai-cb:focus-visible,.ai-ctrl .ai-end:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.ai-ctrl .ai-end{height:42px;padding:0 18px;border-radius:99px;border:0;background:#c4392c;color:#fff}
+.ai-ctrl .ai-end:hover{background:#a92f24}
+.ai-ctrl .ai-end.armed{background:#7f2018;color:#fff}
+#aiRoom.in-call .ai-log{min-height:0;padding-top:20px}
+@media (prefers-reduced-motion:reduce){
+  .ai-face2 .ai-eyes{animation:none}
+  .ai-tile.talking .ai-face2 .ai-mo{animation:none;transform:scaleY(.7)}
+}
+@media (max-width:900px){
+  #aiRoom.in-call .ai-split{display:block}
+  .ai-call{z-index:4;margin:0 -16px;padding:10px 16px 10px;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);top:calc(var(--navh) + var(--barh))}
+  .ai-stage{aspect-ratio:auto;height:min(34vh,230px);border-radius:14px}
+  .ai-avatar{height:88%;margin-top:4%}
+  .ai-cap{bottom:40px;font-size:14px;line-height:20px;padding:6px 10px}
+  .ai-tile.me{width:30%;max-width:120px;top:8px;right:8px}
+  .ai-ctrl{margin-top:10px;gap:8px}
+  .ai-cb{height:38px;padding:0 12px}
+  .ai-cb span{display:none}
+  .ai-ctrl .ai-end{height:38px}
+}
