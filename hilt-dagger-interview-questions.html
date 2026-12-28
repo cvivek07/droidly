@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Hilt and Dagger Interview Questions", "item": "https://droidly.io/hilt-dagger-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Hilt and Dagger Interview Questions and Answers (2026)", "description": "50 Hilt and Dagger interview questions with clear answers, Kotlin code and interview tips: Hilt, Dagger, scopes, qualifiers and testing. Free, no sign-up.", "mainEntityOfPage": "https://droidly.io/hilt-dagger-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Hilt and Dagger Interview Questions", "item": "https://droidly.io/hilt-dagger-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Hilt and Dagger Interview Questions and Answers (2026)", "description": "50 Hilt and Dagger interview questions with clear answers, Kotlin code and interview tips: Hilt, Dagger, scopes, qualifiers and testing. Free, no sign-up.", "mainEntityOfPage": "https://droidly.io/hilt-dagger-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1275,56 +1275,33 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
       </div>
 
       <div class="q-card" id="q5" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q5</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you write unit tests and instrumented tests with Hilt? Explain TestInstallIn and @HiltAndroidTest.</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q5</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is a Hilt @Module? What does @InstallIn do, and how do you choose the right component?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Hilt provides two testing strategies: TestInstallIn for replacing modules in unit/instrumented tests, and HiltAndroidTest for full instrumented test flows. Both allow swapping real deps for fakes.</p>
-          <pre class="code-block"><span class="cm">// UNIT TESTS — no Hilt, constructor injection of fakes</span>
-<span class="kw">class</span> <span class="tp">UserViewModelTest</span> {
-    <span class="kw">private val</span> fakeRepo = <span class="tp">FakeUserRepository</span>()
-    <span class="kw">private val</span> vm = <span class="tp">UserViewModel</span>(fakeRepo)  <span class="cm">// manual injection</span>
-    <span class="cm">// No Hilt needed — just pass the fake directly</span>
+          <div class="qa-body"><p class="answer-text">A <code>@Module</code> tells Hilt how to create types it cannot build from an <code>@Inject</code> constructor: interfaces, classes from libraries like Retrofit or Room, and objects that need a builder. <code>@InstallIn</code> says which Hilt component the module belongs to. That decides where its bindings can be injected and, with a scope annotation, how long one instance lives.</p>
+          <pre class="code-block"><span class="kw">@Module</span>
+<span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)              <span class="cm">// available everywhere, app lifetime</span>
+<span class="kw">object</span> <span class="tp">NetworkModule</span> {
+    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
+    <span class="kw">fun</span> <span class="fn">okHttp</span>(): <span class="tp">OkHttpClient</span> = <span class="tp">OkHttpClient</span>.<span class="tp">Builder</span>().<span class="fn">build</span>()
+
+    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
+    <span class="kw">fun</span> <span class="fn">api</span>(client: <span class="tp">OkHttpClient</span>): <span class="tp">ShopApi</span> = <span class="tp">Retrofit</span>.<span class="tp">Builder</span>()
+        .<span class="fn">baseUrl</span>(<span class="str">"https://api.example.com/"</span>)
+        .<span class="fn">client</span>(client)
+        .<span class="fn">addConverterFactory</span>(<span class="tp">MoshiConverterFactory</span>.<span class="fn">create</span>())
+        .<span class="fn">build</span>()
+        .<span class="fn">create</span>(<span class="tp">ShopApi</span>::<span class="kw">class</span>.java)
 }
 
-<span class="cm">// INSTRUMENTED TESTS — @HiltAndroidTest</span>
-<span class="cm">// testImplementation("com.google.dagger:hilt-android-testing")</span>
-
-<span class="cm">// Replace production module with test module</span>
-<span class="kw">@TestInstallIn</span>(
-    components = [<span class="tp">SingletonComponent</span>::<span class="kw">class</span>],
-    replaces   = [<span class="tp">RepositoryModule</span>::<span class="kw">class</span>]  <span class="cm">// replaces production module</span>
-)
 <span class="kw">@Module</span>
-<span class="kw">abstract class</span> <span class="tp">FakeRepositoryModule</span> {
-    <span class="kw">@Binds</span> <span class="kw">@Singleton</span>
-    <span class="kw">abstract fun</span> <span class="fn">bindRepo</span>(fake: <span class="tp">FakeUserRepository</span>): <span class="tp">UserRepository</span>
-}
-
-<span class="cm">// Instrumented test class</span>
-<span class="kw">@HiltAndroidTest</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserScreenTest</span> {
-    <span class="kw">@get:Rule</span> <span class="kw">val</span> hiltRule = <span class="tp">HiltAndroidRule</span>(<span class="kw">this</span>)
-    <span class="kw">@get:Rule</span> <span class="kw">val</span> composeRule = <span class="fn">createAndroidComposeRule</span>&lt;<span class="tp">HiltTestActivity</span>&gt;()
-
-    <span class="kw">@Inject</span> <span class="kw">lateinit var</span> fakeRepo: <span class="tp">FakeUserRepository</span>  <span class="cm">// inject the fake</span>
-
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() { hiltRule.<fn>inject</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">showsUserName</span>() {
-        fakeRepo.setUser(<span class="tp">User</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>))
-        composeRule.<fn>onNodeWithText</fn>(<span class="str">"Alice"</span>).<fn>assertIsDisplayed</fn>()
-    }
-}
-
-<span class="cm">// Per-test module replacement — @UninstallModules</span>
-<span class="kw">@HiltAndroidTest</span>
-<span class="kw">@UninstallModules</span>(<span class="tp">NetworkModule</span>::<span class="kw">class</span>)  <span class="cm">// remove production module for this test</span>
-<span class="kw">class</span> <span class="tp">SpecificTest</span> { <span class="cm">/* define replacement module inside */ </span>}</pre>
-          <p class="answer-text">The most important insight about testing with Hilt is that most tests do not need Hilt at all. Unit tests for a ViewModel should construct it directly: <code>val vm = MyViewModel(FakeRepo(), FakeLogger())</code>. Constructor injection makes this trivial — no framework involvement, no annotation processing, no test configuration. Fast, readable, and completely reliable. Reaching for Hilt in unit tests is a sign that your class might have too many dependencies or is not designed for testability.</p>
-<p class="answer-text">Instrumented tests that need a real component graph use Hilt's testing APIs. <code>@HiltAndroidTest</code> on the test class enables injection, and a <code>HiltAndroidRule</code> field triggers injection before each test. To replace a production module globally — across all tests in the test APK — annotate a test module with <code>@TestInstallIn(components = [SingletonComponent::class], replaces = [NetworkModule::class])</code>. This swaps the real network for a fake network everywhere without touching production code. For one-off overrides in a single test class, <code>@UninstallModules(NetworkModule::class)</code> plus a local <code>@Module</code> in the test class achieves targeted replacement.</p>
-<p class="answer-text"><code>HiltTestActivity</code> solves a specific problem in Compose UI tests: your production Activity is annotated with <code>@AndroidEntryPoint</code>, but instrumented tests need a controlled Activity they own. Hilt provides a built-in <code>HiltTestActivity</code> for this purpose. Combined with <code>createAndroidComposeRule&lt;HiltTestActivity&gt;()</code>, you get a fully Hilt-injected Compose environment with the flexibility to swap dependencies per test. The layered approach — unit tests with fakes, integration tests with <code>@TestInstallIn</code>, UI tests with <code>HiltTestActivity</code> — gives comprehensive coverage without over-engineering any single layer.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>The key insight: for unit tests, don't use Hilt at all — just pass fakes to the constructor. Hilt in unit tests adds complexity for no benefit. Only use @HiltAndroidTest for instrumented tests that need the full Android + DI stack. This separation keeps unit tests fast and simple.</p></div></div>
+<span class="kw">@InstallIn</span>(<span class="tp">ViewModelComponent</span>::<span class="kw">class</span>)              <span class="cm">// only ViewModels can inject these</span>
+<span class="kw">abstract</span> <span class="kw">class</span> <span class="tp">CheckoutModule</span> {
+    <span class="kw">@Binds</span> <span class="kw">@ViewModelScoped</span>
+    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fn">cart</span>(impl: <span class="tp">InMemoryCart</span>): <span class="tp">Cart</span>     <span class="cm">// one cart per ViewModel</span>
+}</pre>
+          <p class="answer-text">A module installed in a component is visible to that component and every component below it. <code>SingletonComponent</code> is the top, so its bindings can be used everywhere. Below it are <code>ActivityRetainedComponent</code>, <code>ViewModelComponent</code>, <code>ActivityComponent</code>, <code>FragmentComponent</code>, <code>ViewComponent</code> and <code>ServiceComponent</code>. Choose the <b>lowest component that has access to everything the binding needs</b> and matches how long it should live. Something that needs an Activity, like a permission helper, goes in <code>ActivityComponent</code>. A network client goes in <code>SingletonComponent</code>. Installing a binding too high makes it live too long and can leak, and installing it too low means other parts of the app cannot inject it.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Mention the difference between installing and scoping: @InstallIn decides where a binding is visible, while a scope like @Singleton or @ViewModelScoped decides whether you get one shared instance or a new one each time. Mixing these up is a common follow-up trap.</p></div></div>
         </div></div>
       </div>
 
@@ -2647,116 +2624,84 @@ org.gradle.caching=<span class="kw">true</span>   <span class="cm">// cache KSP 
       </div>
 
       <div class="q-card" id="q33" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q33</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🔥 2025-26</span></div><h2 class="q-text">What is the Hilt testing pyramid? How do you test DI bindings at each level?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q33</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🔥 2025-26</span></div><h2 class="q-text">How do you use Hilt with dynamic feature modules, where Hilt cannot generate the component graph?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">DI testing has three levels matching the testing pyramid — each validates a different aspect of the dependency graph, from unit tests that don't use Hilt at all to integration tests that validate the full graph.</p>
-          <pre class="code-block"><span class="cm">// LEVEL 1: Unit tests — no Hilt, constructor injection with fakes</span>
-<span class="kw">class</span> <span class="tp">GetUserUseCaseTest</span> {
-    <span class="kw">private val</span> fakeRepo = <span class="tp">FakeUserRepository</span>()
-    <span class="kw">private val</span> useCase = <span class="tp">GetUserUseCase</span>(fakeRepo)  <span class="cm">// direct construction</span>
+          <div class="qa-body"><p class="answer-text">Hilt builds its components when it compiles the app module, and the app module cannot see dynamic feature modules, because they depend on the app and not the other way round. So Hilt cannot generate code for a dynamic feature. The usual solution is a small plain <b>Dagger component</b> inside the feature that takes the dependencies it needs from the app's Hilt graph through an <code>@EntryPoint</code>.</p>
+          <pre class="code-block"><span class="cm">// In the app module: expose what features may use</span>
+<span class="kw">@EntryPoint</span>
+<span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
+<span class="kw">interface</span> <span class="tp">FeatureDependencies</span> {
+    <span class="kw">fun</span> <span class="fn">api</span>(): <span class="tp">ShopApi</span>
+    <span class="kw">fun</span> <span class="fn">session</span>(): <span class="tp">SessionRepository</span>
+}
 
-    <span class="kw">@Test fun</span> <span class="fn">returnsUser</span>() = runTest {
-        fakeRepo.setUser(<span class="tp">User</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>))
-        <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, useCase(<span class="str">"1"</span>).name)
+<span class="cm">// In the dynamic feature module: a plain Dagger component</span>
+<span class="kw">@Component</span>(dependencies = [<span class="tp">FeatureDependencies</span>::<span class="kw">class</span>])
+<span class="kw">interface</span> <span class="tp">ReturnsComponent</span> {
+    <span class="kw">fun</span> <span class="fn">inject</span>(activity: <span class="tp">ReturnsActivity</span>)
+
+    <span class="kw">@Component.Builder</span>
+    <span class="kw">interface</span> <span class="tp">Builder</span> {
+        <span class="kw">fun</span> <span class="fn">context</span>(<span class="kw">@BindsInstance</span> context: <span class="tp">Context</span>): <span class="tp">Builder</span>
+        <span class="kw">fun</span> <span class="fn">dependencies</span>(deps: <span class="tp">FeatureDependencies</span>): <span class="tp">Builder</span>
+        <span class="kw">fun</span> <span class="fn">build</span>(): <span class="tp">ReturnsComponent</span>
     }
 }
 
-<span class="cm">// LEVEL 2: Integration tests — partial Hilt, replace specific modules</span>
-<span class="kw">@HiltAndroidTest</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserRepositoryIntegrationTest</span> {
-    <span class="kw">@get:Rule</span> <span class="kw">val</span> hiltRule = <span class="tp">HiltAndroidRule</span>(<span class="kw">this</span>)
+<span class="kw">class</span> <span class="tp">ReturnsActivity</span> : <span class="tp">AppCompatActivity</span>() {
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> viewModelFactory: <span class="tp">ReturnsViewModelFactory</span>
 
-    <span class="kw">@Inject</span> <span class="kw">lateinit var</span> repo: <span class="tp">UserRepository</span>
-
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() { hiltRule.<fn>inject</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">repoReturnsUser</span>() = runTest {
-        <span class="cm">// Uses real Room (in-memory) + fake API via @TestInstallIn</span>
-        <span class="kw">val</span> user = repo.<fn>getUser</fn>(<span class="str">"1"</span>)
-        <span class="fn">assertNotNull</span>(user)
+    <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="tp">Bundle</span>?) {
+        <span class="tp">DaggerReturnsComponent</span>.<span class="fn">builder</span>()
+            .<span class="fn">context</span>(<span class="kw">this</span>)
+            .<span class="fn">dependencies</span>(<span class="tp">EntryPointAccessors</span>.<span class="fn">fromApplication</span>(applicationContext, <span class="tp">FeatureDependencies</span>::<span class="kw">class</span>.java))
+            .<span class="fn">build</span>()
+            .<span class="fn">inject</span>(<span class="kw">this</span>)
+        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)
     }
-}
-
-<span class="cm">// LEVEL 3: Graph validation test — verify the full DI graph compiles correctly</span>
-<span class="kw">@HiltAndroidTest</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">HiltGraphValidationTest</span> {
-    <span class="kw">@get:Rule</span> <span class="kw">val</span> hiltRule = <span class="tp">HiltAndroidRule</span>(<span class="kw">this</span>)
-
-    <span class="kw">@Inject</span> <span class="kw">lateinit var</span> mainRepo: <span class="tp">UserRepository</span>
-    <span class="kw">@Inject</span> <span class="kw">lateinit var</span> analytics: <span class="tp">AnalyticsTracker</span>
-    <span class="kw">@Inject</span> <span class="kw">lateinit var</span> session: <span class="tp">SessionManager</span>
-
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() { hiltRule.<fn>inject</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">allDependenciesProvided</span>() {
-        <span class="fn">assertNotNull</span>(mainRepo)
-        <span class="fn">assertNotNull</span>(analytics)
-        <span class="fn">assertNotNull</span>(session)
-        <span class="cm">// Just verifying injection succeeded — graph is valid</span>
-    }
-}
-<span class="cm">// This test catches: missing bindings, scope mismatches, circular deps</span>
-<span class="cm">// that only appear at runtime (e.g. when a module is conditionally included)</span></pre>
-          <p class="answer-text">The Hilt testing pyramid has three levels with distinct purposes and trade-offs. Level one — unit tests — involves no Hilt whatsoever. ViewModels, use cases, repositories, and any class that uses constructor injection are constructed directly with test doubles: <code>val vm = ProfileViewModel(fakeRepo, TestDispatcher())</code>. These tests run on the JVM without an emulator, execute in milliseconds, and constitute the vast majority of a healthy test suite. Hilt is a build-time tool for these classes; at test time they are just Kotlin classes.</p>
-<p class="answer-text">Level two — integration tests — uses Hilt with selected overrides. <code>@HiltAndroidTest</code> on the test class sets up the real Hilt component graph, and <code>@TestInstallIn</code> modules replace infrastructure (real network → fake network, real database → in-memory database). These tests verify that multiple real components interact correctly — the repository correctly maps API responses to domain models, the database correctly persists and retrieves data. They run slower than unit tests because they involve Hilt initialisation and often Android infrastructure, but they catch integration bugs that unit tests cannot detect.</p>
-<p class="answer-text">Level three — graph validation — is often overlooked. A dedicated instrumented test injects a broad set of dependencies and simply asserts they are non-null: <code>@Inject lateinit var userRepo: UserRepository</code> after <code>hiltRule.inject()</code>. This validates that the entire Hilt component graph is correctly wired. Hilt catches most binding errors at compile time, but dynamic or conditional modules — feature flag-gated modules, build-variant-specific bindings — can escape compile-time validation. A graph validation test catches these at CI time rather than in production. It is cheap to write and provides high confidence that the DI configuration is complete.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Most Hilt errors are build-time — Dagger validates the graph at compile time. But conditional modules (enabled per flavor or environment) may have valid graph in one config and missing bindings in another. A graph validation test in each test variant catches this early in CI.</p></div></div>
+}</pre>
+          <p class="answer-text">The entry point is the contract between the app and the feature: it lists exactly which app-level objects the feature may use, so the feature cannot reach into everything. Inside the feature you use normal Dagger, with <code>@Inject</code> constructors and modules, but no Hilt annotations like <code>@AndroidEntryPoint</code> or <code>@HiltViewModel</code>, since there is no generated Hilt component for them. ViewModels in the feature need a factory built from the Dagger component. Keep the entry point small, because every method on it is a dependency the app has to keep stable for the feature.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Start with why: the app module cannot see the dynamic feature, so Hilt has nothing to generate there. Then the fix in one sentence: a Dagger component in the feature that depends on an @EntryPoint interface from the app. That shows you understand how Hilt generates code, not just its annotations.</p></div></div>
         </div></div>
       </div>
 
       <div class="q-card" id="q34" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q34</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: Your app's UI tests are very slow because Hilt's full graph is initialised for every test. How do you speed them up?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q34</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: App startup is slow, and a trace shows Hilt creating many @Singleton objects in Application.onCreate(). How do you fix it?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Full Hilt graph initialisation in every UI test is expensive. Strategic use of test isolation, fake modules, and test scoping significantly reduces setup time.</p>
-          <pre class="code-block"><span class="cm">// Problem: full graph built per test class — slow!</span>
-<span class="cm">// Each @HiltAndroidTest class creates a new Application with full graph</span>
+          <div class="qa-body"><p class="answer-text">Hilt itself is fast, because its graph is generated at build time. Startup gets slow when <b>expensive objects are created eagerly</b>: field-injected into <code>Application</code>, or pulled in as dependencies of something that is. Each <code>@Singleton</code> is built the first time something asks for it, so the fix is to stop asking for them before the first screen needs them.</p>
+          <pre class="code-block"><span class="cm">// Before: every SDK is built on the main thread before the first frame</span>
+<span class="kw">@HiltAndroidApp</span>
+<span class="kw">class</span> <span class="tp">App</span> : <span class="tp">Application</span>() {
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> analytics: <span class="tp">Analytics</span>          <span class="cm">// builds its own OkHttp, reads files</span>
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> featureFlags: <span class="tp">FeatureFlags</span>     <span class="cm">// parses a large JSON</span>
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> imageLoader: <span class="tp">ImageLoader</span>
 
-<span class="cm">// Strategy 1: Shared @TestInstallIn modules — apply globally, not per class</span>
-<span class="cm">// Put in src/test/java/ — applies to ALL test classes automatically</span>
-<span class="kw">@TestInstallIn</span>(
-    components = [<span class="tp">SingletonComponent</span>::<span class="kw">class</span>],
-    replaces   = [<span class="tp">NetworkModule</span>::<span class="kw">class</span>]
-)
-<span class="kw">@Module</span>
-<span class="kw">object</span> <span class="tp">FakeNetworkModule</span> {
-    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
-    <span class="kw">fun</span> <span class="fn">provideApi</span>(): <span class="tp">UserApi</span> = <span class="tp">FakeUserApi</span>()   <span class="cm">// instant, no HTTP</span>
-}
-<span class="cm">// Eliminates real network setup time for ALL tests</span>
-
-<span class="cm">// Strategy 2: Use TestCoroutineDispatcher — avoids real delays</span>
-<span class="kw">@TestInstallIn</span>(components = [<span class="tp">SingletonComponent</span>::<span class="kw">class</span>], replaces = [<span class="tp">DispatcherModule</span>::<span class="kw">class</span>])
-<span class="kw">@Module</span>
-<span class="kw">object</span> <span class="tp">TestDispatcherModule</span> {
-    <span class="kw">@Provides</span> <span class="kw">@Singleton</span> <span class="kw">@IoDispatcher</span>
-    <span class="kw">fun</span> <span class="fn">provideIo</span>(): <span class="tp">CoroutineDispatcher</span> = <span class="tp">UnconfinedTestDispatcher</span>()
+    <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">onCreate</span>() {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>()
+        analytics.<span class="fn">start</span>()
+    }
 }
 
-<span class="cm">// Strategy 3: Split test classes — avoid one giant test class</span>
-<span class="cm">// Hilt rebuilds graph per test CLASS, not per test METHOD</span>
-<span class="cm">// Group tests that share the same module overrides</span>
+<span class="cm">// After: inject Provider or Lazy, and create them when needed or off the main thread</span>
+<span class="kw">@HiltAndroidApp</span>
+<span class="kw">class</span> <span class="tp">App</span> : <span class="tp">Application</span>() {
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> analytics: dagger.<span class="tp">Lazy</span>&lt;<span class="tp">Analytics</span>&gt;
+    <span class="kw">@Inject</span> <span class="kw">lateinit</span> <span class="kw">var</span> appScope: <span class="tp">CoroutineScope</span>
 
-<span class="cm">// Strategy 4: In-memory Room — faster than real SQLite setup</span>
-<span class="kw">@TestInstallIn</span>(components = [<span class="tp">SingletonComponent</span>::<span class="kw">class</span>], replaces = [<span class="tp">DatabaseModule</span>::<span class="kw">class</span>])
-<span class="kw">@Module</span>
-<span class="kw">object</span> <span class="tp">TestDatabaseModule</span> {
-    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
-    <span class="kw">fun</span> <span class="fn">provideDb</span>(@<span class="tp">ApplicationContext</span> ctx: <span class="tp">Context</span>): <span class="tp">AppDatabase</span> =
-        <span class="tp">Room</span>.<fn>inMemoryDatabaseBuilder</fn>(ctx, <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java)
-            .<fn>allowMainThreadQueries</fn>()  <span class="cm">// allowed in tests</span>
-            .<fn>build</fn>()
+    <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">onCreate</span>() {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>()
+        appScope.<span class="fn">launch</span>(<span class="tp">Dispatchers</span>.<span class="tp">Default</span>) { analytics.<span class="kw">get</span>().<span class="fn">start</span>() }
+    }
 }
 
-<span class="cm">// Strategy 5: Don't use @HiltAndroidTest for unit-level logic</span>
-<span class="cm">// Only use it for tests that need the full Activity + Compose stack</span></pre>
-          <p class="answer-text">Hilt instrumented tests are significantly slower than unit tests because they initialise the full Android component graph. The biggest performance win is replacing all infrastructure modules globally via <code>@TestInstallIn</code>. A single <code>FakeNetworkModule</code> replacing the real network module provides instant, deterministic responses to all network calls in every test — eliminating HTTP round-trip latency, flakiness from real network calls, and the need to run a mock server. Similarly, replacing the dispatcher module with a <code>StandardTestDispatcher</code> means any <code>delay()</code> calls in the production code can be skipped by advancing virtual time, making async tests deterministic and near-instant.</p>
-<p class="answer-text">In-memory Room databases are dramatically faster than file-backed SQLite for tests. <code>Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()</code> has no disk I/O setup cost and is automatically cleared between test runs. Providing this in a <code>@TestInstallIn</code> module means every test that involves the database gets a fresh, fast, isolated database without any explicit setup or teardown code. This transforms what might have been slow, order-dependent database tests into fast, isolated ones.</p>
-<p class="answer-text">Hilt rebuilds the component graph per test class, not per test method. This means the number of test classes directly affects total test time — each class incurs the graph initialisation overhead. Grouping related test methods into fewer, larger test classes reduces this overhead. The trade-off is slightly reduced isolation: a poorly designed test can affect subsequent tests in the same class if it mutates shared state. The practical recommendation is to group tests by feature or flow rather than by arbitrary splits, using <code>@Before</code> and <code>@After</code> to reset state between methods within a class.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>The biggest win: put FakeNetworkModule + TestDatabaseModule + TestDispatcherModule in src/androidTest/ with @TestInstallIn. They apply to ALL @HiltAndroidTest classes automatically. Real network and disk I/O eliminated — test run time cuts by 50-70%.</p></div></div>
+<span class="cm">// Heavy dependency of a ViewModel: build it on first use, not when the ViewModel is created</span>
+<span class="kw">class</span> <span class="tp">HomeViewModel</span> <span class="kw">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private</span> <span class="kw">val</span> recommender: <span class="tp">Provider</span>&lt;<span class="tp">Recommender</span>&gt;,
+) : <span class="tp">ViewModel</span>()</pre>
+          <p class="answer-text">Work through it in steps. <b>Measure first</b> with a startup trace or a Macrobenchmark, and look for constructors doing I/O, parsing or building clients. <b>Remove eager injection</b> from <code>Application</code> and from objects the first screen does not need. Use <code>dagger.Lazy&lt;T&gt;</code> for one instance created on first use, or <code>Provider&lt;T&gt;</code> to delay creation until you call <code>get()</code>. <b>Move initialisation off the main thread</b> with an application scope, or with the App Startup library for SDKs. <b>Keep constructors cheap</b>: a constructor should store dependencies, not open databases or read files. Share one <code>OkHttpClient</code> instead of letting every SDK build its own. Measure again to confirm the time moved out of <code>onCreate()</code>.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Point out that the problem is rarely Hilt but what the constructors do. Then give the two tools, Lazy and Provider, and the habit of keeping constructors cheap. Ending with "and I measure before and after" is what senior interviewers listen for.</p></div></div>
         </div></div>
       </div>
 
@@ -2860,63 +2805,36 @@ org.gradle.caching=<span class="kw">true</span>   <span class="cm">// cache KSP 
       </div>
 
       <div class="q-card" id="q37" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q37</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: You need to provide different database configurations (in-memory for tests, WAL mode for production). How do you architect this with Hilt?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q37</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: A library module needs a value that only the app module knows, such as the logged-in user ID. How do you wire it with Hilt without the library depending on the app?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Database configuration is a perfect use case for Hilt's source-set module pattern combined with build type configuration — test gets in-memory, release gets WAL mode with encryption.</p>
-          <pre class="code-block"><span class="cm">// Interface for database configuration</span>
-<span class="kw">interface</span> <span class="tp">DatabaseConfig</span> {
-    <span class="kw">val</span> useInMemory: <span class="tp">Boolean</span>
-    <span class="kw">val</span> enableWalMode: <span class="tp">Boolean</span>
-    <span class="kw">val</span> encryptionKey: <span class="tp">String</span>?
+          <div class="qa-body"><p class="answer-text">Use <b>dependency inversion</b>. The library declares an interface for what it needs and depends only on that. The app module, which can see both, implements the interface and binds it in Hilt. Because Hilt builds the whole graph in the app module, the library's classes receive the implementation without ever importing app code.</p>
+          <pre class="code-block"><span class="cm">// :core:analytics (library), knows nothing about login</span>
+<span class="kw">interface</span> <span class="tp">CurrentUser</span> {
+    <span class="kw">fun</span> <span class="fn">id</span>(): <span class="tp">String</span>?
 }
 
-<span class="cm">// src/main/java/DatabaseModule.kt — shared builder logic</span>
-<span class="kw">@Module</span> <span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
-<span class="kw">object</span> <span class="tp">DatabaseModule</span> {
-    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
-    <span class="kw">fun</span> <span class="fn">provideDatabase</span>(
-        <span class="kw">@ApplicationContext</span> ctx: <span class="tp">Context</span>,
-        config: <span class="tp">DatabaseConfig</span>           <span class="cm">// injected — bound per build type</span>
-    ): <span class="tp">AppDatabase</span> {
-        <span class="kw">val</span> builder = <span class="kw">if</span> (config.useInMemory)
-            <span class="tp">Room</span>.<fn>inMemoryDatabaseBuilder</fn>(ctx, <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java)
-        <span class="kw">else</span>
-            <span class="tp">Room</span>.<fn>databaseBuilder</fn>(ctx, <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java, <span class="str">"app.db"</span>)
-
-        <span class="kw">if</span> (config.enableWalMode) builder.<fn>setJournalMode</fn>(<span class="tp">JournalMode</span>.WRITE_AHEAD_LOGGING)
-        config.encryptionKey?.<fn>let</fn> { builder.<fn>openHelperFactory</fn>(<span class="tp">SupportFactory</span>(it.<fn>toByteArray</fn>())) }
-
-        <span class="kw">return</span> builder.<fn>build</fn>()
-    }
+<span class="kw">class</span> <span class="tp">AnalyticsTracker</span> <span class="kw">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private</span> <span class="kw">val</span> currentUser: <span class="tp">CurrentUser</span>,
+    <span class="kw">private</span> <span class="kw">val</span> client: <span class="tp">AnalyticsClient</span>,
+) {
+    <span class="kw">fun</span> <span class="fn">track</span>(event: <span class="tp">String</span>) = client.<span class="fn">send</span>(event, userId = currentUser.<span class="fn">id</span>())
 }
 
-<span class="cm">// src/release/java/DatabaseConfigModule.kt</span>
-<span class="kw">@Module</span> <span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
-<span class="kw">object</span> <span class="tp">DatabaseConfigModule</span> {
-    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
-    <span class="kw">fun</span> <span class="fn">provideConfig</span>(): <span class="tp">DatabaseConfig</span> = <span class="kw">object</span> : <span class="tp">DatabaseConfig</span> {
-        <span class="kw">override val</span> useInMemory = <span class="kw">false</span>
-        <span class="kw">override val</span> enableWalMode = <span class="kw">true</span>
-        <span class="kw">override val</span> encryptionKey = <span class="tp">BuildConfig</span>.DB_ENCRYPTION_KEY
-    }
+<span class="cm">// :app, sees both the library and the session code</span>
+<span class="kw">class</span> <span class="tp">SessionCurrentUser</span> <span class="kw">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private</span> <span class="kw">val</span> session: <span class="tp">SessionRepository</span>,
+) : <span class="tp">CurrentUser</span> {
+    <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">id</span>(): <span class="tp">String</span>? = session.<span class="fn">currentUserId</span>()
 }
 
-<span class="cm">// src/androidTest/java/DatabaseConfigModule.kt</span>
-<span class="kw">@TestInstallIn</span>(components = [<span class="tp">SingletonComponent</span>::<span class="kw">class</span>], replaces = [<span class="tp">DatabaseConfigModule</span>::<span class="kw">class</span>])
 <span class="kw">@Module</span>
-<span class="kw">object</span> <span class="tp">DatabaseConfigModule</span> {
-    <span class="kw">@Provides</span>
-    <span class="kw">fun</span> <span class="fn">provideConfig</span>(): <span class="tp">DatabaseConfig</span> = <span class="kw">object</span> : <span class="tp">DatabaseConfig</span> {
-        <span class="kw">override val</span> useInMemory = <span class="kw">true</span>
-        <span class="kw">override val</span> enableWalMode = <span class="kw">false</span>
-        <span class="kw">override val</span> encryptionKey = <span class="kw">null</span>
-    }
+<span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
+<span class="kw">abstract</span> <span class="kw">class</span> <span class="tp">AppBindings</span> {
+    <span class="kw">@Binds</span> <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fn">currentUser</span>(impl: <span class="tp">SessionCurrentUser</span>): <span class="tp">CurrentUser</span>
 }</pre>
-          <p class="answer-text">The pattern for environment-specific database configuration separates the configuration policy from the construction logic. Define a <code>DatabaseConfig</code> interface with properties like <code>val encryptionKey: String?</code>, <code>val journalMode: JournalMode</code>, and <code>val inMemory: Boolean</code>. Provide different implementations per build variant via source-set modules: the release implementation returns a key from <code>BuildConfig</code>, enables WAL journal mode for concurrent read performance, and uses file-backed storage. The test implementation sets <code>inMemory = true</code> and returns no encryption key. The <code>DatabaseModule</code> itself never changes — it injects <code>DatabaseConfig</code> and builds the database accordingly.</p>
-<p class="answer-text">Write-Ahead Logging (WAL) mode is worth enabling in production Room databases. SQLite's default journal mode (DELETE) locks the database during writes, blocking concurrent reads. WAL allows readers and writers to operate concurrently in most cases, significantly improving performance in apps that read frequently while background syncs write. Enable it with <code>.setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)</code> on the <code>RoomDatabase.Builder</code>. This is a production-only configuration — tests use in-memory databases where journal mode is irrelevant.</p>
-<p class="answer-text">Encryption keys must never be hardcoded in source files — they would be visible in version control history and potentially in decompiled APKs. The correct approach stores the key in <code>local.properties</code> (gitignored), reads it into <code>BuildConfig</code> via Gradle, and accesses it at runtime through the injected <code>DatabaseConfig</code>. For higher security, generate and store the key in Android Keystore rather than a <code>BuildConfig</code> field — the key never leaves the secure enclave and is tied to the device. The DI pattern remains the same: <code>DatabaseConfig</code> provides the key, regardless of where the key ultimately comes from.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>The elegant part: DatabaseModule is identical in all variants. Only DatabaseConfig changes. This keeps the complex Room builder code in one place while allowing full environment-specific configuration. Adding a new configuration option = add to the interface + update the two concrete implementations.</p></div></div>
+          <p class="answer-text">The dependency arrow now points from the app to the library, as it should. The library stays reusable and testable: another app, or a test, can provide its own <code>CurrentUser</code>. Keep the interface small and in the library that needs it, not in a shared "common" module that everything depends on. If several feature modules need the same value, put the interface in a small core module they all depend on. Prefer exposing a function or a <code>Flow</code> over a plain value, because the user can log in or out while the app runs, and a value captured at injection time would go stale.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Say the principle out loud: the module that needs something owns the interface, and the module that knows the answer implements it. Then point out the stale value trap, which shows you have thought about login and logout at runtime.</p></div></div>
         </div></div>
       </div>
 

@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Room and DataStore Interview Questions", "item": "https://droidly.io/android-room-datastore-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Room and DataStore Interview Questions and Answers", "description": "50 Room and DataStore interview questions with clear answers, Kotlin code and interview tips: Room, migrations, DataStore, caching and offline-first.", "mainEntityOfPage": "https://droidly.io/android-room-datastore-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Room and DataStore Interview Questions", "item": "https://droidly.io/android-room-datastore-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Room and DataStore Interview Questions and Answers", "description": "50 Room and DataStore interview questions with clear answers, Kotlin code and interview tips: Room, migrations, DataStore, caching and offline-first.", "mainEntityOfPage": "https://droidly.io/android-room-datastore-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1561,63 +1561,31 @@ encryptedFile.<fn>openFileInput</fn>().<fn>use</fn> { it.<fn>readBytes</fn>() }
       </div>
 
       <div class="q-card" id="q11" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q11</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you test a Room database? What tools does Jetpack provide?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q11</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is @Upsert in Room? How does it differ from @Insert(onConflict = OnConflictStrategy.REPLACE)?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Room supports in-memory databases that run on the JVM — no emulator or device needed for most DAO tests. MigrationTestHelper validates your migration scripts against exported schemas.</p>
-          <pre class="code-block"><span class="cm">// androidTestImplementation("androidx.room:room-testing:2.6.1")</span>
+          <div class="qa-body"><p class="answer-text"><code>@Upsert</code> (Room 2.5 and later) inserts a row if it does not exist and updates it if it does. It looks like <code>REPLACE</code>, but <code>REPLACE</code> works differently: when the primary key already exists, SQLite <b>deletes</b> the old row and inserts a new one. That delete has side effects that an update does not.</p>
+          <pre class="code-block"><span class="kw">@Entity</span>
+<span class="kw">data</span> <span class="kw">class</span> <span class="tp">Product</span>(<span class="kw">@PrimaryKey</span> <span class="kw">val</span> id: <span class="tp">String</span>, <span class="kw">val</span> name: <span class="tp">String</span>, <span class="kw">val</span> price: <span class="tp">Long</span>)
 
-<span class="cm">// Basic DAO test — in-memory database</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserDaoTest</span> {
-    <span class="kw">private lateinit var</span> db: <span class="tp">AppDatabase</span>
-    <span class="kw">private lateinit var</span> dao: <span class="tp">UserDao</span>
+<span class="kw">@Entity</span>(foreignKeys = [<span class="tp">ForeignKey</span>(
+    entity = <span class="tp">Product</span>::<span class="kw">class</span>, parentColumns = [<span class="str">"id"</span>], childColumns = [<span class="str">"productId"</span>],
+    onDelete = <span class="tp">ForeignKey</span>.<span class="tp">CASCADE</span>,
+)])
+<span class="kw">data</span> <span class="kw">class</span> <span class="tp">CartItem</span>(<span class="kw">@PrimaryKey</span> <span class="kw">val</span> id: <span class="tp">String</span>, <span class="kw">val</span> productId: <span class="tp">String</span>, <span class="kw">val</span> qty: <span class="tp">Int</span>)
 
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() {
-        db = <span class="tp">Room</span>.<fn>inMemoryDatabaseBuilder</fn>(
-            <span class="tp">ApplicationProvider</span>.<fn>getApplicationContext</fn>(),
-            <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java
-        )
-        .<fn>allowMainThreadQueries</fn>()   <span class="cm">// allowed in tests only</span>
-        .<fn>build</fn>()
-        dao = db.<fn>userDao</fn>()
-    }
+<span class="kw">@Dao</span>
+<span class="kw">interface</span> <span class="tp">ProductDao</span> {
+    <span class="cm">// Deletes the old row first: CASCADE also deletes every CartItem for this product</span>
+    <span class="kw">@Insert</span>(onConflict = <span class="tp">OnConflictStrategy</span>.<span class="tp">REPLACE</span>)
+    <span class="kw">suspend</span> <span class="kw">fun</span> <span class="fn">saveReplace</span>(products: <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;)
 
-    <span class="kw">@After fun</span> <span class="fn">tearDown</span>() { db.<fn>close</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">insertAndRetrieve</span>() = runTest {
-        <span class="kw">val</span> user = <span class="tp">UserEntity</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>, <span class="str">"alice@example.com"</span>)
-        dao.<fn>insert</fn>(user)
-        <span class="kw">val</span> result = dao.<fn>getUser</fn>(<span class="str">"1"</span>)
-        <fn>assertEquals</fn>(<span class="str">"Alice"</span>, result?.name)
-    }
-
-    <span class="kw">@Test fun</span> <span class="fn">observeEmitsOnInsert</span>() = runTest {
-        <span class="kw">val</span> collected = <fn>mutableListOf</fn>&lt;<span class="tp">List</span>&lt;<span class="tp">UserEntity</span>&gt;&gt;()
-        <span class="kw">val</span> job = <fn>launch</fn> { dao.<fn>observeAll</fn>().<fn>collect</fn> { collected.<fn>add</fn>(it) } }
-        dao.<fn>insert</fn>(<span class="tp">UserEntity</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>, <span class="str">"a@b.com"</span>))
-        <fn>advanceUntilIdle</fn>()
-        <fn>assertTrue</fn>(collected.<fn>any</fn> { it.<fn>size</fn> == <span class="nm">1</span> })
-        job.<fn>cancel</fn>()
-    }
-}
-
-<span class="cm">// Migration test — validates your Migration objects</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">MigrationTest</span> {
-    <span class="kw">@get:Rule</span>
-    <span class="kw">val</span> helper = <span class="tp">MigrationTestHelper</span>(<span class="fn">InstrumentationRegistry</span>.<fn>getInstrumentation</fn>(),
-        <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java)
-
-    <span class="kw">@Test fun</span> <span class="fn">migrate1To2</span>() {
-        helper.<fn>createDatabase</fn>(<span class="str">"test.db"</span>, <span class="nm">1</span>)
-        helper.<fn>runMigrationsAndValidate</fn>(<span class="str">"test.db"</span>, <span class="nm">2</span>, <span class="kw">true</span>, MIGRATION_1_2)
-    }
+    <span class="cm">// Updates the existing row in place: cart items are kept</span>
+    <span class="kw">@Upsert</span>
+    <span class="kw">suspend</span> <span class="kw">fun</span> <span class="fn">save</span>(products: <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;)
 }</pre>
-          <p class="answer-text"><code>Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()</code> creates an isolated database that exists only in memory. It is created fresh for each test, has no disk I/O overhead, needs no file cleanup between tests, and is automatically destroyed when the test process exits. In-memory databases run significantly faster than file-backed databases — the disk read/write latency is eliminated. Every DAO test should use an in-memory database to ensure isolation (no state leaks between tests) and speed.</p>
-<p class="answer-text"><code>allowMainThreadQueries()</code> disables Room's default restriction on main-thread database access for test purposes. In tests, you often need to call DAO methods directly without the complexity of coroutine test infrastructure. It is safe in tests because test execution is sequential and the test thread can block without affecting anything. This call must never appear in production code — it disables a safety guard designed to prevent ANRs. For Flow-returning DAOs, Turbine (<code>app.cash.turbine</code>) provides clean assertion syntax: <code>dao.observeUsers().test { val first = awaitItem(); assertEquals(emptyList(), first) }</code> — far cleaner than manually collecting flows in tests.</p>
-<p class="answer-text"><code>MigrationTestHelper</code> is the critical tool for validating migrations before they reach users. It reads the exported schema JSON files for each version and simulates the upgrade path, running your <code>Migration</code> objects against a real SQLite database. A SQL error in a migration — wrong column name, invalid syntax — throws during the test rather than during a user's upgrade. <code>exportSchemas = true</code> in the <code>@Database</code> annotation (and the corresponding KSP argument <code>room.schemaLocation</code>) instructs Room to write schema JSON files to a specified directory. Commit these files to version control — they serve as the historical record of your schema evolution and are required by <code>MigrationTestHelper</code>.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"I run MigrationTestHelper on every PR that touches a Migration. It loads the exported schema JSON for version N, runs the migration, and validates the resulting schema matches version N+1. This has caught countless 'the column name is slightly wrong' bugs before they shipped."</p></div></div>
+          <p class="answer-text">Because <code>REPLACE</code> is a delete plus an insert, it fires <code>ON DELETE</code> actions such as <code>CASCADE</code>, so child rows can disappear when you refresh a parent from the network. It also gives the row a new internal rowid, and any column you did not set goes back to its default. <code>@Upsert</code> tries an insert and, if the primary key or a unique index conflicts, runs an update instead, so the row and its children are kept. Use <code>@Upsert</code> for syncing data from the server into Room, which is the most common case. Keep <code>REPLACE</code> only when you really want the old row gone, and plain <code>@Insert</code> with the default <code>ABORT</code> when a duplicate should be treated as a bug.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>The answer interviewers want is the cascade delete: REPLACE removes the old row, so foreign keys with CASCADE delete child rows. Mention that you would use @Upsert when saving API responses, which is exactly where this bug usually shows up.</p></div></div>
         </div></div>
       </div>
 
@@ -2351,55 +2319,30 @@ prefs.<fn>putString</fn>(<span class="str">"token"</span>, accessToken)   <span 
       </div>
 
       <div class="q-card" id="q29" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q29</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you use Room with Kotlin coroutines in tests? What is runTest and how does it help?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q29</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you ship a prepopulated Room database? Explain createFromAsset and createFromFile.</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">runTest is the coroutine test builder from kotlinx-coroutines-test. It runs coroutines in a controlled test environment — skipping real delays, executing all coroutines eagerly, and making async code behave synchronously in tests.</p>
-          <pre class="code-block"><span class="cm">// testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")</span>
+          <div class="qa-body"><p class="answer-text">If your app needs data from the first launch, such as a list of countries or an offline dictionary, you can ship a ready-made SQLite file and let Room copy it on first open. <code>createFromAsset()</code> reads it from the APK's <code>assets</code> folder, and <code>createFromFile()</code> reads it from a file on the device, for example one you downloaded.</p>
+          <pre class="code-block"><span class="cm">// app/src/main/assets/database/catalog.db is built with the same schema as your entities</span>
+<span class="kw">val</span> db = <span class="tp">Room</span>.<span class="fn">databaseBuilder</span>(context, <span class="tp">CatalogDatabase</span>::<span class="kw">class</span>.java, <span class="str">"catalog.db"</span>)
+    .<span class="fn">createFromAsset</span>(<span class="str">"database/catalog.db"</span>)
+    .<span class="fn">build</span>()
 
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserDaoTest</span> {
-    <span class="kw">private lateinit var</span> db: <span class="tp">AppDatabase</span>
-    <span class="kw">private lateinit var</span> dao: <span class="tp">UserDao</span>
+<span class="cm">// From a file you downloaded, for example a large offline pack</span>
+<span class="kw">val</span> db = <span class="tp">Room</span>.<span class="fn">databaseBuilder</span>(context, <span class="tp">CatalogDatabase</span>::<span class="kw">class</span>.java, <span class="str">"catalog.db"</span>)
+    .<span class="fn">createFromFile</span>(<span class="tp">File</span>(context.filesDir, <span class="str">"packs/catalog.db"</span>))
+    .<span class="fn">build</span>()
 
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() {
-        db = <span class="tp">Room</span>.<fn>inMemoryDatabaseBuilder</span>(
-            <span class="tp">ApplicationProvider</span>.<fn>getApplicationContext</fn>(),
-            <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java
-        ).<fn>build</fn>()
-        dao = db.<fn>userDao</fn>()
-    }
-    <span class="kw">@After fun</span> <span class="fn">tearDown</span>() { db.<fn>close</fn>() }
-
-    <span class="cm">// runTest — wraps the test in a coroutine scope</span>
-    <span class="kw">@Test fun</span> <span class="fn">insertAndRead</span>() = runTest {
-        <span class="kw">val</span> user = <span class="tp">UserEntity</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>)
-        dao.<fn>insert</fn>(user)                 <span class="cm">// suspend — works inside runTest</span>
-        <span class="kw">val</span> result = dao.<fn>getUser</span>(<span class="str">"1"</span>)     <span class="cm">// suspend — works inside runTest</span>
-        <fn>assertEquals</fn>(<span class="str">"Alice"</span>, result?.name)
-    }
-
-    <span class="cm">// Testing Flow with Turbine library</span>
-    <span class="cm">// testImplementation("app.cash.turbine:turbine:1.1.0")</span>
-    <span class="kw">@Test fun</span> <span class="fn">flowEmitsOnInsert</span>() = runTest {
-        dao.<fn>observeAll</fn>().<fn>test</fn> {           <span class="cm">// .test {} is Turbine's Flow test builder</span>
-            <fn>awaitItem</fn>().<fn>also</fn> { <fn>assertTrue</fn>(it.<fn>isEmpty</fn>()) }  <span class="cm">// initial empty emission</span>
-            dao.<fn>insert</fn>(<span class="tp">UserEntity</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>))
-            <fn>awaitItem</fn>().<fn>also</fn> { <fn>assertEquals</fn>(<span class="nm">1</span>, it.size) }  <span class="cm">// emission after insert</span>
-            <fn>cancelAndIgnoreRemainingEvents</fn>()
+<span class="cm">// Small amounts of seed data: insert them when the database is created instead</span>
+<span class="kw">val</span> db = <span class="tp">Room</span>.<span class="fn">databaseBuilder</span>(context, <span class="tp">CatalogDatabase</span>::<span class="kw">class</span>.java, <span class="str">"catalog.db"</span>)
+    .<span class="fn">addCallback</span>(<span class="kw">object</span> : <span class="tp">RoomDatabase</span>.<span class="tp">Callback</span>() {
+        <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">onCreate</span>(db: <span class="tp">SupportSQLiteDatabase</span>) {
+            db.<span class="fn">execSQL</span>(<span class="str">"INSERT INTO category (id, name) VALUES (1, 'General')"</span>)
         }
-    }
-
-    <span class="cm">// Testing with delay — runTest skips real time</span>
-    <span class="kw">@Test fun</span> <span class="fn">debounceSearch</span>() = runTest {
-        <fn>delay</fn>(<span class="nm">1000</span>)   <span class="cm">// virtual — no real 1 second wait</span>
-        <span class="cm">// advanceTimeBy(500) / advanceUntilIdle() for precise control</span>
-    }
-}</pre>
-
-          <p class="answer-text"><code>runTest</code> from <code>kotlinx-coroutines-test</code> provides a controlled coroutine scope where time is virtual — you can call <code>advanceTimeBy()</code> or <code>advanceUntilIdle()</code> to drain the coroutine queue without actually waiting. For Room specifically, you must configure the test database with <code>.allowMainThreadQueries()</code> so Room doesn't throw when test code queries synchronously on the test thread, and use <code>Room.inMemoryDatabaseBuilder()</code> so each test starts with a clean slate. Pass <code>UnconfinedTestDispatcher()</code> as the query executor to Room's builder to keep all operations on the test coroutine — this prevents flaky timing issues where a Flow emission arrives after the test's assertion.</p>
-          <p class="answer-text">Turbine is a testing library that makes Flow assertions readable. Instead of manually collecting a Flow into a list and asserting on indices, Turbine's <code>flow.test { ... }</code> block lets you call <code>awaitItem()</code> sequentially — each call waits for the next emission and returns it for assertion. For Room Flows this is invaluable: you can insert a row, call <code>awaitItem()</code> to receive the updated list, assert on it, insert another row, call <code>awaitItem()</code> again. The test reads exactly like the sequence of events. <code>cancelAndIgnoreRemainingEvents()</code> at the end prevents Turbine from failing the test when there are unasserted emissions in the buffer.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"Turbine is the missing piece for Flow testing. Without it, testing Room Flows requires complex coroutine gymnastics. With it: dao.observeAll().test { awaitItem(); dao.insert(user); assertEquals(1, awaitItem().size) }. Three lines to verify that inserting a row triggers a Flow emission. That's readable, maintainable test code."</p></div></div>
+    })
+    .<span class="fn">build</span>()</pre>
+          <p class="answer-text">Room copies the file only when the database does not exist yet, then opens it like any other database. The shipped file must match your entities exactly, including column types, nullability and indexes, or Room fails with a schema validation error. The easiest way to get it right is to export the schema and build the file from Room's generated SQL. Set the database's <code>user_version</code> in the file to your Room version. If the prepackaged file has a lower version than your app, Room runs your migrations on it, and with <code>fallbackToDestructiveMigration()</code> it recopies the prepackaged file instead. For a handful of rows, a <code>Callback.onCreate</code> insert is simpler than shipping a file. Remember that a large asset makes the APK bigger, so very big data may be better downloaded after install.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Explain the trade-off: a prepackaged file is fast for large data, a callback is simpler for small data. Then mention the schema must match exactly, which is the problem everyone hits the first time they try it.</p></div></div>
         </div></div>
       </div>
 

@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Architecture Interview Questions", "item": "https://droidly.io/android-architecture-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Android Architecture Interview Questions: MVVM, MVI", "description": "50 Android architecture interview questions with clear answers, Kotlin code and interview tips: MVVM, MVI, Clean Architecture, modularisation and testing.", "mainEntityOfPage": "https://droidly.io/android-architecture-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Architecture Interview Questions", "item": "https://droidly.io/android-architecture-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Android Architecture Interview Questions: MVVM, MVI", "description": "50 Android architecture interview questions with clear answers, Kotlin code and interview tips: MVVM, MVI, Clean Architecture, modularisation and testing.", "mainEntityOfPage": "https://droidly.io/android-architecture-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1662,56 +1662,36 @@ com.example.shop
       </div>
 
       <div class="q-card" id="q14" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q14</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you test a ViewModel? What are best practices?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q14</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is Unidirectional Data Flow (UDF)? How do you apply it to an Android screen?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">ViewModel tests verify that the right state is emitted for given inputs — using fake repositories, TestDispatcher for coroutines, and Turbine for Flow assertions.</p>
-          <pre class="code-block"><span class="cm">// Fake repository — returns predictable data</span>
-<span class="kw">class</span> <span class="tp">FakeUserRepository</span> : <span class="tp">UserRepository</span> {
-    <span class="kw">var</span> userToReturn: <span class="tp">User</span> = <span class="tp">User</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>)
-    <span class="kw">var</span> shouldThrow = <span class="kw">false</span>
+          <div class="qa-body"><p class="answer-text">In Unidirectional Data Flow, <b>state flows down</b> and <b>events flow up</b>. The ViewModel owns the screen state and exposes it as one read-only stream. The UI only draws that state and sends user actions back to the ViewModel. The UI never changes the state itself.</p>
+          <pre class="code-block"><span class="kw">data</span> <span class="kw">class</span> <span class="tp">CartUiState</span>(
+    <span class="kw">val</span> items: <span class="tp">List</span>&lt;<span class="tp">CartItem</span>&gt; = <span class="fn">emptyList</span>(),
+    <span class="kw">val</span> isLoading: <span class="tp">Boolean</span> = <span class="kw">false</span>,
+    <span class="kw">val</span> error: <span class="tp">String</span>? = <span class="kw">null</span>,
+)
 
-    <span class="kw">override suspend fun</span> <span class="fn">getUser</span>(id: <span class="tp">String</span>): <span class="tp">User</span> {
-        <span class="kw">if</span> (shouldThrow) <span class="kw">throw</span> <span class="tp">IOException</span>(<span class="str">"Network error"</span>)
-        <span class="kw">return</span> userToReturn
+<span class="kw">class</span> <span class="tp">CartViewModel</span>(<span class="kw">private</span> <span class="kw">val</span> repo: <span class="tp">CartRepository</span>) : <span class="tp">ViewModel</span>() {
+    <span class="kw">private</span> <span class="kw">val</span> _state = <span class="tp">MutableStateFlow</span>(<span class="tp">CartUiState</span>())
+    <span class="kw">val</span> state: <span class="tp">StateFlow</span>&lt;<span class="tp">CartUiState</span>&gt; = _state.<span class="fn">asStateFlow</span>()     <span class="cm">// state goes down</span>
+
+    <span class="kw">fun</span> <span class="fn">onRemove</span>(id: <span class="tp">String</span>) {                                   <span class="cm">// events come up</span>
+        viewModelScope.<span class="fn">launch</span> {
+            _state.<span class="fn">update</span> { it.<span class="fn">copy</span>(isLoading = <span class="kw">true</span>) }
+            repo.<span class="fn">remove</span>(id)
+            _state.<span class="fn">update</span> { it.<span class="fn">copy</span>(items = repo.<span class="fn">items</span>(), isLoading = <span class="kw">false</span>) }
+        }
     }
 }
 
-<span class="cm">// ViewModel test</span>
-<span class="kw">@OptIn</span>(<span class="tp">ExperimentalCoroutinesApi</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserViewModelTest</span> {
-    <span class="kw">private val</span> testDispatcher = <span class="tp">StandardTestDispatcher</span>()
-    <span class="kw">private val</span> fakeRepo = <span class="tp">FakeUserRepository</span>()
-    <span class="kw">private lateinit var</span> vm: <span class="tp">UserViewModel</span>
-
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() {
-        <span class="tp">Dispatchers</span>.<fn>setMain</fn>(testDispatcher)
-        vm = <span class="tp">UserViewModel</span>(fakeRepo)
-    }
-    <span class="kw">@After fun</span> <span class="fn">tearDown</span>() { <span class="tp">Dispatchers</span>.<fn>resetMain</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">loadUser_emitsSuccess</span>() = runTest {
-        vm.state.<fn>test</fn> {                               <span class="cm">// Turbine</span>
-            <span class="fn">assertEquals</span>(<span class="tp">UiState</span>.Loading, <span class="fn">awaitItem</span>())  <span class="cm">// initial</span>
-            vm.<fn>loadUser</fn>(<span class="str">"1"</span>)
-            <span class="kw">val</span> success = <span class="fn">awaitItem</span>() <span class="kw">as</span> <span class="tp">UiState</span>.<tp>Success</tp>
-            <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, success.data.name)
-        }
-    }
-
-    <span class="kw">@Test fun</span> <span class="fn">loadUser_onError_emitsError</span>() = runTest {
-        fakeRepo.shouldThrow = <span class="kw">true</span>
-        vm.state.<fn>test</fn> {
-            <span class="fn">awaitItem</span>()  <span class="cm">// skip Loading</span>
-            vm.<fn>loadUser</fn>(<span class="str">"1"</span>)
-            <span class="fn">assertTrue</span>(<span class="fn">awaitItem</span>() <span class="kw">is</span> <span class="tp">UiState</span>.<tp>Error</tp>)
-        }
-    }
+<span class="kw">@Composable</span>
+<span class="kw">fun</span> <span class="tp">CartScreen</span>(viewModel: <span class="tp">CartViewModel</span>) {
+    <span class="kw">val</span> state <span class="kw">by</span> viewModel.state.<span class="fn">collectAsStateWithLifecycle</span>()
+    <span class="tp">CartContent</span>(state = state, onRemove = viewModel::onRemove)   <span class="cm">// draws state, forwards clicks</span>
 }</pre>
-          <p class="answer-text"><strong>Fakes over mocks</strong> — prefer handwritten <code>FakeUserRepository</code> over Mockito mocks for ViewModel tests. A fake is a real implementation of the interface that returns controllable data: <code>class FakeUserRepository : UserRepository { var shouldThrow = false; var userToReturn = testUser; override suspend fun getUser(id: String) = if (shouldThrow) throw IOException() else userToReturn }</code>. Fakes are readable (no mock configuration DSL), type-safe (compiler catches interface changes), and reusable across many tests. Mocks often break when you rename a method — fakes cause a compile error instead, which is caught immediately rather than discovered as a flaky test.</p>
-          <p class="answer-text"><strong>Coroutines testing setup</strong> — <code>viewModelScope</code> uses <code>Dispatchers.Main</code>, which doesn't exist on JVM. In your test, use <code>@get:Rule val mainDispatcherRule = MainDispatcherRule()</code> — a JUnit rule that calls <code>Dispatchers.setMain(TestDispatcher)</code> before each test and restores it after. This makes <code>viewModelScope.launch</code> use a controllable test dispatcher. Use <code>runTest { }</code> instead of <code>runBlocking</code> — it uses virtual time so <code>delay()</code> calls don't actually wait, and it automatically advances time to drain all pending coroutines before assertions.</p>
-          <p class="answer-text"><strong>Turbine for Flow assertions</strong> — the Turbine library makes asserting on Flow emissions straightforward: <code>viewModel.uiState.test { val initial = awaitItem(); assertTrue(initial.isLoading); viewModel.loadUser("123"); val loaded = awaitItem(); assertEquals(testUser, loaded.user); cancelAndIgnoreRemainingEvents() }</code>. Without Turbine, you'd need <code>toList()</code> with <code>take(n)</code>, which requires knowing exactly how many items will be emitted — fragile and hard to read. Test both the happy path and error path: set <code>fakeRepo.shouldThrow = true</code>, trigger the action, assert the error state. Error path tests are where production bugs most often hide.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Fakes vs mocks: Fakes are hand-written classes (shouldThrow = true). Mocks use Mockk/Mockito frameworks. Prefer fakes for repositories — they're more readable and don't break when method signatures change. Use mocks only for complex interaction verification.</p></div></div>
+          <p class="answer-text">UDF gives you one source of truth for the screen, so the UI cannot get out of sync with the data. Every change has one entry point, which makes bugs easy to trace: you look at the event that came in and the new state that went out. It also makes the UI simple to preview and the ViewModel simple to reason about, because the UI is just a function of the state. MVVM with a single <code>StateFlow</code> follows UDF, and MVI is a stricter version where events are modelled as explicit intent objects. Keep state immutable and change it with <code>copy()</code> inside <code>update { }</code>.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Draw the loop in words: UI sends an event, the ViewModel updates state, the UI redraws from state. Then name the benefit that matters most in practice, a single source of truth, and mention that state hoisting in Compose is the same idea at the composable level.</p></div></div>
         </div></div>
       </div>
 
@@ -1988,51 +1968,30 @@ dependencies {
       </div>
 
       <div class="q-card" id="q21" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q21</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is the difference between Unit tests, Integration tests, and UI tests?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q21</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is the ViewModel lifecycle? How does it survive configuration changes, and when is onCleared() called?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">The testing pyramid guides how many tests to write at each level. Clean Architecture makes each layer independently testable — unit tests at the bottom, UI tests at the top.</p>
-          <pre class="code-block"><span class="cm">// UNIT TESTS — JVM only, milliseconds, 70% of test suite</span>
-<span class="cm">// Test: domain entities, use cases, ViewModels</span>
-<span class="kw">class</span> <span class="tp">OrderTotalTest</span> {
-    <span class="kw">@Test fun</span> <span class="fn">total_sumsItemPrices</span>() {
-        <span class="kw">val</span> order = <span class="tp">Order</span>(items = <span class="fn">listOf</span>(<span class="tp">Item</span>(price = <span class="nm">10.0</span>), <span class="tp">Item</span>(price = <span class="nm">20.0</span>)))
-        <span class="fn">assertEquals</span>(<span class="nm">30.0</span>, order.total, <span class="nm">0.001</span>)
+          <div class="qa-body"><p class="answer-text">A ViewModel lives as long as its owner's <b>scope</b>, not as long as one Activity or Fragment instance. On rotation the Activity is destroyed and recreated, but the ViewModel is kept and handed to the new instance. It is cleared only when the owner is gone for good: the Activity finishes, the Fragment is removed, or the navigation destination is popped off the back stack.</p>
+          <pre class="code-block"><span class="kw">class</span> <span class="tp">ProfileViewModel</span>(<span class="kw">private</span> <span class="kw">val</span> repo: <span class="tp">ProfileRepository</span>) : <span class="tp">ViewModel</span>() {
+    <span class="kw">val</span> profile = repo.<span class="fn">observeProfile</span>()
+        .<span class="fn">stateIn</span>(viewModelScope, <span class="tp">SharingStarted</span>.<span class="tp">WhileSubscribed</span>(<span class="nm">5_000</span>), <span class="kw">null</span>)
+
+    <span class="kw">override</span> <span class="kw">fun</span> <span class="fn">onCleared</span>() {
+        <span class="cm">// owner is finished: release anything viewModelScope does not cover</span>
+        <span class="kw">super</span>.<span class="fn">onCleared</span>()
     }
 }
-<span class="cm">// No Android runtime. Runs in &lt;1ms. Domain layer pure Kotlin → ideal.</span>
 
-<span class="cm">// INTEGRATION TESTS — Android runtime, seconds, 20% of suite</span>
-<span class="cm">// Test: Repository with real Room, ViewModel with real UseCase</span>
-<span class="kw">@RunWith</span>(<span class="tp">AndroidJUnit4</span>::<span class="kw">class</span>)
-<span class="kw">class</span> <span class="tp">UserRepositoryTest</span> {
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() {
-        db = <span class="tp">Room</span>.<fn>inMemoryDatabaseBuilder</fn>(ctx, <span class="tp">AppDatabase</span>::<span class="kw">class</span>.java).<fn>build</fn>()
-    }
-    <span class="kw">@Test fun</span> <span class="fn">insertUser_thenQuery_returnsUser</span>() = runTest {
-        dao.<fn>insert</span>(<span class="tp">UserEntity</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>))
-        <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, dao.<fn>get</fn>(<span class="str">"1"</span>)?.name)
-    }
+<span class="kw">class</span> <span class="tp">ProfileActivity</span> : <span class="tp">ComponentActivity</span>() {
+    <span class="cm">// Same instance before and after rotation</span>
+    <span class="kw">private</span> <span class="kw">val</span> viewModel: <span class="tp">ProfileViewModel</span> <span class="kw">by</span> <span class="fn">viewModels</span>()
 }
-<span class="cm">// Needs emulator/Robolectric. Runs in seconds.</span>
 
-<span class="cm">// UI TESTS — full app, 10-30 seconds, 10% of suite</span>
-<span class="cm">// Test: user journeys, screen interactions</span>
-<span class="kw">@HiltAndroidTest</span>
-<span class="kw">class</span> <span class="tp">UserScreenTest</span> {
-    <span class="kw">@get:Rule</span> <span class="kw">val</span> rule = <span class="fn">createAndroidComposeRule</span>&lt;<span class="tp">MainActivity</span>&gt;()
-
-    <span class="kw">@Test fun</span> <span class="fn">userScreen_showsName</span>() {
-        rule.<fn>onNodeWithText</fn>(<span class="str">"Alice"</span>).<fn>assertIsDisplayed</fn>()
-        rule.<fn>onNodeWithContentDescription</fn>(<span class="str">"Refresh"</span>).<fn>performClick</span>()
-        rule.<fn>onNodeWithText</fn>(<span class="str">"Refreshing..."</span>).<fn>assertIsDisplayed</fn>()
-    }
-}
-<span class="cm">// Needs emulator. Runs 10-30 seconds. Catches UI regression bugs.</span></pre>
-          <p class="answer-text"><strong>Unit tests — the foundation (70%)</strong> — unit tests run on the JVM with no Android framework, completing in milliseconds. They test a single class in isolation with all dependencies replaced by fakes or mocks. In Clean Architecture, unit tests cover: domain entities (business rule logic), use cases (orchestration with fake repositories), and ViewModels (state transitions with fake use cases and <code>TestDispatcher</code>). Because the domain layer has no Android imports, its tests never need a device or emulator — they're identical to testing a backend Kotlin service. Fast feedback loop: 300 unit tests run in under 5 seconds. This speed is why you want the majority of your test suite here.</p>
-          <p class="answer-text"><strong>Integration tests — the middle layer (20%)</strong> — integration tests verify that two or more real components work together correctly. In Android, these typically run on a device or Robolectric and test: Room DAO queries against an in-memory database (do the SQL queries return the right data?), the repository with real Room but mocked network (does the caching strategy work?), or a use case with a real repository backed by Room. These tests catch mapping bugs (does the DTO-to-entity conversion handle null fields?), database query errors (does the JOIN produce the right results?), and integration mismatches that unit tests with fakes can't catch. They're slower (seconds per test) but cover a critical gap.</p>
-          <p class="answer-text"><strong>UI/End-to-end tests — the apex (10%)</strong> — UI tests run on a real emulator or device and exercise the full stack: real network (or WireMock), real Room, real ViewModel, real Compose UI. They verify complete user journeys: "user opens app, sees loading, data appears, taps an item, detail screen opens with correct data." These tests are slow (10–30 seconds each), flaky (animation timing, device variability), and expensive to maintain. Keep them to the most critical user paths — sign-in, checkout, core feature flows. The 70/20/10 pyramid ratio is a guideline: the exact numbers matter less than the principle that cheap, fast tests should vastly outnumber slow, expensive ones.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Specific libraries win interviews: "JUnit4 + Fakes for unit tests, Room inMemoryDatabase for integration, Hilt testing + createAndroidComposeRule for UI tests." Knowing the specific tools — not just the concept — shows you've actually written these tests.</p></div></div>
+<span class="cm">// Scoped to a navigation destination: cleared when it is popped</span>
+<span class="kw">@Composable</span>
+<span class="kw">fun</span> <span class="tp">ProfileRoute</span>(viewModel: <span class="tp">ProfileViewModel</span> = <span class="fn">hiltViewModel</span>()) { /* ... */ }</pre>
+          <p class="answer-text">Each owner (<code>ComponentActivity</code>, <code>Fragment</code>, or a navigation back stack entry) has a <code>ViewModelStore</code>. The store is kept across configuration changes, so the next instance finds the same ViewModel. When the owner is finished for good, the store calls <code>onCleared()</code> on every ViewModel in it, and <code>viewModelScope</code> is cancelled at the same moment, which stops its coroutines. A ViewModel does <b>not</b> survive process death. If the system kills the app in the background, everything in memory is lost, so use <code>SavedStateHandle</code> for small UI state like a selected tab or a search query. Never hold a reference to an Activity, Fragment, View or Context with a shorter life inside a ViewModel, because it outlives them.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Separate the two cases clearly: configuration change (ViewModel survives) and process death (it does not, use SavedStateHandle). Interviewers often follow up with "where is the ViewModel stored during rotation?", and the answer is the owner's ViewModelStore.</p></div></div>
         </div></div>
       </div>
 
