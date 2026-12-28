@@ -1,4 +1,4 @@
-/* Droidly AI mock interviewer (24-25 Dec 2026): setup, the interview room, the scorecard and history.
+/* Droidly AI mock interviewer (24-25 Dec 2026; text chat only since 28 Dec 2026): setup, the interview room, the scorecard and history.
    Two modes: 'ai' (the AI interviewer asks and follows up) and 'self' (self-review: answer on the clock, compare with the
    model answer, rate yourself), used when no AI is switched on, today's AI interviews are booked up, or the AI is busy.
    Talks to the ai-interview edge function; history is read from mock_sessions (RLS: own rows). Nothing is kept in
@@ -19,9 +19,15 @@
     compose: ['/courses/jetpack-compose/', 'Jetpack Compose course'], architecture: ['/courses/mvvm-architecture/', 'MVVM and Architecture course'] };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  function fmt(s) { return esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').split(/\n{2,}/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+  function para(s) { return esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').split(/\n{2,}/).map(function (p) { return p.trim() ? '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>' : ''; }).join(''); }
+  // plain text with `inline code` and ``` fenced code blocks
+  function fmt(s) {
+    return String(s == null ? '' : s).split(/```[\w-]*[ \t]*\n?([\s\S]*?)```/).map(function (part, i) {
+      return i % 2 ? '<pre class="ai-code"><code>' + esc(part.replace(/\n$/, '')) + '</code></pre>' : para(part);
+    }).join('');
+  }
   function track(e, p) { try { gtag('event', e, p || {}); } catch (x) { /* no analytics */ } }
-  var state = { topic: 'mixed', level: 'SDE 2', style: 'product', answer: 'voice', voice: true, sess: null, auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
+  var state = { topic: 'mixed', level: 'SDE 2', style: 'product', sess: null, used: {}, retryKind: '', auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
   var cfg = { ai: true, providers: [] };
   var RATE = [['got', 'Nailed it'], ['partly', 'Partly'], ['missed', 'Missed it']];
   var RATED = { got: 'Nailed it', partly: 'Partly', missed: 'Missed it', skipped: 'Skipped' };
@@ -72,120 +78,56 @@
   function todayIST() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
   function minutesLeft(s) { return (s.minutes || 15) - (Date.now() - new Date(s.started_at).getTime()) / 60000; }
 
-  /* ---------- voice typing: speak the answer, the box fills in as you talk ----------
-     Uses the browser's own speech recognition (Chrome, Edge, Safari; not Firefox). Nothing is recorded or stored by
-     Droidly: only the text lands in the answer box, where it can be edited before sending. */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var MIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>';
-  var dict = { rec: null, on: false, ta: null, btn: null, base: '', final: '' };
-  function speechLang() {
-    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
-    if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'en-IN';
-    var l = navigator.language || 'en-US'; return /^en/i.test(l) ? l : 'en-US';
+  /* ---------- chat: quick replies, steps, question cards, code blocks ---------- */
+  var QUICK = { hint: 'Could you give me a hint?', rephrase: 'Could you rephrase the question?', idk: 'I\'m not sure about this one.' };
+  var ASK = ['What does the team work on day to day?', 'How do you keep app quality high as the app grows?', 'What would a good first three months look like?'];
+  function qr(k, label) { return '<button type="button" class="ai-qr" data-quick="' + k + '">' + esc(label) + '</button>'; }
+  function quick() {
+    var s = state.sess, box = $('#aiQuick'); if (!box) return;
+    if (!s || s.mode === 'self' || s.status !== 'active' || state.busy) { box.innerHTML = ''; box.hidden = true; return; }
+    var ph = s.phase || 'questions', used = state.used[s.q_index] || {}, h = '';
+    if (ph === 'warmup') h = qr('skip', 'Skip the intro');
+    else if (ph === 'closing') h = ASK.map(function (q) { return '<button type="button" class="ai-qr ask" data-ask="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + qr('skip', 'No questions, finish');
+    else h = (used.hint ? '' : qr('hint', 'Give me a hint')) + (used.rephrase ? '' : qr('rephrase', 'Rephrase the question')) + qr('idk', 'I don\'t know this one') + qr('skip', 'Skip');
+    box.innerHTML = h; box.hidden = false;
   }
-  function micHtml() { return SR ? '<button type="button" class="ai-mic" data-mic aria-pressed="false" title="Speak your answer">' + MIC + '<span>Speak</span></button>' : ''; }
-  function micState(on, msg) {
-    var b = dict.btn; if (!b) return;
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    b.querySelector('span').innerHTML = on ? '<i class="ai-ml">Listening… tap to stop</i><i class="ai-ms">Stop</i>' : 'Speak';
-    var bar = b.closest('.ai-cbar'), m = bar && bar.parentNode.querySelector('.ai-micmsg');
-    if (msg) { if (!m && bar) { m = document.createElement('p'); m.className = 'ai-micmsg'; bar.parentNode.insertBefore(m, bar.nextSibling); } if (m) m.textContent = msg; }
-    else if (m) m.remove();
+  function steps() {
+    var s = state.sess, box = $('#aiSteps'); if (!s || !box) return;
+    var chat = s.mode !== 'self' && s.persona, list = [];
+    if (chat) list.push(['warmup', 'Intro']);
+    for (var i = 0; i < s.total; i++) list.push(['q' + i, 'Q' + (i + 1)]);
+    if (chat) list.push(['closing', 'Your questions']);
+    list.push(['score', 'Feedback']);
+    var ph = s.mode === 'self' ? 'questions' : (s.phase || 'questions');
+    var cur = s.status === 'scoring' || s.status === 'done' ? 'score' : ph === 'questions' ? 'q' + Math.min(s.q_index, s.total - 1) : ph;
+    var at = list.map(function (x) { return x[0]; }).indexOf(cur);
+    box.innerHTML = list.map(function (x, i) { return '<li class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"' + (i === at ? ' aria-current="step"' : '') + '>' + esc(x[1]) + '</li>'; }).join('');
   }
-  function joinText(a, b) { b = String(b || '').replace(/^\s+/, ''); if (!b) return a; return a + (a && !/\s$/.test(a) ? ' ' : '') + b; }
-  function dictStart(ta, btn) {
-    if (!SR || !ta) return;
-    dictStop();
-    var rec = new SR();
-    rec.lang = speechLang(); rec.continuous = true; rec.interimResults = true;
-    dict = { rec: rec, on: true, ta: ta, btn: btn, base: ta.value, final: '' };
-    rec.onresult = function (e) {
-      var interim = '';
-      for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) dict.final += r[0].transcript + ' '; else interim += r[0].transcript; }
-      ta.value = joinText(dict.base, dict.final + interim).slice(0, 3000);
-      ta.dispatchEvent(new Event('input'));                    // not trusted: the base text stays as it was
-      ta.scrollTop = ta.scrollHeight;
-      autoArm();
-    };
-    rec.onerror = function (e) {
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
-      var msg = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone access is blocked. Allow it for droidly.io in your browser\'s site settings, then tap Speak again.'
-        : e.error === 'network' ? 'Voice typing needs an internet connection. You can still type your answer.'
-        : 'Voice typing stopped. Tap Speak to try again, or type your answer.';
-      dict.on = false; micState(false, msg); track('ai_voice_error', { error: e.error });
-    };
-    rec.onend = function () {                                  // browsers stop after a pause; keep listening until tapped
-      if (dict.rec !== rec) return;
-      if (dict.on) { dict.base = ta.value; dict.final = ''; try { rec.start(); return; } catch (x) { /* fall through */ } }
-      dict.on = false; micState(false);
-    };
-    try { rec.start(); micState(true); ta.focus({ preventScroll: true }); track('ai_voice_start'); } catch (x) { dict.on = false; micState(false, 'Voice typing could not start. You can still type your answer.'); }
+  // An interviewer message that asks one of the session's questions: show the question as a card.
+  function questionCard(text) {
+    var qs = (state.sess && state.sess.questions) || [];
+    for (var i = 0; i < qs.length; i++) {
+      var k = String(text).lastIndexOf(qs[i].q);
+      if (k < 0) continue;
+      var lead = text.slice(0, k).replace(/(first|next|last)( technical)? question:\s*$/i, '').trim();
+      return (lead ? fmt(lead) : '') + '<div class="ai-qcard"><small>Question ' + (i + 1) + ' of ' + qs.length + ' · ' + esc(NAME[qs[i].topic] || qs[i].topic) + '</small><p>' + esc(qs[i].q) + '</p></div>' + fmt(text.slice(k + qs[i].q.length));
+    }
+    return null;
   }
-  function dictStop() {
-    var r = dict.rec; dict.on = false; if (typeof autoCancel === 'function' && talk) autoCancel(); face('');
-    if (r) { try { r.stop(); } catch (x) { /* already stopped */ } }
-    micState(false); dict = { rec: null, on: false, ta: null, btn: dict.btn, base: '', final: '' };
+  // Code button and Tab inside a ``` block
+  function inFence(ta) { return ((ta.value.slice(0, ta.selectionStart).match(/```/g) || []).length % 2) === 1; }
+  function insertAt(ta, text, caret) {
+    var a = ta.selectionStart, b = ta.selectionEnd;
+    ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
+    ta.selectionStart = ta.selectionEnd = a + (caret == null ? text.length : caret);
+    ta.dispatchEvent(new Event('input')); ta.focus();
   }
-  // typing by hand while listening: keep what was typed and add new speech after it
-  document.addEventListener('input', function (e) { if (e.isTrusted && dict.on && e.target === dict.ta) { dict.base = e.target.value; dict.final = ''; autoCancel(); } }, true);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) dictStop(); });
-
-  /* ---------- voice conversation: the interviewer speaks, then listens; your answer is sent when you pause ---------- */
-  var TTS = window.speechSynthesis, AUTO_MS = 3500;
-  function canTalk() { return !!(SR && TTS && window.SpeechSynthesisUtterance); }
-  var talk = { voiceObj: null, timer: null, until: 0, tick: null };
-  function pickVoice() {
-    if (talk.voiceObj || !TTS) return talk.voiceObj;
-    var vs = TTS.getVoices() || [], want = speechLang();
-    talk.voiceObj = vs.filter(function (v) { return v.lang === want; })[0] || vs.filter(function (v) { return /^en-(IN|GB)/.test(v.lang); })[0] ||
-      vs.filter(function (v) { return /^en/.test(v.lang) && /Google|Natural|Samantha|Daniel/i.test(v.name); })[0] || vs.filter(function (v) { return /^en/.test(v.lang); })[0] || null;
-    return talk.voiceObj;
+  function codeBlock(ta) {
+    var a = ta.selectionStart, b = ta.selectionEnd, sel = ta.value.slice(a, b), before = ta.value.slice(0, a);
+    var pre = before && !/\n$/.test(before) ? '\n' : '';
+    insertAt(ta, pre + '```kotlin\n' + sel + '\n```\n', pre.length + 10 + sel.length);
+    track('ai_code_block');
   }
-  if (TTS && TTS.addEventListener) TTS.addEventListener('voiceschanged', function () { talk.voiceObj = null; pickVoice(); });
-  function face(mode) { var f = $('#aiFace'); if (!f) return; f.classList.toggle('speaking', mode === 'speaking'); f.classList.toggle('listening', mode === 'listening'); }
-  function sayable(text) {
-    return String(text || '').replace(/`([^`]+)`/g, '$1').replace(/```[\s\S]*?```/g, ' (code example on screen) ').replace(/\s+/g, ' ').trim();
-  }
-  // Speak the interviewer's message (in sentence-sized pieces: long utterances get cut off in some browsers).
-  function speak(text, done) {
-    if (!TTS || !state.voice) { if (done) done(); return; }
-    shush(); dictStop();
-    var parts = sayable(text).match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [];
-    if (!parts.length) { if (done) done(); return; }
-    var i = 0, v = pickVoice();
-    face('speaking');
-    (function next() {
-      if (!state.voice) { face(''); return; }
-      if (i >= parts.length) { face(''); if (done) done(); return; }
-      var u = new SpeechSynthesisUtterance(parts[i++].trim());
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = speechLang();
-      u.rate = 1.02; u.onend = next; u.onerror = function () { face(''); if (done) done(); };
-      TTS.speak(u);
-    })();
-  }
-  function shush() { if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } face(''); }
-  // After the interviewer speaks: listen, and send once the candidate pauses.
-  function listenForAnswer() {
-    if (!state.voice || state.answer !== 'voice' || state.busy || !state.sess || state.sess.mode === 'self' || state.sess.status !== 'active') return;
-    var ta = $('#aiInput'), mic = $('#aiComposer [data-mic]');
-    if (!ta || !mic || $('#aiComposer').hidden) return;
-    dictStart(ta, mic); dict.auto = true; face('listening');
-  }
-  function autoArm() {                                         // called on every bit of speech
-    if (!dict.auto || !dict.ta || !dict.ta.value.trim()) return;
-    talk.until = Date.now() + AUTO_MS;
-    if (!talk.tick) talk.tick = setInterval(autoTick, 250);
-    autoTick();
-  }
-  function autoTick() {
-    var box = $('#aiAuto'); if (!box) return;
-    if (!dict.auto || !dict.on) { autoCancel(); return; }
-    var left = Math.max(0, talk.until - Date.now());
-    box.hidden = false;
-    box.innerHTML = '<i style="width:' + Math.round(100 - left / AUTO_MS * 100) + '%"></i><span>' + (left > 0 ? 'Sending when you pause · tap Stop to keep editing' : 'Sending…') + '</span>';
-    if (left <= 0) { autoCancel(); send(false); }
-  }
-  function autoCancel() { clearInterval(talk.tick); talk.tick = null; var box = $('#aiAuto'); if (box) { box.hidden = true; box.innerHTML = ''; } if (dict) dict.auto = false; }
 
   /* ---------- views ---------- */
   function show(id) { ['aiSetup', 'aiRoom', 'aiCard'].forEach(function (x) { $('#' + x).hidden = x !== id; }); window.scrollTo(0, 0); }
@@ -198,9 +140,8 @@
   function loadConfig() {
     return call('config').then(function (c) {
       cfg = c || cfg;
-      var f = $('#aiFine'), base = 'Answer in your own words, as you would out loud. Your answers are saved in your account so you can see your feedback later. Don\'t include personal or confidential company details.';
+      var f = $('#aiFine'), base = 'Answer in your own words, and use the Code button for code. Your answers are saved in your account so you can see your feedback later. Don\'t include personal or confidential company details.';
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
-      if (SR) base += ' Voice typing uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly only keeps the text.';
       if (f) f.textContent = base;
       if (cfg.perDay === 0) { var hp = $('.ai-hero p'); if (hp) hp.textContent = hp.textContent.replace(/,? one interview a day\.?/, '.'); }
     }).catch(function () { /* keep the defaults */ });
@@ -209,8 +150,6 @@
     chips($('#aiTopics'), TOPICS, state.topic, 'topic');
     chips($('#aiLevels'), LEVELS, state.level, 'level');
     chips($('#aiStyles'), STYLES, state.style, 'style');
-    if (canTalk()) { $('#aiModeField').hidden = false; chips($('#aiModes'), [['voice', 'Voice'], ['text', 'Typing']], state.answer, 'answer'); }
-    else state.answer = 'text';
     var go = $('#aiStart');
     notice('');
     if (!state.auth) { go.textContent = 'Log in to start'; go.dataset.mode = 'login'; renderHistory(); return; }
@@ -243,24 +182,28 @@
   function bubble(role, text, extra) {
     var log = $('#aiLog'), el = document.createElement('div');
     el.className = 'ai-msg ' + (role === 'interviewer' ? 'them' : 'me') + (extra ? ' ' + extra : '');
-    el.innerHTML = (role === 'interviewer' ? '<span class="ai-av" aria-hidden="true">' + esc(initials()) + '</span>' : '') + '<div class="ai-b">' + (text === '(skipped)' ? '<p><em>Skipped</em></p>' : fmt(text)) + '</div>';
+    var body = text === '(skipped)' ? '<p><em>Skipped</em></p>' : (role === 'interviewer' && questionCard(text)) || fmt(text);
+    if (role !== 'interviewer' && (text === QUICK.hint || text === QUICK.rephrase || text === QUICK.idk)) el.className += ' pill';
+    el.innerHTML = (role === 'interviewer' ? '<span class="ai-av" aria-hidden="true">' + esc(initials()) + '</span>' : '') + '<div class="ai-b">' + body + '</div>';
     log.appendChild(el); el.scrollIntoView({ block: 'end', behavior: 'smooth' });
     return el;
   }
   function typing(on) {
-    var t = $('#aiTyping'); if (on && !t) { t = bubble('interviewer', '…', 'typing'); t.id = 'aiTyping'; t.querySelector('.ai-b').innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span>'; }
+    var t = $('#aiTyping'), p = state.sess && state.sess.persona;
+    if (on && !t) { t = bubble('interviewer', '…', 'typing'); t.id = 'aiTyping'; t.querySelector('.ai-b').innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span><span class="ai-tl">' + esc(p && p.name ? p.name + ' is typing' : 'Typing') + '</span>'; }
     if (!on && t) t.remove();
   }
   function initials() { var p = state.sess && state.sess.persona; return p && p.name ? p.name.slice(0, 1).toUpperCase() : 'AI'; }
   function progress() {
     var s = state.sess, p = s.persona, ph = s.mode === 'self' ? 'questions' : (s.phase || 'questions');
-    var step = ph === 'warmup' ? 'Introductions' : ph === 'closing' ? 'Your questions' : 'Question ' + Math.min(s.q_index + 1, s.total) + ' of ' + s.total;
+    var fu = ph === 'questions' && s.mode !== 'self' && s.followups ? ' · follow-up ' + s.followups + ' of ' + (s.max_followups || 2) : '';
+    var step = ph === 'warmup' ? 'Introductions' : ph === 'closing' ? 'Your questions' : 'Question ' + Math.min(s.q_index + 1, s.total) + ' of ' + s.total + fu;
     var what = (NAME[(s.topics || ['mixed'])[0]] || 'Mixed') + ' · ' + (s.level || '');
     $('#aiTopicLbl').innerHTML = p && p.name && s.mode !== 'self' ? esc(p.name) + '<span class="ai-qmeta"> · ' + esc(p.title || 'Interviewer') + '</span>' : esc(what);
     $('#aiQn').innerHTML = esc(step) + (p && s.mode !== 'self' ? '<span class="ai-qmeta"> · ' + esc(what) + '</span>' : '');
     $('#aiFaceIn').textContent = s.mode === 'self' ? '✓' : initials();
     $('#aiFace').hidden = false;
-    var sk = $('#aiSkip'); if (sk) sk.textContent = ph === 'warmup' ? 'Skip the intro' : ph === 'closing' ? 'No questions, finish' : 'Skip this question';
+    steps(); quick();
   }
   function tick() {
     var s = state.sess; if (!s) return;
@@ -274,48 +217,45 @@
   }
   function enterRoom(s, why) {
     if (s.mode === 'self') { enterSelf(s, why); return; }
-    state.sess = s; show('aiRoom'); $('#aiSelf').hidden = true; $('#aiLog').hidden = false; $('#aiLog').innerHTML = ''; $('#aiComposer').hidden = false; $('#aiScoring').hidden = true; $('#aiScoring').innerHTML = scoringHtml;
+    state.sess = s; state.used = {}; show('aiRoom'); $('#aiSelf').hidden = true; $('#aiLog').hidden = false; $('#aiLog').innerHTML = ''; $('#aiComposer').hidden = false; $('#aiScoring').hidden = true; $('#aiScoring').innerHTML = scoringHtml;
     (s.turns || []).forEach(function (t) { bubble(t.role, t.content); });
     progress(); clearInterval(state.timer); state.timer = setInterval(tick, 1000); tick();
     var ta = $('#aiInput'); ta.value = ''; ta.focus({ preventScroll: true }); count();
-    $('#aiVoice').hidden = !canTalk(); voiceBtn();
     if (s.status === 'scoring') { finish(); return; }
-    var lastT = (s.turns || []).filter(function (t) { return t.role === 'interviewer'; }).pop();
-    if (lastT && state.answer === 'voice') speak(lastT.content, listenForAnswer);
   }
-  var SPK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/>';
-  function voiceBtn() { var b = $('#aiVoice'); if (!b) return;
-    b.innerHTML = SPK + (state.voice ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>' : '<path d="M22 9l-6 6M16 9l6 6"/></svg>') + '<span>' + (state.voice ? 'Voice on' : 'Voice off') + '</span>';
-    b.setAttribute('aria-label', state.voice ? 'Interviewer voice on' : 'Interviewer voice off'); b.setAttribute('aria-pressed', String(state.voice)); b.classList.toggle('off', !state.voice); }
-  function count() { var n = $('#aiInput').value.length; $('#aiCount').textContent = n > 2400 ? n + ' / 3000' : ''; $('#aiSend').disabled = !$('#aiInput').value.trim() || state.busy; }
-  function send(skip) {
+  function count() { var ta = $('#aiInput'), n = ta.value.length; ta.classList.toggle('code', ta.value.indexOf('```') >= 0); $('#aiCount').textContent = n > 2400 ? n + ' / 3000' : ''; $('#aiSend').disabled = !$('#aiInput').value.trim() || state.busy; }
+  // kind: a quick reply ('hint', 'rephrase', 'idk'); the answer box keeps any draft
+  function send(skip, kind) {
     if (state.busy || !state.sess) return;
-    dictStop();
-    var ta = $('#aiInput'), text = ta.value.trim();
+    var ta = $('#aiInput'), text = kind ? QUICK[kind] : ta.value.trim(), qi = state.sess.q_index;
     if (!skip && !text) return;
-    state.busy = true; count();
-    var mine = bubble('candidate', skip ? '(skipped)' : text); ta.value = ''; count(); typing(true);
-    call(skip ? 'skip' : 'reply', skip ? { session: state.sess.id } : { session: state.sess.id, text: text }).then(function (r) {
-      typing(false); bubble('interviewer', r.reply); state.sess.q_index = r.q_index; if (r.phase) state.sess.phase = r.phase; progress(); state.busy = false; count();
-      if (r.done) { state.sess.status = 'scoring'; speak(r.reply); finish(); } else { ta.focus({ preventScroll: true }); speak(r.reply, listenForAnswer); }
+    state.busy = true; count(); quick();
+    var mine = bubble('candidate', skip ? '(skipped)' : text); if (!kind) ta.value = ''; count(); typing(true);
+    var body = skip ? { session: state.sess.id } : kind && kind !== 'idk' ? { session: state.sess.id, kind: kind } : { session: state.sess.id, text: text };
+    if (kind) track('ai_quick_reply', { kind: kind });
+    call(skip ? 'skip' : 'reply', body).then(function (r) {
+      if (kind === 'hint' || kind === 'rephrase') { (state.used[qi] = state.used[qi] || {})[kind] = true; }
+      typing(false); bubble('interviewer', r.reply); state.sess.q_index = r.q_index; if (r.phase) state.sess.phase = r.phase;
+      state.sess.followups = r.q_index !== qi ? 0 : (r.followups != null ? r.followups : state.sess.followups);
+      state.busy = false; progress(); count();
+      if (r.done) { state.sess.status = 'scoring'; quick(); steps(); finish(); } else ta.focus({ preventScroll: true });
     }).catch(function (e) {
-      typing(false); state.busy = false; count();
+      typing(false); state.busy = false; count(); quick();
       if (e.code === 'time_up' || e.code === 'over') { finish(); return; }
       if (e.code === 'busy') {                       // nothing was saved: offer to send again or carry on as self-review
-        mine.remove(); state.kept = skip ? '' : text;
+        mine.remove(); state.kept = skip || kind ? '' : text; state.retryKind = kind || '';
         var b = bubble('interviewer', 'The AI interviewer is busy right now and could not reply.', 'err');
         b.querySelector('.ai-b').insertAdjacentHTML('beforeend', '<p class="ai-row"><button type="button" class="ai-link" data-retry>Try again</button><button type="button" class="ai-link" data-toself="busy">Switch to self-review</button></p>');
-        if (!skip) { ta.value = text; count(); }
+        if (!skip && !kind) { ta.value = text; count(); }
         track('ai_interview_busy', { at: 'reply' });
         return;
       }
-      bubble('interviewer', 'Sorry, that did not go through. Please send your answer again.', 'err');
-      if (!skip) { ta.value = text; count(); }
+      mine.remove(); bubble('interviewer', 'Sorry, that did not go through. Please try again.', 'err');
+      if (!skip && !kind) { ta.value = text; count(); }
     });
   }
   function finish() {
     if (!state.sess) return;
-    dictStop();
     clearInterval(state.timer); state.busy = true; $('#aiComposer').hidden = true; $('#aiSelf').hidden = true; $('#aiScoring').hidden = false; $('#aiScoring').innerHTML = scoringHtml;
     var id = state.sess.id, tries = 0;
     (function go() {
@@ -359,7 +299,6 @@
     return (s.turns || []).filter(function (t) { return t.role === 'candidate' && t.q_index === i && t.content !== '(skipped)'; }).map(function (t) { return t.content; });
   }
   function renderSelf() {
-    dictStop();
     var s = state.sess, i = s.q_index, q = s.questions[i], box = $('#aiSelf');
     var mine = myAnswer(s, i), up = minutesLeft(s) <= 0, open = mine.length || state.reveal === i;
     var h = '<p class="ai-why">' + esc(WHY[state.why] || WHY['']) + '</p>' +
@@ -372,8 +311,8 @@
     } else if (up) {
       h += '<p class="ai-up">Time is up for answering.</p><div class="ai-row end"><button type="button" class="cr-btn ghost" data-reveal>Show the model answer</button></div>';
     } else {
-      h += '<textarea id="aiSelfInput" rows="6" maxlength="3000" placeholder="Type your answer, as you would say it out loud…" aria-label="Your answer"></textarea>' +
-        '<div class="ai-cbar"><button type="button" class="ai-link" data-reveal>Skip, show the model answer</button>' + micHtml() + '<span class="ai-count"></span><button type="button" class="cr-btn" id="aiSelfSend">Check my answer</button></div>';
+      h += '<textarea id="aiSelfInput" rows="6" maxlength="3000" placeholder="Type your answer…" aria-label="Your answer"></textarea>' +
+        '<div class="ai-cbar"><button type="button" class="ai-link" data-reveal>Skip, show the model answer</button><span class="ai-count"></span><button type="button" class="cr-btn" id="aiSelfSend">Check my answer</button></div>';
     }
     box.innerHTML = h;
     if (open) answerFor(q.id, q.topic).then(function (a) { var m = $('#aiSelfModel'); if (m) m.innerHTML = a || '<p>No model answer for this one.</p>'; });
@@ -381,7 +320,6 @@
     progress();
   }
   function selfAnswer() {
-    dictStop();
     var inp = $('#aiSelfInput'), text = inp ? inp.value.trim() : '';
     if (!text) { if (inp) { inp.focus(); inp.placeholder = 'Write something first, or skip to see the model answer.'; } return; }
     if (state.busy) return; state.busy = true;
@@ -453,12 +391,15 @@
       });
       return;
     }
-    if (e.target.closest('#aiBack')) { shush(); show('aiSetup'); renderSetup(); return; }
+    if (e.target.closest('#aiBack')) { show('aiSetup'); renderSetup(); return; }
     var ts = e.target.closest('[data-toself]'); if (ts) { switchToSelf(ts.dataset.toself); return; }
-    if (e.target.closest('[data-retry]')) { var eb = e.target.closest('.ai-msg'); if (eb) eb.remove(); state.kept = ''; send(false); return; }
+    if (e.target.closest('[data-retry]')) { var eb = e.target.closest('.ai-msg'); if (eb) eb.remove(); state.kept = ''; send(false, state.retryKind || undefined); return; }
+    var qb = e.target.closest('[data-quick]');
+    if (qb) { if (qb.dataset.quick === 'skip') send(true); else send(false, qb.dataset.quick); return; }
+    var ab = e.target.closest('[data-ask]');
+    if (ab) { var ta2 = $('#aiInput'); ta2.value = ab.dataset.ask; ta2.dispatchEvent(new Event('input')); ta2.focus(); ta2.selectionStart = ta2.selectionEnd = ta2.value.length; return; }
+    if (e.target.closest('#aiCode')) { codeBlock($('#aiInput')); return; }
     if (e.target.closest('#aiSelfSend')) { selfAnswer(); return; }
-    var mic = e.target.closest('[data-mic]');
-    if (mic) { if (dict.on && dict.btn === mic) dictStop(); else dictStart(mic.closest('.ai-composer, .ai-self').querySelector('textarea'), mic); return; }
     if (e.target.closest('[data-reveal]')) { state.reveal = state.sess.q_index; renderSelf(); return; }
     var rb = e.target.closest('[data-rate]'); if (rb) { selfRate(rb.dataset.rate); return; }
   });
@@ -468,11 +409,9 @@
     var go = $('#aiStart'), mode = go.dataset.mode;
     if (mode === 'login') { var b = $('.snav-auth .btn-nav'); if (b) b.click(); return; }
     if (mode === 'limit' || state.busy) return;
-    state.voice = state.answer === 'voice' && canTalk();         // typing mode: the interviewer writes, it doesn't talk
-    if (state.voice) { try { TTS.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* unlock speech on this tap */ } }
     state.busy = true; go.disabled = true; var label = go.textContent; go.textContent = 'Starting…';
     var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level, style: state.style });
-    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, answer: state.answer }); enterRoom(r.session, r.why || ''); })
+    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, answer: 'text' }); enterRoom(r.session, r.why || ''); })
       .catch(function (e) {
         state.busy = false; go.disabled = false; go.textContent = label;
         if (e.code === 'limit') { history().then(function (h) { state.history = h; renderSetup(); }); return; }
@@ -482,25 +421,22 @@
   }
   function init() {
     scoringHtml = $('#aiScoring').innerHTML;
-    if (SR) { var send0 = $('#aiSend'); send0.insertAdjacentHTML('beforebegin', micHtml()); }
     $('#aiStart').addEventListener('click', start);
     $('#aiSend').addEventListener('click', function () { send(false); });
-    $('#aiSkip').addEventListener('click', function () { send(true); });
     // ending early needs a second tap, so a stray tap does not end the interview
     var endBtn = $('#aiEnd'), armed = null;
     endBtn.addEventListener('click', function () {
       if (state.busy) return;
       if (!armed) { endBtn.textContent = 'Tap again to end'; endBtn.classList.add('armed'); armed = setTimeout(function () { armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed'); }, 3000); return; }
-      clearTimeout(armed); armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed'); shush();
+      clearTimeout(armed); armed = null; endBtn.textContent = 'End'; endBtn.classList.remove('armed');
       bubble('interviewer', 'Okay, let\'s stop here. Let me put your feedback together.'); finish();
-    });
-    $('#aiVoice').addEventListener('click', function () {
-      state.voice = !state.voice; voiceBtn();
-      if (!state.voice) { shush(); dictStop(); } track('ai_voice_toggle', { on: state.voice });
     });
     var ta = $('#aiInput');
     ta.addEventListener('input', function () { count(); ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; });
-    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(false); } });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(false); return; }
+      if (e.key === 'Tab' && !e.shiftKey && inFence(ta)) { e.preventDefault(); insertAt(ta, '    '); }   // indent inside a code block
+    });
     session().then(function (a) { state.auth = a; return a ? Promise.all([history(), loadConfig()]).then(function (x) { return x[0]; }) : []; }).then(function (h) { state.history = h; renderSetup(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && document.activeElement && document.activeElement.id === 'aiSelfInput') { e.preventDefault(); selfAnswer(); } });
     window.addEventListener('droidly:signed-in', function () { session().then(function (a) { state.auth = a; return history(); }).then(function (h) { state.history = h; renderSetup(); }); });

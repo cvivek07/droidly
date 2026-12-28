@@ -1,10 +1,11 @@
-// ai-interview: the AI mock interviewer (a 20-minute spoken or typed round on Android concepts).
+// ai-interview: the AI mock interviewer (a 20-minute text chat round on Android concepts).
 //
 // POST, signed in (Authorization: Bearer <user access token>), JSON body:
 //   {"action":"config"}                                -> { ai: true|false, providers: ["Groq", ...], perDay: n, unlimited: true|false }
 //   {"action":"start","topic":"mixed"|"<topic id>","level":"SDE 1"|"SDE 2"|"SDE 3"|"Staff","style":"startup"|"product"|"bigtech"}
 //        -> today's session (resumed if one is running), or 429 {error:"limit"} after one a day
 //   {"action":"reply","session":"<id>","text":"..."}   AI mode: the interviewer's next message (503 {error:"busy"} if no AI answers)
+//   {"action":"reply","session":"<id>","kind":"hint"|"rephrase"}   a quick reply: fixed text; the first one per question is free
 //   {"action":"skip","session":"<id>"}                 move to the next question without answering
 //   {"action":"self","session":"<id>"}                 switch this session to self-review (when the AI is busy)
 //   {"action":"answer","session":"<id>","text":"..."}  self-review: save the answer to the current question
@@ -26,7 +27,7 @@
 // Deploy with verify_jwt off: the function checks the user's token itself (so CORS preflight works).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
-  CORE, LEVELS, N_QUESTIONS, MINUTES, GRACE_MINUTES, MAX_ANSWER, MAX_TURNS,
+  CORE, LEVELS, N_QUESTIONS, MINUTES, MAX_FOLLOWUPS, QUICK, GRACE_MINUTES, MAX_ANSWER, MAX_TURNS,
   todayIST, htmlToText, pickQuestions, intro, interviewerSystem, TURN_TOOL, turnMessages, shouldMoveOn,
   STYLES, pickPersona, warmupSystem, closingSystem, WARMUP_Q, CLOSING_ASK, CLOSING_END,
   scoringSystem, SCORE_TOOL, scoringMessages, normalizeScorecard, emptyScorecard,
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
   const minutesLeft = (s: any) => MINUTES - (Date.now() - new Date(s.started_at).getTime()) / 60000
   const view = (s: any, turns: any[]) => ({
     id: s.id, status: s.status, mode: s.mode || 'ai', phase: s.phase || 'questions', persona: s.persona || null, provider: s.provider, level: s.level, topics: s.topics, q_index: s.q_index,
-    total: N_QUESTIONS, started_at: s.started_at, minutes: MINUTES, ratings: s.ratings || {},
+    total: N_QUESTIONS, started_at: s.started_at, minutes: MINUTES, ratings: s.ratings || {}, followups: s.followups || 0, max_followups: MAX_FOLLOWUPS,
     questions: (s.questions || []).map((q: any) => ({ id: q.id, topic: q.topic, q: q.q })), turns, scorecard: s.scorecard,
   })
   const labels = () => providerList(env).map((p: any) => p.label)
@@ -191,11 +192,14 @@ Deno.serve(async (req) => {
       const qi = s.q_index, phase = s.phase || 'questions', persona = s.persona || null
       const at = phase === 'warmup' ? -1 : phase === 'closing' ? qs.length : qi          // q_index the turn is saved under
       let reply = '', move = false, tin = 0, tout = 0, provider = s.provider
+      const quick = phase === 'questions' && action === 'reply' ? (QUICK as any)[String(body.kind || '')] : null
+      // the first hint or rephrase for a question is free; a second one counts like any answer
+      const free = !!quick && !turns.some((t: any) => t.role === 'candidate' && t.q_index === at && t.content === quick.text)
       if (action === 'skip') {
         await say(s, 'candidate', '(skipped)', at)
         reply = phase === 'closing' ? 'No problem.' : phase === 'warmup' ? 'No problem, let\'s go straight into it.' : 'No problem, let\'s move on.'; move = true
       } else {
-        const text = String(body.text || '').trim().slice(0, MAX_ANSWER)
+        const text = quick ? quick.text : String(body.text || '').trim().slice(0, MAX_ANSWER)
         if (!text) return json({ error: 'empty' }, 400)
         const cur = [...turns.filter((t: any) => t.q_index === at), { role: 'candidate', content: text }]
         const system = phase === 'warmup' ? warmupSystem(s.level || 'SDE 2', persona)
@@ -205,20 +209,20 @@ Deno.serve(async (req) => {
         const ref = phase === 'questions' ? await reference(qs[qi].id, qs[qi].topic) : ''
         let out
         try {
-          out = await ask({ system, tool: TURN_TOOL, maxTokens: 400, messages: turnMessages(q, ref, cur, phase === 'questions' ? s.followups : 0, minutesLeft(s)) })
+          out = await ask({ system, tool: TURN_TOOL, maxTokens: 400, messages: turnMessages(q, ref, cur, phase === 'questions' ? s.followups : 0, minutesLeft(s), quick ? quick.note : '') })
         } catch (e) {
           return json({ error: 'busy', keep: text }, 503)        // nothing saved: the page keeps the text so it can be sent again
         }
         await say(s, 'candidate', text, at)
         tin = out.usage.in; tout = out.usage.out; provider = out.provider
         reply = String(out.input.reply || 'Okay.').slice(0, 800)
-        move = phase === 'questions' ? shouldMoveOn(out.input.move_on, s.followups) : true
+        move = phase === 'questions' ? (free ? false : shouldMoveOn(out.input.move_on, s.followups)) : true
       }
       let done = false
       const upd: Record<string, unknown> = { tokens_in: s.tokens_in + tin, tokens_out: s.tokens_out + tout, provider }
       if (phase === 'warmup') { reply += `\n\nLet's get into the technical part. First question: ${qs[0].q}`; upd.phase = 'questions'; upd.q_index = 0; upd.followups = 0 }
       else if (phase === 'closing') { reply += '\n\n' + CLOSING_END; upd.status = 'scoring'; done = true }
-      else if (!move) { upd.followups = s.followups + 1 }
+      else if (!move) { if (!free) upd.followups = s.followups + 1 }
       else if (qi + 1 < qs.length) { reply += `\n\nNext question: ${qs[qi + 1].q}`; upd.q_index = qi + 1; upd.followups = 0 }
       else if (persona && minutesLeft(s) > 1) { reply += '\n\n' + CLOSING_ASK; upd.phase = 'closing' }
       else { reply += '\n\nThat was the last question. Let me put your feedback together.'; upd.q_index = qi; upd.status = 'scoring'; done = true }
@@ -226,7 +230,7 @@ Deno.serve(async (req) => {
       const nextAt = upd.phase === 'closing' ? qs.length : phase === 'closing' ? qs.length : ((upd.q_index as number) ?? qi)
       await db.from('mock_sessions').update(upd).eq('id', s.id)
       await say(s, 'interviewer', reply, nextAt)
-      return json({ reply, q_index: (upd.q_index as number) ?? qi, phase: (upd.phase as string) || phase, done })
+      return json({ reply, q_index: (upd.q_index as number) ?? qi, phase: (upd.phase as string) || phase, done, followups: (upd.followups as number) ?? s.followups ?? 0 })
     }
 
     // ---------------------------------------------------------------- finish

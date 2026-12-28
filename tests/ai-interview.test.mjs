@@ -120,3 +120,14 @@ console.log('ai-interview json fallback: ok');
   assert.equal(L.MINUTES, 20);
 }
 console.log('ai-interview real flow: ok');
+
+// quick replies: the app's note goes outside the candidate tags
+{
+  const m2 = L.turnMessages(q, 'ref', [{ role: 'interviewer', content: 'Q?' }, { role: 'candidate', content: L.QUICK.hint.text }], 0, 12, L.QUICK.hint.note)
+  const last = m2[m2.length - 1].content
+  assert.ok(last.includes('<candidate>' + L.QUICK.hint.text + '</candidate>'))
+  assert.ok(last.endsWith('<note>' + L.QUICK.hint.note + '</note>'))
+  assert.ok(!L.turnMessages(q, 'ref', [{ role: 'interviewer', content: 'Q?' }], 0, 12)[1].content.includes('<note>'))
+  console.log('ai-interview quick replies: ok')
+}
+
