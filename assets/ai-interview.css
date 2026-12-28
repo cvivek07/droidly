@@ -303,3 +303,20 @@
 .ai-micnote{margin:8px 0 0;font-size:13.5px;line-height:20px;color:#8f3a2e}
 .ai-micnote[hidden]{display:none}
 @media (max-width:600px){.ai-micstate{font-size:12px}}
+
+/* Video interviewers (28 Dec 2026): two looping clips, crossfaded while the interviewer talks */
+.ai-avatar.has-vid{position:absolute;inset:0;height:auto;aspect-ratio:auto;margin:0}
+.ai-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s ease}
+.ai-vid.talk{opacity:0}
+.ai-tile.talking .ai-vid.talk{opacity:1}
+.ai-tile.talking .ai-vid.idle{opacity:0}
+.ai-tile.them .ai-badge{position:absolute;left:12px;top:12px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;font-size:11.5px;line-height:16px;font-weight:700;letter-spacing:.04em}
+
+/* Call controls as round icon buttons, like a video call (labels are tooltips and aria-labels) */
+.ai-ctrl{gap:12px}
+.ai-cb{width:48px;height:48px;padding:0;justify-content:center;border-radius:50%}
+.ai-cb span{display:none}
+.ai-cb.off{background:#3c4043;border-color:#3c4043;color:#fff}
+.ai-cb.off:hover{background:#4a4f52}
+.ai-ctrl .ai-end{height:48px;padding:0 22px}
+@media (max-width:900px){.ai-cb{width:42px;height:42px}.ai-ctrl .ai-end{height:42px;padding:0 16px}}

@@ -151,6 +151,30 @@
       '<g class="ai-mouth"><path d="M104 146q16 10 32 0" fill="none" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round"/><ellipse class="ai-mo" cx="120" cy="149" rx="11" ry="6" fill="#5e2a22"/></g>' +
       '</svg>';
   }
+  /* Real-looking interviewers: short looping clips of fictional, AI-generated people, one "listening" and one "talking"
+     clip each, listed in /assets/interviewers/index.json ({"sets":[{"id":"f1","g":"f"}, ...]}). The talking clip plays
+     while the interviewer speaks. Without the manifest or clips, the drawn avatar is used. */
+  var VIDS = null;
+  function loadVids() {
+    if (VIDS) return VIDS;
+    VIDS = fetch('/assets/interviewers/index.json').then(function (r) { return r.ok ? r.json() : { sets: [] }; }).catch(function () { return { sets: [] }; });
+    return VIDS;
+  }
+  function vidFor(name, sets) {
+    var g = FEMALE[name] ? 'f' : 'm', pool = sets.filter(function (x) { return x.g === g; });
+    if (!pool.length) return null;
+    return pool[hash(name || 'AI') % pool.length];
+  }
+  function showVideo(host, set, v) {
+    var b = '/assets/interviewers/' + set.id, q = v ? '?v=' + v : '';
+    host.innerHTML = '<video class="ai-vid idle" src="' + b + '-idle.mp4' + q + '" poster="' + b + '.jpg' + q + '" muted playsinline loop autoplay preload="auto"></video>' +
+      '<video class="ai-vid talk" src="' + b + '-talk.mp4' + q + '" muted playsinline loop autoplay preload="auto"></video>';
+    host.classList.add('has-vid');
+    var vids = host.querySelectorAll('video');
+    for (var i = 0; i < vids.length; i++) vids[i].addEventListener('error', function () { host.classList.remove('has-vid'); host.innerHTML = avatarSvg(host.dataset.name); });
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) for (var j = 0; j < vids.length; j++) { vids[j].removeAttribute('autoplay'); vids[j].pause(); }
+  }
+
   function sayable(text) {
     return String(text || '').replace(/```[\s\S]*?```/g, ' (code example in the chat) ').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
   }
@@ -202,14 +226,16 @@
     micOff: '<path d="M1 1l22 22M9 9v1a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 10v-.5M19 10v.5a7 7 0 0 1-.11 1.23M12 17v4M8 21h8"/>'
   };
   function ico(path) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; }
+  function tip(b) { if (!b) return; var t = (b.querySelector('span') || {}).textContent || ''; b.title = t; b.setAttribute('aria-label', t); }
   function ctrls() {
-    micUi();
+    micUi(); tip($('#aiMicBtn'));
     var on = !!callSt.cam, b = $('#aiCamBtn'); if (!b) return;
     b.innerHTML = ico(on ? ICON.camOn : ICON.camOff) + '<span>' + (on ? 'Camera on' : 'Camera off') + '</span>'; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', !on);
     var vb = $('#aiVoiceBtn'); vb.innerHTML = ico(callSt.voice ? ICON.volOn : ICON.volOff) + '<span>' + (callSt.voice ? 'Voice on' : 'Muted') + '</span>'; vb.setAttribute('aria-pressed', String(callSt.voice)); vb.classList.toggle('off', !callSt.voice);
     vb.hidden = !TTS;
     var cb = $('#aiCcBtn'); cb.innerHTML = ico(ICON.cc) + '<span>' + (callSt.cc ? 'Captions on' : 'Captions off') + '</span>'; cb.setAttribute('aria-pressed', String(callSt.cc)); cb.classList.toggle('off', !callSt.cc);
     $('#aiCap').hidden = !callSt.cc;
+    tip(b); tip(vb); tip(cb);
   }
   function camOn() {
     var ph = $('#aiMePh');
@@ -241,7 +267,7 @@
     var b = $('#aiMicBtn'); if (!b) return;
     var listening = micSt.want && micSt.on, paused = micSt.want && !micSt.on;
     b.innerHTML = ico(micSt.want ? ICON.micOn : ICON.micOff) + '<span>' + (!SR ? 'No voice here' : listening ? 'Listening' : paused ? 'Mic paused' : 'Mic off') + '</span>';
-    b.setAttribute('aria-pressed', String(micSt.want)); b.classList.toggle('off', !micSt.want); b.classList.toggle('live', listening);
+    b.setAttribute('aria-pressed', String(micSt.want)); b.classList.toggle('off', !micSt.want); b.classList.toggle('live', listening); tip(b);
     $('#aiMe').classList.toggle('speaking', listening);
     var ta = $('#aiInput'); if (ta) ta.placeholder = listening ? 'Listening… speak your answer, then tap Send' : 'Type your answer, or tap Mic to speak it…';
     var st = $('#aiMicState'); if (st) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks'; st.classList.toggle('live', listening); }
@@ -293,7 +319,9 @@
     var end = $('#aiEnd'); (chat ? $('.ai-ctrl') : $('.ai-bar')).appendChild(end);
     if (!chat) { leaveCall(); return; }
     var p = s.persona || {}, name = p.name || 'Interviewer';
-    $('#aiAvatar').innerHTML = avatarSvg(name); $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
+    var host = $('#aiAvatar'); host.dataset.name = name; host.classList.remove('has-vid'); host.innerHTML = avatarSvg(name);
+    $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
+    loadVids().then(function (m) { var set = vidFor(name, (m && m.sets) || []); if (set && state.sess === s) showVideo(host, set, m.v); });
     callSt.voiceObj = null; ctrls();
     var bar = $('.ai-bar'); $('#aiRoom').style.setProperty('--barh', (bar ? bar.offsetHeight : 64) + 'px');
   }
