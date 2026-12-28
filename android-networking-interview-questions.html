@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Networking Interview Questions", "item": "https://droidly.io/android-networking-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Android Networking Interview Questions: Retrofit, OkHttp", "description": "50 Android networking interview questions with clear answers, Kotlin code and interview tips: Retrofit, OkHttp, interceptors, token refresh and caching.", "mainEntityOfPage": "https://droidly.io/android-networking-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Android Networking Interview Questions", "item": "https://droidly.io/android-networking-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Android Networking Interview Questions: Retrofit, OkHttp", "description": "50 Android networking interview questions with clear answers, Kotlin code and interview tips: Retrofit, OkHttp, interceptors, token refresh and caching.", "mainEntityOfPage": "https://droidly.io/android-networking-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1945,61 +1945,29 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
       </div>
 
       <div class="q-card" id="q19" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q19</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: How do you test a Repository that makes network calls? What tools and patterns do you use?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q19</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: After a user logs out and another logs in, the app briefly shows the previous user's data. How do you clean up the network layer on logout?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Testing network code in isolation requires either mocking the API interface or using MockWebServer to serve fake HTTP responses. Both approaches run fast, offline, and deterministically.</p>
-          <pre class="code-block"><span class="cm">// Approach 1: Fake API (simplest — just implement the interface)</span>
-<span class="kw">class</span> <span class="tp">FakeUserApi</span> : <span class="tp">UserApi</span> {
-    <span class="kw">var</span> shouldThrow = <span class="kw">false</span>
-    <span class="kw">var</span> userToReturn = <span class="tp">UserDto</span>(<span class="str">"1"</span>, <span class="str">"Alice"</span>, <span class="str">"alice@example.com"</span>, <span class="str">"1990-01-01"</span>, <span class="str">"PRO"</span>)
-
-    <span class="kw">override suspend fun</span> <span class="fn">getUser</span>(id: <span class="tp">String</span>): <span class="tp">UserDto</span> {
-        <span class="kw">if</span> (shouldThrow) <span class="kw">throw</span> <span class="tp">IOException</span>(<span class="str">"No internet"</span>)
-        <span class="kw">return</span> userToReturn
-    }
-}
-
-<span class="kw">class</span> <span class="tp">UserRepositoryTest</span> {
-    <span class="kw">private val</span> fakeApi = <span class="tp">FakeUserApi</span>()
-    <span class="kw">private val</span> repo = <span class="tp">UserRepositoryImpl</span>(fakeApi)
-
-    <span class="kw">@Test fun</span> <span class="fn">getUser_returnsUser</span>() = runTest {
-        <span class="kw">val</span> user = repo.<fn>getUser</fn>(<span class="str">"1"</span>)
-        <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, user.name)
-        <span class="fn">assertEquals</span>(<span class="tp">AccountTier</span>.PRO, user.tier)   <span class="cm">// also tests mapper!</span>
-    }
-
-    <span class="kw">@Test fun</span> <span class="fn">getUser_onNetworkError_throwsNetworkException</span>() = runTest {
-        fakeApi.shouldThrow = <span class="kw">true</span>
-        <fn>assertThrows</fn>&lt;<span class="tp">NetworkException</span>&gt; { repo.<fn>getUser</fn>(<span class="str">"1"</span>) }
-    }
-}
-
-<span class="cm">// Approach 2: MockWebServer — real HTTP requests against a local server</span>
-<span class="cm">// testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")</span>
-<span class="kw">class</span> <span class="tp">UserRepositoryIntegrationTest</span> {
-    <span class="kw">private val</span> server = <span class="tp">MockWebServer</span>()
-
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() { server.<fn>start</fn>() }
-    <span class="kw">@After  fun</span> <span class="fn">tearDown</span>() { server.<fn>shutdown</fn>() }
-
-    <span class="kw">@Test fun</span> <span class="fn">getUser_parsesResponseCorrectly</span>() = runTest {
-        server.<fn>enqueue</fn>(<span class="tp">MockResponse</span>()
-            .<fn>setResponseCode</fn>(<span class="nm">200</span>)
-            .<fn>setBody</fn>(<span class="str">"""{"user_id":"1","full_name":"Alice","email_addr":"a@b.com","birth_date":"1990-01-01","account_type":"PRO"}"""</span>))
-
-        <span class="kw">val</span> retrofit = <fn>buildRetrofit</fn>(server.<fn>url</fn>(<span class="str">"/"</span>).<fn>toString</fn>())
-        <span class="kw">val</span> repo = <span class="tp">UserRepositoryImpl</span>(retrofit.<fn>create</fn>(<span class="tp">UserApi</span>::<span class="kw">class</span>.java))
-
-        <span class="kw">val</span> user = repo.<fn>getUser</fn>(<span class="str">"1"</span>)
-        <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, user.name)
+          <div class="qa-body"><p class="answer-text">Logout has to clear <b>every place user data or credentials can live</b>, not just the token. In the network layer that means the HTTP cache, cookies, in-flight requests and any in-memory caches built on top of responses. Missing one of them is how the next user briefly sees the last user's orders.</p>
+          <pre class="code-block"><span class="kw">class</span> <span class="tp">LogoutUseCase</span> <span class="kw">@Inject</span> <span class="kw">constructor</span>(
+    <span class="kw">private</span> <span class="kw">val</span> client: <span class="tp">OkHttpClient</span>,
+    <span class="kw">private</span> <span class="kw">val</span> cookieJar: <span class="tp">ClearableCookieJar</span>,
+    <span class="kw">private</span> <span class="kw">val</span> tokenStore: <span class="tp">TokenStore</span>,
+    <span class="kw">private</span> <span class="kw">val</span> userDao: <span class="tp">UserDao</span>,
+    <span class="kw">private</span> <span class="kw">val</span> imageLoader: <span class="tp">ImageLoader</span>,
+    <span class="kw">@ApplicationScope</span> <span class="kw">private</span> <span class="kw">val</span> appScope: <span class="tp">CoroutineScope</span>,
+) {
+    <span class="kw">suspend</span> <span class="kw">operator</span> <span class="kw">fun</span> <span class="fn">invoke</span>() = <span class="fn">withContext</span>(<span class="tp">Dispatchers</span>.<span class="tp">IO</span>) {
+        client.dispatcher.<span class="fn">cancelAll</span>()     <span class="cm">// stop queued and running calls for the old user</span>
+        tokenStore.<span class="fn">clear</span>()                <span class="cm">// the auth interceptor now sends no token</span>
+        cookieJar.<span class="fn">clear</span>()                 <span class="cm">// session cookies</span>
+        client.cache?.<span class="fn">evictAll</span>()          <span class="cm">// cached responses for the old user</span>
+        userDao.<span class="fn">clearAll</span>()                <span class="cm">// local copies of user data</span>
+        imageLoader.memoryCache?.<span class="fn">clear</span>()  <span class="cm">// avatars and private images</span>
     }
 }</pre>
-          <p class="answer-text">There are two complementary approaches to testing networking code, each with distinct strengths. The first is a fake API implementation: implement the Retrofit interface with a class that returns hardcoded responses. <code>class FakeUserApi : UserApi { override suspend fun getUser(id: String) = UserDto(id, "Alice", "alice@example.com") }</code>. Inject the fake into the repository and test the repository's mapping, business logic, and error handling without any network involvement. These tests run on the JVM in milliseconds, with no Android infrastructure needed.</p>
-<p class="answer-text">MockWebServer (from OkHttp's test support library) creates a real HTTP server in the test process that serves pre-configured JSON responses. Tests use the full production stack: real OkHttp, real Retrofit, real converter factory, real deserializer. <code>server.enqueue(MockResponse().setBody(userJson).setResponseCode(200))</code>. The repository makes a network request to <code>server.url("/")</code>, OkHttp connects, the JSON is parsed by Kotlin Serialization, and the repository maps it to a domain model. MockWebServer tests verify that the JSON parsing configuration is correct — the right <code>@SerialName</code> annotations, correct null handling, proper error body parsing — which fake implementations cannot verify.</p>
-<p class="answer-text">The two approaches are complementary, not competing. Use fakes for fast, isolation-focused unit tests: repository logic, error handling branches, edge cases. Use MockWebServer for integration tests that verify the full request-to-domain-model pipeline works correctly with realistic JSON. MockWebServer also supports verifying what the app sends — <code>server.takeRequest()</code> returns the received request, letting you assert that the correct path, headers, and body were sent. Both run completely offline, making them CI-safe and deterministic. Reserve real-network tests for end-to-end smoke tests in dedicated environments, not the main test suite.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"I use Fake API for unit tests — it's fast and tests the repository + mapper logic. I use MockWebServer for integration tests when I want to verify the JSON parsing specifically — feeding real JSON from a file and asserting the parsed model is correct. MockWebServer also lets me test error handling by returning 4xx/5xx responses."</p></div></div>
+          <p class="answer-text">Do the steps in this order: cancel in-flight requests first, so a late response cannot write the old user's data after you cleared it. Then clear credentials, so any new request goes out without a token. Then clear the caches: OkHttp's disk cache with <code>evictAll()</code>, cookies, your Room tables, and image caches. Also reset in-memory state: cancel user-scoped coroutine scopes and clear repositories that cache values in memory, or rebuild them by scoping them to a user session. On the server side, call the logout endpoint so the refresh token is revoked. To make this hard to get wrong, keep user-specific objects in one place, such as a user session component or one <code>clearAll</code> function, and run it on logout and on a forced logout after a 401.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>List the places data hides, then explain the order and why cancelling in-flight requests comes first. Mentioning the race where a late response repopulates the cache is the detail that separates a careful answer from a checklist.</p></div></div>
         </div></div>
       </div>
 
@@ -2893,66 +2861,33 @@ body{background:linear-gradient(160deg,#eaf7ef 0%,#e8f1fb 38%,#fff3e4 72%,#fdebf
       </div>
 
       <div class="q-card" id="q38" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q38</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: How do you use MockWebServer to write tests that simulate specific HTTP responses including errors, delays, and timeouts?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q38</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: Your image-heavy feed uses a lot of mobile data and users complain. How do you reduce network usage?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">MockWebServer from OkHttp runs a real HTTP server locally during tests. You pre-program exactly what responses it returns — making network tests deterministic, fast, and offline-capable.</p>
-          <pre class="code-block"><span class="cm">// testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")</span>
+          <div class="qa-body"><p class="answer-text">Most of the data in a feed is images, so start there, then reduce how often and how much you fetch. The goal is to download only what the user will see, at the size it is shown, and only once.</p>
+          <pre class="code-block"><span class="cm">// 1. Ask for images at the size they are shown (the server or CDN resizes)</span>
+<span class="kw">fun</span> <span class="fn">imageUrl</span>(base: <span class="tp">String</span>, widthPx: <span class="tp">Int</span>) = <span class="str">"$base?w=$widthPx&amp;format=webp"</span>
 
-<span class="kw">class</span> <span class="tp">UserRepositoryTest</span> {
-    <span class="kw">private val</span> server = <span class="tp">MockWebServer</span>()
-    <span class="kw">private lateinit var</span> repo: <span class="tp">UserRepository</span>
+<span class="tp">AsyncImage</span>(
+    model = <span class="tp">ImageRequest</span>.<span class="tp">Builder</span>(context)
+        .<span class="kw">data</span>(<span class="fn">imageUrl</span>(post.imageUrl, widthPx = <span class="nm">720</span>))
+        .<span class="fn">crossfade</span>(<span class="kw">true</span>)
+        .<span class="fn">build</span>(),
+    contentDescription = <span class="kw">null</span>,
+)
 
-    <span class="kw">@Before fun</span> <span class="fn">setUp</span>() {
-        server.<fn>start</fn>()
-        <span class="kw">val</span> retrofit = <span class="tp">Retrofit</span>.<span class="tp">Builder</span>()
-            .<fn>baseUrl</fn>(server.<fn>url</fn>(<span class="str">"/"</span>))    <span class="cm">// point to local server</span>
-            .<fn>addConverterFactory</fn>(<span class="tp">GsonConverterFactory</span>.<fn>create</fn>())
-            .<fn>build</fn>()
-        repo = <span class="tp">UserRepositoryImpl</span>(retrofit.<fn>create</fn>(<span class="tp">UserApi</span>::<span class="kw">class</span>.java))
-    }
-    <span class="kw">@After fun</span> <span class="fn">tearDown</span>() { server.<fn>shutdown</fn>() }
+<span class="cm">// 2. Cache: images on disk, API responses with HTTP caching</span>
+<span class="kw">val</span> client = <span class="tp">OkHttpClient</span>.<span class="tp">Builder</span>()
+    .<span class="fn">cache</span>(<span class="tp">Cache</span>(<span class="tp">File</span>(context.cacheDir, <span class="str">"http"</span>), <span class="nm">50L</span> * <span class="nm">1024</span> * <span class="nm">1024</span>))
+    .<span class="fn">build</span>()
 
-    <span class="cm">// Test: successful response</span>
-    <span class="kw">@Test fun</span> <span class="fn">getUser_success</span>() = runTest {
-        server.<fn>enqueue</fn>(<span class="tp">MockResponse</span>()
-            .<fn>setResponseCode</fn>(<span class="nm">200</span>)
-            .<fn>setBody</fn>(<span class="str">"""{"id":"1","name":"Alice"}"""</span>)
-            .<fn>setHeader</fn>(<span class="str">"Content-Type"</span>, <span class="str">"application/json"</span>))
-
-        <span class="kw">val</span> user = repo.<fn>getUser</fn>(<span class="str">"1"</span>)
-        <span class="fn">assertEquals</span>(<span class="str">"Alice"</span>, user.name)
-    }
-
-    <span class="cm">// Test: 401 Unauthorized</span>
-    <span class="kw">@Test fun</span> <span class="fn">getUser_401_throwsAuthException</span>() = runTest {
-        server.<fn>enqueue</fn>(<span class="tp">MockResponse</span>().<fn>setResponseCode</fn>(<span class="nm">401</span>))
-        <fn>assertThrows</fn>&lt;<span class="tp">AuthException</span>&gt; { repo.<fn>getUser</fn>(<span class="str">"1"</span>) }
-    }
-
-    <span class="cm">// Test: simulate slow response (timeout)</span>
-    <span class="kw">@Test fun</span> <span class="fn">getUser_timeout_throwsIOException</span>() = runTest {
-        server.<fn>enqueue</fn>(<span class="tp">MockResponse</span>()
-            .<fn>setBodyDelay</span>(<span class="nm">5</span>, <span class="tp">TimeUnit</span>.SECONDS)  <span class="cm">// longer than readTimeout</span>
-            .<fn>setResponseCode</fn>(<span class="nm">200</span>).<fn>setBody</fn>(<span class="str">"""{}"""</span>))
-
-        <fn>assertThrows</fn>&lt;<span class="tp">SocketTimeoutException</span>&gt; { repo.<fn>getUser</fn>(<span class="str">"1"</span>) }
-    }
-
-    <span class="cm">// Test: verify request was sent correctly</span>
-    <span class="kw">@Test fun</span> <span class="fn">getUser_sendsCorrectHeaders</span>() = runTest {
-        server.<fn>enqueue</fn>(<span class="tp">MockResponse</span>().<fn>setResponseCode</fn>(<span class="nm">200</span>).<fn>setBody</fn>(<span class="str">"""{"id":"1","name":"Alice"}"""</span>))
-        repo.<fn>getUser</fn>(<span class="str">"1"</span>)
-
-        <span class="kw">val</span> request = server.<fn>takeRequest</fn>()  <span class="cm">// inspect what was sent</span>
-        <span class="fn">assertEquals</span>(<span class="str">"/users/1"</span>, request.path)
-        <span class="fn">assertNotNull</span>(request.<fn>getHeader</fn>(<span class="str">"Authorization"</span>))
-    }
-}</pre>
-          <p class="answer-text">MockWebServer (from OkHttp's <code>mockwebserver</code> artifact) starts a real HTTP server on <code>localhost</code> within the test process. Your production OkHttp and Retrofit stack connects to it as if it were a real backend. The difference from fake API implementations is that MockWebServer tests exercise the entire stack: Retrofit's annotation processing, OkHttp's request building, the TLS configuration, the converter factory's JSON parsing, and the error handling logic. A bug in a <code>@SerialName</code> annotation or a missing <code>ignoreUnknownKeys</code> configuration will surface in a MockWebServer test but not in a fake API test that bypasses deserialization.</p>
-<p class="answer-text"><code>server.enqueue(MockResponse())</code> pre-programs responses in order. The first request the server receives gets the first enqueued response, the second gets the second, and so on. Common patterns: enqueue a 200 with a JSON body for the happy path, enqueue a 401 followed by a 200 to test the token refresh interceptor, or enqueue three 503s followed by a 200 to test retry logic. <code>MockResponse().setBodyDelay(2000, TimeUnit.MILLISECONDS)</code> simulates a slow server — essential for testing timeout handling without actually sleeping for real seconds in the test.</p>
-<p class="answer-text"><code>server.takeRequest()</code> returns the <code>RecordedRequest</code> for the most recent HTTP call received by the server — the actual bytes your app sent. This lets you assert that the correct path was called (<code>assertThat(request.path).isEqualTo("/v2/users/123")</code>), that required headers are present (<code>assertThat(request.getHeader("Authorization")).startsWith("Bearer ")</code>), and that the request body contains the expected JSON. This verification direction — asserting what the app sent — is something no fake API implementation can provide. MockWebServer tests run completely offline with no real network dependency, making them deterministic and CI-safe.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"MockWebServer tests are integration tests — they go through the actual Retrofit parsing, OkHttp interceptors, and response mapping. I use them specifically to test: does my repository correctly parse this JSON? Does it handle a 401 by throwing the right exception? Does my auth interceptor add the right header? Things a FakeApi can't verify."</p></div></div>
+<span class="cm">// 3. Respect metered networks and Data Saver</span>
+<span class="kw">val</span> cm = context.<span class="fn">getSystemService</span>(<span class="tp">ConnectivityManager</span>::<span class="kw">class</span>.java)
+<span class="kw">val</span> saveData = cm.isActiveNetworkMetered &amp;&amp;
+    cm.restrictBackgroundStatus == <span class="tp">ConnectivityManager</span>.<span class="tp">RESTRICT_BACKGROUND_STATUS_ENABLED</span>
+<span class="kw">val</span> prefetchCount = <span class="kw">if</span> (saveData) <span class="nm">0</span> <span class="kw">else</span> <span class="nm">10</span></pre>
+          <p class="answer-text">Work through it in order of impact. <b>Right-size images</b>: a 4000 pixel photo shown in a 360 dp card wastes most of its bytes, so request a width close to the view size from your CDN. <b>Use modern formats</b>: WebP or AVIF are much smaller than JPEG and PNG at the same quality. <b>Cache well</b>: let the image library keep a disk cache, and have the server send proper <code>Cache-Control</code> and <code>ETag</code> headers so repeat requests become small 304 responses. <b>Compress API responses</b>: OkHttp handles gzip automatically. <b>Paginate</b> instead of loading the whole feed, and do not prefetch far ahead or autoplay video on metered networks or when Data Saver is on. Measure with the Network Inspector in Android Studio before and after, so you know which change saved the most.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Lead with images at the right size, because that is usually the biggest win, then caching, then behaviour on metered networks. Naming a way to measure, such as the Network Inspector, shows you would prove the improvement and not just guess.</p></div></div>
         </div></div>
       </div>
 

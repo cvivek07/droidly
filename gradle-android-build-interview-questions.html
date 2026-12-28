@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Gradle and Android Build Interview Questions", "item": "https://droidly.io/gradle-android-build-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Gradle and Android Build Interview Questions (2026)", "description": "50 Gradle and Android build interview questions with clear answers and Kotlin code: Gradle, build variants, version catalogs, R8 and baseline profiles.", "mainEntityOfPage": "https://droidly.io/gradle-android-build-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Gradle and Android Build Interview Questions", "item": "https://droidly.io/gradle-android-build-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Gradle and Android Build Interview Questions (2026)", "description": "50 Gradle and Android build interview questions with clear answers and Kotlin code: Gradle, build variants, version catalogs, R8 and baseline profiles.", "mainEntityOfPage": "https://droidly.io/gradle-android-build-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -2091,27 +2091,31 @@ splitInstallManager.<fn>startInstall</fn>(request)
       </div>
 
       <div class="q-card" id="q20" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q20</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: Set up a multi-module Android project with shared build logic, Version Catalog, and a CI pipeline that builds and runs tests.</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q20</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: Your app supports Android 7 (API 24) but you want to use java.time and other newer Java APIs. How does core library desugaring work and how do you set it up?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">A well-structured multi-module project uses a composite build for convention plugins, a Version Catalog for all dependencies, and a CI pipeline that runs tests on every PR and deploys on tag push. Getting this right from day one saves weeks of Gradle debt later.</p>
-          <pre class="code-block"><span class="cm">// settings.gradle.kts -- declare modules and include build-logic</span>
-<span class="fn">pluginManagement</span> { <span class="fn">includeBuild</span>(<span class="str">"build-logic"</span>) }
-<span class="fn">include</span>(<span class="str">":app"</span>, <span class="str">":core:network"</span>, <span class="str">":core:database"</span>, <span class="str">":feature:home"</span>)
+          <div class="qa-body"><p class="answer-text">Older Android versions do not include newer Java library classes such as <code>java.time</code>, some <code>java.util.stream</code> APIs and newer collection methods. <b>Core library desugaring</b> lets you use them anyway: at build time, the Android Gradle Plugin and D8/R8 rewrite your calls to use a backported copy of those classes that is packaged into your app.</p>
+          <pre class="code-block"><span class="cm">// app/build.gradle.kts</span>
+<span class="fn">android</span> {
+    <span class="fn">defaultConfig</span> {
+        minSdk = <span class="nm">24</span>
+    }
+    <span class="fn">compileOptions</span> {
+        isCoreLibraryDesugaringEnabled = <span class="kw">true</span>
+        sourceCompatibility = <span class="tp">JavaVersion</span>.<span class="tp">VERSION_17</span>
+        targetCompatibility = <span class="tp">JavaVersion</span>.<span class="tp">VERSION_17</span>
+    }
+}
 
-<span class="cm">// feature/home/build.gradle.kts -- 5 lines using convention plugin</span>
-<span class="fn">plugins</span> { <span class="fn">alias</span>(libs.plugins.myapp.android.feature) }
-<span class="fn">dependencies</span> { implementation(project(<span class="str">":core:network"</span>)) }
+<span class="fn">dependencies</span> {
+    <span class="fn">coreLibraryDesugaring</span>(libs.desugar.jdk.libs)   <span class="cm">// com.android.tools:desugar_jdk_libs</span>
+}
 
-<span class="cm">// GitHub Actions -- CI on every PR</span>
-<span class="cm">// on: [push, pull_request]</span>
-<span class="cm">// - run: ./gradlew test lintDebug              ← fast, every PR</span>
-<span class="cm">// - run: ./gradlew bundleRelease               ← only on tag push</span></pre>
-          <p class="answer-text">A well-structured multi-module project separates code by feature and layer, not by technical type. The common mistake is a "layer-first" structure: one <code>:data</code> module, one <code>:domain</code> module, one <code>:ui</code> module. This creates a dependency graph where every feature change touches every module, eliminating the incremental build benefit of modularisation. The correct structure is "feature-first with shared infrastructure": <code>:feature:home</code>, <code>:feature:search</code>, <code>:feature:checkout</code> depend on <code>:core:data</code>, <code>:core:domain</code>, <code>:core:ui</code>. Feature modules are independent of each other — adding a new feature adds a new module, not more classes to an existing module.</p>
-          <p class="answer-text">Shared build logic via Convention Plugins (discussed in Q12) is essential for a multi-module project to be maintainable. Without it, 20 modules means 20 build scripts with duplicated configuration, diverging over time. The <code>build-logic</code> module provides Convention Plugins like <code>android-feature</code> (for feature modules), <code>android-library</code> (for shared libraries), and <code>android-app</code> (for the app module). Each plugin encodes the standard configuration for that module type — a feature module automatically gets compose-ui dependencies, test dependencies, and the correct AGP configuration. A new developer creates a feature module by applying one plugin and adding feature-specific dependencies, not by copying 80 lines of Gradle boilerplate.</p>
-          <p class="answer-text">The dependency rule in Clean Architecture maps cleanly to module structure: outer layers depend on inner layers, never the reverse. Feature modules (UI layer) depend on core modules (domain/data layer). Core modules depend on nothing except Kotlin stdlib and a few framework APIs. The <code>:app</code> module is the only module that depends on all features — it wires together the navigation graph and the DI graph. Enforcing this rule structurally (feature modules cannot reference each other) prevents the tight coupling that makes large codebases brittle. Use Gradle's <code>forbidden-apis</code> plugin or a custom Lint rule to fail the build if a feature module accidentally gains a dependency on another feature module.</p>
-          <ul class="answer-points"><li>build-logic as composite build: convention plugins available to all modules via pluginManagement { includeBuild }</li><li>libs.versions.toml: all dependency versions in one file -- type-safe accessors, IDE autocomplete, atomic upgrades</li><li>Convention plugins: AndroidFeaturePlugin, AndroidLibraryPlugin -- shared compileSdk, minSdk, Hilt, KSP in one place</li><li>CI split: test+lint on every PR (fast), bundleRelease+upload on git tag push (intentional release trigger)</li><li>gradle/actions/setup-gradle: caches ~/.gradle on CI -- saves 3-5 minutes per run</li></ul>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"The CI split strategy: run ./gradlew test lintDebug on every PR — fast (2-3 min). Run connectedAndroidTest only on merge to main — slow, needs an emulator. Run bundleRelease + upload only on git tag push — production deployments are intentional events, not automatic per-commit. This prevents slow feedback loops on PRs."</p></div></div>
+<span class="cm">// Now this works on API 24 as well as on new devices</span>
+<span class="kw">val</span> due = <span class="tp">LocalDate</span>.<span class="fn">now</span>().<span class="fn">plusDays</span>(<span class="nm">7</span>)
+<span class="kw">val</span> label = due.<span class="fn">format</span>(<span class="tp">DateTimeFormatter</span>.<span class="fn">ofPattern</span>(<span class="str">"d MMM"</span>))</pre>
+          <p class="answer-text">There are two kinds of desugaring. <b>Language desugaring</b>, such as lambdas and default interface methods, is always on and needs no setup. <b>Library desugaring</b> is the opt-in part shown here: it adds the <code>desugar_jdk_libs</code> library and rewrites calls to those APIs, so on old devices your code uses the bundled copy, and only the classes you use survive shrinking in release builds. It adds a little to the app size and build time. Check the list of supported APIs before relying on one, because not every newer Java API is covered. If any library module also uses those APIs, desugaring is configured in the app module, which packages it for everyone.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Separate language desugaring, which is automatic, from library desugaring, which you enable. Then give the two lines of setup and a concrete win, such as using java.time on API 24 instead of ThreeTenABP. That is the practical story interviewers expect.</p></div></div>
         </div></div>
       </div>
 
@@ -2579,32 +2583,43 @@ retrofit = [<span class="str">"retrofit-core"</span>, <span class="str">"retrofi
       </div>
 
       <div class="q-card" id="q30" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q30</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: How do you configure a multi-flavour CI pipeline that builds, tests, and uploads different variants to different channels?</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q30</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">Scenario: You need to generate Kotlin code at build time, for example constants from a JSON config file. How do you write a Gradle task that runs before compilation and caches correctly?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Multi-flavour CI means each build variant (freeIndiaRelease, premiumGlobalRelease) is built and tested independently. GitHub Actions matrix builds parallelise this -- all variants build simultaneously so total CI time equals one variant's time, not the sum of all variants.</p>
-          <pre class="code-block"><span class="cm">// .github/workflows/release.yml -- matrix over flavors</span>
-<span class="cm">// strategy:</span>
-<span class="cm">//   matrix:</span>
-<span class="cm">//     flavor: [freeIndia, premiumIndia, freeGlobal, premiumGlobal]</span>
-<span class="cm">// steps:</span>
-<span class="cm">//   - run: ./gradlew bundle${{ matrix.flavor }}Release</span>
-<span class="cm">//   - run: ./gradlew test${{ matrix.flavor }}ReleaseUnitTest</span>
+          <div class="qa-body"><p class="answer-text">Write a task class with <b>declared inputs and outputs</b>, register it, and give its output folder to the Android Gradle Plugin as a generated source directory. Declared inputs and outputs are what make the task incremental and cacheable: Gradle skips it when nothing changed and can reuse the result from the build cache.</p>
+          <pre class="code-block"><span class="cm">// build-logic or buildSrc</span>
+<span class="kw">@CacheableTask</span>
+<span class="kw">abstract</span> <span class="kw">class</span> <span class="tp">GenerateConfigTask</span> : <span class="tp">DefaultTask</span>() {
+    <span class="kw">@get</span>:<span class="tp">InputFile</span>
+    <span class="kw">@get</span>:<span class="tp">PathSensitive</span>(<span class="tp">PathSensitivity</span>.<span class="tp">RELATIVE</span>)
+    <span class="kw">abstract</span> <span class="kw">val</span> configFile: <span class="tp">RegularFileProperty</span>
 
-<span class="cm">// Variant-specific Gradle commands</span>
-<span class="cm">// ./gradlew assembleFreeIndiaRelease   → APK for free + India + release</span>
-<span class="cm">// ./gradlew bundlePremiumGlobalRelease → AAB for premium + global + release</span>
+    <span class="kw">@get</span>:<span class="tp">OutputDirectory</span>
+    <span class="kw">abstract</span> <span class="kw">val</span> outputDir: <span class="tp">DirectoryProperty</span>
 
-<span class="cm">// Upload to different Play tracks per flavor (Gradle Play Publisher plugin)</span>
-play {
-    track.<span class="fn">set</span>(<span class="str">"internal"</span>)  <span class="cm">// free → internal, premium → alpha</span>
-    serviceAccountCredentials.<span class="fn">set</span>(<span class="fn">file</span>(<span class="str">"play-service-account.json"</span>))
+    <span class="kw">@TaskAction</span>
+    <span class="kw">fun</span> <span class="fn">generate</span>() {
+        <span class="kw">val</span> json = configFile.<span class="kw">get</span>().asFile.<span class="fn">readText</span>()
+        <span class="kw">val</span> fields = <span class="fn">parseFlags</span>(json).<span class="fn">joinToString</span>(<span class="str">"\n"</span>) { (name, on) -&gt; <span class="str">"    const val $name = $on"</span> }
+        <span class="kw">val</span> <span class="kw">out</span> = outputDir.<span class="kw">get</span>().<span class="fn">file</span>(<span class="str">"com/example/config/Flags.kt"</span>).asFile
+        <span class="kw">out</span>.parentFile.<span class="fn">mkdirs</span>()
+        <span class="kw">out</span>.<span class="fn">writeText</span>(<span class="str">"package com.example.config\n\nobject Flags {\n$fields\n}\n"</span>)
+    }
+}
+
+<span class="cm">// app/build.gradle.kts</span>
+<span class="kw">val</span> generateConfig = tasks.<span class="fn">register</span>&lt;<span class="tp">GenerateConfigTask</span>&gt;(<span class="str">"generateConfig"</span>) {
+    configFile.<span class="kw">set</span>(layout.projectDirectory.<span class="fn">file</span>(<span class="str">"config/flags.json"</span>))
+    outputDir.<span class="kw">set</span>(layout.buildDirectory.<span class="fn">dir</span>(<span class="str">"generated/config"</span>))
+}
+
+<span class="fn">androidComponents</span> {
+    <span class="fn">onVariants</span> { variant -&gt;
+        variant.sources.java?.<span class="fn">addGeneratedSourceDirectory</span>(generateConfig, <span class="tp">GenerateConfigTask</span>::outputDir)
+    }
 }</pre>
-          <p class="answer-text">A multi-flavour CI pipeline needs to build, test, and sign each variant independently. The standard approach is a matrix strategy in your CI YAML. In GitHub Actions: <code>strategy: matrix: flavor: [free, paid] buildType: [debug, release]</code> — this runs four parallel jobs, each executing <code>./gradlew assemble{Flavor}{BuildType}</code> and <code>./gradlew test{Flavor}{BuildType}UnitTest</code>. Each job installs only the artifacts relevant to its matrix combination, and failures in one variant don't block others. The matrix approach parallelises work across CI runners, cutting total wall time compared to a sequential build of all four variants.</p>
-          <p class="answer-text">Signing must be handled per-variant in the pipeline. Store each signing keystore as a CI secret (base64-encoded), along with the key alias, key password, and store password. In the GitHub Actions job, write the keystore file to disk: <code>echo "$KEYSTORE_BASE64" | base64 --decode &gt; keystore.jks</code>. Pass the path and credentials to Gradle via <code>-Pandroid.injected.signing.store.file=... -Pandroid.injected.signing.key.alias=...</code> or via environment variables read in the signing config block. For a free variant that doesn't need a release build, use a conditional in the matrix to skip that combination: <code>exclude: - flavor: free buildType: release</code>. This avoids wasting CI minutes on an APK that is never shipped.</p>
-          <p class="answer-text">Artifact uploading completes the pipeline. After a successful release build, upload the APK or AAB to Firebase App Distribution (for QA testing) or directly to Play Store's internal track using the <code>gradle-play-publisher</code> plugin. Gate the upload step on the branch: only main or release branches upload to Play; feature branches upload to Firebase App Distribution only. Add a Slack or email notification on build failure so the team knows immediately when a variant breaks. Use Gradle's <code>--continue</code> flag in CI to run all tasks even when some fail — this way you get failure information for all variants in one run rather than fixing one variant at a time.</p>
-          <ul class="answer-points"><li>Matrix builds: GitHub Actions matrix strategy runs each flavor in parallel -- 4 flavors build simultaneously, not sequentially</li><li>Variant task naming: Gradle capitalises each dimension -- bundleFreeIndiaRelease, testPremiumGlobalReleaseUnitTest</li><li>Conditional upload: use if: contains(matrix.flavor, 'premium') to route variants to different Play tracks</li><li>Firebase App Distribution: fastest non-Play distribution for internal testing -- wzieba/Firebase-Distribution-Github-Action</li><li>Gradle Play Publisher: automates Play Store uploads from CI -- replaces manual console upload</li></ul>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>"Matrix builds are the key insight for multi-flavour CI. Instead of one sequential pipeline that builds each variant one by one, matrix runs them in parallel — 4 variants build simultaneously. Total CI time = time for one variant, not four times that. For 10-minute builds across 4 variants: sequential = 40 minutes, matrix = 10 minutes."</p></div></div>
+          <p class="answer-text">The pieces each have a job. <code>@InputFile</code> and <code>@OutputDirectory</code> tell Gradle what the task reads and writes, so it can skip the task when the JSON has not changed. <code>@CacheableTask</code> with <code>@PathSensitive(RELATIVE)</code> lets other machines and CI reuse the output from the build cache. <code>addGeneratedSourceDirectory</code> both adds the folder to compilation and makes compilation depend on the task, so you never need <code>dependsOn</code> by hand. Avoid doing the work at configuration time, in the body of <code>build.gradle.kts</code>, because that runs on every build and breaks the configuration cache. Keep the task free of absolute paths, timestamps and random values, or its output changes every time and caching stops working.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Mention three things: declared inputs and outputs, the Variant API to wire the folder in, and doing the work in a task action rather than at configuration time. Those are the points that make a build engineer nod, because they keep builds fast.</p></div></div>
         </div></div>
       </div>
 

@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Kotlin Flow Interview Questions", "item": "https://droidly.io/kotlin-flow-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "75 Kotlin Flow Interview Questions and Answers (2026)", "description": "75 Kotlin Flow interview questions with clear answers, Kotlin code and interview tips: cold vs hot flows, operators, backpressure, StateFlow and Turbine.", "mainEntityOfPage": "https://droidly.io/kotlin-flow-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Kotlin Flow Interview Questions", "item": "https://droidly.io/kotlin-flow-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "75 Kotlin Flow Interview Questions and Answers (2026)", "description": "75 Kotlin Flow interview questions with clear answers, Kotlin code and interview tips: cold vs hot flows, operators, backpressure, StateFlow and Turbine.", "mainEntityOfPage": "https://droidly.io/kotlin-flow-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1550,56 +1550,31 @@ flow
 
       <!-- Q13 -->
       <div class="q-card" id="q13" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q13</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">How do you test Kotlin Flows? Explain Turbine and how to test StateFlow emissions.</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q13</span><span class="q-diff diff-hard">Hard</span><span class="q-tag">🎯 Scenario</span></div><h2 class="q-text">What is Flow exception transparency? Why does emitting inside a try/catch in a flow builder break the rules?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Testing Flows requires handling their asynchronous, time-dependent nature. The standard approach combines <code>runTest</code> (coroutines test runner) with <code>Turbine</code> (a Flow testing library that provides a clean assertion API). Without Turbine, you'd need brittle <code>toList()</code> collectors that require the flow to terminate — useless for infinite StateFlows.</p>
-          <pre class="code-block"><span class="cm">// Dependency: testImplementation("app.cash.turbine:turbine:1.1.0")</span>
-
-<span class="kw">class</span> <span class="tp">SearchViewModelTest</span> {
-    <span class="kw">private val</span> fakeRepo = <span class="tp">FakeSearchRepo</span>()
-    <span class="kw">private val</span> viewModel = <span class="tp">SearchViewModel</span>(fakeRepo)
-
-    <span class="cm">// Test StateFlow emissions with Turbine</span>
-    <span class="fn">@Test</span>
-    <span class="kw">fun</span> <span class="fn">`search emits Loading then Success`</span>() = <span class="fn">runTest</span> {
-        viewModel.results.<span class="fn">test</span> {
-            <span class="fn">assertEquals</span>(<span class="tp">SearchState</span>.<span class="tp">Idle</span>, <span class="fn">awaitItem</span>())    <span class="cm">// initial value</span>
-
-            viewModel.<span class="fn">onQueryChanged</span>(<span class="str">"android"</span>)
-            <span class="fn">assertEquals</span>(<span class="tp">SearchState</span>.<span class="tp">Loading</span>, <span class="fn">awaitItem</span>())  <span class="cm">// loading state</span>
-            <span class="kw">val</span> result = <span class="fn">awaitItem</span>()
-            <span class="fn">assertTrue</span>(result <span class="kw">is</span> <span class="tp">SearchState</span>.<span class="tp">Success</span>)
-
-            <span class="fn">cancelAndIgnoreRemainingEvents</span>()  <span class="cm">// clean up infinite flow</span>
-        }
+          <div class="qa-body"><p class="answer-text">A flow must not catch exceptions that come from <b>downstream</b>, meaning the collector or operators after it. If you wrap <code>emit()</code> in a <code>try/catch</code>, you also catch errors thrown by the code that collects your values, and then you might emit again after the collector failed. Kotlin detects this and throws <code>IllegalStateException: Flow exception transparency is violated</code>.</p>
+          <pre class="code-block"><span class="cm">// Wrong: the catch also swallows errors thrown by the collector</span>
+<span class="kw">val</span> prices = <span class="fn">flow</span> {
+    <span class="kw">try</span> {
+        <span class="fn">emit</span>(api.<span class="fn">price</span>())
+    } <span class="kw">catch</span> (e: <span class="tp">Exception</span>) {
+        <span class="fn">emit</span>(-<span class="nm">1</span>)                       <span class="cm">// emitting after a downstream failure</span>
     }
+}
 
-    <span class="cm">// Test that debounce works</span>
-    <span class="fn">@Test</span>
-    <span class="kw">fun</span> <span class="fn">`rapid typing debounces to single API call`</span>() = <span class="fn">runTest</span> {
-        viewModel.<span class="fn">onQueryChanged</span>(<span class="str">"a"</span>)
-        viewModel.<span class="fn">onQueryChanged</span>(<span class="str">"an"</span>)
-        viewModel.<span class="fn">onQueryChanged</span>(<span class="str">"and"</span>)
-        <span class="fn">advanceTimeBy</span>(<span class="nm">350</span>)  <span class="cm">// advance past debounce window</span>
+<span class="cm">// Right: catch only upstream errors with the catch operator</span>
+<span class="kw">val</span> prices = <span class="fn">flow</span> { <span class="fn">emit</span>(api.<span class="fn">price</span>()) }
+    .<span class="kw">catch</span> { e -&gt; <span class="fn">emit</span>(-<span class="nm">1</span>) }           <span class="cm">// sees errors from above this line only</span>
+    .<span class="fn">flowOn</span>(<span class="tp">Dispatchers</span>.<span class="tp">IO</span>)
 
-        <span class="fn">assertEquals</span>(<span class="nm">1</span>, fakeRepo.<fn>searchCallCount</fn>)  <span class="cm">// only one API call</span>
-    }
-
-    <span class="cm">// Test error handling</span>
-    <span class="fn">@Test</span>
-    <span class="kw">fun</span> <span class="fn">`API error emits Error state`</span>() = <span class="fn">runTest</span> {
-        fakeRepo.<fn>shouldThrow</fn> = <span class="kw">true</span>
-        viewModel.results.<span class="fn">test</span> {
-            viewModel.<span class="fn">onQueryChanged</span>(<span class="str">"android"</span>)
-            <span class="fn">skipItems</span>(<span class="nm">2</span>)  <span class="cm">// skip Idle, Loading</span>
-            <span class="fn">assertTrue</span>(<span class="fn">awaitItem</span>() <span class="kw">is</span> <span class="tp">SearchState</span>.<span class="tp">Error</span>)
-            <span class="fn">cancelAndIgnoreRemainingEvents</span>()
-        }
-    }
+<span class="cm">// Right: catch around the call, not around emit</span>
+<span class="kw">val</span> prices = <span class="fn">flow</span> {
+    <span class="kw">val</span> <span class="kw">value</span> = <span class="kw">try</span> { api.<span class="fn">price</span>() } <span class="kw">catch</span> (e: <span class="tp">IOException</span>) { -<span class="nm">1</span> }
+    <span class="fn">emit</span>(<span class="kw">value</span>)
 }</pre>
-          <p class="answer-text"><strong>Why Turbine?</strong> Without it, testing a StateFlow requires creating a collector coroutine, manually managing it, using timing-sensitive <code>advanceUntilIdle()</code>, and building a mutable list of emissions — fragile and verbose. Turbine wraps this with <code>awaitItem()</code> (suspends until next emission), <code>awaitComplete()</code>, <code>awaitError()</code>, <code>skipItems(n)</code>, and <code>cancelAndIgnoreRemainingEvents()</code> for infinite flows. Tests become declarative and easy to read. Also set <code>Dispatchers.setMain(UnconfinedTestDispatcher())</code> in your <code>@Before</code> to replace the Main dispatcher in unit tests.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Say: "I use Turbine for all Flow tests and runTest for coroutine testing. The important setup is replacing the Main dispatcher with UnconfinedTestDispatcher in @Before, otherwise anything that touches viewModelScope fails. advanceTimeBy() lets me fast-forward debounce timers without actual delays." This combination shows you know production test infrastructure.</p></div></div>
+          <p class="answer-text">The rule keeps error handling predictable. Each part of a flow chain handles errors from the part above it, and an exception thrown in <code>collect { }</code> always reaches the collector's own scope. The <code>catch</code> operator follows this rule because it only sees exceptions from upstream. If a downstream error should be handled, handle it where it happens, for example with a <code>try/catch</code> inside the collector, or with <code>onEach { }</code> followed by <code>catch</code> and <code>launchIn</code>.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Say "upstream errors are handled with catch, downstream errors belong to the collector". Then show the fix of moving the try/catch around the network call instead of around emit. Interviewers often ask this after you mention the catch operator.</p></div></div>
         </div></div>
       </div>
 
@@ -4136,76 +4111,30 @@ cartFlow
         <div class="q-card-header"><div><div class="q-meta">
           <span class="q-number">Q69</span>
           <span class="q-diff diff-hard">Hard</span>
-        </div><h2 class="q-text">How do you test SharedFlow event emissions using Turbine? Show how to verify that a one-shot UI effect (e.g., navigation) is emitted exactly once and not replayed.</h2></div>
+        </div><h2 class="q-text">How do you configure MutableSharedFlow with replay, extraBufferCapacity and onBufferOverflow? Which settings suit events and which suit state?</h2></div>
         <div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Turbine's <code>test{}</code> block suspends the Flow in a controlled environment, letting you assert items, errors, and completion. For SharedFlow with replay=0 (one-shot events), you verify exactly one emission then <code>cancelAndIgnoreRemainingEvents()</code>.</p>
-          <pre class="code-block"><span class="cm">// ViewModel under test</span>
-<span class="kw">class</span> <span class="tp">LoginViewModel</span>(<span class="kw">private val</span> authRepo: <span class="tp">AuthRepository</span>) : <span class="tp">ViewModel</span>() {
-    <span class="kw">private val</span> _effects = <span class="fn">MutableSharedFlow</span>&lt;<span class="tp">LoginEffect</span>&gt;(replay = <span class="nm">0</span>)
-    <span class="kw">val</span> effects: <span class="tp">SharedFlow</span>&lt;<span class="tp">LoginEffect</span>&gt; = _effects.<fn>asSharedFlow</fn>()
+          <div class="qa-body"><p class="answer-text"><code>MutableSharedFlow</code> has three settings. <code>replay</code> is how many past values a new collector receives. <code>extraBufferCapacity</code> is extra room for values when collectors are slow, beyond the replay cache. <code>onBufferOverflow</code> decides what happens when the buffer is full: suspend the emitter (the default), drop the oldest value, or drop the newest.</p>
+          <pre class="code-block"><span class="cm">// Default: no replay, no buffer. emit() suspends until every collector takes the value,</span>
+<span class="cm">// and tryEmit() returns false while a collector is busy.</span>
+<span class="kw">val</span> plain = <span class="tp">MutableSharedFlow</span>&lt;<span class="tp">Event</span>&gt;()
 
-    <span class="kw">fun</span> <span class="fn">onLoginClicked</span>(email: <span class="tp">String</span>, password: <span class="tp">String</span>) {
-        viewModelScope.<fn>launch</fn> {
-            <span class="kw">val</span> success = authRepo.<fn>login</fn>(email, password)
-            <span class="kw">if</span> (success) _effects.<fn>emit</fn>(<span class="tp">LoginEffect</span>.<tp>NavigateToHome</span>)
-            <span class="kw">else</span> _effects.<fn>emit</fn>(<span class="tp">LoginEffect</span>.<tp>ShowError</span>(<span class="st">"Invalid credentials"</span>))
-        }
-    }
-}
+<span class="cm">// One-time UI events: nothing replayed to a new screen, a small buffer so tryEmit works from non-suspend code</span>
+<span class="kw">private</span> <span class="kw">val</span> _events = <span class="tp">MutableSharedFlow</span>&lt;<span class="tp">UiEvent</span>&gt;(extraBufferCapacity = <span class="nm">1</span>)
+<span class="kw">val</span> events = _events.<span class="fn">asSharedFlow</span>()
+<span class="kw">fun</span> <span class="fn">onSaved</span>() { _events.<span class="fn">tryEmit</span>(<span class="tp">UiEvent</span>.<span class="tp">ShowSnackbar</span>(<span class="str">"Saved"</span>)) }
 
-<span class="cm">// Test using Turbine + MockK + StandardTestDispatcher</span>
-<span class="kw">class</span> <span class="tp">LoginViewModelTest</span> {
-    <span class="kw">private val</span> authRepo = <fn>mockk</fn>&lt;<span class="tp">AuthRepository</span>&gt;()
-    <span class="kw">private lateinit var</span> viewModel: <span class="tp">LoginViewModel</span>
+<span class="cm">// Latest value wins, never block the producer (location, sensor readings)</span>
+<span class="kw">val</span> location = <span class="tp">MutableSharedFlow</span>&lt;<span class="tp">Location</span>&gt;(
+    replay = <span class="nm">1</span>,
+    onBufferOverflow = <span class="tp">BufferOverflow</span>.<span class="tp">DROP_OLDEST</span>,
+)
 
-    <span class="kw">@BeforeEach fun</span> <span class="fn">setup</span>() {
-        <span class="tp">Dispatchers</span>.<fn>setMain</fn>(<span class="tp">StandardTestDispatcher</span>())
-        viewModel = <span class="tp">LoginViewModel</span>(authRepo)
-    }
-
-    <span class="kw">@Test fun</span> <span class="fn">`successful login emits NavigateToHome exactly once`</span>() = <fn>runTest</fn> {
-        <span class="fn">coEvery</span> { authRepo.<fn>login</fn>(<span class="kw">any</span>(), <span class="kw">any</span>()) } <span class="fn">returns</span> <span class="kw">true</span>
-
-        viewModel.effects.<fn>test</fn> {
-            viewModel.<fn>onLoginClicked</fn>(<span class="st">"user@test.com"</span>, <span class="st">"pass123"</span>)
-
-            <span class="kw">val</span> item = <fn>awaitItem</fn>()
-            <fn>assertThat</fn>(item).<fn>isEqualTo</fn>(<span class="tp">LoginEffect</span>.<tp>NavigateToHome</span>)
-
-            <span class="cm">// No more emissions — SharedFlow replay=0 means no buffered items</span>
-            <fn>expectNoEvents</fn>()
-            <fn>cancelAndIgnoreRemainingEvents</fn>()
-        }
-    }
-
-    <span class="kw">@Test fun</span> <span class="fn">`failed login emits ShowError, not NavigateToHome`</span>() = <fn>runTest</fn> {
-        <span class="fn">coEvery</span> { authRepo.<fn>login</fn>(<span class="kw">any</span>(), <span class="kw">any</span>()) } <span class="fn">returns</span> <span class="kw">false</span>
-
-        viewModel.effects.<fn>test</fn> {
-            viewModel.<fn>onLoginClicked</fn>(<span class="st">"user@test.com"</span>, <span class="st">"wrong"</span>)
-
-            <span class="kw">val</span> item = <fn>awaitItem</fn>()
-            <fn>assertThat</fn>(item).<fn>isInstanceOf</fn>(<span class="tp">LoginEffect</span>.<tp>ShowError</span>::<span class="kw">class</span>.java)
-            <fn>cancelAndIgnoreRemainingEvents</fn>()
-        }
-    }
-
-    <span class="cm">// Test that effect is NOT replayed to a late subscriber</span>
-    <span class="kw">@Test fun</span> <span class="fn">`effect not replayed to new subscriber`</span>() = <fn>runTest</fn> {
-        <span class="fn">coEvery</span> { authRepo.<fn>login</fn>(<span class="kw">any</span>(), <span class="kw">any</span>()) } <span class="fn">returns</span> <span class="kw">true</span>
-        viewModel.<fn>onLoginClicked</fn>(<span class="st">"a@b.com"</span>, <span class="st">"pass"</span>)
-        <fn>advanceUntilIdle</fn>()  <span class="cm">// let emission happen before subscribing</span>
-
-        viewModel.effects.<fn>test</fn> {
-            <fn>expectNoEvents</fn>()  <span class="cm">// late subscriber misses the event — replay=0</span>
-            <fn>cancelAndIgnoreRemainingEvents</fn>()
-        }
-    }
-}</pre>
-          <p class="answer-text">The third test is the critical one: it verifies that <code>replay=0</code> means a subscriber who arrives late misses already-emitted events. This is the contract you depend on to avoid re-navigating when the screen re-subscribes after configuration change.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p><code>expectNoEvents()</code> asserts nothing was emitted in the next 1 second of virtual time. <code>cancelAndIgnoreRemainingEvents()</code> ends the Turbine scope without failing if there are unconsumed items — use it when you only care about the first N events. For StateFlow tests, use <code>awaitItem()</code> after each state mutation instead of collecting the whole flow.</p></div></div>
+<span class="cm">// State is better as StateFlow: replay 1, conflated, distinct values, always has a value</span>
+<span class="kw">val</span> uiState = <span class="tp">MutableStateFlow</span>(<span class="tp">UiState</span>())</pre>
+          <p class="answer-text">Choose by what a late or slow collector should see. For <b>events</b> like navigation or a snackbar, use <code>replay = 0</code> so a new screen does not repeat an old event, and a small <code>extraBufferCapacity</code> so a short busy moment does not lose them. For a <b>stream where only the latest matters</b>, use <code>replay = 1</code> with <code>DROP_OLDEST</code>, so the producer never waits. For <b>state</b>, use <code>StateFlow</code>, which is a shared flow with <code>replay = 1</code>, conflation and <code>distinctUntilChanged</code> built in. Note that a drop policy only works with some buffer: <code>DROP_OLDEST</code> or <code>DROP_LATEST</code> with no replay and no extra capacity throws an <code>IllegalArgumentException</code>. With no collectors at all, values are simply not delivered to anyone unless they are in the replay cache.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Explain why the default MutableSharedFlow() surprises people: tryEmit fails whenever a collector is busy, because there is no buffer. Giving the right settings for events, latest-value streams and state shows you have used SharedFlow in production, not just read about it.</p></div></div>
         </div></div>
       </div>
 

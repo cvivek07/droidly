@@ -27,7 +27,7 @@
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Kotlin Coroutines Interview Questions", "item": "https://droidly.io/kotlin-coroutines-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Kotlin Coroutines Interview Questions and Answers (2026)", "description": "50 Kotlin coroutines interview questions with clear answers and Kotlin code: structured concurrency, dispatchers, cancellation, exceptions and testing.", "mainEntityOfPage": "https://droidly.io/kotlin-coroutines-interview-questions", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Droidly", "item": "https://droidly.io/"}, {"@type": "ListItem", "position": 2, "name": "Android interview questions", "item": "https://droidly.io/questions"}, {"@type": "ListItem", "position": 3, "name": "Kotlin Coroutines Interview Questions", "item": "https://droidly.io/kotlin-coroutines-interview-questions"}]}, {"@context": "https://schema.org", "@type": "Article", "headline": "50 Kotlin Coroutines Interview Questions and Answers (2026)", "description": "50 Kotlin coroutines interview questions with clear answers and Kotlin code: structured concurrency, dispatchers, cancellation, exceptions and testing.", "mainEntityOfPage": "https://droidly.io/kotlin-coroutines-interview-questions", "dateModified": "2026-12-28", "author": {"@type": "Person", "name": "Vivek Choudhary", "url": "https://www.linkedin.com/in/vivek-choudhary-4686b477", "jobTitle": "Android engineer"}, "publisher": {"@type": "Organization", "name": "Droidly", "logo": {"@type": "ImageObject", "url": "https://droidly.io/assets/logo.png"}}}]</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
@@ -1803,56 +1803,37 @@ fastFlow.<span class="fn">collectLatest</span> { value ->
       </div>
 
       <div class="q-card" id="q17" onclick="toggleCard(this, event)">
-        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q17</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">How do you test coroutines and Flow? Explain TestCoroutineDispatcher and Turbine.</h2></div><div class="q-toggle">▾</div></div>
+        <div class="q-card-header"><div><div class="q-meta"><span class="q-number">Q17</span><span class="q-diff diff-medium">Medium</span><span class="q-tag">⭐ Most Asked</span></div><h2 class="q-text">What is GlobalScope? Why is it discouraged, and what should you use instead?</h2></div><div class="q-toggle">▾</div></div>
         <div class="q-answer"><div class="q-answer-inner">
           <div class="answer-label">Answer</div>
-          <div class="qa-body"><p class="answer-text">Coroutine testing requires controlling time and dispatchers. The kotlinx-coroutines-test library provides TestDispatcher and runTest for fast, deterministic tests.</p>
-          <pre class="code-block"><span class="cm">// testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")</span>
-<span class="cm">// testImplementation("app.cash.turbine:turbine")</span>
-
-<span class="cm">// runTest — replaces runBlocking in tests</span>
-<span class="cm">// Controls virtual time — delay(1000) completes instantly</span>
-<span class="kw">class</span> <span class="tp">UserViewModelTest</span> {
-    <span class="kw">@Test fun</span> <span class="fn">loadsUser</span>() = runTest {
-        <span class="kw">val</span> vm = <span class="tp">UserViewModel</span>(<span class="fn">FakeRepository</span>())
-        vm.<span class="fn">loadUser</span>(<span class="str">"123"</span>)
-        <span class="fn">assertEquals</span>(<span class="tp">UiState</span>.<fn>Loading</fn>, vm.state.<fn>value</fn>)
-        <span class="fn">advanceUntilIdle</span>()  <span class="cm">// run all pending coroutines</span>
-        <span class="fn">assertTrue</span>(vm.state.<fn>value</fn> <span class="kw">is</span> <span class="tp">UiState</span>.<fn>Success</fn>)
+          <div class="qa-body"><p class="answer-text"><code>GlobalScope</code> is a coroutine scope that lives as long as the whole process and has no parent <code>Job</code>. A coroutine launched in it is not tied to any screen, ViewModel or feature, so nothing cancels it automatically. That is why it is marked <code>@DelicateCoroutinesApi</code>: using it opts you out of structured concurrency.</p>
+          <pre class="code-block"><span class="cm">// Leaks: keeps running after the user leaves the screen, and errors go nowhere useful</span>
+<span class="kw">fun</span> <span class="fn">onSearch</span>(query: <span class="tp">String</span>) {
+    <span class="tp">GlobalScope</span>.<span class="fn">launch</span> {
+        <span class="kw">val</span> results = api.<span class="fn">search</span>(query)
+        view.<span class="fn">show</span>(results)            <span class="cm">// the view may already be gone</span>
     }
 }
 
-<span class="cm">// Inject dispatcher for testability</span>
-<span class="kw">class</span> <span class="tp">UserViewModel</span>(
-    <span class="kw">private val</span> repo: <span class="tp">UserRepository</span>,
-    <span class="kw">private val</span> dispatcher: <span class="tp">CoroutineDispatcher</span> = <span class="tp">Dispatchers</span>.IO  <span class="cm">// injectable!</span>
-) : <span class="tp">ViewModel</span>() { }
-
-<span class="cm">// In tests — use TestDispatcher</span>
-<span class="kw">val</span> testDispatcher = <span class="tp">StandardTestDispatcher</span>()
-<span class="kw">val</span> vm = <span class="tp">UserViewModel</span>(repo, testDispatcher)
-
-<span class="cm">// Turbine — Flow testing library</span>
-<span class="kw">@Test fun</span> <span class="fn">flowEmitsCorrectly</span>() = runTest {
-    repo.<span class="fn">getUser</span>().<span class="fn">test</span> {
-        <span class="fn">assertEquals</span>(<span class="tp">UiState</span>.Loading, <span class="fn">awaitItem</span>())
-        <span class="fn">assertEquals</span>(<span class="tp">UiState</span>.<fn>Success</fn>(user), <span class="fn">awaitItem</span>())
-        <span class="fn">awaitComplete</span>()
+<span class="cm">// Screen work: cancelled with the ViewModel</span>
+<span class="kw">class</span> <span class="tp">SearchViewModel</span>(<span class="kw">private</span> <span class="kw">val</span> api: <span class="tp">SearchApi</span>) : <span class="tp">ViewModel</span>() {
+    <span class="kw">fun</span> <span class="fn">onSearch</span>(query: <span class="tp">String</span>) = viewModelScope.<span class="fn">launch</span> {
+        _results.<span class="kw">value</span> = api.<span class="fn">search</span>(query)
     }
 }
 
-<span class="cm">// advanceTimeBy — test time-based flows</span>
-<span class="kw">@Test fun</span> <span class="fn">debounceWorks</span>() = runTest {
-    <span class="fn">query</span>(<span class="str">"a"</span>)
-    <span class="fn">advanceTimeBy</span>(<span class="nm">100</span>)   <span class="cm">// under debounce threshold</span>
-    <span class="fn">query</span>(<span class="str">"ab"</span>)
-    <span class="fn">advanceTimeBy</span>(<span class="nm">400</span>)  <span class="cm">// past debounce — triggers search</span>
-    <span class="fn">assertEquals</span>(<span class="str">"ab"</span>, lastQuery)
-}</pre>
-          <p class="answer-text">Testing coroutines requires controlling two things: which threads they run on and how time is perceived. The <code>kotlinx-coroutines-test</code> library solves both. <code>runTest { }</code> replaces <code>runBlocking</code> for test coroutines and installs a virtual clock — <code>delay(1000)</code> inside <code>runTest</code> completes in nanoseconds of real time, not a full second. This makes tests for time-sensitive logic (debounce, retry with backoff, polling) run at full speed without actually waiting.</p>
-<p class="answer-text">Two dispatcher types are available for tests. <code>StandardTestDispatcher</code> gives you precise control — coroutines are queued but don't run until you explicitly advance the scheduler with <code>advanceUntilIdle()</code>, <code>advanceTimeBy(ms)</code>, or <code>runCurrent()</code>. This lets you assert state at specific points in time. <code>UnconfinedTestDispatcher</code> runs coroutines eagerly on the current thread, which is simpler but gives less control over execution order. The most important testing practice is injecting your <code>CoroutineDispatcher</code> as a constructor parameter with a default of <code>Dispatchers.IO</code> — in tests, you pass <code>StandardTestDispatcher(testScheduler)</code> and gain full control over execution.</p>
-<p class="answer-text">For testing Flow emissions, the Turbine library (<code>app.cash.turbine</code>) is the standard choice. Instead of launching a coroutine and fighting with timing, you call <code>flow.test { }</code> and use <code>awaitItem()</code>, <code>awaitComplete()</code>, and <code>awaitError()</code> to assert each emission in order. This makes Flow tests readable and deterministic. For ViewModel testing with <code>StateFlow</code>, combine <code>runTest</code> with Turbine, use <code>StandardTestDispatcher</code> for the ViewModel's scope, and remember to set <code>Dispatchers.setMain(testDispatcher)</code> in your test setup so <code>viewModelScope</code> is also controlled.</p>
-          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Always inject Dispatchers — never hardcode them in production code. Pass CoroutineDispatcher as a constructor parameter with a default value. In tests, pass TestDispatcher. This is the single most important coroutine testing practice.</p></div></div>
+<span class="cm">// App-wide work: an application scope you own, created once and injected</span>
+<span class="kw">@Module</span>
+<span class="kw">@InstallIn</span>(<span class="tp">SingletonComponent</span>::<span class="kw">class</span>)
+<span class="kw">object</span> <span class="tp">ScopeModule</span> {
+    <span class="kw">@Provides</span> <span class="kw">@Singleton</span>
+    <span class="kw">fun</span> <span class="fn">appScope</span>(): <span class="tp">CoroutineScope</span> = <span class="tp">CoroutineScope</span>(<span class="tp">SupervisorJob</span>() + <span class="tp">Dispatchers</span>.<span class="tp">Default</span>)
+}
+
+<span class="cm">// Work that must finish even if the process dies: WorkManager</span>
+<span class="tp">WorkManager</span>.<span class="fn">getInstance</span>(context).<span class="fn">enqueue</span>(<span class="tp">OneTimeWorkRequestBuilder</span>&lt;<span class="tp">UploadWorker</span>&gt;().<span class="fn">build</span>())</pre>
+          <p class="answer-text">Three problems come with <code>GlobalScope</code>. <b>Leaks</b>: work keeps running and holding references after the screen is gone. <b>No cancellation</b>: there is no parent to cancel, so you must track every <code>Job</code> by hand. <b>Hard to test</b>: you cannot replace its dispatcher or wait for its work in a test. Pick the scope by how long the work should live: <code>viewModelScope</code> or <code>lifecycleScope</code> for screen work, an injected application <code>CoroutineScope</code> with a <code>SupervisorJob</code> for app-wide work like syncing a cache, and WorkManager for work that must survive the app being killed.</p>
+          <div class="tip-box"><div class="tip-label"><svg class="ic ic-16" aria-hidden="true"><use href="/assets/icons.svg#award"/></svg>Interview tip</div><p>Answer with the rule, not just "it is bad": every coroutine should have an owner that cancels it. Then name the right owner for three lifetimes: screen, app process, and beyond the process. Mentioning an injected application scope shows you have dealt with this in a real codebase.</p></div></div>
         </div></div>
       </div>
 
