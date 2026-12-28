@@ -151,6 +151,30 @@
       '<g class="ai-mouth"><path d="M104 146q16 10 32 0" fill="none" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round"/><ellipse class="ai-mo" cx="120" cy="149" rx="11" ry="6" fill="#5e2a22"/></g>' +
       '</svg>';
   }
+  /* Real-looking interviewers: short looping clips of fictional, AI-generated people, one "listening" and one "talking"
+     clip each, listed in /assets/interviewers/index.json ({"sets":[{"id":"f1","g":"f"}, ...]}). The talking clip plays
+     while the interviewer speaks. Without the manifest or clips, the drawn avatar is used. */
+  var VIDS = null;
+  function loadVids() {
+    if (VIDS) return VIDS;
+    VIDS = fetch('/assets/interviewers/index.json').then(function (r) { return r.ok ? r.json() : { sets: [] }; }).catch(function () { return { sets: [] }; });
+    return VIDS;
+  }
+  function vidFor(name, sets) {
+    var g = FEMALE[name] ? 'f' : 'm', pool = sets.filter(function (x) { return x.g === g; });
+    if (!pool.length) return null;
+    return pool[hash(name || 'AI') % pool.length];
+  }
+  function showVideo(host, set, v) {
+    var b = '/assets/interviewers/' + set.id, q = v ? '?v=' + v : '';
+    host.innerHTML = '<video class="ai-vid idle" src="' + b + '-idle.mp4' + q + '" poster="' + b + '.jpg' + q + '" muted playsinline loop autoplay preload="auto"></video>' +
+      '<video class="ai-vid talk" src="' + b + '-talk.mp4' + q + '" muted playsinline loop autoplay preload="auto"></video>';
+    host.classList.add('has-vid');
+    var vids = host.querySelectorAll('video');
+    for (var i = 0; i < vids.length; i++) vids[i].addEventListener('error', function () { host.classList.remove('has-vid'); host.innerHTML = avatarSvg(host.dataset.name); });
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) for (var j = 0; j < vids.length; j++) { vids[j].removeAttribute('autoplay'); vids[j].pause(); }
+  }
+
   function sayable(text) {
     return String(text || '').replace(/```[\s\S]*?```/g, ' (code example in the chat) ').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
   }
@@ -167,17 +191,17 @@
   if (TTS && TTS.addEventListener) TTS.addEventListener('voiceschanged', function () { callSt.voiceObj = null; });
   function talking(on) { var t = $('#aiThem'); if (t) t.classList.toggle('talking', !!on); }
   function caption(text) { var c = $('#aiCap'); if (!c) return; c.textContent = text || ''; c.classList.toggle('on', !!text && callSt.cc); }
-  function hush() { callSt.run++; clearTimeout(callSt.timer); if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } talking(false); caption(''); }
+  function hush() { var was = $('#aiThem') && $('#aiThem').classList.contains('talking'); callSt.run++; clearTimeout(callSt.timer); if (TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } talking(false); caption(''); if (was && micSt.want) setTimeout(listen, 200); }
   // The interviewer says a message: spoken with the browser's voice (or silently, when muted), one sentence at a time, with captions.
   function say(text) {
     hush();
     if (!state.sess || state.sess.mode === 'self' || $('#aiCall').hidden) return;
     var parts = sentences(sayable(text)), i = 0, run = callSt.run, silent = false, v = callSt.voice && TTS && window.SpeechSynthesisUtterance ? pickVoice() : null;
     if (!parts.length) return;
-    talking(true);
+    pauseMic(); talking(true);
     (function next() {
       if (run !== callSt.run) return;
-      if (i >= parts.length) { talking(false); callSt.timer = setTimeout(function () { if (run === callSt.run) caption(''); }, 1600); return; }
+      if (i >= parts.length) { talking(false); listen(); callSt.timer = setTimeout(function () { if (run === callSt.run) caption(''); }, 1600); return; }
       var p = parts[i++].trim(); caption(p);
       if (callSt.voice && !silent && TTS && window.SpeechSynthesisUtterance) {
         var u = new SpeechSynthesisUtterance(p), started = false;
@@ -197,16 +221,21 @@
     camOff: '<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10M1 1l22 22"/>',
     volOn: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
     volOff: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
-    cc: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10.5a2.5 2.5 0 1 0 0 3M17 10.5a2.5 2.5 0 1 0 0 3"/>'
+    cc: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 10.5a2.5 2.5 0 1 0 0 3M17 10.5a2.5 2.5 0 1 0 0 3"/>',
+    micOn: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
+    micOff: '<path d="M1 1l22 22M9 9v1a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 10v-.5M19 10v.5a7 7 0 0 1-.11 1.23M12 17v4M8 21h8"/>'
   };
   function ico(path) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; }
+  function tip(b) { if (!b) return; var t = (b.querySelector('span') || {}).textContent || ''; b.title = t; b.setAttribute('aria-label', t); }
   function ctrls() {
+    micUi(); tip($('#aiMicBtn'));
     var on = !!callSt.cam, b = $('#aiCamBtn'); if (!b) return;
     b.innerHTML = ico(on ? ICON.camOn : ICON.camOff) + '<span>' + (on ? 'Camera on' : 'Camera off') + '</span>'; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', !on);
     var vb = $('#aiVoiceBtn'); vb.innerHTML = ico(callSt.voice ? ICON.volOn : ICON.volOff) + '<span>' + (callSt.voice ? 'Voice on' : 'Muted') + '</span>'; vb.setAttribute('aria-pressed', String(callSt.voice)); vb.classList.toggle('off', !callSt.voice);
     vb.hidden = !TTS;
     var cb = $('#aiCcBtn'); cb.innerHTML = ico(ICON.cc) + '<span>' + (callSt.cc ? 'Captions on' : 'Captions off') + '</span>'; cb.setAttribute('aria-pressed', String(callSt.cc)); cb.classList.toggle('off', !callSt.cc);
     $('#aiCap').hidden = !callSt.cc;
+    tip(b); tip(vb); tip(cb);
   }
   function camOn() {
     var ph = $('#aiMePh');
@@ -222,7 +251,66 @@
     var ph = $('#aiMePh'); if (ph) ph.querySelector('span').textContent = 'Camera off';
     ctrls();
   }
-  function leaveCall() { hush(); camOff(); var w = $('.ai-wrap'); if (w) w.classList.remove('wide'); var r = $('#aiRoom'); if (r) r.classList.remove('in-call'); }
+  /* Mic: answer by speaking. The browser's speech recognition turns speech into text in the answer box (Chrome, Edge,
+     Safari; not Firefox). Nothing is sent on its own: you edit if needed and tap Send. The mic pauses while the
+     interviewer talks and comes back on afterwards, so their voice is not typed into your answer. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micSt = { want: false, on: false, rec: null, base: '', fin: '' };
+  function speechLang() {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return 'en-IN';
+    var l = navigator.language || 'en-US'; return /^en/i.test(l) ? l : 'en-US';
+  }
+  function joinText(a, b) { b = String(b || '').replace(/^\s+/, ''); if (!b) return a; return a + (a && !/\s$/.test(a) ? ' ' : '') + b; }
+  function micNote(msg) { var n = $('#aiMicNote'); if (!n) return; n.textContent = msg || ''; n.hidden = !msg; }
+  function micUi() {
+    var b = $('#aiMicBtn'); if (!b) return;
+    var listening = micSt.want && micSt.on, paused = micSt.want && !micSt.on;
+    b.innerHTML = ico(micSt.want ? ICON.micOn : ICON.micOff) + '<span>' + (!SR ? 'No voice here' : listening ? 'Listening' : paused ? 'Mic paused' : 'Mic off') + '</span>';
+    b.setAttribute('aria-pressed', String(micSt.want)); b.classList.toggle('off', !micSt.want); b.classList.toggle('live', listening); tip(b);
+    $('#aiMe').classList.toggle('speaking', listening);
+    var ta = $('#aiInput'); if (ta) ta.placeholder = listening ? 'Listening… speak your answer, then tap Send' : 'Type your answer, or tap Mic to speak it…';
+    var st = $('#aiMicState'); if (st) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks'; st.classList.toggle('live', listening); }
+  }
+  function listen() {                                   // start (or restart) recognition into the answer box
+    if (!SR || !micSt.want || micSt.on || state.busy || $('#aiThem').classList.contains('talking')) { micUi(); return; }
+    var ta = $('#aiInput'), rec = new SR();
+    rec.lang = speechLang(); rec.continuous = true; rec.interimResults = true;
+    micSt.rec = rec; micSt.on = true; micSt.base = ta.value; micSt.fin = '';
+    rec.onresult = function (e) {
+      if (micSt.rec !== rec) return;
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) { var r = e.results[i]; if (r.isFinal) micSt.fin += r[0].transcript + ' '; else interim += r[0].transcript; }
+      ta.value = joinText(micSt.base, micSt.fin + interim).slice(0, 3000); count();
+      ta.style.height = 'auto'; ta.style.height = Math.min(260, ta.scrollHeight) + 'px'; ta.scrollTop = ta.scrollHeight;
+    };
+    rec.onerror = function (e) {
+      if (micSt.rec !== rec || e.error === 'no-speech' || e.error === 'aborted') return;
+      micSt.want = false;
+      micNote(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone access is blocked. Allow it for droidly.io in your browser\'s site settings, then tap Mic again.'
+        : e.error === 'network' ? 'Speaking needs an internet connection. You can still type your answer.' : 'The mic stopped. Tap Mic to try again, or type your answer.');
+      track('ai_voice_error', { error: e.error });
+    };
+    rec.onend = function () {                            // browsers stop after a pause: keep listening while the mic is on
+      if (micSt.rec !== rec) return;
+      micSt.on = false; micSt.rec = null;
+      if (micSt.want) { micSt.base = ta.value; setTimeout(listen, 150); }
+      micUi();
+    };
+    try { rec.start(); micNote(''); } catch (x) { micSt.on = false; micSt.rec = null; }
+    micUi();
+  }
+  function pauseMic() { var r = micSt.rec; micSt.on = false; micSt.rec = null; if (r) { try { r.stop(); } catch (x) { /* already stopped */ } } micUi(); }
+  function micToggle() {
+    if (!SR) { micNote('Speaking your answer works in Chrome, Edge and Safari. In this browser, please type it.'); return; }
+    micSt.want = !micSt.want;
+    if (micSt.want) { track('ai_voice_start'); listen(); } else pauseMic();
+    micUi();
+  }
+  // typing by hand while listening: keep what was typed and add new speech after it
+  document.addEventListener('input', function (e) { if (e.isTrusted && micSt.on && e.target.id === 'aiInput') { micSt.base = e.target.value; micSt.fin = ''; } }, true);
+
+  function leaveCall() { micSt.want = false; pauseMic(); hush(); camOff(); var w = $('.ai-wrap'); if (w) w.classList.remove('wide'); var r = $('#aiRoom'); if (r) r.classList.remove('in-call'); }
   window.addEventListener('pagehide', leaveCall);
   document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
   function setupCall(s) {
@@ -231,7 +319,9 @@
     var end = $('#aiEnd'); (chat ? $('.ai-ctrl') : $('.ai-bar')).appendChild(end);
     if (!chat) { leaveCall(); return; }
     var p = s.persona || {}, name = p.name || 'Interviewer';
-    $('#aiAvatar').innerHTML = avatarSvg(name); $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
+    var host = $('#aiAvatar'); host.dataset.name = name; host.classList.remove('has-vid'); host.innerHTML = avatarSvg(name);
+    $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
+    loadVids().then(function (m) { var set = vidFor(name, (m && m.sets) || []); if (set && state.sess === s) showVideo(host, set, m.v); });
     callSt.voiceObj = null; ctrls();
     var bar = $('.ai-bar'); $('#aiRoom').style.setProperty('--barh', (bar ? bar.offsetHeight : 64) + 'px');
   }
@@ -248,6 +338,7 @@
     return call('config').then(function (c) {
       cfg = c || cfg;
       var f = $('#aiFine'), base = 'Answer in your own words, and use the Code button for code. Your answers are saved in your account so you can see your feedback later. Don\'t include personal or confidential company details.';
+      if (SR) base += ' Speaking an answer uses your browser\'s speech recognition, which may send the audio to its maker (Google in Chrome, Apple in Safari) to turn it into text. Droidly keeps only the text.';
       if (cfg.ai && cfg.providers.length) base += ' To run the interview, your answers are sent to ' + cfg.providers.join(' or ') + (cfg.providers.indexOf('Mistral') >= 0 ? ', whose free plan may use them to improve its models.' : '.');
       if (f) f.textContent = base;
       if (cfg.perDay === 0) { var hp = $('.ai-hero p'); if (hp) hp.textContent = hp.textContent.replace(/,? one interview a day\.?/, '.'); }
@@ -338,6 +429,7 @@
   // kind: a quick reply ('hint', 'rephrase', 'idk'); the answer box keeps any draft
   function send(skip, kind) {
     if (state.busy || !state.sess) return;
+    if (!kind && !skip) pauseMic();
     var ta = $('#aiInput'), text = kind ? QUICK[kind] : ta.value.trim(), qi = state.sess.q_index;
     if (!skip && !text) return;
     state.busy = true; count(); quick();
@@ -351,7 +443,7 @@
       state.busy = false; progress(); count();
       if (r.done) { state.sess.status = 'scoring'; quick(); steps(); finish(); } else ta.focus({ preventScroll: true });
     }).catch(function (e) {
-      typing(false); state.busy = false; count(); quick();
+      typing(false); state.busy = false; count(); quick(); listen();
       if (e.code === 'time_up' || e.code === 'over') { finish(); return; }
       if (e.code === 'busy') {                       // nothing was saved: offer to send again or carry on as self-review
         mine.remove(); state.kept = skip || kind ? '' : text; state.retryKind = kind || '';
@@ -543,6 +635,7 @@
       clearTimeout(armed); armed = null; endBtn.textContent = endLabel; endBtn.classList.remove('armed'); hush();
       bubble('interviewer', 'Okay, let\'s stop here. Let me put your feedback together.'); finish();
     });
+    $('#aiMicBtn').addEventListener('click', micToggle);
     $('#aiCamBtn').addEventListener('click', function () { if (callSt.cam) camOff(); else camOn(); });
     $('#aiVoiceBtn').addEventListener('click', function () { callSt.voice = !callSt.voice; if (!callSt.voice && TTS) { try { TTS.cancel(); } catch (e) { /* ignore */ } } ctrls(); track('ai_voice_toggle', { on: callSt.voice }); });
     $('#aiCcBtn').addEventListener('click', function () { callSt.cc = !callSt.cc; ctrls(); var c = $('#aiCap'); c.classList.toggle('on', !!c.textContent && callSt.cc); });
