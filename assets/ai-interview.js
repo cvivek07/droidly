@@ -151,9 +151,10 @@
       '<g class="ai-mouth"><path d="M104 146q16 10 32 0" fill="none" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round"/><ellipse class="ai-mo" cx="120" cy="149" rx="11" ry="6" fill="#5e2a22"/></g>' +
       '</svg>';
   }
-  /* Real-looking interviewers: short looping clips of fictional, AI-generated people, one "listening" and one "talking"
-     clip each, listed in /assets/interviewers/index.json ({"sets":[{"id":"f1","g":"f"}, ...]}). The talking clip plays
-     while the interviewer speaks. Without the manifest or clips, the drawn avatar is used. */
+  /* Real-looking interviewers: fictional, AI-generated people listed in /assets/interviewers/index.json
+     ({"sets":[{"id":"f1","g":"f"}, ...]}). A set with "vid":true has two looping clips, one "listening" and one
+     "talking", crossfaded while the interviewer speaks; any other set is a still photo (<id>.jpg) with slow motion
+     and a speaking glow. Without the manifest or the files, the drawn avatar is used. */
   var VIDS = null;
   function loadVids() {
     if (VIDS) return VIDS;
@@ -165,7 +166,14 @@
     if (!pool.length) return null;
     return pool[hash(name || 'AI') % pool.length];
   }
+  function showPhoto(host, set, v) {
+    var b = '/assets/interviewers/' + set.id, q = v ? '?v=' + v : '', img = new Image();
+    img.className = 'ai-photo'; img.alt = ''; img.decoding = 'async';
+    img.onload = function () { if (host.dataset.set !== set.id) return; host.innerHTML = ''; host.appendChild(img); host.insertAdjacentHTML('beforeend', '<span class="ai-eq" aria-hidden="true"><i></i><i></i><i></i></span>'); host.classList.add('has-vid', 'is-photo'); };
+    host.dataset.set = set.id; img.src = b + '.jpg' + q;
+  }
   function showVideo(host, set, v) {
+    if (!set.vid) { showPhoto(host, set, v); return; }
     var b = '/assets/interviewers/' + set.id, q = v ? '?v=' + v : '';
     host.innerHTML = '<video class="ai-vid idle" src="' + b + '-idle.mp4' + q + '" poster="' + b + '.jpg' + q + '" muted playsinline loop autoplay preload="auto"></video>' +
       '<video class="ai-vid talk" src="' + b + '-talk.mp4' + q + '" muted playsinline loop autoplay preload="auto"></video>';
@@ -319,7 +327,7 @@
     var end = $('#aiEnd'); (chat ? $('.ai-ctrl') : $('.ai-bar')).appendChild(end);
     if (!chat) { leaveCall(); return; }
     var p = s.persona || {}, name = p.name || 'Interviewer';
-    var host = $('#aiAvatar'); host.dataset.name = name; host.classList.remove('has-vid'); host.innerHTML = avatarSvg(name);
+    var host = $('#aiAvatar'); host.dataset.name = name; host.dataset.set = ''; host.classList.remove('has-vid', 'is-photo'); host.innerHTML = avatarSvg(name);
     $('#aiThemName').textContent = name + (p.title ? ' · ' + p.title : '');
     loadVids().then(function (m) { var set = vidFor(name, (m && m.sets) || []); if (set && state.sess === s) showVideo(host, set, m.v); });
     callSt.voiceObj = null; ctrls();
