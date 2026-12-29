@@ -488,7 +488,7 @@ a.hm-feature:hover .hm-fgo .ic{transform:translateX(3px)}
 .hm-car-btn{width:48px;height:48px;border-radius:50%;border:1px solid var(--hm-border);background:#fff;color:var(--hm-fg);display:grid;place-items:center;cursor:pointer;padding:0}
 .hm-car-btn:hover{border-color:var(--hm-sage)}
 .hm-car-btn:focus-visible,.hm-car-dots button:focus-visible{outline:2px solid var(--hm-primary);outline-offset:3px}
-.car-on .hm-car{display:block;position:relative;height:var(--car-h,470px);touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow:hidden;overflow-x:clip;overflow-y:visible}
+.car-on .hm-car{display:block;position:relative;height:var(--car-h,470px);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .car-on .hm-car .hm-set{position:absolute;top:50%;left:50%;width:var(--car-w,500px);transform-origin:center center;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s,box-shadow .45s;-webkit-user-drag:none}
 .car-on .hm-car .hm-set img{pointer-events:none;-webkit-user-drag:none}
 .car-on .hm-car .hm-set.on{box-shadow:0 24px 60px rgba(30,40,60,.14)}
@@ -645,3 +645,25 @@ a.hm-feature:hover .hm-fgo .ic{transform:translateX(3px)}
 .wb-turn{background:#2f5d46}.wb-turn::after{border-top-color:#2f5d46}
 .wb-more a{background:#fff;border-color:#c7dccd}
 
+
+/* homepage companies: two rows that slide slowly, edge to edge (V, 29 Dec 2026). They stop on hover and focus. */
+.hm-co-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+.hm-cos{display:grid;gap:16px;margin-top:28px;padding:8px 0;overflow:hidden}
+.hm-co-row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:8px 0;margin:-8px 0}
+.hm-co-row::-webkit-scrollbar{display:none}
+.hm-cos.go .hm-co-row{overflow:visible}
+.hm-co-track{display:flex;column-gap:16px;width:max-content;padding-left:16px}
+.hm-cos.go .hm-co-track{padding-left:0;animation:hmCo 60s linear infinite;will-change:transform}
+.hm-cos.go .hm-co-row:nth-child(2) .hm-co-track{animation-direction:reverse}
+.hm-cos.go:hover .hm-co-track,.hm-cos.go:focus-within .hm-co-track,.hm-cos.off .hm-co-track{animation-play-state:paused}
+@keyframes hmCo{to{transform:translate3d(var(--w,-50%),0,0)}}
+.hm-co{display:flex;align-items:center;gap:16px;flex:none;width:248px;padding:16px 20px;border-radius:20px;background:#fff;border:1px solid var(--hm-border);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.hm-co:hover{border-color:var(--hm-sage);box-shadow:var(--hm-shadow)}
+.hm-co:focus-visible{outline:2px solid var(--hm-primary);outline-offset:2px}
+.hm-co-l{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:#e3ece5;color:var(--hm-primary);font-size:24px;line-height:1;font-weight:600}
+.hm-co-l.has{padding:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--hm-border);box-sizing:border-box}
+.hm-co-l img{display:block;width:100%;height:100%;object-fit:contain}
+.hm-co-t{min-width:0}
+.hm-co b{display:block;font-size:17px;line-height:24px;font-weight:600;color:var(--hm-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-co small{display:block;font-size:14px;line-height:20px;color:var(--hm-muted)}
+@media (max-width:767px){.hm-cos{gap:12px;margin-top:20px}.hm-co-track{column-gap:12px}.hm-co{width:204px;gap:12px;padding:12px 14px;border-radius:16px}.hm-co-l{width:44px;height:44px;border-radius:12px;font-size:20px}.hm-co b{font-size:16px;line-height:22px}}
