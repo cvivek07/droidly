@@ -1,0 +1,70 @@
+/*! Droidly company tags and company view (assets/company-tags.js). Colours come from the --q-* tokens in questions-uui.css. */
+/* tag line under a question */
+html body.uui-site .qtable .q-card.has-ct .q-card-header{grid-template-rows:auto auto;align-content:center;row-gap:0 !important}
+html body.uui-site .qtable .q-card.has-ct .q-text{padding:12px 0 2px !important}
+html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:2;grid-row:2;font-size:13px;line-height:18px;font-weight:500;color:var(--q-sage);padding:0 0 12px}
+html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .q-card.has-ct .q-diff,html body.uui-site .qtable .q-card.has-ct .q-right{grid-row:1 / span 2}
+@media (max-width:900px){html body.uui-site .qtable .q-card.has-ct .q-card-header{grid-template-rows:auto auto auto;align-content:start;row-gap:4px !important}
+  html body.uui-site .qtable .q-card.has-ct .q-text{padding:0 !important}
+  html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .q-card.has-ct .q-diff{grid-row:1}
+  html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:1 / span 2;grid-row:3;padding:0}
+  html body.uui-site .qtable .q-card.has-ct .q-right{grid-row:1 / span 3}}
+/* who asked it, inside the answer */
+.ct-box{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--q-border)}
+.ct-box .ct-h{margin:0 0 12px;font-size:15px;line-height:22px;font-weight:600;color:var(--q-fg)}
+.ct-box .ct-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ct-box .ct-list li{margin:0;padding:12px 14px;border:1px solid var(--q-border);border-radius:12px;background:var(--q-soft);font-size:14px;line-height:20px;color:var(--q-fg)}
+.ct-box .ct-list li::before{display:none}
+.ct-l1{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.ct-l1 a,.ct-l1 b{font-weight:600;color:var(--q-primary);text-decoration:none}
+.ct-l1 a:hover{text-decoration:underline}
+.ct-l1 span,.ct-l3,.cv-m{font-size:13px;line-height:18px;color:var(--q-muted)}
+.ct-l2{margin:4px 0}
+.ct-l3 a,.cv-m a{color:var(--q-muted);text-decoration:underline;text-underline-offset:2px}
+.ct-l3 a:hover,.cv-m a:hover{color:var(--q-primary)}
+.ct-out{width:13px;height:13px;margin-left:2px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Company filter */
+html body.uui-site .content-toolbar .qf.has-ct{position:relative}
+html body.uui-site .content-toolbar .qf-chip.ct-btn svg{width:16px;height:16px;margin-right:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body.uui-site .content-toolbar .qf-chip.ct-btn.ct-on{background:var(--q-sage-l) !important;border-color:var(--q-sage-l) !important;color:var(--q-dark) !important}
+/* one more pill: a little tighter, so the search box stays on the same row */
+@media (min-width:1381px){html body.uui-site .content-toolbar .qf.has-ct{column-gap:12px !important}html body.uui-site .content-toolbar .qf.has-ct .qf-chips{gap:6px !important}
+  html body.uui-site .content-toolbar .qf.has-ct .qf-chip{padding:0 11px !important;gap:5px}html body.uui-site .content-toolbar .qf.has-ct .qf-search{min-width:180px;padding:0 10px !important}}
+.ct-pop{position:absolute;z-index:40;width:280px;max-width:100%;max-height:min(420px,60vh);overflow:auto;padding:6px;background:#fff;border:1px solid var(--q-border);border-radius:14px;box-shadow:0 16px 40px rgba(30,40,60,.14)}
+.ct-pop[hidden]{display:none}
+.ct-pop a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px 12px;border-radius:8px;font-size:15px;line-height:22px;font-weight:500;color:var(--q-fg);text-decoration:none}
+.ct-pop a i{font-style:normal;font-size:13px;color:var(--q-sage)}
+.ct-pop a:hover{background:var(--q-soft)}
+.ct-pop a:focus-visible{outline:2px solid var(--q-sage);outline-offset:-2px}
+.ct-pop a[aria-current]{background:var(--q-sage-l);color:var(--q-dark)}
+.ct-pop .ct-all{color:var(--q-primary);border-bottom:1px solid var(--q-border);border-radius:8px 8px 0 0;margin-bottom:4px}
+/* company view: heading, questions by topic (the search layout), then the other rounds */
+.cv-head,.cv-more{width:100%;max-width:1120px;margin:0 auto;padding:32px 32px 0;box-sizing:border-box}
+html body.uui-site .content.qf-searching .cv-head{order:-2}
+html body.uui-site .content.qf-searching .cv-more{order:9;padding-top:16px;padding-bottom:64px}
+.cv-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;line-height:18px;color:var(--q-muted)}
+.cv-crumb a{color:var(--q-muted);text-decoration:none}.cv-crumb a:hover{color:var(--q-primary);text-decoration:underline}
+.cv-crumb b{font-weight:600;color:var(--q-fg)}
+.cv-t{margin:12px 0 0;font-size:36px;line-height:44px;font-weight:600;letter-spacing:-.02em;color:var(--q-fg);text-wrap:balance}
+.cv-p{margin:8px 0 0;max-width:680px;font-size:16px;line-height:26px;color:var(--q-muted)}
+.cv-prog{display:flex;align-items:center;gap:16px;max-width:420px;margin-top:20px;font-size:14px;line-height:20px;color:var(--q-muted)}
+.cv-prog .qt-bar{flex:1;overflow:hidden}.cv-prog .qt-bar i{display:block;height:100%}.cv-count{white-space:nowrap}.cv-count b{color:var(--q-fg)}
+html body.uui-site.cv-on .content.qf-searching .topic-section{max-width:1120px !important}
+html body.cv-none .topic-section.active{display:none !important}
+.cv-sec{margin:24px 0 0}
+.cv-sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 12px}
+.cv-sh h2{margin:0;font-size:20px;line-height:30px;font-weight:600;color:var(--q-fg)}
+.cv-go,.cv-like{font-size:14px;line-height:20px;font-weight:500;color:var(--q-primary);text-decoration:none}
+.cv-go:hover,.cv-like:hover{text-decoration:underline}
+.cv-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--q-border);border-radius:24px;box-shadow:var(--q-shadow);overflow:hidden}
+.cv-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:16px 24px;margin:0;border-bottom:1px solid var(--q-border)}
+.cv-list li:last-child{border-bottom:0}
+.cv-q{margin:0;font-size:15px;line-height:22px;font-weight:500;color:var(--q-fg)}
+.cv-like{grid-column:1;grid-row:2}
+.cv-m{grid-column:2;grid-row:1;white-space:nowrap;line-height:22px}
+@media (max-width:900px){
+  .cv-head{padding:20px 16px 0}.cv-more{padding:8px 16px 48px}
+  .cv-t{font-size:28px;line-height:36px}
+  .cv-list{border-radius:16px}.cv-list li{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+  .cv-like,.cv-m{grid-column:1;grid-row:auto}
+}
