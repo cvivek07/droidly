@@ -11,7 +11,7 @@ Writes
 - sitemap.xml
 A company's logo is assets/companies/<slug>.svg, .webp or .png. Without a file, logo tiles show the company's initial and lines of text show only its name.
 
-Rows marked Reject are left out, everything else is used. "In Droidly?" = Yes tags that Droidly question. "Close match" and
+Rows marked Reject and interviews for React Native roles are left out, everything else is used. "In Droidly?" = Yes tags that Droidly question. "Close match" and
 "New" rows are other questions, so they never tag one: the company page lists them, with a link to the similar question.
 The Unsourced tab holds company names from a public GitHub list, not interview reports: its rows count as questions only.
 Questions are short descriptions in our own words, each linked to the page it came from."""
@@ -25,7 +25,7 @@ HUB = 'company-wise-android-interview-questions'
 SUFFIX = '-android-interview-questions'
 MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
 SHARE = 'share-interview-experience'
-DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred'}      # can't be seen on the dark hero without a white tile
+DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred', 'expedia', 'urban-company'}      # can't be seen on the dark hero without a white tile
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
 
@@ -56,6 +56,7 @@ def read(path):
             if r[0].value: yield {k: r[i].value for i, k in enumerate(h) if k}, (r[h.index('Source')].hyperlink.target if r[h.index('Source')].hyperlink else ''), r[0].row
     for v, url, n in table('Questions'):
         if v['Decision'] == 'Reject': skipped['rejected'] += 1; continue
+        if 'React Native' in (v['Role'] or ''): skipped['not an Android role'] += 1; continue
         site = v['Source']
         if v['Evidence'] != 'Read in full': url, site = '', f'{site}, no longer listed'    # only seen in a search preview: nothing to link to
         elif not url.startswith('https://'): sys.exit(f'Questions row {n}: no source link')
@@ -201,6 +202,7 @@ def company_page(co, companies, data):
     title = f'{name} Android Interview Questions and Answers (2026)'
     if len(title) > 60: title = f'{name} Android Interview Questions (2026)'
     desc = f'{len(rows)} questions asked in {name} Android interviews, from candidate reports: {join([a if a in ("Android", "Kotlin", "Compose") else a.lower() for a in top]) if top else "hands-on rounds"}' + (', plus coding and design rounds' if n_code and n_design else '') + '. With answers.'
+    if len(desc) > 160: desc = desc.replace(' asked in ', ' from ', 1)
     page(co['url'][1:], title, desc, h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (name, co['url'])],
          [(data[q.split(':')[0]]['qs'][int(co['pos'][q])]['q'], q_href(q)) for q in byq],
          ' data-company="' + co['slug'] + '" data-name="' + esc(name) + '" data-topics="' + esc(json.dumps({t: '/' + v[0] for t, v in TOPICS.items()}, separators=(',', ':'))) + '"', signup=('one-tap', 'save-prompt'))
