@@ -283,7 +283,7 @@
         '<a class="snav-all" href="/#concepts">All concept lessons' + ic('arrow-right') + '</a></div>') +
     '</div>' +
     '<div class="snav-foot"><span>Not sure where to start? Set your goal and get a plan.</span><div>' +
-      '<a href="/articles/">Articles' + ic('arrow-right') + '</a><a href="/android-system-design-interview-questions">System design chapters' + ic('arrow-right') + '</a><a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
+      '<a href="/articles/">Articles' + ic('arrow-right') + '</a><a href="/android-system-design-interview-questions">System design chapters' + ic('arrow-right') + '</a><a href="/mock_interview">Mock interview' + ic('arrow-right') + '</a><a href="/share-interview-experience">Share your interview' + ic('arrow-right') + '</a><a href="/#how-it-works">How Droidly works' + ic('arrow-right') + '</a></div></div>';
   document.body.appendChild(panel);
   var scrim = document.createElement('div'); scrim.className = 'snav-scrim'; document.body.appendChild(scrim);
 

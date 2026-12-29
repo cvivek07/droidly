@@ -489,10 +489,10 @@
     return changed;
   }
 
-  // "Asked at ..." on questions and the Company menu
+  // "Asked at ..." on questions, the Company menu and "I was asked this"
   function companies() {
-    var c = el('link'); c.rel = 'stylesheet'; c.href = '/assets/company-tags.css?v=4598252d'; document.head.appendChild(c);
-    var s = el('script'); s.src = '/assets/company-tags.js?v=6ab52090'; document.head.appendChild(s);
+    ['/assets/company-tags.css?v=4598252d', '/assets/community.css?v=0fd4c1c7'].forEach(function (h) { var c = el('link'); c.rel = 'stylesheet'; c.href = h; document.head.appendChild(c); });
+    ['/assets/company-tags.js?v=d1df9269', '/assets/community.js?v=11b15ad3'].forEach(function (u) { var s = el('script'); s.src = u; s.async = false; document.head.appendChild(s); });
   }
 
   prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply(); watchOpen();

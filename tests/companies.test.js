@@ -18,7 +18,7 @@ D.companies.filter(c => c.url).concat({ name: 'hub', url: D.hub }).forEach(c => 
   if (c.id) assert(hub.includes(`href="${c.url}"`), c.name + ' on the hub');
   for (const [, u] of h.matchAll(/href="(\/[^"/][^"]*)"/g)) {
     if (/^\/(assets|favicon|apple)/.test(u)) continue;
-    const f = u.split('#')[0].slice(1);
+    const f = u.split(/[?#]/)[0].slice(1);
     assert(fs.existsSync(path.join(root, f + '.html')) || fs.existsSync(path.join(root, f, 'index.html')), c.name + ' link ' + u);
   }
 });

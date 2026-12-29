@@ -6,8 +6,10 @@ Writes
 - assets/company-questions.json: "Asked at ..." tags and the Company menu on the question pages (assets/company-tags.js)
 - <company>-android-interview-questions.html for every company with an interview report and MIN_PAGE or more questions
 - company-wise-android-interview-questions.html: all companies, and the questions asked at the most companies
-- the "By company" section of the homepage (between the companies:start and companies:end comments in index.html)
+- share-interview-experience.html (the form itself is drawn by assets/share-experience.js)
+- the "By company" slider on the homepage (between the companies:start and companies:end comments in index.html)
 - sitemap.xml
+A company's logo is assets/companies/<slug>.svg, .webp or .png. Without a file the slider shows the company's initial.
 
 Rows marked Reject are left out, everything else is used. "In Droidly?" = Yes tags that Droidly question. "Close match" and
 "New" rows are other questions, so they never tag one: the company page lists them, with a link to the similar question.
@@ -22,7 +24,7 @@ import sets_ui as SU
 HUB = 'company-wise-android-interview-questions'
 SUFFIX = '-android-interview-questions'
 MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
-HOME_N = 10
+SHARE = 'share-interview-experience'
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
 
@@ -90,15 +92,26 @@ def crumbs(*items):
             + f'<span aria-current="page">{esc(items[-1][0])}</span></nav>')
 
 
-def page(slug, title, desc, crumb, body, trail, items):
+def share_box(co=None):
+    q = f'Interviewed at {esc(co["name"])}?' if co else 'Interviewed for an Android role?'
+    return (f'<section class="st-sec cp-share"><div><h2>{q}</h2><p>Share how it went and help the next person prepare.</p></div>'
+            f'<a class="cm-b pri" href="/{SHARE}{"?company=" + co["slug"] if co else ""}">Share your experience</a></section>')
+
+
+def shared(title):
+    return f'<section class="st-sec" id="cpShared" hidden><h2 class="st-h2">{esc(title)}</h2><div class="cm-xps"></div></section>'
+
+
+def page(slug, title, desc, crumb, body, trail, items, attrs='', script='company-pages'):
     assert len(title) <= 60 and len(desc) <= 160, (slug, len(title), len(desc), desc)
     ld = ld_for(title, desc, slug, crumb)
     ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i, 'name': t, 'item': SITE + h} for i, (t, h) in enumerate(trail, 1)]
-    ld.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': crumb, 'numberOfItems': len(items),
+    if items: ld.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': crumb, 'numberOfItems': len(items),
                'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, **({'url': SITE + u} if u else {})} for i, (n, u) in enumerate(items, 1)]})
-    out = SU.add_assets(head(title, desc, slug, ld) + f'<main class="st cp" id="top">\n{body}\n</main>\n' + FOOT)
+    out = SU.add_assets(head(title, desc, slug, ld) + f'<main class="st cp" id="top"{attrs}>\n{body}\n</main>\n' + FOOT)
     i = out.lower().index('</head>')
-    out = out[:i] + '<link rel="stylesheet" href="/assets/company-pages.css"/>\n<script src="/assets/company-pages.js" defer></script>\n' + out[i:]
+    out = out[:i] + (f'<link rel="stylesheet" href="/assets/company-pages.css"/>\n<link rel="stylesheet" href="/assets/community.css"/>\n'
+                      f'<script src="/assets/community.js" defer></script>\n<script src="/assets/{script}.js" defer></script>\n') + out[i:]
     open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out)
 
 
@@ -157,21 +170,23 @@ def company_page(co, companies, data):
               f'<span class="st-score"><span>{ic("check", 16)}<b data-st-k>0</b> knew</span><span>{ic("rotate-ccw", 16)}<b data-st-r>0</b> to revisit</span></span>'
               f'<button type="button" class="st-x" data-st-exit>Exit</button></div><span class="st-track"><i data-st-bar></i></span></div>'
             + (f'<section class="st-sec"><h2 class="st-h2">{esc(name)} questions with answers <span>{len(byq)}</span></h2>{bar}<ol class="st-list">{"".join(cards)}</ol><div class="st-done" hidden></div></section>' if cards else '')
-            + lists
+            + '<section class="st-sec" id="cpMembers" hidden><h2 class="st-h2">Also tagged by Droidly members</h2><ul class="cp-list"></ul></section>'
+            + shared(f'{name} interview experiences') + lists + share_box(co)
             + f'<section class="st-sec"><h2 class="st-h2">Where these questions come from</h2><ul class="cp-list">{reps}</ul></section>'
             + f'<section class="st-sec"><h2 class="st-h2">Android interview questions at other companies</h2><nav class="cp-cos" aria-label="Other companies">{others_nav}</nav></section>')
     title = f'{name} Android Interview Questions and Answers (2026)'
     if len(title) > 60: title = f'{name} Android Interview Questions (2026)'
     desc = f'{len(rows)} questions asked in {name} Android interviews, from candidate reports: {join([a if a in ("Android", "Kotlin", "Compose") else a.lower() for a in top]) if top else "hands-on rounds"}' + (', plus coding and design rounds' if n_code and n_design else '') + '. With answers.'
     page(co['url'][1:], title, desc, h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (name, co['url'])],
-         [(data[q.split(':')[0]]['qs'][int(co['pos'][q])]['q'], q_href(q)) for q in byq])
+         [(data[q.split(':')[0]]['qs'][int(co['pos'][q])]['q'], q_href(q)) for q in byq],
+         ' data-company="' + co['slug'] + '" data-name="' + esc(name) + '" data-topics="' + esc(json.dumps({t: '/' + v[0] for t, v in TOPICS.items()}, separators=(',', ':'))) + '"')
     co['top'] = top
 
 
 def hub_page(companies, tagged, title):
     paged, small = [c for c in companies if c['url']], [c for c in companies if not c['url']]
     total, reports = sum(c['total'] for c in companies), sum(len(c['reports']) for c in companies)
-    cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")} · {plural(len(c["reports"]), "report")}</span>'
+    cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span>'
                     f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
     common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
     com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{esc(", ".join(sorted({r["c"] for r in rs}, key=str.lower)))}</span></li>' for n, qid, rs in common)
@@ -183,6 +198,7 @@ def hub_page(companies, tagged, title):
     acts = f'<a class="st-btn st-btn-w" href="{paged[0]["url"]}">Start with {esc(paged[0]["name"])}</a><a class="st-btn st-btn-o" href="/questions">All 600+ questions</a>'
     body = (crumbs(('Droidly', '/'), ('Android interview questions', '/questions'), ('By company', '')) + SU.hero('By company', h1, intro, [(len(paged), 'company pages'), (total, 'questions'), (reports, 'interview reports')], acts).replace('<h1>Company-wise', '<h1><span class="cp-nb">Company-wise</span>')
             + f'<section class="st-sec"><h2 class="st-h2">Pick a company</h2><div class="cp-grid">{cards}</div></section>'
+            + shared('Latest interview experiences') + share_box()
             + f'<section class="st-sec"><h2 class="st-h2">Questions asked at the most companies</h2><ul class="cp-list">{com}</ul></section>'
             + (f'<section class="st-sec"><h2 class="st-h2">Also asked at {esc(join([c["name"] for c in small]))}</h2><ul class="cp-list">{rest}</ul></section>' if rest else '')
             + '<section class="st-sec"><h2 class="st-h2">How we collect these</h2><p class="cp-note">Candidates shared these on public sites such as LeetCode, Medium, Glassdoor and GeeksforGeeks. A few come from a public GitHub question list. We read each report, describe the question in our own words and link to the source. '
@@ -191,20 +207,38 @@ def hub_page(companies, tagged, title):
          h1, body, [('Droidly', '/'), ('Android interview questions', '/questions'), (h1, '/' + HUB)], [(c['name'] + ' Android Interview Questions', c['url']) for c in paged])
 
 
+def share_page():
+    h1 = 'Share your Android interview experience'
+    intro = 'Tell the next Android engineer what your interview was like: the rounds, the questions and how it went. It takes about five minutes.'
+    hero = SU.hero('Interview experiences', h1, intro, [], f'<a class="st-btn st-btn-o" href="/{HUB}">See questions by company</a>').replace('<div class="st-stats"></div>', '')
+    body = (crumbs(('Droidly', '/'), ('Questions by company', '/' + HUB), ('Share your experience', '')) + hero
+            + '<section class="st-sec xp" id="xp"><p class="cp-note">Loading the form. It needs JavaScript.</p></section>')
+    page(SHARE, 'Share Your Android Interview Experience | Droidly', 'Interviewed for an Android role? Share the rounds, the questions and how it went. Your name stays hidden unless you choose to show it.',
+         h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (h1, '/' + SHARE)], [], script='share-experience')
+
+
+def logo(c):
+    for ext in ('svg', 'webp', 'png'):
+        f = f'assets/companies/{c["slug"]}.{ext}'
+        if os.path.exists(os.path.join(ROOT, f)): return f'<span class="hm-co-l has"><img src="/{f}" alt="" loading="lazy" decoding="async"/></span>'
+    return f'<span class="hm-co-l" aria-hidden="true">{esc(c["name"][0])}</span>'
+
+
 def home(companies):
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf-8').read()
     paged = [c for c in companies if c['url']]
-    a = ''.join(f'\n      <a href="{c["url"]}" onclick="try{{gtag(\'event\',\'home_company\',{{c:\'{c["slug"]}\'}})}}catch(e){{}}"><b>{esc(c["name"])}</b><small>{plural(c["total"], "question")} · {plural(len(c["reports"]), "report")}</small></a>' for c in paged[:HOME_N])
+    def row(l):
+        return '<div class="hm-co-row"><div class="hm-co-track">' + ''.join(
+            f'<a class="hm-co" href="{c["url"]}" data-c="{c["slug"]}">{logo(c)}<span class="hm-co-t"><b>{esc(c["name"])}</b><small>{plural(c["total"], "question")}</small></span></a>' for c in l) + '</div></div>'
     sec = f"""<!-- companies:start (tools/build_companies.py) -->
 <section class="hm-sec hm-sec-tight" id="companies">
   <div class="hm-wrap">
     <div class="hm-sec-h">
       <div><span class="hm-kick">By company</span><h2 class="hm-h2">What companies ask in Android interviews</h2></div>
-      <a class="hm-link" href="/{HUB}">All {len(paged)} companies<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
-    </div>
-    <div class="hm-lessons">{a}
+      <div class="hm-co-links"><a class="hm-link" href="/{SHARE}">Share your interview</a><a class="hm-link" href="/{HUB}">All companies<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div>
     </div>
   </div>
+  <div class="hm-cos" id="hmCompanies">{row(paged[0::2])}{row(paged[1::2])}</div>
 </section>
 <!-- companies:end -->
 """
@@ -237,8 +271,8 @@ def main():
     old = {os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '*' + SUFFIX + '.html')) if 'assets/company-pages.css' in open(f, encoding='utf-8').read()}
     for c in companies:
         if c['url']: company_page(c, companies, data)
-    hub_page(companies, tagged, title); home(companies)
-    made = [c['url'][1:] + '.html' for c in companies if c['url']] + [HUB + '.html']
+    hub_page(companies, tagged, title); share_page(); home(companies)
+    made = [c['url'][1:] + '.html' for c in companies if c['url']] + [HUB + '.html', SHARE + '.html']
     for f in old - set(made): os.remove(os.path.join(ROOT, f)); print('removed', f)
     # the tags on the question pages
     sources, at, q = [], {}, {}
@@ -253,7 +287,7 @@ def main():
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools/apply_site.py'), ROOT] + made, check=True, stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools/version_assets.py')], check=True)
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools/build_sitemap.py')], check=True, cwd=ROOT)
-    print(f'{len(rows)} questions, {len(companies)} companies, {len(made) - 1} company pages, {len(tagged)} Droidly questions tagged; left out {dict(skipped)}')
+    print(f'{len(rows)} questions, {len(companies)} companies, {len(made) - 2} company pages, {len(tagged)} Droidly questions tagged; left out {dict(skipped)}')
     for c in companies: print(f"  {c['name']}: {c['total']} questions, {len({r['id'] for r in c['rows'] if r['tag']})} with answers, {len(c['reports'])} reports {'' if c['url'] else '(no page)'}")
 
 

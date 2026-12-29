@@ -2,12 +2,13 @@
  * Droidly company tags on the Questions page and every topic page (loaded by questions-ui.js).
  * Data: assets/company-questions.json, built by tools/build_companies.py from the review sheet.
  *  - "Asked at Razorpay, Swiggy" under a question; the wording, role, date and source are inside the answer
+ *  - tags from Droidly members (assets/community.js) join the same line and list
  *  - a Company menu next to the filters: every company's own page (/razorpay-android-interview-questions)
  */
 (function () {
   'use strict';
   var UI = window.QuestionsUI; if (!UI) return;
-  var D = null, BY = {}, btn, pop;
+  var D = null, U = {}, BY = {}, btn, pop;
   var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var OUT = '<svg class="ct-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 
@@ -19,27 +20,48 @@
 
   /* ---------- tags on a question ---------- */
   function tagText(id) {                                         // each company once, newest report first
-    var seen = {}, names = D.q[id].filter(function (x) { return !seen[x.c] && (seen[x.c] = 1); }).map(function (x) { return BY[x.c].name; });
+    var seen = {}, names = (D.q[id] || []).map(function (x) { return BY[x.c].name; }).concat((U[id] || []).map(function (x) { return x.company; }))
+      .filter(function (n) { return !seen[n] && (seen[n] = 1); });
     return 'Asked at ' + names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
   }
   function details(id) {
     var box = el('section', 'ct-box'); box.setAttribute('data-tts-skip', '');
-    box.innerHTML = '<h4 class="ct-h">Where candidates were asked this</h4><ul class="ct-list">' + D.q[id].map(function (x) {
+    box.innerHTML = '<h4 class="ct-h">Where candidates were asked this</h4><ul class="ct-list">' + (D.q[id] || []).map(function (x) {
       var c = BY[x.c], s = D.sources[x.s];
       return '<li><div class="ct-l1">' + (c.url ? '<a href="' + esc(c.url) + '">' + esc(c.name) + '</a>' : '<b>' + esc(c.name) + '</b>') + '<span>' + esc(s.role) + '</span></div>' +
         '<div class="ct-l2">' + (x.k === 'topic' ? 'Topic: ' : '') + esc(x.a) + '</div>' +
         '<div class="ct-l3">' + (x.d ? esc(x.d) + ' · ' : '') + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + esc(s.site) + OUT + '</a>' : esc(s.site)) + '</div></li>';
+    }).join('') + (U[id] || []).map(function (x) {
+      var c = BY[x.slug];
+      return '<li><div class="ct-l1">' + (c && c.url ? '<a href="' + esc(c.url) + '">' + esc(x.company) + '</a>' : '<b>' + esc(x.company) + '</b>') + '</div>' +
+        '<div class="ct-l3">' + x.n + (x.n === 1 ? ' Droidly member was' : ' Droidly members were') + ' asked this' + (x.month ? ' · ' + window.DroidlyCommunity.month(x.month) : '') + '</div></li>';
     }).join('') + '</ul>';
     return box;
   }
   function tagCards() {
     UI.cards().forEach(function (card) {
-      var id = UI.id(card); if (!D.q[id] || card.classList.contains('has-ct')) return;
-      card.classList.add('has-ct');
+      var id = UI.id(card), foot = $('.qa-foot', card), has = !!(D.q[id] || U[id]);
+      $$('.ct-tag,.ct-box', card).forEach(function (e) { e.remove(); });
+      card.classList.toggle('has-ct', has); if (!has) return;
       var t = el('div', 'ct-tag'); t.textContent = tagText(id); $('.q-card-header', card).appendChild(t);
-      var foot = $('.qa-foot', card), box = details(id);
+      var box = details(id);
       if (foot) foot.parentNode.insertBefore(box, foot); else $('.q-answer-inner', card).appendChild(box);
     });
+  }
+
+  // members' tags: { question: [{ slug, company, n, month }] }, most people first
+  function members() {
+    window.DroidlyCommunity.counts().then(function (l) {
+      U = {}; l.sort(function (a, b) { return b.n - a.n; }).forEach(function (x) { (U[x.q] = U[x.q] || []).push(x); });
+      tagCards();
+    }).catch(function () { /* the tags from the sheet still show */ });
+  }
+  function community() {
+    UI.cards().forEach(function (card) {
+      var foot = $('.qa-foot', card), done = foot && $('.qa-done', foot); if (!done || $('.cm-tag', foot)) return;
+      done.insertAdjacentElement('afterend', window.DroidlyCommunity.button(UI.id(card), $('.q-text', card).textContent));
+    });
+    members(); window.addEventListener('droidly:question-tagged', members);
   }
 
   /* ---------- the Company menu ---------- */
@@ -74,5 +96,6 @@
   fetch('/assets/company-questions.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     D = d; D.companies.forEach(function (c) { BY[c.id] = c; });
     menu(); tagCards();
+    if (window.DroidlyCommunity) community(); else window.addEventListener('droidly:community', community, { once: true });
   }).catch(function () { track('company_data_failed'); /* the questions still work without company tags */ });
 })();
