@@ -1,5 +1,5 @@
 /*!
- * Adds "Done / Save" to every question on questions.html and supports
+ * Adds "Done / Save / Copy link" to every question on questions.html and supports
  * deep links like /questions.html?topic=kotlin&q=12 (used by the Roadmap).
  * Question ids are "<topic>:<Q number as printed on the card>", e.g. kotlin:12.
  */
@@ -24,6 +24,7 @@
     '.rd-ic:hover{border-color:#3d7a4f;color:#3d7a4f}.rd-ic.rd-ic-save:hover{border-color:#e6b25c;color:#d99a2b}' +
     '.rd-ic-done[aria-pressed=true]{background:#3d7a4f;border-color:#3d7a4f;color:#fff}' +
     '.rd-ic-save[aria-pressed=true]{background:#fef3c7;border-color:#f1c76b;color:#e0a21c}' +
+    '.rd-toast{position:fixed;left:50%;bottom:84px;z-index:1000;transform:translate(-50%,8px);padding:10px 18px;border-radius:10px;background:#1f3a2d;color:#fff;font:600 14px/20px inherit;font-family:inherit;white-space:nowrap;box-shadow:0 8px 24px rgba(15,17,23,.25);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}.rd-toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}' +
     '.rd-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;margin-left:6px}' +
     '.rd-chip.got{background:#e8f2ec;color:#2e6040}.rd-chip.rev{background:#fef3c7;color:#92400e}.rd-chip.save{background:#eef2ff;color:#3730a3}';
   document.head.appendChild(css);
@@ -110,6 +111,38 @@
     return b;
   }
 
+  // Copy link: a link that opens this question with its answer (/kotlin-interview-questions#q3). No sign-in needed.
+  function linkTo(id) {
+    var p = id.split(':'), u = (window.TOPIC_URL || {})[p[0]];
+    return 'https://droidly.io' + (u ? u + '#q' + p[1] : '/questions?topic=' + p[0] + '&q=' + p[1]);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); } finally { ta.remove(); }
+    });
+  }
+  var toast = null, toastTimer = 0;
+  function showToast(text) {
+    if (!toast) { toast = document.createElement('div'); toast.className = 'rd-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); void toast.offsetWidth; }
+    toast.textContent = text; toast.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2000);
+  }
+  function linkBtn(id) {
+    var b = icoBtn('rd-ic-link', 'link', function () {
+      var url = linkTo(id);
+      copyText(url).then(function () {
+        showToast('Link copied');
+        try { window.gtag && gtag('event', 'question_link_copy', { question: id }); } catch (e) { /* ignore */ }
+      }, function () { window.prompt('Copy this link', url); });
+    });
+    b.removeAttribute('aria-pressed'); b.title = 'Copy link to this question'; b.setAttribute('aria-label', 'Copy link to this question');
+    b.addEventListener('keydown', function (e) { e.stopPropagation(); });   // the row under it opens on Enter and Space
+    return b;
+  }
+
   function enhance() {
     document.querySelectorAll('.topic-section').forEach(function (sec) {
       var topic = (sec.id || '').replace('topic-', '');
@@ -123,9 +156,9 @@
         var save = icoBtn('rd-ic-save', 'bookmark', gate(id, function () { var m = R.get().marks[id]; R.setMark(id, { b: !(m && m.b) }); }, 'save'));
         var right = card.querySelector('.q-right'), tools = card.querySelector('.qa-tools');
         if (right && tools) {                       // redesigned page: Done and Save at the right end of the row
-          right.appendChild(got); right.appendChild(save);
+          right.appendChild(got); right.appendChild(save); right.appendChild(linkBtn(id));
         } else {
-          var side = document.createElement('div'); side.className = 'rd-side'; side.appendChild(got); side.appendChild(save);
+          var side = document.createElement('div'); side.className = 'rd-side'; side.appendChild(got); side.appendChild(save); side.appendChild(linkBtn(id));
           meta.appendChild(side);
         }
         var link = document.createElement('a'); link.className = 'rd-link'; link.href = '/roadmap.html'; link.textContent = 'Your roadmap ›';
@@ -210,6 +243,8 @@
     function resync() { return R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); afterSync(false); }); }
     window.addEventListener('droidly:signed-in', function () { setTimeout(resync, 400); });
     R.sync().then(function (r) { signedIn = !!(r && r.ok); loadFailed = !!(r && !r.ok && r.reason !== 'signed-out'); lastMarks = Object.keys(R.get().marks || {}).length; paintAll(); var cbs = knownCbs; knownCbs = []; cbs.forEach(function (f) { f(); }); afterSync(true); });
+    // a shared link to another question, opened while this topic page is already open
+    window.addEventListener('hashchange', function () { if (window.DROIDLY_TOPIC && /^#q\d+$/.test(location.hash)) deepLink(); });
     // questions.html builds its own UI on load; deep-link after it settles.
     if (document.readyState === 'complete') setTimeout(deepLink, 300);
     else window.addEventListener('load', function () { setTimeout(deepLink, 300); });

@@ -189,7 +189,7 @@
       if (sec.id === 'topic-sysdesign' || sec.querySelector('.qtable')) return;
       var cards = $$(':scope > .q-card', sec); if (!cards.length) return;
       var t = el('div', 'qtable');
-      t.innerHTML = '<div class="qth" aria-hidden="true"><span>#</span><span>Question</span><span>Difficulty</span><span class="qth-act"><i>Done</i><i>Save</i></span></div>';
+      t.innerHTML = '<div class="qth" aria-hidden="true"><span>#</span><span>Question</span><span>Difficulty</span><span class="qth-act"><i>Done</i><i>Save</i><i>Link</i></span></div>';
       cards[0].parentNode.insertBefore(t, cards[0]);
       cards.forEach(function (c) { t.appendChild(c); });
     });
