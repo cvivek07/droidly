@@ -64,12 +64,12 @@ export const STYLES = {
   product: { label: 'Product company', company: 'a consumer product company with a large Android app', focus: 'Care about app quality at scale: performance, testing, architecture that a team can keep working in.' },
   bigtech: { label: 'Big tech', company: 'a large tech company', focus: 'Expect structured, in-depth answers: internals, edge cases, and clear reasoning about trade-offs.' },
 }
-// One interviewer for now: Priya, whose photo is /assets/interviewers/f1.jpg (listed in index.json)
-const NAMES = ['Priya']
-export function pickPersona(style, seed = Date.now()) {
+// Interviewers: Arjun (video clips, /assets/interviewers/m1-*.mp4, the page's default) and Priya (the 3D avatar).
+// The page always sends a name; without one (an older cached page, which has no Arjun clips) it is Priya.
+export const INTERVIEWERS = ['Priya', 'Arjun']
+export function pickPersona(style, who) {
   const st = STYLES[style] ? style : 'product'
-  const r = rng(seed)
-  return { name: NAMES[Math.floor(r() * NAMES.length)], title: 'Senior Android Engineer', style: st, company: STYLES[st].company }
+  return { name: INTERVIEWERS.includes(who) ? who : INTERVIEWERS[0], title: 'Senior Android Engineer', style: st, company: STYLES[st].company }
 }
 export function intro(level, topic, firstQ, persona) {
   const what = topic === 'mixed' ? 'Android topics' : (TOPIC_NAMES[topic] || topic)

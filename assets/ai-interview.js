@@ -14,6 +14,7 @@
   var NAME = {}; TOPICS.forEach(function (t) { NAME[t[0]] = t[1]; });
   var LEVELS = ['SDE 1', 'SDE 2', 'SDE 3', 'Staff'];
   var STYLES = [['product', 'Product company'], ['startup', 'Startup'], ['bigtech', 'Big tech']];
+  var WHO = [['Arjun', 'Arjun'], ['Priya', 'Priya']];
   var CRIT = [['correctness', 'Correctness'], ['depth', 'Depth'], ['tradeoffs', 'Trade-offs'], ['communication', 'Communication']];
   var LEARN = { android: ['/courses/android-fundamentals/', 'Android Fundamentals course'], coroutines: ['/courses/kotlin-coroutines/', 'Coroutines and Flow course'], flows: ['/courses/kotlin-coroutines/', 'Coroutines and Flow course'],
     compose: ['/courses/jetpack-compose/', 'Jetpack Compose course'], architecture: ['/courses/mvvm-architecture/', 'MVVM and Architecture course'] };
@@ -27,7 +28,7 @@
     }).join('');
   }
   function track(e, p) { try { gtag('event', e, p || {}); } catch (x) { /* no analytics */ } }
-  var state = { topic: 'mixed', level: 'SDE 2', style: 'product', sess: null, used: {}, retryKind: '', auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
+  var state = { topic: 'mixed', level: 'SDE 2', style: 'product', who: 'Arjun', sess: null, used: {}, retryKind: '', auth: null, busy: false, timer: null, history: [], why: '', reveal: -1, kept: '' };
   var cfg = { ai: true, providers: [] };
   var RATE = [['got', 'Nailed it'], ['partly', 'Partly'], ['missed', 'Missed it']];
   var RATED = { got: 'Nailed it', partly: 'Partly', missed: 'Missed it', skipped: 'Skipped' };
@@ -312,7 +313,7 @@
     b.setAttribute('aria-pressed', String(micSt.want)); b.classList.toggle('off', !micSt.want); b.classList.toggle('live', listening); tip(b);
     $('#aiMe').classList.toggle('speaking', listening);
     var ta = $('#aiInput'); if (ta) ta.placeholder = listening ? 'Listening… just answer out loud. It sends when you pause.' : 'Type your answer, or tap Mic to speak it…';
-    var st = $('#aiMicState'); if (st && !micSt.auto) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks · tap her to interrupt'; st.classList.toggle('live', listening); }
+    var st = $('#aiMicState'); if (st && !micSt.auto) { st.hidden = !micSt.want; st.textContent = listening ? 'Listening' : 'Mic paused while the interviewer talks · tap the video to interrupt'; st.classList.toggle('live', listening); }
   }
   function listen() {                                   // start (or restart) recognition into the answer box
     if (!SR || !micSt.want || micSt.on || state.busy || $('#aiThem').classList.contains('talking')) { micUi(); return; }
@@ -398,6 +399,12 @@
     chips($('#aiTopics'), TOPICS, state.topic, 'topic');
     chips($('#aiLevels'), LEVELS, state.level, 'level');
     chips($('#aiStyles'), STYLES, state.style, 'style');
+    // Arjun is the default. Without his video clips in /assets/interviewers/index.json there is no choice, only Priya.
+    loadVids().then(function (m) {
+      var on = !!cfg.ai && ((m && m.sets) || []).some(function (x) { return x.g === 'm' && x.vid; });
+      $('#aiWhoField').hidden = !on; if (!on) state.who = 'Priya';
+      chips($('#aiWho'), WHO, state.who, 'who');
+    });
     var go = $('#aiStart');
     notice('');
     if (!state.auth) { go.textContent = 'Log in to start'; go.dataset.mode = 'login'; renderHistory(); return; }
@@ -664,8 +671,8 @@
     if (mode === 'limit' || state.busy) return;
     if (TTS && window.SpeechSynthesisUtterance && callSt.voice) { try { TTS.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* unlocks speech on this tap */ } }
     state.busy = true; go.disabled = true; var label = go.textContent; go.textContent = 'Starting…';
-    var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level, style: state.style });
-    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, answer: 'text' }); enterRoom(r.session, r.why || ''); })
+    var p = mode === 'resume' ? call('state', { session: go.dataset.id }) : call('start', { topic: state.topic, level: state.level, style: state.style, interviewer: state.who });
+    p.then(function (r) { state.busy = false; go.disabled = false; go.textContent = label; if (!r.resumed && mode !== 'resume') track('ai_interview_start', { topic: state.topic, level: state.level, style: state.style, interviewer: state.who, answer: 'text' }); enterRoom(r.session, r.why || ''); })
       .catch(function (e) {
         state.busy = false; go.disabled = false; go.textContent = label;
         if (e.code === 'limit') { history().then(function (h) { state.history = h; renderSetup(); }); return; }

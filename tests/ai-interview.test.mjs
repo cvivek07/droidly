@@ -106,9 +106,12 @@ console.log('ai-interview json fallback: ok');
 // ---- real interview flow (25 Dec 2026)
 {
   const L = await import('../supabase/functions/ai-interview/logic.js');
-  const p = L.pickPersona('bigtech', 3);
+  const p = L.pickPersona('bigtech', 'Arjun');
   assert.equal(p.style, 'bigtech'); assert.ok(p.name && p.company.includes('large tech'));
-  assert.equal(L.pickPersona('nonsense', 1).style, 'product');
+  assert.equal(p.name, 'Arjun');
+  assert.equal(L.pickPersona('product').name, 'Priya', 'default interviewer');
+  assert.equal(L.pickPersona('product', '<b>x</b>').name, 'Priya', 'unknown names are ignored');
+  assert.equal(L.pickPersona('nonsense').style, 'product');
   const hi = L.intro('SDE 2', 'compose', 'Q1?', p);
   assert.ok(hi.includes(p.name) && hi.includes('tell me a little about yourself') && !hi.includes('Q1?'), 'warm-up first, question later');
   assert.ok(L.intro('SDE 2', 'compose', 'Q1?').includes('First question: Q1?'), 'no persona: old intro');
