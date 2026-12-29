@@ -1,0 +1,44 @@
+/* Company pages and the company-wise hub (tools/build_companies.py), on top of sets.css */
+.cp .st-hero h1{text-wrap:balance}
+.cp-asked{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--s-soft);box-shadow:inset 0 0 0 1px var(--s-line)}
+.cp-asked ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cp-asked li{font-size:15px;line-height:22px;color:var(--s-fg)}
+.cp-asked li b{font-weight:500}
+.cp-asked li span{display:block}
+.cp-asked li span,.cp-m,.cp-who{font-size:13px;line-height:18px;color:var(--s-muted)}
+.cp-asked a,.cp-m a{color:var(--s-muted);text-decoration:underline;text-underline-offset:2px}
+.cp-asked a:hover,.cp-m a:hover{color:var(--s-pri)}
+.cp-out{width:13px;height:13px;margin-left:2px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-full{margin:12px 0 0}
+.cp-full a,.cp-go,.cp-like{font-size:15px;line-height:22px;font-weight:500;color:var(--s-pri);text-decoration:none}
+.cp-full a:hover,.cp-go:hover,.cp-like:hover{text-decoration:underline}
+.cp-sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 20px}
+.cp-sh .st-h2{margin:0 !important}
+.cp-nb{white-space:nowrap}
+.cp-list{list-style:none;margin:0;padding:0;border-radius:16px;background:#fff;border:1px solid var(--s-line);overflow:hidden}
+.cp-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:16px 22px;border-bottom:1px solid var(--s-line)}
+.cp-list li:last-child{border-bottom:0}
+.cp-q{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--s-fg);text-decoration:none}
+a.cp-q:hover{color:var(--s-pri);text-decoration:underline}
+.cp-like{grid-column:1;grid-row:2;font-size:14px}
+.cp-who{grid-column:1 / -1}
+.cp-m{grid-column:2;grid-row:1;line-height:24px;white-space:nowrap}
+.cp-note{margin:0 0 20px;max-width:720px;font-size:16px;line-height:26px;color:var(--s-body)}
+.cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cp-co{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:16px;background:#fff;border:1px solid var(--s-line);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.cp-co:hover{border-color:var(--s-sage);box-shadow:var(--s-shadow)}
+.cp-co b{font-size:18px;line-height:26px;font-weight:600;color:var(--s-fg)}
+.cp-co span{font-size:14px;line-height:20px;color:var(--s-body)}
+.cp-co small{font-size:13px;line-height:18px;color:var(--s-muted)}
+.cp-cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cp-cos a{display:flex;flex-direction:column;padding:12px 16px;border-radius:12px;background:#fff;border:1px solid var(--s-line);font-size:15px;line-height:22px;font-weight:600;color:var(--s-fg);text-decoration:none}
+.cp-cos a:hover{border-color:var(--s-sage)}
+.cp-cos small{font-size:13px;line-height:18px;font-weight:400;color:var(--s-muted)}
+.cp a:focus-visible{outline:2px solid var(--s-pri);outline-offset:2px}
+@media (max-width:1023px){.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){
+  .cp-list li{grid-template-columns:minmax(0,1fr);padding:14px 16px}
+  .cp-like,.cp-m{grid-column:1;grid-row:auto;white-space:normal;line-height:18px}
+  .cp-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .cp-cos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

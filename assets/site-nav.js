@@ -107,7 +107,8 @@
   var SETS = [
     ['/top-50-android-interview-questions', 'Top 50 questions', 'every topic'],
     ['/top-20-android-interview-questions', 'Top 20 questions', 'short on time'],
-    ['/top-5-android-system-design-interview-questions', 'Top 5 system designs', 'SDE 2 and up']
+    ['/top-5-android-system-design-interview-questions', 'Top 5 system designs', 'SDE 2 and up'],
+    ['/company-wise-android-interview-questions', 'Questions by company', 'asked at 20+ companies']
   ];
   // the six most used concept lessons; the full list is on the homepage (/#concepts)
   var CONCEPTS_TOP = ['/concept_coroutines', '/concept_compose', '/concept_kotlin', '/concept_android_fundamentals', '/concept_mvvm', '/concept_di'];

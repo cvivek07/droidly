@@ -13,7 +13,7 @@ COLS = [
   ('Practise', [('/questions','Question bank'),('/roadmap','Roadmap'),('/practice','Daily practice'),('/machine-coding/','Machine coding'),('/mock_interview','Mock interview')]),
   ('Topics', [('/kotlin-interview-questions','Kotlin'),('/kotlin-coroutines-interview-questions','Coroutines'),('/jetpack-compose-interview-questions','Jetpack Compose'),('/android-architecture-interview-questions','Architecture'),('/hilt-dagger-interview-questions','Hilt and Dagger'),('/android-performance-interview-questions','Performance')]),
   ('Concepts', [('/concept_kotlin','Kotlin'),('/concept_coroutines','Coroutines and Flow'),('/concept_compose','Jetpack Compose'),('/concept_mvvm','MVVM'),('/concept_room','Room and SQLite'),('/concept_workmanager','WorkManager')]),
-  ('Interviews', [('/android-system-design-interview-questions','System design'),('/android-developer-behavioral-interview-questions','Behavioral'),('/android-interview-questions-for-freshers','Freshers'),('/android-interview-questions-for-experienced','Experienced'),('/senior-android-interview-questions','Senior')]),
+  ('Interviews', [('/android-system-design-interview-questions','System design'),('/android-developer-behavioral-interview-questions','Behavioral'),('/android-interview-questions-for-freshers','Freshers'),('/android-interview-questions-for-experienced','Experienced'),('/senior-android-interview-questions','Senior'),('/company-wise-android-interview-questions','By company')]),
   ('Droidly', [('/#how-it-works','How it works'),('/accuracy','How we check answers'),('mailto:support@droidly.io','Contact support')]),
   ('Legal', [('/terms','Terms'),('/privacy','Privacy'),('/refund','Refunds')]),
 ]
