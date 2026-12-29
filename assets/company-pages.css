@@ -21,19 +21,24 @@
 .cp-q{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--s-fg);text-decoration:none}
 a.cp-q:hover{color:var(--s-pri);text-decoration:underline}
 .cp-like{grid-column:1;grid-row:2;font-size:14px}
-.cp-who{grid-column:1 / -1}
+.cp-who{grid-column:1 / -1;line-height:26px}
 .cp-m{grid-column:2;grid-row:1;line-height:24px;white-space:nowrap}
 .cp-note{margin:0 0 20px;max-width:720px;font-size:16px;line-height:26px;color:var(--s-body)}
 .cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cp-co{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:16px;background:#fff;border:1px solid var(--s-line);text-decoration:none;transition:border-color .15s,box-shadow .15s}
 .cp-co:hover{border-color:var(--s-sage);box-shadow:var(--s-shadow)}
 .cp-co b{font-size:18px;line-height:26px;font-weight:600;color:var(--s-fg)}
-.cp-co span{font-size:14px;line-height:20px;color:var(--s-body)}
+.cp-co-h{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.cp-co-h > span:last-child{display:grid;gap:2px;min-width:0;font-size:14px;line-height:20px;color:var(--s-body)}
+.cp-co .co-t{width:52px;height:52px;border-radius:13px;font-size:22px}.cp-co .co-t.has{padding:7px}
+.st-tags .co-t{width:60px;height:60px;border-radius:15px;font-size:26px}.st-tags .co-t.has{padding:9px;box-shadow:none}
+.cp-who .co-n:first-child .co-i{margin-left:0}
 .cp-co small{font-size:13px;line-height:18px;color:var(--s-muted)}
 .cp-cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.cp-cos a{display:flex;flex-direction:column;padding:12px 16px;border-radius:12px;background:#fff;border:1px solid var(--s-line);font-size:15px;line-height:22px;font-weight:600;color:var(--s-fg);text-decoration:none}
+.cp-cos a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--s-line);font-size:15px;line-height:22px;font-weight:600;color:var(--s-fg);text-decoration:none}
 .cp-cos a:hover{border-color:var(--s-sage)}
-.cp-cos small{font-size:13px;line-height:18px;font-weight:400;color:var(--s-muted)}
+.cp-cos .co-t{width:36px;height:36px;border-radius:9px;font-size:16px}
+.cp-cos small{display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--s-muted)}
 .cp a:focus-visible{outline:2px solid var(--s-pri);outline-offset:2px}
 @media (max-width:1023px){.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767px){

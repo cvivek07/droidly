@@ -9,13 +9,14 @@ html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .
   html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .q-card.has-ct .q-diff{grid-row:1}
   html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:1 / span 2;grid-row:3;padding:0}
   html body.uui-site .qtable .q-card.has-ct .q-right{grid-row:1 / span 3}}
+@media (max-width:900px){html body.uui-site .qtable .q-card.has-ct .ct-tag{line-height:24px}}
 /* who asked it, inside the answer */
 .ct-box{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--q-border)}
 .ct-box .ct-h{margin:0 0 12px;font-size:15px;line-height:22px;font-weight:600;color:var(--q-fg)}
 .ct-box .ct-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .ct-box .ct-list li{margin:0;padding:12px 14px;border:1px solid var(--q-border);border-radius:12px;background:var(--q-soft);font-size:14px;line-height:20px;color:var(--q-fg)}
 .ct-box .ct-list li::before{display:none}
-.ct-l1{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.ct-l1{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.ct-l1 .co-i{margin:0 -2px 0 0}
 .ct-l1 a,.ct-l1 b{font-weight:600;color:var(--q-primary);text-decoration:none}
 .ct-l1 a:hover{text-decoration:underline}
 .ct-l1 span,.ct-l3{font-size:13px;line-height:18px;color:var(--q-muted)}
@@ -29,10 +30,12 @@ html body.uui-site .content-toolbar .qf-chip.ct-btn svg{width:16px;height:16px;m
 /* one more pill: a little tighter, so the search box stays on the same row */
 @media (min-width:1381px){html body.uui-site .content-toolbar .qf.has-ct{column-gap:12px !important}html body.uui-site .content-toolbar .qf.has-ct .qf-chips{gap:6px !important}
   html body.uui-site .content-toolbar .qf.has-ct .qf-chip{padding:0 11px !important;gap:5px}html body.uui-site .content-toolbar .qf.has-ct .qf-search{min-width:180px;padding:0 10px !important}}
-.ct-pop{position:absolute;z-index:40;width:280px;max-width:100%;max-height:min(420px,60vh);overflow:auto;padding:6px;background:#fff;border:1px solid var(--q-border);border-radius:14px;box-shadow:0 16px 40px rgba(30,40,60,.14)}
+.ct-pop{position:absolute;z-index:40;width:280px;max-width:100%;max-height:min(420px,60vh);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:6px;background:#fff;border:1px solid var(--q-border);border-radius:14px;box-shadow:0 16px 40px rgba(30,40,60,.14)}
 .ct-pop[hidden]{display:none}
-.ct-pop a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px 12px;border-radius:8px;font-size:15px;line-height:22px;font-weight:500;color:var(--q-fg);text-decoration:none}
-.ct-pop a i{font-style:normal;font-size:13px;color:var(--q-sage)}
+.ct-pop a{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px 6px 8px;border-radius:8px;font-size:15px;line-height:22px;font-weight:500;color:var(--q-fg);text-decoration:none}
+.ct-pop a i{margin-left:auto;font-style:normal;font-size:13px;color:var(--q-sage)}
 .ct-pop a:hover{background:var(--q-soft)}
 .ct-pop a:focus-visible{outline:2px solid var(--q-sage);outline-offset:-2px}
-.ct-pop .ct-all{color:var(--q-primary);border-bottom:1px solid var(--q-border);border-radius:8px 8px 0 0;margin-bottom:4px}
+.ct-pop .ct-all{position:relative;margin-bottom:9px;color:var(--q-primary)}
+.ct-pop .ct-all::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--q-border)}
+.ct-pop .ct-all svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}

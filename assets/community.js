@@ -46,10 +46,12 @@
   }
 
   var names = null;                                              // [{ id, name, url }] for the company box
-  function companies() { return names || (names = fetch('/assets/company-questions.json').then(function (r) { return r.json(); }).then(function (d) { return d.companies; }).catch(function () { names = null; return []; })); }
+  function companies() { return names || (names = fetch('/assets/company-questions.json').then(function (r) { return r.json(); }).then(function (d) { d.companies.forEach(function (c) { logos[c.id] = c.logo; }); return d.companies; }).catch(function () { names = null; return []; })); }
   function companyField(id, value) {
     return '<input class="cm-in" id="' + id + '" name="company" list="' + id + 'l" maxlength="60" autocomplete="off" required placeholder="For example Swiggy" value="' + esc(value || '') + '"><datalist id="' + id + 'l"></datalist>';
   }
+  var logos = {};                                                // { slug: file }, once companies() has loaded
+  function mark(slug) { return logos[slug] ? '<img class="co-i" src="' + esc(logos[slug]) + '" alt="" width="18" height="18">' : ''; }
   function fillCompanies(root) {
     companies().then(function (l) { root.querySelectorAll('datalist').forEach(function (d) { d.innerHTML = l.map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join(''); }); });
   }
@@ -68,7 +70,7 @@
   function paint(b) {
     var l = tagsFor(b.dataset.q);
     b.classList.toggle('on', !!l.length);
-    b.innerHTML = TAG + '<span>' + (l.length ? 'Asked at ' + esc(l[0].company) + (l.length > 1 ? ' +' + (l.length - 1) : '') : 'I was asked this') + '</span>';
+    b.innerHTML = ((l.length && mark(l[0].slug)) || TAG) + '<span>' + (l.length ? 'Asked at ' + esc(l[0].company) + (l.length > 1 ? ' +' + (l.length - 1) : '') : 'I was asked this') + '</span>';
   }
   function paintAll() { buttons.forEach(paint); }
   function button(q, title, company) {
@@ -94,7 +96,7 @@
     var f = dlg.querySelector('form'), msg = dlg.querySelector('.cm-msg'), save = dlg.querySelector('.pri');
     function list() {
       dlg.querySelector('.cm-mine').innerHTML = tagsFor(q).map(function (t) {
-        return '<li><span>' + esc(t.company) + (t.month ? ' · ' + month(t.month) : '') + '</span><button type="button" data-rm="' + esc(t.slug) + '">Remove</button></li>'; }).join('');
+        return '<li><span>' + mark(t.slug) + esc(t.company) + (t.month ? ' · ' + month(t.month) : '') + '</span><button type="button" data-rm="' + esc(t.slug) + '">Remove</button></li>'; }).join('');
     }
     list(); loadMine().then(function () { list(); paintAll(); }).catch(function () {}); fillCompanies(dlg);
     dlg.addEventListener('click', function (e) {
@@ -125,12 +127,12 @@
   function paras(t) { return String(t || '').split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
   function experience(x, withCompany) {
     var qs = String(x.questions || '').split(/\n+/).map(function (s) { return s.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim(); }).filter(Boolean);
-    return '<article class="cm-xp"><h3>' + (withCompany ? esc(x.company) + ' · ' : '') + esc(x.role) + '</h3><p class="cm-meta">' + [month(x.month), OUTCOME[x.outcome], x.author ? 'by ' + esc(x.author) : ''].filter(Boolean).join(' · ') + '</p>' +
+    return '<article class="cm-xp"><h3>' + (withCompany ? mark(x.slug) + esc(x.company) + ' · ' : '') + esc(x.role) + '</h3><p class="cm-meta">' + [month(x.month), OUTCOME[x.outcome], x.author ? 'by ' + esc(x.author) : ''].filter(Boolean).join(' · ') + '</p>' +
       paras(x.rounds) + (qs.length ? '<h4>Questions asked</h4><ul>' + qs.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '') + (x.tips ? '<h4>Tips</h4>' + paras(x.tips) : '') + '</article>';
   }
 
   window.DroidlyCommunity = { open: open, call: call, signedIn: signedIn, signIn: signIn, errText: errText, esc: esc, month: month, track: track, button: button, counts: counts,
-    companyField: companyField, fillCompanies: fillCompanies, monthField: monthField, readMonth: readMonth, experience: experience, outcomes: OUTCOME };
-  loadMine().then(paintAll).catch(function () { /* the buttons still work */ });
+    companyField: companyField, fillCompanies: fillCompanies, companies: companies, monthField: monthField, readMonth: readMonth, experience: experience, outcomes: OUTCOME };
+  loadMine().then(function (l) { if (l.length) companies().then(paintAll); }).catch(function () { /* the buttons still work */ });
   window.dispatchEvent(new Event('droidly:community'));
 })();
