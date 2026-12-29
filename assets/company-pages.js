@@ -1,7 +1,8 @@
 /* Company pages: the page holds a short answer; the full one with code (assets/answers/<topic>.json, shared with the
    question pages) takes its place when a question opens. If it can't load, the short answer and its link stay.
    Also from Droidly members (assets/community.js): "I was asked this", how many were asked each question here, other
-   questions they tagged for this company, and the interview experiences they shared. */
+   questions they tagged for this company, and the interview experiences they shared.
+   All-companies page: the logos under a question are blurred with a Sign in button until the reader signs in. */
 (function () {
   'use strict';
   var main = document.querySelector('main.cp'); if (!main) return;
@@ -46,8 +47,37 @@
       });
     }).catch(function () { /* the page works without them */ });
   }
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function lists() {
+    var C = window.DroidlyCommunity, l = all('.cp-who'); if (!l.length) return;
+    if (!C.signedIn()) {
+      l.forEach(function (w) {
+        if (w.querySelector('.ct-in')) return;
+        var b = document.createElement('button'), n = w.querySelectorAll('[data-c]').length; b.type = 'button'; b.className = 'ct-in'; b.innerHTML = LOCK + 'Sign in';
+        b.setAttribute('aria-label', 'Sign in to see the ' + n + ' companies that asked this');
+        b.addEventListener('click', function () { if (typeof gtag === 'function') gtag('event', 'asked_at_sign_in', { on: 'all_companies' }); C.signIn('asked_at'); });
+        w.appendChild(b);
+      });
+      return;
+    }
+    C.companies().then(function (cs) {
+      var name = {}; cs.forEach(function (c) { name[c.id] = c.name; });
+      l.forEach(function (w) {
+        var b = w.querySelector('.ct-in'), box = w.querySelector('.ct-blur'); if (b) b.remove(); if (!box) return;
+        box.querySelectorAll('[data-c]').forEach(function (e) {
+          var n = name[e.dataset.c] || ''; if (e.tagName === 'IMG') { e.alt = e.title = n; return; }
+          var t = document.createElement('span'); t.className = 'co-n'; t.textContent = n; e.replaceWith(t);
+        });
+        box.className = 'cp-seen'; box.removeAttribute('aria-hidden');
+      });
+    });
+  }
   function community() {
     var C = window.DroidlyCommunity;
+    lists(); window.addEventListener('droidly:signed-in', function () { setTimeout(lists, 50); });
+    if (/access_token=|[?&#]code=/.test(location.hash + location.search)) {       // back from Google: the session is saved a moment later
+      var n = 0, t = setInterval(function () { if (C.signedIn() || ++n > 20) { clearInterval(t); lists(); } }, 300);
+    }
     all('.st-q').forEach(function (q) {
       q.querySelector('.st-next').insertAdjacentElement('beforebegin', C.button(q.dataset.id, q.querySelector('.st-qq').textContent, main.dataset.name));
     });
