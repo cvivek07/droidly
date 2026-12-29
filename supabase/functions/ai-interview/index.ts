@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       const avoid = new Set<string>(); (past || []).forEach((p: any) => (p.questions || []).forEach((q: any) => avoid.add(q.id)))
       const questions = pickQuestions(await bank(), { topic, level, avoid })
       if (questions.length < N_QUESTIONS) return json({ error: 'no_questions' }, 500)
-      const persona = mode === 'ai' ? pickPersona(STYLES[body.style] ? body.style : 'product') : null
+      const persona = mode === 'ai' ? pickPersona(STYLES[body.style] ? body.style : 'product', body.interviewer) : null
       const { data: s, error } = await db.from('mock_sessions').insert({ user_id: user.id, level, topics: [topic], questions, day, mode, persona, phase: mode === 'ai' ? 'warmup' : 'questions' }).select('*').single()
       if (error) throw error
       if (mode === 'ai') await say(s, 'interviewer', intro(level, topic, questions[0].q, persona), -1)
