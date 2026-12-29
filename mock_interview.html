@@ -231,8 +231,8 @@
     .footer-copy{font-size:13px;color:var(--muted)}
 
     /* AUTH MODAL */
-    .auth-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.25s ease}
-    .auth-overlay.open{opacity:1;pointer-events:all}
+    .auth-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.25s ease,visibility 0s 0.25s}
+    .auth-overlay.open{opacity:1;visibility:visible;pointer-events:all;transition:opacity 0.25s ease}
     .auth-box{background:#fff;border-radius:22px;padding:36px 32px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,0.18);transform:translateY(16px) scale(0.97);transition:transform 0.28s cubic-bezier(0.34,1.56,0.64,1);max-height:90vh;overflow-y:auto}
     .auth-overlay.open .auth-box{transform:translateY(0) scale(1)}
     .auth-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--bg2);border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.15s}
@@ -1035,8 +1035,8 @@ const SUPABASE_URL  = 'https://dquheflcmcppldrnckzf.supabase.co';
 const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxdWhlZmxjbWNwcGxkcm5ja3pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjI1MDcsImV4cCI6MjA5MTY5ODUwN30.SRhP7mzqlaNzGYEec56IV348aAl66YmFv9ApBuXbN1c';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function openAuthModal(tab='signin'){switchTab(tab);clearAuthErrors();hideVerifyState();document.getElementById('authOverlay').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{document.getElementById(tab==='signin'?'siEmail':'suName')?.focus()},300)}
-function closeAuthModal(){document.getElementById('authOverlay').classList.remove('open');document.body.style.overflow='';hideVerifyState()}
+function openAuthModal(tab='signin'){switchTab(tab);clearAuthErrors();hideVerifyState();document.getElementById('authOverlay').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{if(document.getElementById('authOverlay').classList.contains('open'))document.getElementById(tab==='signin'?'siEmail':'suName')?.focus()},300)}
+function closeAuthModal(){const o=document.getElementById('authOverlay');o.classList.remove('open');if(o.contains(document.activeElement))document.activeElement.blur();document.body.style.overflow='';hideVerifyState()}
 function closeAuthOnBackdrop(e){if(e.target===document.getElementById('authOverlay'))closeAuthModal()}
 function switchTab(tab){const isSI=tab==='signin';document.getElementById('tabSignin').classList.toggle('active',isSI);document.getElementById('tabSignup').classList.toggle('active',!isSI);document.getElementById('formSignin').style.display=isSI?'':'none';document.getElementById('formSignup').style.display=isSI?'none':'';clearAuthErrors()}
 function showErr(id,inputId){document.getElementById(id)?.classList.add('show');if(inputId)document.getElementById(inputId)?.classList.add('error')}
@@ -1372,6 +1372,6 @@ const observer=new IntersectionObserver(entries=>{
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
 <script src="/assets/one-tap.js?v=ea7087ab" defer></script>
-<script src="/assets/site-nav.js?v=6953a8e7" defer></script>
+<script src="/assets/site-nav.js?v=3b96e51c" defer></script>
 </body>
 </html>

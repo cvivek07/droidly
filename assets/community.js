@@ -41,7 +41,7 @@
   }
   function signIn(source) {
     window.DroidlySignupSource = source;
-    return client().then(function () { return script('/assets/auth-dialog.js?v=dbb4a1f9', function () { return window.openAuthModal; }); }).then(function () { window.openAuthModal('signin'); })
+    return client().then(function () { return script('/assets/auth-dialog.js?v=895f2f61', function () { return window.openAuthModal; }); }).then(function () { window.openAuthModal('signin'); })
       .catch(function () { location.href = '/?auth=signin'; });
   }
 
