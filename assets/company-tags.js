@@ -2,13 +2,15 @@
  * Droidly company tags on the Questions page and every topic page (loaded by questions-ui.js).
  * Data: assets/company-questions.json, built by tools/build_companies.py from the review sheet.
  *  - "Asked at" and the company logos under a question; the names, wording, role, date and source are inside the answer
+ *  - signed out: the logos are blurred with a small Sign in button, and the answer shows placeholder cards. Company pages
+ *    and the menu stay open to everyone: they bring people in from Google
  *  - tags from Droidly members (assets/community.js) join the same line and list
  *  - a Company menu next to the filters: every company's own page (/razorpay-android-interview-questions)
  */
 (function () {
   'use strict';
   var UI = window.QuestionsUI; if (!UI) return;
-  var D = null, U = {}, BY = {}, btn, pop;
+  var D = null, U = {}, BY = {}, btn, pop, was;
   var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var OUT = '<svg class="ct-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 
@@ -21,10 +23,25 @@
   function mark(c) { return c && c.logo ? '<img class="co-i" src="' + esc(c.logo) + '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ''; }
   function tile(c) { return c.logo ? '<span class="co-t has"><img src="' + esc(c.logo) + '" alt="" loading="lazy" decoding="async"></span>' : '<span class="co-t" aria-hidden="true">' + esc(c.name.charAt(0)) + '</span>'; }
 
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function signedIn() { try { var j = JSON.parse(localStorage.getItem('sb-dquheflcmcppldrnckzf-auth-token') || 'null'); return !!(j && j.user); } catch (e) { return false; } }
+  function signInButton(where, cls, label) {
+    var b = el('button', cls, LOCK + 'Sign in'); b.type = 'button'; b.setAttribute('aria-label', label);
+    b.addEventListener('keydown', function (e) { e.stopPropagation(); });          // the row under it opens on Enter and Space
+    b.addEventListener('click', function (e) {
+      e.stopPropagation(); track('asked_at_sign_in', { on: where });
+      if (window.DroidlyCommunity) window.DroidlyCommunity.signIn('asked_at'); else if (window.openAuthModal) window.openAuthModal('signin');
+    });
+    return b;
+  }
+
   /* ---------- tags on a question ---------- */
-  function tagText(id) {                                         // each company once, newest report first
-    var seen = {}, l = (D.q[id] || []).map(function (x) { return BY[x.c]; }).concat((U[id] || []).map(function (x) { return BY[x.slug] || { name: x.company }; }))
+  function companiesFor(id) {                                    // each company once, newest report first
+    var seen = {}; return (D.q[id] || []).map(function (x) { return BY[x.c]; }).concat((U[id] || []).map(function (x) { return BY[x.slug] || { name: x.company }; }))
       .filter(function (c) { return !seen[c.name] && (seen[c.name] = 1); });
+  }
+  function tagText(id) {
+    var l = companiesFor(id);
     return 'Asked at ' + l.slice(0, 3).map(function (c) { return c.logo ? '<img class="co-l" src="' + esc(c.logo) + '" alt="' + esc(c.name) + '" title="' + esc(c.name) + '" loading="lazy" decoding="async">' : '<span class="co-n">' + esc(c.name) + '</span>'; }).join(' ') + (l.length > 3 ? ' <span>+' + (l.length - 3) + '</span>' : '');
   }
   function details(id) {
@@ -41,13 +58,27 @@
     }).join('') + '</ul>';
     return box;
   }
+  // signed out: blurred logos without their names, so nothing is in the page that the reader can't see
+  function lockedTag(t, id) {
+    var l = companiesFor(id), n = l.length;
+    t.innerHTML = 'Asked at <span class="ct-blur" aria-hidden="true">' + l.slice(0, 3).map(function (c) { return c.logo ? '<img class="co-l" src="' + esc(c.logo) + '" alt="" loading="lazy" decoding="async">' : '<i></i>'; }).join('') + '</span>' + (n > 3 ? '<span>+' + (n - 3) + '</span>' : '');
+    t.appendChild(signInButton('question', 'ct-in', 'Sign in to see the ' + (n === 1 ? 'company' : n + ' companies') + ' that asked this'));
+  }
+  function lockedDetails(id) {
+    var n = companiesFor(id).length, box = el('section', 'ct-box ct-locked'); box.setAttribute('data-tts-skip', '');
+    box.innerHTML = '<h4 class="ct-h">Where candidates were asked this</h4><div class="ct-lockw"><div class="ct-list" aria-hidden="true">' + new Array(Math.min(n, 3) + 1).join('<div class="ct-ph"><i></i><i></i><i></i></div>') +
+      '</div><div class="ct-over"><p>See which ' + (n === 1 ? 'company' : n + ' companies') + ' asked this, for what role and when.</p></div></div>';
+    $('.ct-over', box).appendChild(signInButton('answer', 'ct-in ct-in-b', 'Sign in to see where candidates were asked this'));
+    return box;
+  }
   function tagCards() {
+    was = signedIn();
     UI.cards().forEach(function (card) {
       var id = UI.id(card), foot = $('.qa-foot', card), has = !!(D.q[id] || U[id]);
       $$('.ct-tag,.ct-box', card).forEach(function (e) { e.remove(); });
       card.classList.toggle('has-ct', has); if (!has) return;
-      var t = el('div', 'ct-tag'); t.innerHTML = tagText(id); $('.q-card-header', card).appendChild(t);
-      var box = details(id);
+      var t = el('div', 'ct-tag'); if (was) t.innerHTML = tagText(id); else lockedTag(t, id); $('.q-card-header', card).appendChild(t);
+      var box = was ? details(id) : lockedDetails(id);
       if (foot) foot.parentNode.insertBefore(box, foot); else $('.q-answer-inner', card).appendChild(box);
     });
   }
@@ -100,6 +131,10 @@
   fetch('/assets/company-questions.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     D = d; D.companies.forEach(function (c) { BY[c.id] = c; });
     menu(); tagCards();
+    // signed in or out on this page (dialog, One Tap, or back from Google): show or blur the companies again
+    var check = function () { if (signedIn() !== was) tagCards(); };
+    window.addEventListener('droidly:signed-in', function () { setTimeout(check, 50); });
+    if (window.DroidlyDb && window.DroidlyDb.auth) window.DroidlyDb.auth.onAuthStateChange(function () { setTimeout(check, 50); });
     if (window.DroidlyCommunity) community(); else window.addEventListener('droidly:community', community, { once: true });
   }).catch(function () { track('company_data_failed'); /* the questions still work without company tags */ });
 })();

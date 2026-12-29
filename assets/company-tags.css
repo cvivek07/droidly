@@ -23,6 +23,24 @@ html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .
 .ct-l3 a{color:var(--q-muted);text-decoration:underline;text-underline-offset:2px}
 .ct-l3 a:hover{color:var(--q-primary)}
 .ct-out{width:13px;height:13px;margin-left:2px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* signed out: blurred logos, placeholder cards and a small Sign in button */
+.ct-blur{display:inline-flex;align-items:center;gap:10px;filter:blur(5px) saturate(.75);opacity:.8;user-select:none;pointer-events:none}
+.ct-blur i{width:44px;height:14px;border-radius:5px;background:#9db3a6}
+html body.uui-site .ct-in{position:relative;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px 0 8px;border:0;border-radius:999px;background:#e3ece5;color:#1e3d2e;font-family:inherit;font-size:12px;line-height:16px;font-weight:600;cursor:pointer}
+html body.uui-site .ct-in::after{content:'';position:absolute;inset:-8px -4px}
+html body.uui-site .ct-in:hover{background:#d3e1d7}
+html body.uui-site .ct-in:focus-visible{outline:2px solid #2f5d46;outline-offset:2px}
+.ct-in svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ct-lockw{position:relative;min-height:112px;display:grid}
+.ct-locked .ct-list{filter:blur(4px);opacity:.75}
+.ct-ph{display:grid;align-content:center;gap:10px;min-height:112px;padding:14px;border:1px solid var(--q-border);border-radius:12px;background:var(--q-soft);box-sizing:border-box}
+.ct-ph i{display:block;height:11px;width:45%;border-radius:5px;background:#b9c8be}.ct-ph i:nth-child(2){width:85%;background:#d0d6d1}.ct-ph i:nth-child(3){width:60%;background:#d0d6d1}
+.ct-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center}
+.ct-over p{margin:0;font-size:15px;line-height:22px;font-weight:500;color:var(--q-fg)}
+html body.uui-site .ct-in.ct-in-b{height:36px;padding:0 16px 0 13px;background:#2f5d46;color:#fff;font-size:14px;line-height:20px}
+html body.uui-site .ct-in.ct-in-b:hover{background:#1e3d2e}
+@media (max-width:900px){html body.uui-site .qtable .q-card.has-ct .ct-tag:has(.ct-in){flex-wrap:nowrap;gap:4px 8px;white-space:nowrap}.ct-tag .ct-blur{flex:0 1 auto;min-width:0;overflow:hidden;gap:8px}html body.uui-site .ct-tag .ct-in{flex:none}}
+@media (max-width:767px){.ct-locked .ct-ph:nth-child(n+2){display:none}}
 /* Company filter */
 html body.uui-site .content-toolbar .qf.has-ct{position:relative}
 html body.uui-site .content-toolbar .qf-chip.ct-btn svg{width:16px;height:16px;margin-right:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
