@@ -2,14 +2,13 @@
 /* tag line under a question */
 html body.uui-site .qtable .q-card.has-ct .q-card-header{grid-template-rows:auto auto;align-content:center;row-gap:0 !important}
 html body.uui-site .qtable .q-card.has-ct .q-text{padding:12px 0 2px !important}
-html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:2;grid-row:2;font-size:13px;line-height:18px;font-weight:500;color:var(--q-sage);padding:0 0 12px}
+html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;line-height:20px;font-weight:500;color:var(--q-sage);padding:2px 0 12px}
 html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .q-card.has-ct .q-diff,html body.uui-site .qtable .q-card.has-ct .q-right{grid-row:1 / span 2}
 @media (max-width:900px){html body.uui-site .qtable .q-card.has-ct .q-card-header{grid-template-rows:auto auto auto;align-content:start;row-gap:4px !important}
   html body.uui-site .qtable .q-card.has-ct .q-text{padding:0 !important}
   html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .q-card.has-ct .q-diff{grid-row:1}
   html body.uui-site .qtable .q-card.has-ct .ct-tag{grid-column:1 / span 2;grid-row:3;padding:0}
   html body.uui-site .qtable .q-card.has-ct .q-right{grid-row:1 / span 3}}
-@media (max-width:900px){html body.uui-site .qtable .q-card.has-ct .ct-tag{line-height:24px}}
 /* who asked it, inside the answer */
 .ct-box{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--q-border)}
 .ct-box .ct-h{margin:0 0 12px;font-size:15px;line-height:22px;font-weight:600;color:var(--q-fg)}

@@ -108,6 +108,12 @@ def named(slug, name):
     return f'<span class="co-n">{f"""<img class="co-i" src="{f}" alt="" width="18" height="18" loading="lazy" decoding="async"/>""" if f else ""}{esc(name)}</span>'
 
 
+def alone(slug, name):
+    """Only the logo, for lists of companies under a question; the name if we have no logo"""
+    f = logo_file(slug)
+    return f'<img class="co-l" src="{f}" alt="{esc(name)}" title="{esc(name)}" loading="lazy" decoding="async"/>' if f else f'<span class="co-n">{esc(name)}</span>'
+
+
 def share_box(co=None):
     q = f'Interviewed at {esc(co["name"])}?' if co else 'Interviewed for an Android role?'
     return (f'<section class="st-sec cp-share"><div><h2>{q}</h2><p>Share how it went and help the next person prepare.</p></div>'
@@ -205,7 +211,7 @@ def hub_page(companies, tagged, title):
     cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><span class="cp-co-h">{tile(c)}<span><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span></span></span>'
                     f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
     common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
-    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{", ".join(named(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></li>' for n, qid, rs in common)
+    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{" ".join(alone(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></li>' for n, qid, rs in common)
     rest = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + (f'<a class="cp-like" href="{q_href(r["id"])}">{"Read the answer" if r["match"] == "Yes" else "Similar question: " + esc(title[r["id"]])}</a>' if r['id'] else '')
                    + f'<span class="cp-m">{named(c["slug"], c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
     h1 = 'Company-wise Android Interview Questions'
