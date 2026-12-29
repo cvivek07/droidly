@@ -25,7 +25,7 @@ HUB = 'company-wise-android-interview-questions'
 SUFFIX = '-android-interview-questions'
 MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
 SHARE = 'share-interview-experience'
-DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred', 'expedia', 'urban-company'}      # can't be seen on the dark hero without a white tile
+DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred', 'expedia', 'urban-company', 'mercedes-benz', 'wipro', 'paypal', 'booking-com'}      # can't be seen on the dark hero without a white tile
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
 
