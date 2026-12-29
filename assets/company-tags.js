@@ -2,7 +2,7 @@
  * Droidly company tags on the Questions page and every topic page (loaded by questions-ui.js).
  * Data: assets/company-questions.json, built by tools/build_companies.py from the review sheet.
  *  - "Asked at" and the company logos under a question; the names, wording, role, date and source are inside the answer
- *  - signed out: the logos are blurred with a small Sign in button, and the answer shows placeholder cards. Company pages
+ *  - signed out: blurred shapes (never the real logos, their colours give them away) and a small Sign in button, and the answer shows placeholder cards. Company pages
  *    and the menu stay open to everyone: they bring people in from Google
  *  - tags from Droidly members (assets/community.js) join the same line and list
  *  - a Company menu next to the filters: every company's own page (/razorpay-android-interview-questions)
@@ -58,10 +58,10 @@
     }).join('') + '</ul>';
     return box;
   }
-  // signed out: blurred logos without their names, so nothing is in the page that the reader can't see
+  // signed out: only shapes, so the page holds nothing that tells which companies they are
   function lockedTag(t, id) {
     var l = companiesFor(id), n = l.length;
-    t.innerHTML = 'Asked at <span class="ct-blur" aria-hidden="true">' + l.slice(0, 3).map(function (c) { return c.logo ? '<img class="co-l" src="' + esc(c.logo) + '" alt="" loading="lazy" decoding="async">' : '<i></i>'; }).join('') + '</span>' + (n > 3 ? '<span>+' + (n - 3) + '</span>' : '');
+    t.innerHTML = 'Asked at <span class="ct-blur" aria-hidden="true">' + l.slice(0, 3).map(function () { return '<i></i>'; }).join('') + '</span>' + (n > 3 ? '<span>+' + (n - 3) + '</span>' : '');
     t.appendChild(signInButton('question', 'ct-in', 'Sign in to see the ' + (n === 1 ? 'company' : n + ' companies') + ' that asked this'));
   }
   function lockedDetails(id) {
