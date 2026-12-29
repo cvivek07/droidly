@@ -125,7 +125,7 @@ def shared(title):
     return f'<section class="st-sec" id="cpShared" hidden><h2 class="st-h2">{esc(title)}</h2><div class="cm-xps"></div></section>'
 
 
-def page(slug, title, desc, crumb, body, trail, items, attrs='', script='company-pages'):
+def page(slug, title, desc, crumb, body, trail, items, attrs='', script='company-pages', signup=('one-tap',)):
     assert len(title) <= 60 and len(desc) <= 160, (slug, len(title), len(desc), desc)
     ld = ld_for(title, desc, slug, crumb)
     ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i, 'name': t, 'item': SITE + h} for i, (t, h) in enumerate(trail, 1)]
@@ -134,7 +134,8 @@ def page(slug, title, desc, crumb, body, trail, items, attrs='', script='company
     out = SU.add_assets(head(title, desc, slug, ld) + f'<main class="st cp" id="top"{attrs}>\n{body}\n</main>\n' + FOOT)
     i = out.lower().index('</head>')
     out = out[:i] + (f'<link rel="stylesheet" href="/assets/company-pages.css"/>\n<link rel="stylesheet" href="/assets/community.css"/>\n'
-                      f'<script src="/assets/community.js" defer></script>\n<script src="/assets/{script}.js" defer></script>\n') + out[i:]
+                      + (f'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>\n' + ''.join(f'<script src="/assets/{x}.js" defer></script>\n' for x in ('auth-dialog',) + signup) if signup else '')
+                      + f'<script src="/assets/community.js" defer></script>\n<script src="/assets/{script}.js" defer></script>\n') + out[i:]
     open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out)
 
 
@@ -202,7 +203,7 @@ def company_page(co, companies, data):
     desc = f'{len(rows)} questions asked in {name} Android interviews, from candidate reports: {join([a if a in ("Android", "Kotlin", "Compose") else a.lower() for a in top]) if top else "hands-on rounds"}' + (', plus coding and design rounds' if n_code and n_design else '') + '. With answers.'
     page(co['url'][1:], title, desc, h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (name, co['url'])],
          [(data[q.split(':')[0]]['qs'][int(co['pos'][q])]['q'], q_href(q)) for q in byq],
-         ' data-company="' + co['slug'] + '" data-name="' + esc(name) + '" data-topics="' + esc(json.dumps({t: '/' + v[0] for t, v in TOPICS.items()}, separators=(',', ':'))) + '"')
+         ' data-company="' + co['slug'] + '" data-name="' + esc(name) + '" data-topics="' + esc(json.dumps({t: '/' + v[0] for t, v in TOPICS.items()}, separators=(',', ':'))) + '"', signup=('one-tap', 'save-prompt'))
     co['top'] = top
 
 
@@ -242,7 +243,7 @@ def share_page():
     body = (crumbs(('Droidly', '/'), ('Questions by company', '/' + HUB), ('Share your experience', '')) + hero
             + '<section class="st-sec xp" id="xp"><p class="cp-note">Loading the form. It needs JavaScript.</p></section>')
     page(SHARE, 'Share Your Android Interview Experience | Droidly', 'Interviewed for an Android role? Share the rounds, the questions and how it went. Your name stays hidden unless you choose to show it.',
-         h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (h1, '/' + SHARE)], [], script='share-experience')
+         h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (h1, '/' + SHARE)], [], script='share-experience', signup=())
 
 
 def home(companies):
