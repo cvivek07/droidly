@@ -158,7 +158,7 @@ def company_page(co, companies, data):
               f'<button type="button" class="st-x" data-st-exit>Exit</button></div><span class="st-track"><i data-st-bar></i></span></div>'
             + (f'<section class="st-sec"><h2 class="st-h2">{esc(name)} questions with answers <span>{len(byq)}</span></h2>{bar}<ol class="st-list">{"".join(cards)}</ol><div class="st-done" hidden></div></section>' if cards else '')
             + lists
-            + f'<section class="st-sec"><h2 class="st-h2">Where these questions come from</h2><p class="cp-note">Candidates shared these on public sites, and we describe each question in our own words. A few reports can\'t show how often {esc(name)} asks something, and interviews change, so use this to see the style of the rounds. Droidly is not connected to {esc(name)}.</p><ul class="cp-list">{reps}</ul></section>'
+            + f'<section class="st-sec"><h2 class="st-h2">Where these questions come from</h2><ul class="cp-list">{reps}</ul></section>'
             + f'<section class="st-sec"><h2 class="st-h2">Android interview questions at other companies</h2><nav class="cp-cos" aria-label="Other companies">{others_nav}</nav></section>')
     title = f'{name} Android Interview Questions and Answers (2026)'
     if len(title) > 60: title = f'{name} Android Interview Questions (2026)'
