@@ -85,11 +85,12 @@ html body :is(.rd-ic-pill,.rd-ic-save,.rm-ib.save)[aria-pressed=true] svg{fill:c
 /* Done: an empty circle; once done, a filled green circle with a white tick. Same on every page. */
 html body .rd-ic-done{width:36px !important;height:36px !important;padding:0 !important;border:0 !important;border-radius:8px !important;background:transparent !important;
   box-shadow:none !important;color:#a3a3a3 !important;display:grid !important;place-items:center}
-@media (hover:hover){html body :is(.rd-ic-done,.rd-ic-save):hover{background:#f5f5f5 !important;color:#525252 !important}}
-html body .rd-ic-save{width:36px !important;height:36px !important;padding:0 !important;border:0 !important;border-radius:8px !important;background:transparent !important;
+@media (hover:hover){html body :is(.rd-ic-done,.rd-ic-save,.rd-ic-link):hover{background:#f5f5f5 !important;color:#525252 !important}}
+html body :is(.rd-ic-save,.rd-ic-link){width:36px !important;height:36px !important;padding:0 !important;border:0 !important;border-radius:8px !important;background:transparent !important;
   box-shadow:none !important;color:#a3a3a3 !important;display:grid !important;place-items:center}
+html body .rd-ic-link svg{width:18px !important;height:18px !important}
 html body .rd-ic-save[aria-pressed=true]{color:#2e6040 !important}
-html body :is(.rd-ic-done,.rd-ic-save) svg{width:20px !important;height:20px !important}
+html body :is(.rd-ic-done,.rd-ic-save,.rd-ic-link) svg{width:20px !important;height:20px !important}
 html body .ic-done .tk{stroke:transparent;transition:stroke .15s}
 @media (hover:hover){html body :is(.rd-ic-done,.rm-ib.done,.qa-done):hover .ic-done .tk{stroke:#a3a3a3}}
 html body :is(.rd-ic-done,.rm-ib.done)[aria-pressed=true] .ic-done,html body .qa-done.on .ic-done{fill:#2e6040;stroke:#2e6040}
