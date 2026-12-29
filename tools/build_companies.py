@@ -1,89 +1,260 @@
 #!/usr/bin/env python3
-"""Build assets/company-questions.json (company tags and the company view of the question bank) from the review sheet.
-Usage: python3 tools/build_companies.py <sheet.xlsx> [--approved-only]      (run from the repo root)
+"""Company tags and company pages, built from the review sheet ("Company-tagged Android interview questions").
+Usage: python3 tools/build_companies.py <sheet.xlsx>      (run from the repo root; download the Claude Sheet as .xlsx)
 
-The sheet is the "Company-tagged Android interview questions" Claude Sheet, downloaded as .xlsx.
-- A row whose Decision is Reject is never used. With --approved-only, only rows marked Approve are used.
-- A row that was only seen in a search preview is never used: every published row was read on its source page.
-- "In Droidly?" = Yes puts the company's tag on that Droidly question.
-- "Close match" and "New" rows are not the same question, so they never tag one. The exact questions, coding tasks and
-  design rounds among them are listed under the company's questions, with a link to the similar Droidly question.
-Questions are short descriptions in our own words, each with a link to the page it was reported on."""
-import collections, json, os, re, sys
+Writes
+- assets/company-questions.json: "Asked at ..." tags and the Company menu on the question pages (assets/company-tags.js)
+- <company>-android-interview-questions.html for every company with an interview report and MIN_PAGE or more questions
+- company-wise-android-interview-questions.html: all companies, and the questions asked at the most companies
+- the "By company" section of the homepage (between the companies:start and companies:end comments in index.html)
+- sitemap.xml
+
+Rows marked Reject are left out, everything else is used. "In Droidly?" = Yes tags that Droidly question. "Close match" and
+"New" rows are other questions, so they never tag one: the company page lists them, with a link to the similar question.
+The Unsourced tab holds company names from a public GitHub list, not interview reports: its rows count as questions only.
+Questions are short descriptions in our own words, each linked to the page it came from."""
+import collections, glob, json, os, re, subprocess, sys
 import openpyxl
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_topic_pages import ROOT, SITE, TOPICS, FOOT, esc, ic, head, ld_for, load, short_answer
+import sets_ui as SU
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HUB = 'company-wise-android-interview-questions'
+SUFFIX = '-android-interview-questions'
+MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
+HOME_N = 10
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
-MIN_LISTED = 4        # a company with fewer reported questions still shows on those questions, but gets no view of its own
+LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
 
 
 def when(s):
-    """'Nov 2023' / 'About May 2023' -> sortable 202311; no date -> 0"""
+    """'Nov 2023' / 'About May 2023' -> sortable 202311; '2025' -> 202500; no date -> 0"""
     y = re.search(r'(20\d\d)', s or '')
     if not y: return 0
     m = re.search('|'.join(MONTHS), s)
     return int(y.group(1)) * 100 + (MONTHS.index(m.group(0)) + 1 if m else 0)
 
 
-def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    if len(args) != 1: sys.exit(__doc__)
-    only = '--approved-only' in sys.argv
-    index = json.load(open(os.path.join(ROOT, 'assets', 'roadmap-index.json'), encoding='utf-8'))['topics']
-    known = {i['id'] for t in index.values() for i in t['items']}
-    ws = openpyxl.load_workbook(args[0])['Questions']
-    head = [c.value for c in ws[1]]
-    col = {n: head.index(n) for n in ('Company', 'Question asked', 'Decision', 'Evidence', 'In Droidly?', 'Droidly ID', 'Kind',
-                                      'Topic or round', 'Reported', 'Role', 'Source')}
-    src, src_at = [], {}
-    q, more, reports = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(set)
-    names, skipped = {}, collections.Counter()
-    for row in ws.iter_rows(min_row=2):
-        v = {n: row[i].value for n, i in col.items()}
-        if not v['Company']: continue
-        if v['Decision'] == 'Reject' or (only and v['Decision'] != 'Approve'): skipped['not approved' if only else 'rejected'] += 1; continue
-        if v['Evidence'] != 'Read in full': skipped['preview only'] += 1; continue
-        link = row[col['Source']].hyperlink
-        url = link.target if link else ''
-        if not url.startswith('https://'): sys.exit(f"Row {row[0].row}: no source link")
-        slug = re.sub(r'[^a-z0-9]+', '-', v['Company'].lower()).strip('-')
-        names[slug] = v['Company']
-        key = (slug, v['Role'], v['Source'], url)
-        if key not in src_at: src_at[key] = len(src); src.append(dict(role=v['Role'], site=v['Source'], url=url))
-        date = '' if v['Reported'] in (None, 'Not stated') else str(v['Reported'])
+def long_date(s):
+    return re.sub('|'.join(MONTHS), lambda m: LONG[m.group(0)], s.replace('About ', 'about '))
+
+
+def plural(n, w): return f'{n} {w}' + ('' if n == 1 else 's')
+def join(l): return l[0] if len(l) == 1 else ', '.join(l[:-1]) + ' and ' + l[-1]
+
+
+def read(path):
+    """-> rows: dict(c name, slug, a question, match, id, kind, topic, d date, role, site, url, report bool)"""
+    wb = openpyxl.load_workbook(path)
+    out, skipped = [], collections.Counter()
+    def table(name):
+        ws = wb[name]; h = [c.value for c in ws[1]]
+        for r in ws.iter_rows(min_row=2):
+            if r[0].value: yield {k: r[i].value for i, k in enumerate(h) if k}, (r[h.index('Source')].hyperlink.target if r[h.index('Source')].hyperlink else ''), r[0].row
+    for v, url, n in table('Questions'):
+        if v['Decision'] == 'Reject': skipped['rejected'] += 1; continue
+        site = v['Source']
+        if v['Evidence'] != 'Read in full': url, site = '', f'{site}, no longer listed'    # only seen in a search preview: nothing to link to
+        elif not url.startswith('https://'): sys.exit(f'Questions row {n}: no source link')
         kind = {'Topic only': 'topic', 'Coding task': 'code', 'System design': 'design'}.get(v['Kind'], 'q')
         if kind == 'q' and v['Topic or round'] in ('Machine coding', 'Take-home'): kind = 'code'
-        item = dict(a=v['Question asked'], k=kind, d=date, s=src_at[key])
-        match, qid = v['In Droidly?'], v['Droidly ID'] or ''
-        if qid and qid not in known: sys.exit(f"Row {row[0].row}: {qid} is not in the question bank")
-        if match == 'Yes' and not qid.startswith('sysdesign:'):
-            q[qid].append(dict(c=slug, **item))
-        elif kind == 'topic':
-            skipped['topic with no exact match'] += 1; continue
-        else:
-            if qid: item['like'] = qid
-            if match == 'Yes': item['same'] = 1
-            more[slug].append(item)
-        reports[slug].add((url, date))
-    newest = lambda x: -when(x['d'])
-    for l in list(q.values()) + list(more.values()): l.sort(key=newest)
-    ids = collections.defaultdict(set)
-    for i, l in q.items():
-        for x in l: ids[x['c']].add(i)
-    companies = [dict(id=s, name=n, n=len(ids[s]), more=len(more[s]), reports=len(reports[s]),
-                      latest=max((d for _, d in reports[s]), key=when, default=''), listed=len(ids[s]) + len(more[s]) >= MIN_LISTED)
-                 for s, n in names.items() if reports[s]]
-    companies.sort(key=lambda c: (-c['n'] - c['more'], c['name'].lower()))
-    order = {i['id']: (list(index).index(t), i.get('n', 0)) for t in index for i in index[t]['items']}
-    title = {i['id']: i['q'] for t in index.values() for i in t['items']}
-    likes = {x['like']: title[x['like']] for l in more.values() for x in l if x.get('like')}
-    out = dict(v=1, companies=companies, sources=src, q={i: q[i] for i in sorted(q, key=order.get)},
-               more={s: more[s] for s in sorted(more) if more[s]}, likes=likes)
-    path = os.path.join(ROOT, 'assets', 'company-questions.json')
-    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(f"{sum(map(len, q.values()))} reports tag {len(q)} Droidly questions; {sum(map(len, more.values()))} more listed; "
-          f"{len(companies)} companies, {sum(c['listed'] for c in companies)} with a view; {os.path.getsize(path)//1024} KB; left out: {dict(skipped)}")
-    for c in companies: print(f"  {c['name']}: {c['n']} tagged, {len(more[c['id']])} more, {c['reports']} reports, latest {c['latest'] or 'not stated'}")
+        out.append(dict(c=v['Company'], a=v['Question asked'], match=v['In Droidly?'], id=v['Droidly ID'] or '', kind=kind, topic=v['Topic or round'],
+                        d='' if v['Reported'] in (None, 'Not stated') else str(v['Reported']), role=v['Role'] or '', site=site, url=url, report=True))
+    for v, url, n in table('Unsourced'):
+        a = v['Question listed']
+        out.append(dict(c=v['Company'], a=a, match=v['In Droidly?'], id=v['Droidly ID'] or '',
+                        kind='design' if a.startswith('Design ') else 'code' if a.startswith('Implement ') else 'q', topic='', d='', role='', site=v['Source'], url=url, report=False))
+    for r in out: r['slug'] = re.sub(r'[^a-z0-9]+', '-', r['c'].lower()).strip('-')
+    return out, skipped
+
+
+# ---------- pages ----------
+OUT = '<svg class="cp-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+CHEV = '<svg class="st-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+NEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+
+
+def src(r):
+    s = f'<a href="{esc(r["url"])}" target="_blank" rel="noopener nofollow">{esc(r["site"])}{OUT}</a>' if r['url'] else esc(r['site'])
+    return ' · '.join(x for x in (esc(r['d']), s) if x)
+
+
+def q_href(qid):
+    t, n = qid.split(':')
+    return f'/sysdesign_{n}' if t == 'sysdesign' else f'/{TOPICS[t][0]}#q{n}'
+
+
+def crumbs(*items):
+    sep = ic('chevron-right', 16)
+    return ('<nav class="tp-crumb" aria-label="Breadcrumb">' + sep.join(f'<a href="{h}">{esc(t)}</a>' for t, h in items[:-1]) + sep
+            + f'<span aria-current="page">{esc(items[-1][0])}</span></nav>')
+
+
+def page(slug, title, desc, crumb, body, trail, items):
+    assert len(title) <= 60 and len(desc) <= 160, (slug, len(title), len(desc), desc)
+    ld = ld_for(title, desc, slug, crumb)
+    ld[0]['itemListElement'] = [{'@type': 'ListItem', 'position': i, 'name': t, 'item': SITE + h} for i, (t, h) in enumerate(trail, 1)]
+    ld.append({'@context': 'https://schema.org', '@type': 'ItemList', 'name': crumb, 'numberOfItems': len(items),
+               'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, **({'url': SITE + u} if u else {})} for i, (n, u) in enumerate(items, 1)]})
+    out = SU.add_assets(head(title, desc, slug, ld) + f'<main class="st cp" id="top">\n{body}\n</main>\n' + FOOT)
+    i = out.lower().index('</head>')
+    out = out[:i] + '<link rel="stylesheet" href="/assets/company-pages.css"/>\n<script src="/assets/company-pages.js" defer></script>\n' + out[i:]
+    open(os.path.join(ROOT, slug + '.html'), 'w', encoding='utf-8').write(out)
+
+
+def company_page(co, companies, data):
+    name, rows = co['name'], co['rows']
+    byq = collections.OrderedDict()
+    for r in sorted((r for r in rows if r['tag']), key=lambda r: (r['kind'] == 'topic', -when(r['d']))): byq.setdefault(r['id'], []).append(r)
+    cards = []
+    for i, (qid, rs) in enumerate(byq.items(), 1):
+        t, n = qid.split(':'); q = data[t]['qs'][int(co['pos'][qid])]
+        asked = ''.join(f'<li>{"Topic: " if r["kind"] == "topic" else ""}<b>{esc(r["a"])}</b><span>{esc(r["role"]) + " · " if r["role"] else ""}{src(r)}</span></li>' for r in rs)
+        cards.append(
+            f'<li class="st-q" data-t="{t}" data-id="{qid}" id="q-{i}"><h3 class="st-qh"><button type="button" class="st-q-h" aria-expanded="false" aria-controls="a-{i}">'
+            f'<span class="st-num">{i}</span><span class="st-q-t"><span class="st-qq">{esc(q["q"])}</span><span class="st-chips"><span class="st-t">{esc(data[t]["name"])}</span>'
+            f'<span class="st-d {q["d"]}">{q["d"].capitalize()}</span></span></span>{CHEV}</button></h3>'
+            f'<p class="st-hint">{ic("mic", 16)}Say your answer out loud first, then open the model answer.<button type="button" class="st-btn st-btn-p st-show">{ic("eye", 16)}Show answer</button></p>'
+            f'<div class="st-a" id="a-{i}" role="region"><div class="st-a-in"><div class="st-a-b"><div class="cp-asked"><span class="st-a-l">How {esc(name)} asked it</span><ul>{asked}</ul></div>'
+            f'<span class="st-a-l">Answer</span><div class="cp-ans"><p class="answer-text">{esc(short_answer(q["a"]))}</p>'
+            f'<p class="cp-full"><a href="{q_href(qid)}">Read the full answer with code</a></p></div>'
+            f'<div class="st-a-f"><span class="st-judge"><button type="button" class="st-btn st-btn-p" data-v="1">{ic("check", 16)}I knew it</button>'
+            f'<button type="button" class="st-btn st-btn-g" data-v="0">{ic("rotate-ccw", 16)}Revisit later</button></span>'
+            f'<button type="button" class="st-next">Next question{NEXT}</button></div></div></div></div></li>')
+    # what the reports cover
+    areas = collections.Counter(r['topic'] for r in rows if r['topic'] and r['kind'] in ('q', 'topic') and r['topic'] not in ('Machine coding', 'Take-home', 'System design', 'Discussion'))
+    top = [a for a, _ in areas.most_common(3)]
+    others = [r for r in rows if not r['tag']]
+    groups = [(k, sorted((r for r in others if r['kind'] == k), key=lambda r: -when(r['d']))) for k in ('code', 'design', 'q', 'topic')]
+    n_code, n_design = (len(l) for _, l in groups[:2])
+    dates = sorted({when(r['d']): r['d'] for r in rows if when(r['d'])}.items())
+    span = '' if not dates else f' ({long_date(dates[0][1])})' if len(dates) == 1 else f' between {long_date(dates[0][1])} and {long_date(dates[-1][1])}'
+    h1 = f'{name} Android Interview Questions'
+    rounds = [plural(n_code, 'coding task')] * bool(n_code) + [plural(n_design, 'system design question')] * bool(n_design)
+    intro = (f'{len(rows)} questions and topics that candidates say came up in {name} Android interviews, collected from {plural(len(co["reports"]), "interview report")}{span}{" and a public question list" if any(not r["report"] for r in rows) else ""}. '
+             + (f'They lean towards {join([a if a in ("Android", "Kotlin", "Compose") else a.lower() for a in top])}' if len(top) > 1 else f'Most are about {top[0]}' if top else 'They come from hands-on rounds')
+             + (f', and include {join(rounds)}.' if rounds else '.'))
+    stats = [(len(rows), 'questions'), (len(co['reports']), 'interview report' + 's' * (len(co['reports']) > 1))] + ([(dates[-1][1].replace('About ', ''), 'latest report')] if dates else [])
+    acts = (f'<button type="button" class="st-btn st-btn-w" data-st-play>{ic("play")}Practise one by one</button><a class="st-btn st-btn-o" href="/roadmap">Get a plan for your level</a>')
+    by = collections.Counter(q.split(':')[0] for q in byq)
+    chips = ''.join(f'<button type="button" class="st-chip" data-f="{t}" aria-pressed="false">{esc(data[t]["name"])} <span>{n}</span></button>' for t, n in by.most_common())
+    bar = f'<div class="st-bar"><div class="st-filter" role="group" aria-label="Show topic"><button type="button" class="st-chip" data-f="" aria-pressed="true">All <span>{len(byq)}</span></button>{chips}</div></div>' if len(by) > 1 else ''
+    HEADS = {'code': ('Machine coding and take-home tasks', '/machine-coding/', 'Practise machine coding'), 'design': ('System design questions', '/android-system-design-interview-questions', 'Read system design walkthroughs'),
+             'q': ('More questions asked', '', ''), 'topic': ('Topics to revise', '', '')}
+    lists = ''
+    for k, l in groups:
+        if not l: continue
+        t, h, go = HEADS[k]
+        lis = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + (f'<a class="cp-like" href="{q_href(r["id"])}">{"Read the walkthrough" if r["match"] == "Yes" else "Similar question: " + esc(co["title"][r["id"]])}</a>' if r['id'] else '')
+                      + f'<span class="cp-m">{src(r)}</span></li>' for r in l)
+        lists += f'<section class="st-sec"><div class="cp-sh"><h2 class="st-h2">{t} <span>{len(l)}</span></h2>{f"<a class=cp-go href={h}>{go}</a>" if h else ""}</div><ul class="cp-list">{lis}</ul></section>'
+    rep = collections.OrderedDict()
+    for r in sorted(rows, key=lambda r: -when(r['d'])): rep.setdefault((r['role'], r['site'], r['url'], r['d'], r['report']), []).append(r)
+    reps = ''.join(f'<li><p class="cp-q">{esc(k[0] or "List of questions, role not stated")}</p><span class="cp-m">{plural(len(l), "question")} · {src(l[0])}</span></li>' for k, l in rep.items())
+    others_nav = ''.join(f'<a href="{c["url"]}">{esc(c["name"])}<small>{plural(c["total"], "question")}</small></a>' for c in companies if c['url'] and c is not co)
+    body = (crumbs(('Droidly', '/'), ('Questions by company', '/' + HUB), (name, '')) + SU.hero(f'Asked at {name}', h1, intro, stats, acts if cards else acts[acts.index('<a'):])
+            + f'<div class="st-player" hidden aria-live="polite"><div class="st-player-t"><b>Question <span data-st-i>1</span> of <span data-st-n>{len(byq)}</span></b>'
+              f'<span class="st-score"><span>{ic("check", 16)}<b data-st-k>0</b> knew</span><span>{ic("rotate-ccw", 16)}<b data-st-r>0</b> to revisit</span></span>'
+              f'<button type="button" class="st-x" data-st-exit>Exit</button></div><span class="st-track"><i data-st-bar></i></span></div>'
+            + (f'<section class="st-sec"><h2 class="st-h2">{esc(name)} questions with answers <span>{len(byq)}</span></h2>{bar}<ol class="st-list">{"".join(cards)}</ol><div class="st-done" hidden></div></section>' if cards else '')
+            + lists
+            + f'<section class="st-sec"><h2 class="st-h2">Where these questions come from</h2><p class="cp-note">Candidates shared these on public sites, and we describe each question in our own words. A few reports can\'t show how often {esc(name)} asks something, and interviews change, so use this to see the style of the rounds. Droidly is not connected to {esc(name)}.</p><ul class="cp-list">{reps}</ul></section>'
+            + f'<section class="st-sec"><h2 class="st-h2">Android interview questions at other companies</h2><nav class="cp-cos" aria-label="Other companies">{others_nav}</nav></section>')
+    title = f'{name} Android Interview Questions and Answers (2026)'
+    if len(title) > 60: title = f'{name} Android Interview Questions (2026)'
+    desc = f'{len(rows)} questions asked in {name} Android interviews, from candidate reports: {join([a if a in ("Android", "Kotlin", "Compose") else a.lower() for a in top]) if top else "hands-on rounds"}' + (', plus coding and design rounds' if n_code and n_design else '') + '. With answers.'
+    page(co['url'][1:], title, desc, h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (name, co['url'])],
+         [(data[q.split(':')[0]]['qs'][int(co['pos'][q])]['q'], q_href(q)) for q in byq])
+    co['top'] = top
+
+
+def hub_page(companies, tagged, title):
+    paged, small = [c for c in companies if c['url']], [c for c in companies if not c['url']]
+    total, reports = sum(c['total'] for c in companies), sum(len(c['reports']) for c in companies)
+    cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")} · {plural(len(c["reports"]), "report")}</span>'
+                    f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
+    common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
+    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{esc(", ".join(sorted({r["c"] for r in rs}, key=str.lower)))}</span></li>' for n, qid, rs in common)
+    rest = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + (f'<a class="cp-like" href="{q_href(r["id"])}">{"Read the answer" if r["match"] == "Yes" else "Similar question: " + esc(title[r["id"]])}</a>' if r['id'] else '')
+                   + f'<span class="cp-m">{esc(c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
+    h1 = 'Company-wise Android Interview Questions'
+    intro = (f'What Android candidates say they were asked, sorted by company: {total} questions and topics, nearly all from {reports} interview reports at {len([c for c in companies if c["reports"]])} companies, including '
+             + join([c['name'] for c in paged[:5]]) + '. Pick your company to see its questions, coding tasks and design rounds, with answers.')
+    acts = f'<a class="st-btn st-btn-w" href="{paged[0]["url"]}">Start with {esc(paged[0]["name"])}</a><a class="st-btn st-btn-o" href="/questions">All 600+ questions</a>'
+    body = (crumbs(('Droidly', '/'), ('Android interview questions', '/questions'), ('By company', '')) + SU.hero('By company', h1, intro, [(len(paged), 'company pages'), (total, 'questions'), (reports, 'interview reports')], acts).replace('<h1>Company-wise', '<h1><span class="cp-nb">Company-wise</span>')
+            + f'<section class="st-sec"><h2 class="st-h2">Pick a company</h2><div class="cp-grid">{cards}</div></section>'
+            + f'<section class="st-sec"><h2 class="st-h2">Questions asked at the most companies</h2><ul class="cp-list">{com}</ul></section>'
+            + (f'<section class="st-sec"><h2 class="st-h2">Also asked at {esc(join([c["name"] for c in small]))}</h2><ul class="cp-list">{rest}</ul></section>' if rest else '')
+            + '<section class="st-sec"><h2 class="st-h2">How we collect these</h2><p class="cp-note">Candidates shared these on public sites such as LeetCode, Medium, Glassdoor and GeeksforGeeks. A few come from a public GitHub question list. We read each report, describe the question in our own words and link to the source. '
+              'Most companies have one to five reports, so treat them as examples of the style, not a list of what you will be asked. Droidly is not connected to any of these companies.</p></section>')
+    page(HUB, 'Company-wise Android Interview Questions (2026)', f'Android interview questions asked at {", ".join(c["name"] for c in paged[:4])} and more: {total} questions from candidate reports, with answers and coding rounds.',
+         h1, body, [('Droidly', '/'), ('Android interview questions', '/questions'), (h1, '/' + HUB)], [(c['name'] + ' Android Interview Questions', c['url']) for c in paged])
+
+
+def home(companies):
+    p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf-8').read()
+    paged = [c for c in companies if c['url']]
+    a = ''.join(f'\n      <a href="{c["url"]}" onclick="try{{gtag(\'event\',\'home_company\',{{c:\'{c["slug"]}\'}})}}catch(e){{}}"><b>{esc(c["name"])}</b><small>{plural(c["total"], "question")} · {plural(len(c["reports"]), "report")}</small></a>' for c in paged[:HOME_N])
+    sec = f"""<!-- companies:start (tools/build_companies.py) -->
+<section class="hm-sec hm-sec-tight" id="companies">
+  <div class="hm-wrap">
+    <div class="hm-sec-h">
+      <div><span class="hm-kick">By company</span><h2 class="hm-h2">What companies ask in Android interviews</h2></div>
+      <a class="hm-link" href="/{HUB}">All {len(paged)} companies<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a>
+    </div>
+    <div class="hm-lessons">{a}
+    </div>
+  </div>
+</section>
+<!-- companies:end -->
+"""
+    if '<!-- companies:start' in s: s = re.sub(r'<!-- companies:start.*?<!-- companies:end -->\n', lambda m: sec, s, flags=re.S)
+    else:
+        at = s.index('<section class="hm-sec hm-sec-tight hm-courses" id="courses">')
+        c = s.rfind('<!--', 0, at)
+        if not s[s.index('-->', c) + 3:at].strip(): at = c      # keep the comment above the courses section with it
+        s = s[:at] + sec + '\n' + s[at:]
+    open(p, 'w', encoding='utf-8').write(s)
+
+
+def main():
+    if len(sys.argv) != 2: sys.exit(__doc__)
+    rows, skipped = read(sys.argv[1])
+    data = load()
+    title = {it['id']: it['q'] for t in json.load(open(os.path.join(ROOT, 'assets/roadmap-index.json'), encoding='utf-8'))['topics'].values() for it in t['items']}
+    pos = {f'{t}:{q["n"]}': i for t, d in data.items() if t != 'sysdesign' for i, q in enumerate(d['qs'])}
+    for r in rows:
+        if r['id'] and r['id'] not in title: sys.exit(f'{r["id"]} is not in the question bank')
+        r['tag'] = r['match'] == 'Yes' and not r['id'].startswith('sysdesign:')
+    by = collections.OrderedDict()
+    for r in rows: by.setdefault(r['slug'], []).append(r)
+    companies = [dict(slug=s, name=l[0]['c'], rows=l, total=len(l), reports={(r['url'], r['d']) for r in l if r['report']}, pos=pos, title=title, top=[],
+                      url=f'/{s}{SUFFIX}' if len(l) >= MIN_PAGE and any(r['report'] for r in l) else '') for s, l in by.items()]
+    companies.sort(key=lambda c: (-c['total'], c['name'].lower()))
+    tagged = collections.defaultdict(list)
+    for r in rows:
+        if r['tag']: tagged[r['id']].append(r)
+    old = {os.path.basename(f) for f in glob.glob(os.path.join(ROOT, '*' + SUFFIX + '.html')) if 'assets/company-pages.css' in open(f, encoding='utf-8').read()}
+    for c in companies:
+        if c['url']: company_page(c, companies, data)
+    hub_page(companies, tagged, title); home(companies)
+    made = [c['url'][1:] + '.html' for c in companies if c['url']] + [HUB + '.html']
+    for f in old - set(made): os.remove(os.path.join(ROOT, f)); print('removed', f)
+    # the tags on the question pages
+    sources, at, q = [], {}, {}
+    for qid in sorted(tagged, key=lambda i: (list(data).index(i.split(':')[0]), int(i.split(':')[1]))):
+        q[qid] = []
+        for r in sorted(tagged[qid], key=lambda r: -when(r['d'])):
+            k = (r['role'], r['site'], r['url'])
+            if k not in at: at[k] = len(sources); sources.append(dict(role=k[0], site=k[1], url=k[2]))
+            q[qid].append(dict(c=r['slug'], a=r['a'], k=r['kind'], d=r['d'], s=at[k]))
+    json.dump(dict(v=1, hub='/' + HUB, companies=[dict(id=c['slug'], name=c['name'], total=c['total'], url=c['url']) for c in companies], sources=sources, q=q),
+              open(os.path.join(ROOT, 'assets/company-questions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools/apply_site.py'), ROOT] + made, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools/version_assets.py')], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools/build_sitemap.py')], check=True, cwd=ROOT)
+    print(f'{len(rows)} questions, {len(companies)} companies, {len(made) - 1} company pages, {len(tagged)} Droidly questions tagged; left out {dict(skipped)}')
+    for c in companies: print(f"  {c['name']}: {c['total']} questions, {len({r['id'] for r in c['rows'] if r['tag']})} with answers, {len(c['reports'])} reports {'' if c['url'] else '(no page)'}")
 
 
 if __name__ == '__main__': main()

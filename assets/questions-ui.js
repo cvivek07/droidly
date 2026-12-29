@@ -18,8 +18,7 @@
   var URLS = window.TOPIC_URL || {}, PAGE_TOPIC = window.DROIDLY_TOPIC || '';
   function topicHref(t) { return URLS[t] || '/questions'; }
   var FOLD_LINES = 14;
-  // ids: when set (company view, assets/company-tags.js), only these questions show, from every topic at once
-  var state = { q: '', f: 'all', ids: null, idsName: '' };
+  var state = { q: '', f: 'all' };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -178,7 +177,7 @@
   }
   function stickyOffset() { var t = $('#contentToolbar'); return 72 + (t ? t.offsetHeight : 0) + 10; }
   function goNext(card) {
-    var sec = card.closest('.topic-section'), list = state.ids ? visibleCards(document) : visibleCards(sec), i = list.indexOf(card), nx = list[i + 1];
+    var sec = card.closest('.topic-section'), list = visibleCards(sec), i = list.indexOf(card), nx = list[i + 1];
     card.classList.remove('open');
     if (nx) { openCard(nx); track('question_next'); }
     else { var t = sec.querySelector('.qt-prog'); (t || sec).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -222,16 +221,7 @@
       h.appendChild(row);
     });
   }
-  // the company view (assets/company-tags.js) uses these
-  window.QuestionsUI = {
-    scope: function (ids, name) { state.ids = ids; state.idsName = name || ''; state.f = 'all'; state.q = '';
-      var inp = $('#qfSearch'), c = $('.qf-clear'); if (c) c.hidden = true;
-      if (inp) { inp.value = ''; inp.dataset.ph = inp.dataset.ph || inp.placeholder; inp.placeholder = ids ? 'Search ' + state.idsName + ' questions' : inp.dataset.ph; }
-      refresh();
-    },
-    cards: function () { return $$('.topic-section .q-card').filter(qid); },
-    id: qid, isDone: isDone, open: openCard, href: topicHref
-  };
+  window.QuestionsUI = { cards: function () { return $$('.topic-section .q-card').filter(qid); }, id: qid };   // for assets/company-tags.js
   function firstUndone(sec) { var l = qCards(sec); for (var i = 0; i < l.length; i++) if (!isDone(l[i])) return l[i]; return null; }
   function counts(topic) {
     var sec = document.getElementById('topic-' + topic);
@@ -319,7 +309,6 @@
   }
   function passes(card) {
     var f = state.f;
-    if (state.ids && !state.ids[qid(card)]) return false;
     if (f === 'easy' || f === 'medium' || f === 'hard') { if (card.dataset.diff !== f) return false; }
     else if (f === 'most') { if (!card.dataset.most) return false; }
     else if (f === 'notdone') { if (isDone(card)) return false; }
@@ -332,7 +321,7 @@
   }
   function apply() {
     placeToolbar();
-    var content = $('.content'), searching = !!(state.q || state.ids), shown = 0;
+    var content = $('.content'), searching = !!state.q, shown = 0;
     if (content) content.classList.toggle('qf-searching', searching);
     $$('.qf-chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === state.f)); });
     var act = activeTopic();
@@ -355,19 +344,18 @@
     // how many questions each filter would show in the open topic
     var asec = document.getElementById('topic-' + act);
     if (asec && act !== 'sysdesign') {
-      var keep = state.f, all = state.ids ? $$('.topic-section .q-card') : qCards(asec), q = state.q, count = !searching || !!(state.ids && !q); state.q = '';
+      var keep = state.f, all = qCards(asec), q = state.q; state.q = '';
       $$('.qf-chip').forEach(function (b) {
         state.f = b.dataset.f;
         var n = all.filter(passes).length, sp = b.querySelector('.qf-n');
-        if (sp) sp.textContent = count ? n : '';
+        if (sp) sp.textContent = searching ? '' : n;
       });
       state.f = keep; state.q = q;
     }
     emptySaved(!searching && state.f === 'saved' && !shown, act);
     var st = $('.qf-status');
     if (st) {
-      if (state.ids && !state.q) st.textContent = shown || state.f === 'all' ? '' : 'No ' + state.idsName + ' questions match this filter.';
-      else if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '"' + (state.ids ? ' in ' + state.idsName + ' questions' : oneTopic() ? '' : ' across all topics') : 'No questions match "' + state.q + '". Try another word.';
+      if (searching) st.textContent = shown ? shown + ' question' + (shown > 1 ? 's' : '') + ' match "' + state.q + '"' + (oneTopic() ? '' : ' across all topics') : 'No questions match "' + state.q + '". Try another word.';
       else if (state.f !== 'all') st.textContent = shown || state.f === 'saved' ? '' : (state.f === 'notdone' ? 'Everything in this topic is done. Nice work.' : 'No questions match this filter.');
       else st.textContent = '';
     }
@@ -457,9 +445,9 @@
       });
     });
     var act = activeTopic(), ac = counts(act);
-    $$('.qm-t').forEach(function (b) { var on = !state.ids && b.dataset.t === act; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    var cur = $('.qm-cur'); if (cur) cur.textContent = state.ids ? state.idsName : NAME[act] || act;
-    var cnt = $('.qm-cnt'); if (cnt) cnt.textContent = act === 'sysdesign' || state.ids ? '' : ac.done + '/' + ac.total;
+    $$('.qm-t').forEach(function (b) { var on = b.dataset.t === act; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    var cur = $('.qm-cur'); if (cur) cur.textContent = NAME[act] || act;
+    var cnt = $('.qm-cnt'); if (cnt) cnt.textContent = act === 'sysdesign' ? '' : ac.done + '/' + ac.total;
     $$('.qm-total').forEach(function (t) { t.textContent = tDone + ' of ' + tAll + ' questions done'; });
     apply();
   }
@@ -501,13 +489,10 @@
     return changed;
   }
 
-  // Company tags and the company view. Off for visitors until COMPANIES_LIVE is true; ?preview=companies shows it.
-  var COMPANIES_LIVE = false;
+  // "Asked at ..." on questions and the Company menu
   function companies() {
-    if (!COMPANIES_LIVE && new URLSearchParams(location.search).get('preview') !== 'companies') return;
-    window.DROIDLY_COMPANIES_PREVIEW = !COMPANIES_LIVE;
-    var c = el('link'); c.rel = 'stylesheet'; c.href = '/assets/company-tags.css?v=3e3a2bcf'; document.head.appendChild(c);
-    var s = el('script'); s.src = '/assets/company-tags.js?v=857a5e59'; document.head.appendChild(s);
+    var c = el('link'); c.rel = 'stylesheet'; c.href = '/assets/company-tags.css?v=4598252d'; document.head.appendChild(c);
+    var s = el('script'); s.src = '/assets/company-tags.js?v=6ab52090'; document.head.appendChild(s);
   }
 
   prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply(); watchOpen();
