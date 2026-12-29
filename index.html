@@ -213,9 +213,9 @@ footer{padding: 32px 48px;
       background: rgba(15,17,23,0.55);
       backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.28s ease;}
-.auth-overlay.open{opacity: 1; pointer-events: all;}
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0s 0.28s;}
+.auth-overlay.open{opacity: 1; visibility: visible; pointer-events: all; transition: opacity 0.28s ease;}
 .auth-box{background: var(--card);
       border-radius: 24px;
       width: 100%; max-width: 420px;
@@ -1079,11 +1079,13 @@ nav.nav-pinned .nav-menu{left:12px;right:12px}
     document.getElementById('authOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
     setTimeout(() => {
-      document.getElementById(tab === 'signin' ? 'siEmail' : 'suName')?.focus();
+      if (document.getElementById('authOverlay').classList.contains('open')) document.getElementById(tab === 'signin' ? 'siEmail' : 'suName')?.focus();
     }, 300);
   }
   function closeAuthModal() {
-    document.getElementById('authOverlay').classList.remove('open');
+    const o = document.getElementById('authOverlay');
+    o.classList.remove('open');
+    if (o.contains(document.activeElement)) document.activeElement.blur();      // or the phone keyboard and password prompt stay
     document.body.style.overflow = '';
     hideVerifyState();
   }
@@ -1623,7 +1625,7 @@ window.addEventListener('load', function () {
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') set(false); });
 })();
 </script>
-<script src="/assets/site-nav.js?v=6953a8e7" defer></script>
+<script src="/assets/site-nav.js?v=3b96e51c" defer></script>
 <script src="/assets/home-motion.js?v=8234beae" defer></script>
 <script src="/assets/home-bento.js?v=73eb9678" defer></script>
 <script src="/assets/home-companies.js?v=35b78847" defer></script>
