@@ -24,13 +24,6 @@ html body.uui-site .qtable .q-card.has-ct .q-number,html body.uui-site .qtable .
 .ct-l3 a:hover{color:var(--q-primary)}
 .ct-out{width:13px;height:13px;margin-left:2px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* signed out: blurred logos, placeholder cards and a small Sign in button */
-.ct-blur{display:inline-flex;align-items:center;gap:10px;filter:blur(5px) saturate(.75);opacity:.8;user-select:none;pointer-events:none}
-.ct-blur i{width:44px;height:14px;border-radius:5px;background:#9db3a6}
-html body.uui-site .ct-in{position:relative;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px 0 8px;border:0;border-radius:999px;background:#e3ece5;color:#1e3d2e;font-family:inherit;font-size:12px;line-height:16px;font-weight:600;cursor:pointer}
-html body.uui-site .ct-in::after{content:'';position:absolute;inset:-8px -4px}
-html body.uui-site .ct-in:hover{background:#d3e1d7}
-html body.uui-site .ct-in:focus-visible{outline:2px solid #2f5d46;outline-offset:2px}
-.ct-in svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ct-lockw{position:relative;min-height:112px;display:grid}
 .ct-locked .ct-list{filter:blur(4px);opacity:.75}
 .ct-ph{display:grid;align-content:center;gap:10px;min-height:112px;padding:14px;border:1px solid var(--q-border);border-radius:12px;background:var(--q-soft);box-sizing:border-box}
