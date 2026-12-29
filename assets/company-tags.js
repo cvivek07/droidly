@@ -1,7 +1,7 @@
 /*!
  * Droidly company tags on the Questions page and every topic page (loaded by questions-ui.js).
  * Data: assets/company-questions.json, built by tools/build_companies.py from the review sheet.
- *  - "Asked at Razorpay, Swiggy" under a question; the wording, role, date and source are inside the answer
+ *  - "Asked at Razorpay, Swiggy" with their logos under a question; the wording, role, date and source are inside the answer
  *  - tags from Droidly members (assets/community.js) join the same line and list
  *  - a Company menu next to the filters: every company's own page (/razorpay-android-interview-questions)
  */
@@ -18,22 +18,25 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function track(n, p) { try { if (typeof gtag === 'function') gtag('event', n, p || {}); } catch (e) { /* ignore */ } }
 
+  function mark(c) { return c && c.logo ? '<img class="co-i" src="' + esc(c.logo) + '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ''; }
+  function tile(c) { return c.logo ? '<span class="co-t has"><img src="' + esc(c.logo) + '" alt="" loading="lazy" decoding="async"></span>' : '<span class="co-t" aria-hidden="true">' + esc(c.name.charAt(0)) + '</span>'; }
+
   /* ---------- tags on a question ---------- */
   function tagText(id) {                                         // each company once, newest report first
-    var seen = {}, names = (D.q[id] || []).map(function (x) { return BY[x.c].name; }).concat((U[id] || []).map(function (x) { return x.company; }))
-      .filter(function (n) { return !seen[n] && (seen[n] = 1); });
-    return 'Asked at ' + names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
+    var seen = {}, l = (D.q[id] || []).map(function (x) { return BY[x.c]; }).concat((U[id] || []).map(function (x) { return BY[x.slug] || { name: x.company }; }))
+      .filter(function (c) { return !seen[c.name] && (seen[c.name] = 1); });
+    return 'Asked at ' + l.slice(0, 3).map(function (c) { return '<span class="co-n">' + mark(c) + esc(c.name) + '</span>'; }).join(', ') + (l.length > 3 ? ' +' + (l.length - 3) : '');
   }
   function details(id) {
     var box = el('section', 'ct-box'); box.setAttribute('data-tts-skip', '');
     box.innerHTML = '<h4 class="ct-h">Where candidates were asked this</h4><ul class="ct-list">' + (D.q[id] || []).map(function (x) {
       var c = BY[x.c], s = D.sources[x.s];
-      return '<li><div class="ct-l1">' + (c.url ? '<a href="' + esc(c.url) + '">' + esc(c.name) + '</a>' : '<b>' + esc(c.name) + '</b>') + '<span>' + esc(s.role) + '</span></div>' +
+      return '<li><div class="ct-l1">' + mark(c) + (c.url ? '<a href="' + esc(c.url) + '">' + esc(c.name) + '</a>' : '<b>' + esc(c.name) + '</b>') + '<span>' + esc(s.role) + '</span></div>' +
         '<div class="ct-l2">' + (x.k === 'topic' ? 'Topic: ' : '') + esc(x.a) + '</div>' +
         '<div class="ct-l3">' + (x.d ? esc(x.d) + ' · ' : '') + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + esc(s.site) + OUT + '</a>' : esc(s.site)) + '</div></li>';
     }).join('') + (U[id] || []).map(function (x) {
       var c = BY[x.slug];
-      return '<li><div class="ct-l1">' + (c && c.url ? '<a href="' + esc(c.url) + '">' + esc(x.company) + '</a>' : '<b>' + esc(x.company) + '</b>') + '</div>' +
+      return '<li><div class="ct-l1">' + mark(c) + (c && c.url ? '<a href="' + esc(c.url) + '">' + esc(x.company) + '</a>' : '<b>' + esc(x.company) + '</b>') + '</div>' +
         '<div class="ct-l3">' + x.n + (x.n === 1 ? ' Droidly member was' : ' Droidly members were') + ' asked this' + (x.month ? ' · ' + window.DroidlyCommunity.month(x.month) : '') + '</div></li>';
     }).join('') + '</ul>';
     return box;
@@ -43,7 +46,7 @@
       var id = UI.id(card), foot = $('.qa-foot', card), has = !!(D.q[id] || U[id]);
       $$('.ct-tag,.ct-box', card).forEach(function (e) { e.remove(); });
       card.classList.toggle('has-ct', has); if (!has) return;
-      var t = el('div', 'ct-tag'); t.textContent = tagText(id); $('.q-card-header', card).appendChild(t);
+      var t = el('div', 'ct-tag'); t.innerHTML = tagText(id); $('.q-card-header', card).appendChild(t);
       var box = details(id);
       if (foot) foot.parentNode.insertBefore(box, foot); else $('.q-answer-inner', card).appendChild(box);
     });
@@ -70,11 +73,12 @@
     btn = el('button', 'qf-chip ct-btn', '<span class="qf-l">Company</span>' + CHEV); btn.type = 'button';
     btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'ctPop');
     chips.insertBefore(btn, chips.children[1] || null);
-    pop = el('div', 'ct-pop', '<a class="ct-all" href="' + D.hub + '">All companies</a>' + D.companies.filter(function (c) { return c.url; }).map(function (c) {
-      return '<a href="' + esc(c.url) + '"><span>' + esc(c.name) + '</span><i>' + c.total + '</i></a>';
+    pop = el('div', 'ct-pop', '<a class="ct-all" href="' + D.hub + '"><span class="co-t" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span>All companies</span></a>' + D.companies.filter(function (c) { return c.url; }).map(function (c) {
+      return '<a href="' + esc(c.url) + '">' + tile(c) + '<span>' + esc(c.name) + '</span><i>' + c.total + '</i></a>';
     }).join(''));
     pop.id = 'ctPop'; pop.hidden = true; qf.classList.add('has-ct'); qf.appendChild(pop);
-    btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(pop.hidden); });
+    btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(pop.hidden, !e.detail); });   // detail 0: opened with the keyboard
+    btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); toggle(true, true); } });
     document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { toggle(false); btn.focus(); } });
     pop.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) track('company_open', { page: a.getAttribute('href') }); });
@@ -84,12 +88,12 @@
       (l[i] || l[e.key === 'ArrowDown' ? 0 : l.length - 1]).focus();
     });
   }
-  function toggle(on) {
+  function toggle(on, keys) {
     pop.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (!on) return;
     var qf = pop.parentNode.getBoundingClientRect(), b = btn.getBoundingClientRect();
     pop.style.top = (b.bottom - qf.top + 8) + 'px';
     pop.style.left = Math.max(0, Math.min(b.left - qf.left, qf.width - pop.offsetWidth)) + 'px';
-    $('a', pop).focus({ preventScroll: true });
+    if (keys) $('a', pop).focus({ preventScroll: true });
     track('company_menu_open');
   }
 

@@ -22,5 +22,6 @@ D.companies.filter(c => c.url).concat({ name: 'hub', url: D.hub }).forEach(c => 
     assert(fs.existsSync(path.join(root, f + '.html')) || fs.existsSync(path.join(root, f, 'index.html')), c.name + ' link ' + u);
   }
 });
+D.companies.forEach(c => assert(!c.logo || fs.existsSync(path.join(root, c.logo)), c.name + ' logo'));
 assert(home.includes(`href="${D.hub}"`), 'homepage links to the hub');
 console.log('companies.test.js: ok');

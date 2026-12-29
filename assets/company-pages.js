@@ -52,7 +52,8 @@
       q.querySelector('.st-next').insertAdjacentElement('beforebegin', C.button(q.dataset.id, q.querySelector('.st-qq').textContent, main.dataset.name));
     });
     if (slug) { members(); window.addEventListener('droidly:question-tagged', members); }
-    C.open('company_experiences', { p_slug: slug || null }).then(function (l) {
+    Promise.all([C.open('company_experiences', { p_slug: slug || null }), C.companies()]).then(function (r) {
+      var l = r[0];
       var box = main.querySelector('#cpShared'); if (!box || !l.length) return;
       box.hidden = false; box.querySelector('.cm-xps').innerHTML = l.map(function (x) { return C.experience(x, !slug); }).join('');
     }).catch(function () { /* the page works without them */ });

@@ -9,7 +9,7 @@ Writes
 - share-interview-experience.html (the form itself is drawn by assets/share-experience.js)
 - the "By company" slider on the homepage (between the companies:start and companies:end comments in index.html)
 - sitemap.xml
-A company's logo is assets/companies/<slug>.svg, .webp or .png. Without a file the slider shows the company's initial.
+A company's logo is assets/companies/<slug>.svg, .webp or .png. Without a file, logo tiles show the company's initial and lines of text show only its name.
 
 Rows marked Reject are left out, everything else is used. "In Droidly?" = Yes tags that Droidly question. "Close match" and
 "New" rows are other questions, so they never tag one: the company page lists them, with a link to the similar question.
@@ -92,6 +92,22 @@ def crumbs(*items):
             + f'<span aria-current="page">{esc(items[-1][0])}</span></nav>')
 
 
+def logo_file(slug):
+    return next((f'/assets/companies/{slug}.{ext}' for ext in ('svg', 'webp', 'png') if os.path.exists(os.path.join(ROOT, f'assets/companies/{slug}.{ext}'))), '')
+
+
+def tile(c, cls='co-t'):
+    """The logo in a square tile; the company's name is always next to it."""
+    f = logo_file(c['slug'])
+    return f'<span class="{cls} has"><img src="{f}" alt="" loading="lazy" decoding="async"/></span>' if f else f'<span class="{cls}" aria-hidden="true">{esc(c["name"][0])}</span>'
+
+
+def named(slug, name):
+    """A company name in a line of text, with its small logo"""
+    f = logo_file(slug)
+    return f'<span class="co-n">{f"""<img class="co-i" src="{f}" alt="" width="18" height="18" loading="lazy" decoding="async"/>""" if f else ""}{esc(name)}</span>'
+
+
 def share_box(co=None):
     q = f'Interviewed at {esc(co["name"])}?' if co else 'Interviewed for an Android role?'
     return (f'<section class="st-sec cp-share"><div><h2>{q}</h2><p>Share how it went and help the next person prepare.</p></div>'
@@ -164,8 +180,8 @@ def company_page(co, companies, data):
     rep = collections.OrderedDict()
     for r in sorted(rows, key=lambda r: -when(r['d'])): rep.setdefault((r['role'], r['site'], r['url'], r['d'], r['report']), []).append(r)
     reps = ''.join(f'<li><p class="cp-q">{esc(k[0] or "List of questions, role not stated")}</p><span class="cp-m">{plural(len(l), "question")} · {src(l[0])}</span></li>' for k, l in rep.items())
-    others_nav = ''.join(f'<a href="{c["url"]}">{esc(c["name"])}<small>{plural(c["total"], "question")}</small></a>' for c in companies if c['url'] and c is not co)
-    body = (crumbs(('Droidly', '/'), ('Questions by company', '/' + HUB), (name, '')) + SU.hero(f'Asked at {name}', h1, intro, stats, acts if cards else acts[acts.index('<a'):])
+    others_nav = ''.join(f'<a href="{c["url"]}">{tile(c)}<span>{esc(c["name"])}<small>{plural(c["total"], "question")}</small></span></a>' for c in companies if c['url'] and c is not co)
+    body = (crumbs(('Droidly', '/'), ('Questions by company', '/' + HUB), (name, '')) + SU.hero(f'Asked at {name}', h1, intro, stats, acts if cards else acts[acts.index('<a'):]).replace('<div class="st-tags">', '<div class="st-tags">' + tile(co), 1)
             + f'<div class="st-player" hidden aria-live="polite"><div class="st-player-t"><b>Question <span data-st-i>1</span> of <span data-st-n>{len(byq)}</span></b>'
               f'<span class="st-score"><span>{ic("check", 16)}<b data-st-k>0</b> knew</span><span>{ic("rotate-ccw", 16)}<b data-st-r>0</b> to revisit</span></span>'
               f'<button type="button" class="st-x" data-st-exit>Exit</button></div><span class="st-track"><i data-st-bar></i></span></div>'
@@ -186,12 +202,12 @@ def company_page(co, companies, data):
 def hub_page(companies, tagged, title):
     paged, small = [c for c in companies if c['url']], [c for c in companies if not c['url']]
     total, reports = sum(c['total'] for c in companies), sum(len(c['reports']) for c in companies)
-    cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span>'
+    cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><span class="cp-co-h">{tile(c)}<span><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span></span></span>'
                     f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
     common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
-    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{esc(", ".join(sorted({r["c"] for r in rs}, key=str.lower)))}</span></li>' for n, qid, rs in common)
+    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{", ".join(named(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></li>' for n, qid, rs in common)
     rest = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + (f'<a class="cp-like" href="{q_href(r["id"])}">{"Read the answer" if r["match"] == "Yes" else "Similar question: " + esc(title[r["id"]])}</a>' if r['id'] else '')
-                   + f'<span class="cp-m">{esc(c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
+                   + f'<span class="cp-m">{named(c["slug"], c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
     h1 = 'Company-wise Android Interview Questions'
     intro = (f'What Android candidates say they were asked, sorted by company: {total} questions and topics, nearly all from {reports} interview reports at {len([c for c in companies if c["reports"]])} companies, including '
              + join([c['name'] for c in paged[:5]]) + '. Pick your company to see its questions, coding tasks and design rounds, with answers.')
@@ -217,19 +233,12 @@ def share_page():
          h1, body, [('Droidly', '/'), ('Questions by company', '/' + HUB), (h1, '/' + SHARE)], [], script='share-experience')
 
 
-def logo(c):
-    for ext in ('svg', 'webp', 'png'):
-        f = f'assets/companies/{c["slug"]}.{ext}'
-        if os.path.exists(os.path.join(ROOT, f)): return f'<span class="hm-co-l has"><img src="/{f}" alt="" loading="lazy" decoding="async"/></span>'
-    return f'<span class="hm-co-l" aria-hidden="true">{esc(c["name"][0])}</span>'
-
-
 def home(companies):
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf-8').read()
     paged = [c for c in companies if c['url']]
     def row(l):
         return '<div class="hm-co-row"><div class="hm-co-track">' + ''.join(
-            f'<a class="hm-co" href="{c["url"]}" data-c="{c["slug"]}">{logo(c)}<span class="hm-co-t"><b>{esc(c["name"])}</b><small>{plural(c["total"], "question")}</small></span></a>' for c in l) + '</div></div>'
+            f'<a class="hm-co" href="{c["url"]}" data-c="{c["slug"]}">{tile(c, "hm-co-l")}<span class="hm-co-t"><b>{esc(c["name"])}</b><small>{plural(c["total"], "question")}</small></span></a>' for c in l) + '</div></div>'
     sec = f"""<!-- companies:start (tools/build_companies.py) -->
 <section class="hm-sec hm-sec-tight" id="companies">
   <div class="hm-wrap">
@@ -282,7 +291,7 @@ def main():
             k = (r['role'], r['site'], r['url'])
             if k not in at: at[k] = len(sources); sources.append(dict(role=k[0], site=k[1], url=k[2]))
             q[qid].append(dict(c=r['slug'], a=r['a'], k=r['kind'], d=r['d'], s=at[k]))
-    json.dump(dict(v=1, hub='/' + HUB, companies=[dict(id=c['slug'], name=c['name'], total=c['total'], url=c['url']) for c in companies], sources=sources, q=q),
+    json.dump(dict(v=1, hub='/' + HUB, companies=[dict(id=c['slug'], name=c['name'], total=c['total'], url=c['url'], logo=logo_file(c['slug'])) for c in companies], sources=sources, q=q),
               open(os.path.join(ROOT, 'assets/company-questions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools/apply_site.py'), ROOT] + made, check=True, stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable, os.path.join(ROOT, 'tools/version_assets.py')], check=True)
