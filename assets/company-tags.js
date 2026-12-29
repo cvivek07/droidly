@@ -1,7 +1,7 @@
 /*!
  * Droidly company tags on the Questions page and every topic page (loaded by questions-ui.js).
  * Data: assets/company-questions.json, built by tools/build_companies.py from the review sheet.
- *  - "Asked at Razorpay, Swiggy" with their logos under a question; the wording, role, date and source are inside the answer
+ *  - "Asked at" and the company logos under a question; the names, wording, role, date and source are inside the answer
  *  - tags from Droidly members (assets/community.js) join the same line and list
  *  - a Company menu next to the filters: every company's own page (/razorpay-android-interview-questions)
  */
@@ -25,7 +25,7 @@
   function tagText(id) {                                         // each company once, newest report first
     var seen = {}, l = (D.q[id] || []).map(function (x) { return BY[x.c]; }).concat((U[id] || []).map(function (x) { return BY[x.slug] || { name: x.company }; }))
       .filter(function (c) { return !seen[c.name] && (seen[c.name] = 1); });
-    return 'Asked at ' + l.slice(0, 3).map(function (c) { return '<span class="co-n">' + mark(c) + esc(c.name) + '</span>'; }).join(', ') + (l.length > 3 ? ' +' + (l.length - 3) : '');
+    return 'Asked at ' + l.slice(0, 3).map(function (c) { return c.logo ? '<img class="co-l" src="' + esc(c.logo) + '" alt="' + esc(c.name) + '" title="' + esc(c.name) + '" loading="lazy" decoding="async">' : '<span class="co-n">' + esc(c.name) + '</span>'; }).join(' ') + (l.length > 3 ? ' <span>+' + (l.length - 3) + '</span>' : '');
   }
   function details(id) {
     var box = el('section', 'ct-box'); box.setAttribute('data-tts-skip', '');

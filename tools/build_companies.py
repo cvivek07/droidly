@@ -25,6 +25,7 @@ HUB = 'company-wise-android-interview-questions'
 SUFFIX = '-android-interview-questions'
 MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
 SHARE = 'share-interview-experience'
+DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred'}      # can't be seen on the dark hero without a white tile
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
 
@@ -106,6 +107,12 @@ def named(slug, name):
     """A company name in a line of text, with its small logo"""
     f = logo_file(slug)
     return f'<span class="co-n">{f"""<img class="co-i" src="{f}" alt="" width="18" height="18" loading="lazy" decoding="async"/>""" if f else ""}{esc(name)}</span>'
+
+
+def alone(slug, name):
+    """Only the logo, for lists of companies under a question; the name if we have no logo"""
+    f = logo_file(slug)
+    return f'<img class="co-l" src="{f}" alt="{esc(name)}" title="{esc(name)}" loading="lazy" decoding="async"/>' if f else f'<span class="co-n">{esc(name)}</span>'
 
 
 def share_box(co=None):
@@ -205,15 +212,20 @@ def hub_page(companies, tagged, title):
     cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><span class="cp-co-h">{tile(c)}<span><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span></span></span>'
                     f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
     common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
-    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{", ".join(named(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></li>' for n, qid, rs in common)
+    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who">{" ".join(alone(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></li>' for n, qid, rs in common)
     rest = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + (f'<a class="cp-like" href="{q_href(r["id"])}">{"Read the answer" if r["match"] == "Yes" else "Similar question: " + esc(title[r["id"]])}</a>' if r['id'] else '')
                    + f'<span class="cp-m">{named(c["slug"], c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
     h1 = 'Company-wise Android Interview Questions'
     intro = (f'What Android candidates say they were asked, sorted by company: {total} questions and topics, nearly all from {reports} interview reports at {len([c for c in companies if c["reports"]])} companies, including '
              + join([c['name'] for c in paged[:5]]) + '. Pick your company to see its questions, coding tasks and design rounds, with answers.')
     acts = f'<a class="st-btn st-btn-w" href="{paged[0]["url"]}">Start with {esc(paged[0]["name"])}</a><a class="st-btn st-btn-o" href="/questions">All 600+ questions</a>'
+    # logos without a tile, so only the ones that stand out on the dark green; the rest are in "+n"
+    row = [c for c in paged if c['slug'] not in DARK_LOGOS and logo_file(c['slug'])][:12]
+    wall = (''.join(f'<a href="{c["url"]}"><img src="{logo_file(c["slug"])}" alt="{esc(c["name"])}" title="{esc(c["name"])}" decoding="async"/></a>' for c in row)
+            + f'<a class="cp-more" href="#pick" aria-label="See all {len(paged)} companies"><span class="cp-wide">+{len(paged) - len(row)}</span><span class="cp-small">+{len(paged) - 6}</span></a>')
     body = (crumbs(('Droidly', '/'), ('Android interview questions', '/questions'), ('By company', '')) + SU.hero('By company', h1, intro, [(len(paged), 'company pages'), (total, 'questions'), (reports, 'interview reports')], acts).replace('<h1>Company-wise', '<h1><span class="cp-nb">Company-wise</span>')
-            + f'<section class="st-sec"><h2 class="st-h2">Pick a company</h2><div class="cp-grid">{cards}</div></section>'
+            .replace('<div class="st-stats">', f'<nav class="cp-logos" aria-label="Popular companies">{wall}</nav><div class="st-stats">')
+            + f'<section class="st-sec" id="pick"><h2 class="st-h2">Pick a company</h2><div class="cp-grid">{cards}</div></section>'
             + shared('Latest interview experiences') + share_box()
             + f'<section class="st-sec"><h2 class="st-h2">Questions asked at the most companies</h2><ul class="cp-list">{com}</ul></section>'
             + (f'<section class="st-sec"><h2 class="st-h2">Also asked at {esc(join([c["name"] for c in small]))}</h2><ul class="cp-list">{rest}</ul></section>' if rest else '')

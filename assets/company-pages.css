@@ -1,5 +1,15 @@
 /* Company pages and the company-wise hub (tools/build_companies.py), on top of sets.css */
 .cp .st-hero h1{text-wrap:balance}
+.cp-logos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:26px}
+.cp-logos a{display:block;border-radius:6px;transition:opacity .15s}
+.cp-logos a:hover{opacity:.8}
+.cp .cp-logos a:focus-visible{outline-color:#fff;outline-offset:4px}
+.cp-logos img{display:block;width:auto;height:32px;max-width:64px;object-fit:contain;border-radius:6px}
+.cp-logos .cp-more{font-size:16px;line-height:24px;font-weight:500;color:#fff;text-decoration:none}
+.cp-small{display:none}
+#pick{scroll-margin-top:96px}
+@media (max-width:1023px){.cp-logos{gap:12px 14px}.cp-logos img{height:28px;max-width:56px}}
+@media (max-width:767px){.cp-logos{flex-wrap:nowrap;gap:14px;margin-top:22px}.cp-logos img{height:28px;max-width:48px}.cp-logos a:nth-child(n+7):not(.cp-more),.cp-wide{display:none}.cp-small{display:inline}}
 .cp-asked{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--s-soft);box-shadow:inset 0 0 0 1px var(--s-line)}
 .cp-asked ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cp-asked li{font-size:15px;line-height:22px;color:var(--s-fg)}
@@ -21,7 +31,7 @@
 .cp-q{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--s-fg);text-decoration:none}
 a.cp-q:hover{color:var(--s-pri);text-decoration:underline}
 .cp-like{grid-column:1;grid-row:2;font-size:14px}
-.cp-who{grid-column:1 / -1;line-height:26px}
+.cp-who{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px;line-height:20px}
 .cp-m{grid-column:2;grid-row:1;line-height:24px;white-space:nowrap}
 .cp-note{margin:0 0 20px;max-width:720px;font-size:16px;line-height:26px;color:var(--s-body)}
 .cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -32,7 +42,6 @@ a.cp-q:hover{color:var(--s-pri);text-decoration:underline}
 .cp-co-h > span:last-child{display:grid;gap:2px;min-width:0;font-size:14px;line-height:20px;color:var(--s-body)}
 .cp-co .co-t{width:52px;height:52px;border-radius:13px;font-size:22px}.cp-co .co-t.has{padding:7px}
 .st-tags .co-t{width:60px;height:60px;border-radius:15px;font-size:26px}.st-tags .co-t.has{padding:9px;box-shadow:none}
-.cp-who .co-n:first-child .co-i{margin-left:0}
 .cp-co small{font-size:13px;line-height:18px;color:var(--s-muted)}
 .cp-cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .cp-cos a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--s-line);font-size:15px;line-height:22px;font-weight:600;color:var(--s-fg);text-decoration:none}
