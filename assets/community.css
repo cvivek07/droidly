@@ -3,10 +3,11 @@
 .co-n{white-space:nowrap}
 .cm-xp h3 .co-i,.cm-mine .co-i{margin-left:0 !important}
 html body .co-i{display:inline-block;width:18px;height:18px;margin:0 5px 0 4px;object-fit:contain;vertical-align:-4px;border-radius:4px}
-/* signed out: blurred logos and a small Sign in button */
-.ct-blur{display:inline-flex;align-items:center;gap:10px;filter:blur(5px) saturate(.75);opacity:.8;user-select:none;pointer-events:none}
-.ct-blur > *{flex:none}
-.ct-blur i{width:44px;height:14px;border-radius:5px;background:#9db3a6}
+/* signed out: blurred shapes in place of logos, and a small Sign in button */
+.ct-blur{display:inline-flex;align-items:center;gap:10px;filter:blur(3.5px);user-select:none;pointer-events:none}
+.ct-blur i{flex:none;width:20px;height:20px;border-radius:7px;background:#9fb5a8}
+.ct-blur i:nth-child(3n+2){width:40px;height:15px;border-radius:6px;background:#b4beb8}
+.ct-blur i:nth-child(3n){border-radius:50%;background:#8ea79a}
 html body.uui-site .ct-in{position:relative;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px 0 8px;border:0;border-radius:999px;background:#e3ece5;color:#1e3d2e;font-family:inherit;font-size:12px;line-height:16px;font-weight:600;cursor:pointer}
 html body.uui-site .ct-in::after{content:'';position:absolute;inset:-8px -4px}
 html body.uui-site .ct-in:hover{background:#d3e1d7}

@@ -491,8 +491,8 @@
 
   // "Asked at ..." on questions, the Company menu and "I was asked this"
   function companies() {
-    ['/assets/company-tags.css?v=d17e77dd', '/assets/community.css?v=e0826ac4'].forEach(function (h) { var c = el('link'); c.rel = 'stylesheet'; c.href = h; document.head.appendChild(c); });
-    ['/assets/company-tags.js?v=e453c5b9', '/assets/community.js?v=db0fb83c'].forEach(function (u) { var s = el('script'); s.src = u; s.async = false; document.head.appendChild(s); });
+    ['/assets/company-tags.css?v=d17e77dd', '/assets/community.css?v=63ed6d1c'].forEach(function (h) { var c = el('link'); c.rel = 'stylesheet'; c.href = h; document.head.appendChild(c); });
+    ['/assets/company-tags.js?v=886cfca3', '/assets/community.js?v=db0fb83c'].forEach(function (u) { var s = el('script'); s.src = u; s.async = false; document.head.appendChild(s); });
   }
 
   prepareCards(); prepareTables(); prepareHeaders(); prepareToolbar(); wrapSwitch(); apply(); watchOpen();

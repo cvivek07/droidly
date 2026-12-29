@@ -2,7 +2,7 @@
    question pages) takes its place when a question opens. If it can't load, the short answer and its link stay.
    Also from Droidly members (assets/community.js): "I was asked this", how many were asked each question here, other
    questions they tagged for this company, and the interview experiences they shared.
-   All-companies page: the logos under a question are blurred with a Sign in button until the reader signs in. */
+   All-companies page: shapes stand in for the logos under a question, with a Sign in button, until the reader signs in. */
 (function () {
   'use strict';
   var main = document.querySelector('main.cp'); if (!main) return;
@@ -53,24 +53,22 @@
     if (!C.signedIn()) {
       l.forEach(function (w) {
         if (w.querySelector('.ct-in')) return;
-        var b = document.createElement('button'), n = w.querySelectorAll('[data-c]').length; b.type = 'button'; b.className = 'ct-in'; b.innerHTML = LOCK + 'Sign in';
+        var b = document.createElement('button'), n = w.querySelectorAll('.ct-blur i').length; b.type = 'button'; b.className = 'ct-in'; b.innerHTML = LOCK + 'Sign in';
         b.setAttribute('aria-label', 'Sign in to see the ' + n + ' companies that asked this');
         b.addEventListener('click', function () { if (typeof gtag === 'function') gtag('event', 'asked_at_sign_in', { on: 'all_companies' }); C.signIn('asked_at'); });
         w.appendChild(b);
       });
       return;
     }
-    C.companies().then(function (cs) {
-      var name = {}; cs.forEach(function (c) { name[c.id] = c.name; });
+    fetch('/assets/company-questions.json').then(function (r) { return r.json(); }).then(function (d) {
+      var by = {}; d.companies.forEach(function (c) { by[c.id] = c; });
       l.forEach(function (w) {
-        var b = w.querySelector('.ct-in'), box = w.querySelector('.ct-blur'); if (b) b.remove(); if (!box) return;
-        box.querySelectorAll('[data-c]').forEach(function (e) {
-          var n = name[e.dataset.c] || ''; if (e.tagName === 'IMG') { e.alt = e.title = n; return; }
-          var t = document.createElement('span'); t.className = 'co-n'; t.textContent = n; e.replaceWith(t);
-        });
-        box.className = 'cp-seen'; box.removeAttribute('aria-hidden');
+        var seen = {}, cs = (d.q[w.dataset.q] || []).map(function (x) { return by[x.c]; }).filter(function (c) { return !seen[c.id] && (seen[c.id] = 1); });
+        cs.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+        w.innerHTML = '<span class="cp-seen">' + cs.map(function (c) {
+          var n = C.esc(c.name); return c.logo ? '<img class="co-l" src="' + C.esc(c.logo) + '" alt="' + n + '" title="' + n + '" loading="lazy" decoding="async">' : '<span class="co-n">' + n + '</span>'; }).join('') + '</span>';
       });
-    });
+    }).catch(function () { /* the shapes stay */ });
   }
   function community() {
     var C = window.DroidlyCommunity;
