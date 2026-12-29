@@ -187,6 +187,8 @@ html body.uui-site .qtable .q-card.open .q-answer-inner{padding:24px !important}
 
 /* search across topics: the open topic first, a small label per topic */
 html body.uui-site .content.qf-searching{display:flex;flex-direction:column}
+/* full width even while a topic's rows are off screen and not laid out yet (content-visibility) */
+html body.uui-site .content.qf-searching .topic-section{width:100%}
 html body.uui-site .content.qf-searching .qm-topics{order:-2}
 html body.uui-site .content.qf-searching .topic-section{padding-top:0 !important;padding-bottom:16px !important}
 html body.uui-site .content.qf-searching .topic-section.active{order:-1;display:block !important;padding-top:16px !important}
