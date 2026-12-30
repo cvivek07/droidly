@@ -29,6 +29,7 @@ HUB = 'company-wise-android-interview-questions'
 SUFFIX = '-android-interview-questions'
 MIN_PAGE = 4          # fewer questions than this: listed on the hub page, no page of its own
 SHARE = 'share-interview-experience'
+SHOWN = 4            # company logos under a question on the hub page, then "+5"
 DARK_LOGOS = {'uber', 'razorpay', 'meesho', 'paytm', 'cred', 'incred', 'expedia', 'urban-company', 'mercedes-benz', 'wipro', 'paypal', 'booking-com'}      # can't be seen on the dark hero without a white tile
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 LONG = dict(zip(MONTHS, 'January February March April May June July August September October November December'.split()))
@@ -229,7 +230,9 @@ def hub_page(companies, tagged, title):
     cards = ''.join(f'<a class="cp-co" href="{c["url"]}"><span class="cp-co-h">{tile(c)}<span><b>{esc(c["name"])}</b><span>{plural(c["total"], "question")}</span></span></span>'
                     f'<small>{esc(", ".join(c["top"]))}</small></a>' for c in paged)
     common = sorted(((len({r['slug'] for r in rs}), qid, rs) for qid, rs in tagged.items()), key=lambda x: (-x[0], x[1]))[:12]
-    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who"><span class="ct-blur" aria-hidden="true">{"".join(alone(*x) for x in sorted({(r["slug"], r["c"]) for r in rs}, key=lambda x: x[1].lower()))}</span></span></li>' for n, qid, rs in common)
+    size = {c['slug']: c['total'] for c in companies}
+    def few(rs): return sorted({(r['slug'], r['c']) for r in rs}, key=lambda x: (not logo_file(x[0]), -size[x[0]], x[1].lower()))[:SHOWN]      # companies with a logo and the most questions first
+    com = ''.join(f'<li><a class="cp-q" href="{q_href(qid)}">{esc(title[qid])}</a><span class="cp-m">{n} companies</span><span class="cp-who" data-n="{n}"><span class="ct-blur" aria-hidden="true">{"".join(alone(*x) for x in few(rs))}</span>{f"<span class=cp-plus>+{n - SHOWN}</span>" if n > SHOWN else ""}</span></li>' for n, qid, rs in common)
     rest = ''.join(f'<li><p class="cp-q">{esc(r["a"])}</p>' + like(r, title)
                    + f'<span class="cp-m">{named(c["slug"], c["name"])} · {src(r)}</span></li>' for c in small for r in c['rows'])
     h1 = 'Company-wise Android Interview Questions'

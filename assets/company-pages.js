@@ -53,7 +53,7 @@
     if (!C.signedIn()) {
       l.forEach(function (w) {
         if (w.querySelector('.ct-in')) return;
-        var b = document.createElement('button'), n = w.querySelectorAll('[data-c]').length; b.type = 'button'; b.className = 'ct-in'; b.innerHTML = LOCK + 'Sign in';
+        var b = document.createElement('button'), n = w.dataset.n; b.type = 'button'; b.className = 'ct-in'; b.innerHTML = LOCK + 'Sign in';
         b.setAttribute('aria-label', 'Sign in to see the ' + n + ' companies that asked this');
         b.addEventListener('click', function () { if (typeof gtag === 'function') gtag('event', 'asked_at_sign_in', { on: 'all_companies' }); C.signIn('asked_at'); });
         w.appendChild(b);
