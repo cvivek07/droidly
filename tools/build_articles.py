@@ -9,7 +9,7 @@ import datetime, html, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-ARTICLES = ['fix_anr', 'solid_principles', 'debugging_android_studio', 'baseline_profiles']
+ARTICLES = ['sd_questions', 'fix_anr', 'solid_principles', 'debugging_android_studio', 'baseline_profiles']
 SKIP = {'shots'}   # helper modules in tools/articles, not articles            # newest first
 TODAY = datetime.date.today().isoformat()
 AUTHOR = {'name': 'Vivek Choudhary', 'role': 'Android engineer, founder of Droidly',
@@ -24,7 +24,15 @@ def load(path, name):
 
 C = load(os.path.join(ROOT, 'tools', 'build_courses.py'), 'build_courses')   # esc, md, hl, block, crumbs
 SHOTS = load(os.path.join(ROOT, 'tools', 'articles', 'shots.py'), 'shots').SHOTS   # drawn Android Studio panels
-esc, md, hl = C.esc, C.md, C.hl
+esc, hl, plain_md = C.esc, C.hl, C.md
+
+
+def md(s):
+    """The course markup, plus [links](/to-our-own-pages)"""
+    return re.sub(r'\[([^\]]+)\]\((/[^)\s]*)\)', r'<a href="\2">\1</a>', plain_md(s))
+
+
+C.md = md      # C.block uses it too
 
 
 def ic(name, cls='ic'):

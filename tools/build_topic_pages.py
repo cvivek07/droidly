@@ -244,7 +244,7 @@ def sysdesign_page(sd):
 {byline()}
 <section class="st-sec"><h2 class="st-h2">All {len(sd["items"])} designs</h2>{SU.sd_grid([it["href"] for it in sd["items"]], numbered=True)}</section>
 <section class="st-sec" id="asked"><div class="cp-sh"><h2 class="st-h2">System design questions companies asked <span>{dq["total"]}</span></h2><a class="cp-go" href="/company-wise-android-interview-questions">Questions by company</a></div>
-<p class="cp-note">What Android candidates say they were asked at {dq["companies"]} companies, grouped by topic. Each question links to the report it came from.</p>{asked}</section>
+<p class="cp-note">What Android candidates say they were asked at {dq["companies"]} companies, grouped by topic. Each question links to the report it came from. <a href="/articles/android-system-design-questions-asked">See what they have in common</a>.</p>{asked}</section>
 <section class="st-sec st-steps"><h2 class="st-h2">How to answer an Android system design question</h2><ol>{st}</ol></section>
 {practice_box('sysdesign', h1, top=False)}
 <section class="tp-more"><h2>Topics that come up in design rounds</h2><div class="tp-grid">{related}</div><p><a class="tp-all" href="/questions">See all 600+ questions in the question bank{ic("arrow-right")}</a></p></section>
