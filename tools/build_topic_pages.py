@@ -218,7 +218,11 @@ def sysdesign_page(sd):
     import sets_ui as SU
     slug = SD_SLUG; h1 = 'Android System Design Interview Questions'
     title = 'Android System Design Interview Questions | Droidly'
-    desc = f'{len(sd["items"])} Android system design interview walkthroughs: chat, feeds, payments, image loading, downloads, maps and more, plus a step-by-step way to answer them.'
+    # the questions companies asked, by topic: written by tools/build_companies.py
+    dq = json.load(open(os.path.join(ROOT, 'tools/company-designs.json'), encoding='utf-8'))
+    desc = f'{len(sd["items"])} Android system design walkthroughs, plus {dq["total"]} design questions candidates were asked at Meta, Google, Uber, PhonePe and more.'
+    chev = '<svg class="dq-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+    asked = ''.join(f'<details class="dq"{" open" if i == 0 else ""}><summary><h3>{esc(t["topic"])}</h3><span>{t["n"]} question{"" if t["n"] == 1 else "s"}</span>{chev}</summary><ul class="cp-list">{t["html"]}</ul></details>' for i, t in enumerate(dq['topics']))
     steps = [
         ('Clarify the scope', 'Ask which screens and flows matter, who the users are, and whether you are designing the Android client, the backend, or both. Write down 3–5 functional requirements.'),
         ('Agree on the constraints', 'Offline support, network quality, battery, memory, app size, privacy and scale. On mobile these drive most of the design.'),
@@ -233,18 +237,22 @@ def sysdesign_page(sd):
              'offline support and the edge cases interviewers probe.')
     acts = (f'<a class="st-btn st-btn-w" href="{esc(sd["items"][0]["href"])}">{ic("book-open")}Start with {esc(sd["items"][0]["q"])}</a>'
             f'<a class="st-btn st-btn-o" href="/top-5-android-system-design-interview-questions">The top 5 first</a>')
-    top = SU.hero(f'{len(sd["items"])} design walkthroughs', h1, intro, [(len(sd['items']), 'designs'), ('5 steps', 'the same way for each'), ('Diagrams', 'in every walkthrough')], acts)
+    top = SU.hero(f'{len(sd["items"])} design walkthroughs', h1, intro, [(len(sd['items']), 'designs'), (dq['total'], 'questions from real interviews'), ('Diagrams', 'in every walkthrough')], acts)
     out = head(title, desc, slug, ld_for(title, desc, slug, h1)) + f"""<main class="st" id="top">
 {crumb("System design")}
 {top}
 {byline()}
 <section class="st-sec"><h2 class="st-h2">All {len(sd["items"])} designs</h2>{SU.sd_grid([it["href"] for it in sd["items"]], numbered=True)}</section>
+<section class="st-sec" id="asked"><div class="cp-sh"><h2 class="st-h2">System design questions companies asked <span>{dq["total"]}</span></h2><a class="cp-go" href="/company-wise-android-interview-questions">Questions by company</a></div>
+<p class="cp-note">What Android candidates say they were asked at {dq["companies"]} companies, grouped by topic. Each question links to the report it came from.</p>{asked}</section>
 <section class="st-sec st-steps"><h2 class="st-h2">How to answer an Android system design question</h2><ol>{st}</ol></section>
 {practice_box('sysdesign', h1, top=False)}
 <section class="tp-more"><h2>Topics that come up in design rounds</h2><div class="tp-grid">{related}</div><p><a class="tp-all" href="/questions">See all 600+ questions in the question bank{ic("arrow-right")}</a></p></section>
 </main>
 """ + FOOT
-    return slug, SU.add_assets(out), title, desc
+    out = SU.add_assets(out); i = out.lower().index('</head>')
+    out = out[:i] + '<link rel="stylesheet" href="/assets/company-pages.css"/>\n<link rel="stylesheet" href="/assets/community.css"/>\n<link rel="stylesheet" href="/assets/design-tags.css"/>\n' + out[i:]
+    return slug, out, title, desc
 
 # ---------- Pages by experience level ----------
 # Topic weights are the same ones the roadmap engine uses (assets/readiness.js, BASE_WEIGHTS).

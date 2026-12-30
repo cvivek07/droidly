@@ -1,0 +1,25 @@
+/* System design questions by company: the topic groups on the system design page (.dq) and "Asked at" on a walkthrough (.da) */
+.dq{margin:0 0 12px;border:1px solid var(--s-line);border-radius:16px;background:#fff;overflow:hidden}
+.dq summary{display:flex;align-items:center;gap:6px 16px;padding:18px 22px;cursor:pointer;list-style:none}
+.dq summary::-webkit-details-marker{display:none}
+.dq summary h3{margin:0;font-size:17px;line-height:26px;font-weight:600;color:var(--s-fg)}
+.dq summary span{margin-left:auto;font-size:14px;line-height:20px;color:var(--s-muted);white-space:nowrap}
+.dq summary:hover h3{color:var(--s-pri)}
+.dq summary:focus-visible{outline:2px solid var(--s-pri);outline-offset:-2px;border-radius:16px}
+.dq-chev{flex:none;color:var(--s-muted);transition:transform .15s}
+.dq[open] .dq-chev{transform:rotate(180deg)}
+.dq .cp-list{border:0;border-top:1px solid var(--s-line);border-radius:0}
+.cp-m .dq-co{font-weight:500;color:var(--s-fg);text-decoration:none}
+.cp-m .dq-co:hover{text-decoration:underline}
+@media (max-width:767px){.dq summary{padding:16px}.dq summary h3{font-size:16px;line-height:24px}}
+@media (prefers-reduced-motion:reduce){.dq-chev{transition:none}}
+.ar-badges .da-line{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:14px;line-height:20px;font-weight:500;color:#5b6760}
+.ar-badges .da-line[hidden]{display:none}
+.da{--q-border:#e6e8e1;--q-fg:#1b2520;--q-soft:#f7f8f5;--q-primary:#2f5d46;--q-muted:#5b6760}
+html body.ar .da .ct-box{margin:0 0 24px;padding:0;border:0}
+html body.ar .da .ct-box .ct-h{margin:0 0 12px;font-size:16px;line-height:24px}
+html body.ar .da .ct-box .ct-list{margin:0;padding:0}
+html body.ar .da .ct-box .ct-list li{margin:0;padding:14px 16px;font-size:15px;line-height:22px;background:#fff}
+html body.ar .da .ct-l1 a{text-decoration:none;border:0;color:var(--q-primary)}
+html body.ar .da .ct-l1 a:hover{text-decoration:underline}
+html body.ar .da .ct-l3 a{color:var(--q-muted)}

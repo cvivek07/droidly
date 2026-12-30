@@ -24,4 +24,16 @@ D.companies.filter(c => c.url).concat({ name: 'hub', url: D.hub }).forEach(c => 
 });
 D.companies.forEach(c => assert(!c.logo || fs.existsSync(path.join(root, c.logo)), c.name + ' logo'));
 assert(home.includes(`href="${D.hub}"`), 'homepage links to the hub');
+// system design questions: on each walkthrough, and all of them by topic on the system design page
+const sd = text('android-system-design-interview-questions.html'), dq = JSON.parse(text('tools/company-designs.json')), cards = text('questions.html');
+Object.entries(D.designs).forEach(([id, l]) => {
+  assert(ids.has('sysdesign:' + id), id);
+  assert(/design-tags\.js/.test(text(`sysdesign_${id}.html`)), id + ' script');
+  l.forEach(x => assert(x.a && by.has(x.c) && /^https:\/\//.test(x.url), id));
+  const n = new Set(l.filter(x => x.same).map(x => x.c)).size, card = new RegExp(`href="/sysdesign_${id}">.*?</a>`, 's').exec(cards)[0];
+  assert.strictEqual(+(/Asked at (\d+)/.exec(card) || [0, 0])[1], n, id + ' card');
+});
+const block = sd.slice(sd.indexOf('id="asked"'), sd.indexOf('st-steps'));
+assert.strictEqual((block.match(/<li>/g) || []).length, dq.total); assert.strictEqual(dq.topics.reduce((a, t) => a + t.n, 0), dq.total);
+for (const [, u] of block.matchAll(/href="(\/[^"#]*)/g)) assert(fs.existsSync(path.join(root, u.slice(1) + '.html')), u);
 console.log('companies.test.js: ok');
