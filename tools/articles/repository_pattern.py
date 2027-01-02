@@ -1,0 +1,123 @@
+"""Article: the Repository pattern (with Facade). The network call counts come from a real run.
+Every Kotlin block compiles: see tests/article-code/check.py."""
+
+ARTICLE = {
+    'slug': 'repository-pattern-android',
+    'title': 'The Repository Pattern in Android: One Source of Truth, Caching and Offline-First',
+    'seo_title': 'Repository Pattern in Android, with Kotlin and Room',
+    'desc': 'The Repository pattern in Android with Kotlin: one source of truth, offline-first with Room, a safe in-memory cache, and repository vs use case explained.',
+    'summary': 'What a repository is really for, how to build an offline-first one with Room, and the small cache bug that sends the same request five times.',
+    'category': 'Design patterns',
+    'level': 'SDE 1 and up',
+    'published': '2027-01-02',
+    'icon': 'database',
+    'tldr': [
+        'A **repository** is the one door to a type of data. Screens ask it for orders and never know where the orders came from.',
+        'Pick **one source of truth**. For offline apps that is the local database: the network writes into it, and the screen reads only from it.',
+        'Return **your own models**, not Retrofit responses or Room entities.',
+        'A simple map cache is not enough. Five screens asking at once sent **five** requests. With a `Mutex` it was **one**.',
+        'A repository holds data rules. A **use case** combines repositories. Skip the use case if it only forwards a call.',
+    ],
+    'body': [
+        ('h', 'The problem'),
+        ('p', 'A screen needs the user\'s orders. The quick version calls the API in the ViewModel. Then you need offline support, so the ViewModel also talks to Room. Then a second screen needs the same orders and copies the same code.'),
+        ('code', 'class OrdersViewModel(private val api: OrderApi, private val dao: OrderDao) : ViewModel() {\n    fun load() = viewModelScope.launch {\n        val saved = dao.all()\n        show(saved)\n        try {\n            val fresh = api.orders()\n            dao.replaceAll(fresh.map { it.toEntity() })\n            show(dao.all())\n        } catch (e: IOException) {\n            if (saved.isEmpty()) showError()\n        }\n    }\n}', 'Before: the screen decides how data works'),
+        ('p', 'This ViewModel knows about the network, the database, the order in which to ask them, and what to do when one fails. None of that is about the screen.'),
+        ('p', '**A repository takes those decisions out of the screen and puts them behind one simple class.**'),
+
+        ('h', 'What a repository does'),
+        ('diagram', 'flow', [
+            ('Screen', 'Draws state'),
+            ('ViewModel', 'Asks for orders, turns them into state'),
+            ('Repository', 'Decides where orders come from and keeps them correct'),
+            ('Data sources', 'Room on one side, Retrofit on the other'),
+        ]),
+        ('p', 'The Android architecture guide gives it a short job description: give data to the rest of the app, be the one place where that data changes, sort out conflicts between sources, and hide those sources from everyone else.'),
+        ('p', 'The guide also says to create **one repository for each type of data**, such as orders, payments and profile. Not one per screen, and not one for the whole app.'),
+
+        ('h', 'Offline-first: the version worth knowing'),
+        ('p', 'The rule that makes it work is **one source of truth**. The screen reads only from the database. The network never talks to the screen. It only updates the database.'),
+        ('code', 'class OrderRepository(\n    private val api: OrderApi,\n    private val dao: OrderDao,\n) {\n    // Always from the database, so it works offline and updates by itself\n    val orders: Flow<List<Order>> =\n        dao.observeAll().map { rows -> rows.map { it.toOrder() } }\n\n    // The network only writes. The Flow above does the rest\n    suspend fun refresh() {\n        val fresh = api.orders()\n        dao.replaceAll(fresh.map { it.toEntity() })\n    }\n}', 'Read from one place, write to one place'),
+        ('p', 'Compare it with the first version. There is no "show saved, then show fresh" code. Room sends a new list whenever the table changes, so the screen updates on its own, and so does every other screen that shows orders.'),
+        ('code', 'class OrdersViewModel(private val repository: OrderRepository) : ViewModel() {\n\n    val orders: StateFlow<List<Order>> = repository.orders\n        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())\n\n    private val _refreshFailed = MutableStateFlow(false)\n    val refreshFailed = _refreshFailed.asStateFlow()\n\n    fun refresh() = viewModelScope.launch {\n        _refreshFailed.value = try {\n            repository.refresh()\n            false\n        } catch (e: IOException) {\n            true              // old orders are still on the screen\n        }\n    }\n}', 'The ViewModel is only about the screen again'),
+        ('note', 'tip', 'A failed refresh is not an error screen', 'If there are saved orders, keep showing them and add a small "could not update" message. Replacing good data with a full-screen error is the most common offline mistake.'),
+
+        ('h', 'Return your own models'),
+        ('p', 'The API, the database and the screen each need a different shape. Map between them inside the repository.'),
+        ('code', '@Serializable\ndata class OrderDto(val id: String, val amount_paise: Long, val status: String?)\n\n@Entity(tableName = "orders")\ndata class OrderEntity(@PrimaryKey val id: String, val paise: Long, val status: String)\n\ndata class Order(val id: String, val amount: Rupees, val status: OrderStatus)\n\nfun OrderDto.toEntity() = OrderEntity(id, amount_paise, status ?: "UNKNOWN")\n\nfun OrderEntity.toOrder() = Order(\n    id = id,\n    amount = Rupees(paise),\n    status = OrderStatus.entries.find { it.name == status } ?: OrderStatus.UNKNOWN,\n)', 'Three shapes, and two small functions'),
+        ('p', 'It feels like extra typing until the backend renames a field or sends `null`. Then you fix one line here instead of searching through the screens. It is also the best place to handle a status your app version has never heard of.'),
+
+        ('h', 'The cache bug: five screens, five requests'),
+        ('p', 'Some data does not need a database, like a product you open and close. A map in memory looks like enough:'),
+        ('code', 'class ProductRepository(private val api: ProductApi) {\n    private val cache = ConcurrentHashMap<String, Product>()\n\n    suspend fun product(id: String): Product =\n        cache[id] ?: api.load(id).also { cache[id] = it }\n}', 'Looks fine, and it is thread-safe'),
+        ('p', 'The map is safe. The **gap between checking and saving** is not. While the first request is on its way, the cache is still empty, so everyone else starts their own. With five callers at the same moment and a 50 ms response, this is what happened:'),
+        ('table', ['Version', 'Network calls for 5 callers'],
+         [['`ConcurrentHashMap` only', '**5**'],
+          ['With a `Mutex` around check and load', '**1**']]),
+        ('code', 'class ProductRepository(private val api: ProductApi) {\n    private val mutex = Mutex()\n    private val cache = mutableMapOf<String, Product>()\n\n    suspend fun product(id: String): Product = mutex.withLock {\n        cache[id] ?: api.load(id).also { cache[id] = it }\n    }\n\n    suspend fun clear() = mutex.withLock { cache.clear() }     // call this on logout\n}', 'The others wait, then find it in the cache'),
+        ('p', 'If you know [double-checked locking](/articles/singleton-pattern-kotlin-android), this is the same problem in a new place. One note: a single lock also makes different products wait for each other. If that hurts, keep one lock, or one `Deferred`, per id.'),
+        ('note', 'trap', 'The cache needs one shared instance', 'If Hilt creates a new repository for every ViewModel, each one has its own empty cache. A repository that keeps something in memory needs `@Singleton`. One that only forwards to Room and Retrofit does not.'),
+
+        ('h', 'Writing data when there is no internet'),
+        ('p', 'Reading offline is the easy half. For writes you have to choose, and the choice depends on the data, not on the code. The Android docs describe three ways:'),
+        ('table', ['Way', 'What happens', 'Use it for'],
+         [['**Online only**', 'Send to the server first, then save. Fail if offline', 'Payments, booking a seat'],
+          ['**Queued**', 'Put it in a queue and send it later, with WorkManager', 'Analytics, logs, "seen" marks'],
+          ['**Lazy**', 'Save locally at once, show it, sync when possible', 'Likes, notes, a to-do list']]),
+        ('p', 'The third one feels best to users and costs the most work. Two devices can change the same note, so you need a rule for conflicts. "Last write wins", using a timestamp, is the common start.'),
+
+        ('h', 'Repository or use case?'),
+        ('p', 'They are easy to mix up, because both sit between the ViewModel and the data.'),
+        ('table', ['', 'Repository', 'Use case'],
+         [['Question it answers', 'Where does this data come from, and is it correct?', 'What does the user want to do?'],
+          ['Knows about', 'Room, Retrofit, caches', 'One or more repositories'],
+          ['Name', 'A thing: `OrderRepository`', 'An action: `CancelOrderUseCase`'],
+          ['How many', 'One per type of data', 'One per action, only when needed']]),
+        ('p', 'A use case earns its place when it **combines** things, such as cancelling an order, returning the coupon and logging it, or when several ViewModels need the same logic. If its whole body is `return repository.orders`, delete it.'),
+
+        ('h', 'Is it just a Facade?'),
+        ('p', 'Close. **Facade** is the general idea of one simple class in front of several complicated ones. A checkout class that talks to a cart, a payment SDK and an order API is a facade.'),
+        ('p', 'A repository is a facade with one more duty. It does not only hide the sources, it is **responsible for the data being right**. A facade can be stateless. A repository owns the truth.'),
+
+        ('h', 'Testing it'),
+        ('p', 'ViewModel tests should not know about Room or Retrofit. Put an interface on the repository and write a fake.'),
+        ('code', 'interface OrderRepository {\n    val orders: Flow<List<Order>>\n    suspend fun refresh()\n}\n\nclass FakeOrderRepository : OrderRepository {\n    override val orders = MutableStateFlow<List<Order>>(emptyList())\n    var failNextRefresh = false\n\n    override suspend fun refresh() {\n        if (failNextRefresh) throw IOException("offline")\n    }\n}', 'Offline is now one line in a test'),
+
+        ('h', 'Common mistakes'),
+        ('list', [
+            '**One `AppRepository` for everything.** It becomes the new God class. Split it by type of data.',
+            '**Returning `Response<OrderDto>`.** Now every screen has to know about HTTP codes. Turn them into your own results or exceptions.',
+            '**Two sources of truth.** One screen shows the API result and another shows the database. Sooner or later they disagree.',
+            '**Screen state inside.** Loading flags, selected tabs and error texts belong in the ViewModel.',
+            '**Catching everything.** `catch (e: Exception)` also catches `CancellationException` and breaks coroutine cancellation. Catch `IOException` and `HttpException`.',
+        ]),
+
+        ('h', 'When you can skip it'),
+        ('p', 'In a small demo with one API call and no cache, a repository only forwards. In a real app, create it anyway. Caching, offline support and tests all arrive later, and then the place for them already exists.'),
+        ('p', 'The other patterns you will meet are in [Design patterns in Android](/articles/design-patterns-android).'),
+    ],
+    'interview': {
+        'intro': 'Candidates report "how do you layer an app, repository vs use case?" at [Adobe](/adobe-android-interview-questions), "where does offline-first logic go in Clean Architecture?" at [Wipro](/wipro-android-interview-questions), and "which classes and repositories would you create for login?" at [JioCinema](/jiocinema-android-interview-questions).',
+        'qa': [
+            ('What is the Repository pattern?', 'One class that gives the app a type of data and hides where it comes from. It decides between cache, database and network, and it is the only place where that data is changed.'),
+            ('What does single source of truth mean?', 'One place holds the correct version and everyone reads from it. In an offline-first app that is the database. The network updates it and never goes straight to the screen.'),
+            ('What is the difference between a repository and a use case?', 'A repository is about one type of data and where it comes from. A use case is one user action and may combine several repositories.'),
+            ('Where does offline-first logic go in Clean Architecture?', 'In the data layer, inside the repository. The domain layer sees only an interface that returns a Flow, so it cannot tell whether the phone is online.'),
+            ('Should a repository be a singleton?', 'Yes, if it keeps something in memory, such as a cache. If it only forwards to Room and Retrofit, a new one each time is fine, because those two are already shared.'),
+            ('How do you stop several callers from making the same request?', 'Put a Mutex around the check and the load, so the first caller loads and the rest find it in the cache. For many different keys, use a lock or a shared Deferred per key.'),
+        ],
+        'links': [('/android-architecture-interview-questions', 'Architecture interview questions'), ('/android-room-datastore-interview-questions', 'Room and DataStore interview questions'), ('/sysdesign_offlinenews', 'System design: an offline-first news app')],
+    },
+    'faq': [
+        ('Is the repository pattern part of MVVM?', 'MVVM covers the screen and the ViewModel. The repository is the model side that the ViewModel talks to. Most Android apps use both together.'),
+        ('Should a repository return Flow or a suspend function?', 'Flow for data that can change while the user is looking, such as a list. A suspend function for one-time work, such as refresh or save.'),
+        ('Can one repository use another?', 'Yes, when one type of data is built from others. If you are combining them for one user action, a use case is the clearer place.'),
+        ('Do I need a repository if I only have an API?', 'In a real app, yes. It maps the API models to your own, handles errors in one place and gives tests something to replace.'),
+    ],
+    'sources': [
+        ('Data layer, Android Developers', 'https://developer.android.com/topic/architecture/data-layer'),
+        ('Build an offline-first app, Android Developers', 'https://developer.android.com/topic/architecture/data-layer/offline-first'),
+        ('Domain layer, Android Developers', 'https://developer.android.com/topic/architecture/domain-layer'),
+        ('Save data in a local database using Room, Android Developers', 'https://developer.android.com/training/data-storage/room'),
+    ],
+}

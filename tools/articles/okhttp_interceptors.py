@@ -1,0 +1,120 @@
+"""Article: Chain of Responsibility through OkHttp interceptors. The log and refresh counts come from a real run of a small
+hand-written chain (not OkHttp itself). Every Kotlin block compiles: see tests/article-code/check.py."""
+
+ARTICLE = {
+    'slug': 'okhttp-interceptors-chain-of-responsibility',
+    'title': 'OkHttp Interceptors and the Chain of Responsibility Pattern: Headers, Token Refresh and Retry',
+    'seo_title': 'OkHttp Interceptors Explained: Chain of Responsibility',
+    'desc': 'How OkHttp interceptors work, with Kotlin code for auth headers, safe token refresh and retry. Application vs network interceptors, and why order matters.',
+    'summary': 'Interceptors are the Chain of Responsibility pattern you use in almost every app. Build a tiny chain yourself, then write the three that matter: auth, token refresh and retry.',
+    'category': 'Design patterns',
+    'level': 'SDE 2 and up',
+    'published': '2027-01-02',
+    'icon': 'link',
+    'tldr': [
+        '**Chain of Responsibility** passes a request along a line of handlers. Each one can change it, answer it, or hand it on.',
+        'In OkHttp each handler is an `Interceptor`, and `chain.proceed(request)` means "next, please".',
+        '**Order matters.** A logger placed before the auth interceptor never sees the token.',
+        'Refresh tokens in an `Authenticator`, behind a lock. Without the lock, five failed calls make **five** refresh calls.',
+        '**Application** interceptors run once per call. **Network** interceptors see every redirect and retry, and are skipped for cached responses.',
+    ],
+    'body': [
+        ('h', 'What the pattern solves'),
+        ('p', 'Every request in your app needs the same extras: a token, a language header, a log line, maybe a retry. You could add them in each API call, but someone will forget one. You could put them all in one big function, but then it has five jobs.'),
+        ('p', '**Chain of Responsibility splits them into small handlers and puts them in a line.** A request goes in at one end. Each handler does its one thing and then decides: pass it on, or answer it right here.'),
+        ('p', 'Think of airport security. Ticket check, bag scan, passport. Each desk does one job, can stop you, and does not need to know what the next one does.'),
+
+        ('h', 'Build a tiny chain first'),
+        ('p', 'This is the whole idea in a few lines. It is worth writing once, because it takes the mystery out of `chain.proceed`.'),
+        ('code', 'data class Request(val url: String, val headers: Map<String, String> = emptyMap())\ndata class Response(val code: Int, val body: String = "")\n\nfun interface Handler {\n    fun handle(chain: Chain): Response\n}\n\nclass Chain(\n    private val handlers: List<Handler>,\n    private val index: Int,\n    val request: Request,\n) {\n    fun proceed(request: Request): Response =\n        handlers[index].handle(Chain(handlers, index + 1, request))\n}\n\nval auth = Handler { chain ->\n    val signed = chain.request.copy(headers = chain.request.headers + ("Authorization" to "Bearer abc"))\n    chain.proceed(signed)   // change it and pass it on\n}\n\nval offline = Handler { chain ->\n    if (isOnline()) chain.proceed(chain.request)\n    else Response(503, "No internet")   // answer here, nobody else runs\n}', 'A complete chain of responsibility'),
+        ('p', 'The trick is that `proceed` **returns the response**. So a handler sees the request on the way out and the response on the way back. That is how one small class can measure how long a call took.'),
+
+        ('h', 'The same thing in OkHttp'),
+        ('p', 'An OkHttp interceptor has the same shape. This is the one every app has:'),
+        ('code', 'class AuthInterceptor(private val tokens: TokenStore) : Interceptor {\n    override fun intercept(chain: Interceptor.Chain): Response {\n        val token = tokens.accessToken ?: return chain.proceed(chain.request())\n\n        val request = chain.request().newBuilder()\n            .header("Authorization", "Bearer $token")\n            .build()\n        return chain.proceed(request)\n    }\n}', 'Adds the token to every request'),
+        ('note', 'trap', 'Sending your token to strangers', 'This interceptor adds the token to **every** request on that client, including an image from another company\'s server. Check `chain.request().url.host` first, or use a separate client for other hosts.'),
+
+        ('h', 'Order matters more than people expect'),
+        ('p', 'Interceptors run in the order you add them. The same two or three in a different order give you a different app. Here is what a small chain like the one above printed:'),
+        ('table', ['Order', 'What the log shows'],
+         [['logger, then auth', 'The request **without** the token'],
+          ['auth, then logger', 'The request **with** the token'],
+          ['logger, then retry (third try works)', '**1** line: one call, and it worked'],
+          ['retry, then logger (third try works)', '**3** lines: every attempt']]),
+        ('p', 'Auth then logger helps while you debug, and it is also how tokens end up in log files. In a release build, turn body logging off and hide the header. `HttpLoggingInterceptor` has `redactHeader("Authorization")` for this.'),
+
+        ('h', 'Application or network interceptor?'),
+        ('p', 'OkHttp has two places to add one: `addInterceptor` and `addNetworkInterceptor`. This is a favourite interview question, and the answer is about **where in the line** they stand.'),
+        ('table', ['', 'Application interceptor', 'Network interceptor'],
+         [['Stands', 'Between your code and OkHttp', 'Between OkHttp and the server'],
+          ['Runs', 'Once per call', 'Once for each trip to the server'],
+          ['Sees redirects and retries', 'No, only the final response', 'Yes, each one'],
+          ['Response comes from the cache', 'Still runs', 'Does not run'],
+          ['Can answer without calling `proceed`', 'Yes', 'No'],
+          ['Good for', 'Auth header, app logging, retry', 'Looking at real traffic, cache headers']]),
+        ('p', 'If you are not sure, you want an application interceptor.'),
+
+        ('h', 'Token refresh: use an Authenticator, and a lock'),
+        ('p', 'When the access token expires, the server answers 401. OkHttp has a hook made for this. An `Authenticator` is called on a 401 and returns a new request to try, or `null` to give up.'),
+        ('p', 'Most first versions have the same bug. The home screen sends five requests at once, the token has expired, and all five get a 401 together. Each one refreshes the token:'),
+        ('table', ['Version', 'Refresh calls for five failed requests'],
+         [['Refresh on every 401', '**5**'],
+          ['Lock, then check if someone already refreshed', '**1**']]),
+        ('p', 'Five is not just wasteful. Many servers allow a refresh token to be used only once. The first call works, the other four are rejected, and your user is logged out for no reason.'),
+        ('code', 'class TokenAuthenticator(\n    private val tokens: TokenStore,\n    private val authApi: AuthApi,   // built on a client WITHOUT this authenticator\n) : Authenticator {\n\n    override fun authenticate(route: Route?, response: Response): Request? {\n        if (response.attempts >= 2) return null   // the new token failed too\n\n        val sent = response.request.header("Authorization")\n\n        val fresh = synchronized(this) {\n            val current = tokens.accessToken\n            if (current != null && "Bearer $current" != sent) {\n                current   // someone else already refreshed\n            } else {\n                refresh() ?: return null   // refresh failed, log the user out\n            }\n        }\n\n        return response.request.newBuilder()\n            .header("Authorization", "Bearer $fresh")\n            .build()\n    }\n\n    private fun refresh(): String? {\n        val result = authApi.refresh(tokens.refreshToken).execute()\n        val body = result.body() ?: return null\n        tokens.save(body.accessToken, body.refreshToken)\n        return body.accessToken\n    }\n\n    private val Response.attempts: Int\n        get() = generateSequence(this) { it.priorResponse }.count()\n}', 'One refresh, however many calls failed'),
+        ('p', 'Three details in there are worth saying out loud in an interview:'),
+        ('list', [
+            '**Compare the token that was sent with the one you have now.** If they differ, another thread has already done the work.',
+            '**Stop after one new try.** The OkHttp docs show the same idea by counting earlier responses. Without it, a server that always says 401 makes the app refresh and retry again and again until OkHttp gives up.',
+            '**Use a separate client for the refresh call.** Otherwise a 401 from the refresh endpoint calls the authenticator again, which is waiting for itself.',
+        ]),
+        ('p', 'Blocking is fine here. OkHttp calls the authenticator on a background thread, and the other failed requests should wait anyway.'),
+
+        ('h', 'Retry: only when it is safe'),
+        ('code', 'class RetryInterceptor(private val maxRetries: Int = 2) : Interceptor {\n    override fun intercept(chain: Interceptor.Chain): Response {\n        val request = chain.request()\n        var response = chain.proceed(request)\n        var tries = 0\n\n        while (request.method == "GET" && response.code in 500..599 && tries < maxRetries) {\n            response.close()   // or the connection leaks\n            Thread.sleep(300L shl tries)   // 300 ms, then 600 ms\n            tries++\n            response = chain.proceed(request)\n        }\n        return response\n    }\n}', 'Retries failed reads'),
+        ('p', 'The `GET` check is the important line. If a payment POST times out, you do not know whether the server got it. Sending it again may charge twice. Retry writes only if the server supports an idempotency key.'),
+        ('p', 'The `close()` is the line people forget. You must close the old response before you ask for a new one.'),
+
+        ('h', 'Wiring it together'),
+        ('code', 'val client = OkHttpClient.Builder()\n    .addInterceptor(RetryInterceptor())   // 1. outermost: may run the rest again\n    .addInterceptor(AuthInterceptor(tokens))   // 2. so a retry picks up a fresh token\n    .addInterceptor(loggingInterceptor)   // 3. logs what is really sent\n    .authenticator(TokenAuthenticator(tokens, authApi))\n    .build()', 'Order chosen on purpose'),
+        ('p', 'Create this client once and share it. That part is a [Singleton](/articles/singleton-pattern-kotlin-android), set up with a [Builder](/articles/builder-pattern-kotlin-android), so three patterns meet in six lines.'),
+
+        ('h', 'Where else you see the pattern'),
+        ('list', [
+            '**Touch events.** A parent view can take the event with `onInterceptTouchEvent`. If not, it goes to the child, and comes back up if nobody handles it.',
+            '**Deep links.** Each feature gets a chance to say "this link is mine", and the last one opens the home screen.',
+            '**Form checks.** Empty, then format, then length. The first rule that fails answers, and the rest do not run.',
+        ]),
+
+        ('h', 'When not to use it'),
+        ('list', [
+            '**One or two fixed steps.** Call two functions. Nobody needs a chain for that.',
+            '**Business rules in an interceptor.** An interceptor that opens a login screen or changes a cart is very hard to find later. Keep it about HTTP.',
+            '**Handlers that depend on each other.** If number 3 only works when number 1 ran first, the order is a hidden rule. Put them in one class.',
+        ]),
+        ('p', 'The other patterns you will meet are in [Design patterns in Android](/articles/design-patterns-android).'),
+    ],
+    'interview': {
+        'intro': 'Candidates report "what types of OkHttp interceptor are there?" at [Zomato](/zomato-android-interview-questions) and a login flow with token refresh at [ixigo](/ixigo-android-interview-questions). The second one is where many people lose points, on the five-calls problem.',
+        'qa': [
+            ('What are the two types of OkHttp interceptor?', 'Application interceptors sit between your code and OkHttp, run once per call and can answer without the network. Network interceptors sit between OkHttp and the server, see every redirect and retry, and do not run for cached responses.'),
+            ('How do you refresh an expired token?', 'Use an Authenticator, which OkHttp calls on a 401. Take a lock, check whether another thread has already refreshed, refresh if not, and return the request with the new token. Return null after a second failure.'),
+            ('Why not refresh the token in an interceptor?', 'You can, but you have to check for 401, close the response and repeat the call yourself. The Authenticator is called only on a 401 and OkHttp does the repeat.'),
+            ('What happens if an interceptor does not call chain.proceed?', 'Nothing after it runs and no request is sent. It has to return its own response. That is useful for fake responses in tests or for an offline answer.'),
+            ('Is an interceptor a decorator or a chain of responsibility?', 'It has parts of both. Each one adds behaviour around a call, like a decorator. But it also receives the rest of the line and decides whether to continue, which is chain of responsibility, and that is the usual name.'),
+            ('Which requests are safe to retry?', 'Reads such as GET. For writes, only when the server can recognise a repeat, for example with an idempotency key.'),
+        ],
+        'links': [('/android-networking-interview-questions', 'Networking interview questions'), ('/machine-coding/retry-with-exponential-backoff', 'Machine coding: retry with backoff'), ('/sysdesign_networkingsdk', 'System design: a networking SDK')],
+    },
+    'faq': [
+        ('What does chain.proceed do in OkHttp?', 'It hands the request to the next interceptor, and in the end to the server, and returns the response. Code before it works on the request, code after it works on the response.'),
+        ('Can I use suspend functions in an interceptor?', 'Not directly, because intercept is an ordinary function. It already runs on a background thread, so a blocking call is acceptable. Keep tokens in memory so you rarely need one.'),
+        ('Do Retrofit calls go through interceptors?', 'Yes. Retrofit uses your OkHttpClient, so every interceptor and the authenticator on that client apply to it.'),
+        ('How do I log requests without leaking tokens?', 'Use HttpLoggingInterceptor with redactHeader("Authorization"), and turn body logging on only in debug builds.'),
+    ],
+    'sources': [
+        ('Interceptors, OkHttp docs', 'https://square.github.io/okhttp/features/interceptors/'),
+        ('Recipes: handling authentication, OkHttp docs', 'https://square.github.io/okhttp/recipes/'),
+        ('Manage touch events in a ViewGroup, Android Developers', 'https://developer.android.com/develop/ui/views/touch-and-input/gestures/viewgroup'),
+    ],
+}
