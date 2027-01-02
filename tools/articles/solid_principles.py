@@ -84,6 +84,7 @@ ARTICLE = {
 
         ('h', 'When not to bother'),
         ('p', 'SOLID adds classes and interfaces, and each one is something to name and read. For a screen with one data source that will never change, an interface with a single implementation can be noise. A good rule: add the abstraction when you need a second implementation, and a test fake counts as the second one.'),
+        ('p', 'SOLID explains why. For the common ways to do it, see [Design patterns in Android](/articles/design-patterns-android).'),
     ],
     'interview': {
         'intro': 'SOLID questions in Android interviews rarely ask for definitions alone. Expect "show me where this breaks in an app" follow-ups.',
