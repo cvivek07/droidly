@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://droidly.io/questions</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/adobe-android-interview-questions</loc>
@@ -22,31 +22,31 @@
   </url>
   <url>
     <loc>https://droidly.io/android-architecture-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-developer-behavioral-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-fundamentals-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-networking-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-performance-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-room-datastore-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-system-design-interview-questions</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/blinkit-android-interview-questions</loc>
@@ -90,7 +90,7 @@
   </url>
   <url>
     <loc>https://droidly.io/gradle-android-build-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/groww-android-interview-questions</loc>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://droidly.io/hilt-dagger-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/incred-android-interview-questions</loc>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://droidly.io/jetpack-compose-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/jiocinema-android-interview-questions</loc>
@@ -122,15 +122,15 @@
   </url>
   <url>
     <loc>https://droidly.io/kotlin-coroutines-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/kotlin-flow-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/kotlin-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/makemytrip-android-interview-questions</loc>
@@ -190,7 +190,7 @@
   </url>
   <url>
     <loc>https://droidly.io/senior-android-interview-questions</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/swiggy-android-interview-questions</loc>
@@ -510,27 +510,55 @@
   </url>
   <url>
     <loc>https://droidly.io/articles/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/adapter-decorator-pattern-android</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/android-system-design-questions-asked</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/baseline-profiles</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/builder-pattern-kotlin-android</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/debug-android-app-android-studio</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/design-patterns-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/factory-pattern-kotlin-android</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/fix-anr-android</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/observer-pattern-kotlin-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/singleton-pattern-kotlin-android</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/solid-principles-android</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/strategy-state-pattern-android</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/concept_android_fundamentals</loc>
@@ -634,11 +662,11 @@
   </url>
   <url>
     <loc>https://droidly.io/android-interview-questions-for-experienced</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/android-interview-questions-for-freshers</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/mock_interview</loc>

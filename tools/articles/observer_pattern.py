@@ -1,0 +1,102 @@
+"""Article: the Observer pattern. The ConcurrentModificationException and the StateFlow numbers come from a real run.
+Every Kotlin block compiles: see tests/article-code/check.py."""
+
+ARTICLE = {
+    'slug': 'observer-pattern-kotlin-android',
+    'title': 'The Observer Pattern in Kotlin and Android: From a Hand-Written One to StateFlow',
+    'seo_title': 'Observer Pattern in Kotlin and Android, with StateFlow',
+    'desc': 'Write the Observer pattern in Kotlin, see the crash most first versions have, and learn how StateFlow, LiveData and lifecycle observers use the same idea.',
+    'summary': 'Write the pattern by hand once, find the bug most first versions have, and StateFlow, SharedFlow and LiveData will make a lot more sense.',
+    'category': 'Design patterns',
+    'level': 'SDE 1 and up',
+    'published': '2027-01-02',
+    'icon': 'bell',
+    'tldr': [
+        'With **Observer**, one object keeps a list of others and tells them when something changes. Nobody has to keep asking.',
+        'A hand-written version needs three things: add, remove, notify. Most first versions **crash when a listener removes itself** during an update.',
+        '`StateFlow`, `SharedFlow`, `LiveData` and Room queries that return a `Flow` are all this pattern with the hard parts done.',
+        '`StateFlow` is for **state**: it always has a value and may skip steps. `SharedFlow` is for **events** you do not want to lose.',
+        'The classic bug is not stopping: every observer you add by hand has to be removed by hand.',
+    ],
+    'body': [
+        ('h', 'What the pattern solves'),
+        ('p', '**One object changes, and several others need to know.** A cart gets a new item. The badge, the total and the checkout button all have to update.'),
+        ('p', 'There are two ways to do it without a pattern, and both hurt. The cart can call each screen directly, so it has to know about all of them. Or each screen can ask the cart again and again whether anything has changed.'),
+        ('p', 'Observer turns it around. Screens **subscribe** to the cart. The cart knows only that it has a list of listeners. You can add a fourth screen next month without touching the cart.'),
+
+        ('h', 'Write it by hand first'),
+        ('p', 'Interviewers ask for this, and it is short. You need a listener type, a way to add and remove listeners, and a function that tells them all.'),
+        ('code', 'fun interface CartListener {\n    fun onChanged(items: Int)\n}\n\nclass Cart {\n    private val listeners = mutableListOf<CartListener>()\n    private var items = 0\n\n    fun addListener(listener: CartListener) { listeners += listener }\n    fun removeListener(listener: CartListener) { listeners -= listener }\n\n    fun add() {\n        items++\n        for (listener in listeners) listener.onChanged(items)\n    }\n}', 'The first version most people write'),
+        ('p', 'It works until a listener wants to hear about only **one** change and removes itself when it gets it. That is a very normal thing to do. Running exactly that gives this:'),
+        ('code', 'java.util.ConcurrentModificationException', 'A listener removed itself during add()', 'text'),
+        ('p', 'The list changed while the loop was still walking through it. The fix is to loop over a copy. `CopyOnWriteArraySet` does that for you, ignores the same listener added twice, and is safe to use from several threads.'),
+        ('code', 'class Cart {\n    private val listeners = CopyOnWriteArraySet<CartListener>()\n    private val items = AtomicInteger(0)\n\n    fun addListener(listener: CartListener) { listeners += listener }\n    fun removeListener(listener: CartListener) { listeners -= listener }\n\n    fun add() {\n        val now = items.incrementAndGet()\n        for (listener in listeners) listener.onChanged(now)   // walks a snapshot\n    }\n}', 'Fixed: listeners can leave at any time'),
+        ('note', 'interview', 'Say this before they ask', 'After writing the simple version, point out three things yourself: a listener may remove itself during the loop, two threads may call it at once, and a screen that forgets to unsubscribe will leak. That is usually what the follow-up questions are about.'),
+
+        ('h', 'The leak everyone has shipped once'),
+        ('p', 'The cart lives as long as the app. The screen does not. If the screen subscribes and never unsubscribes, the cart still holds it, so the whole Activity stays in memory and its code keeps running for a screen nobody can see.'),
+        ('code', 'class CartActivity : ComponentActivity() {\n    private val listener = CartListener { count -> showBadge(count) }\n\n    override fun onStart() {\n        super.onStart()\n        cart.addListener(listener)\n    }\n\n    override fun onStop() {\n        cart.removeListener(listener)   // forget this line and the screen leaks\n        super.onStop()\n    }\n\n    private fun showBadge(count: Int) { /* ... */ }\n}', 'Add and remove in matching callbacks'),
+        ('note', 'trap', 'Removing a different lambda', '`cart.removeListener { showBadge(it) }` removes nothing. Each lambda you write is a new object, so it is not the one you added. Keep the listener in a property, as above.'),
+
+        ('h', 'The same thing with StateFlow'),
+        ('p', '`StateFlow` is a ready-made version of our cart. It holds the value, keeps the list of collectors and handles threads.'),
+        ('code', 'class CartRepository {\n    private val _items = MutableStateFlow(0)\n    val items: StateFlow<Int> = _items.asStateFlow()\n\n    fun add() = _items.update { it + 1 }\n}\n\n@Composable\nfun CartBadge(repository: CartRepository) {\n    val items by repository.items.collectAsStateWithLifecycle()\n    Text("$items")\n}', 'No add, no remove, no list'),
+        ('p', 'There is no `removeListener` because collecting happens inside a coroutine. Cancel the coroutine and the subscription is gone. `collectAsStateWithLifecycle` does that when the screen goes to the background. In Views, `repeatOnLifecycle` does the same.'),
+
+        ('h', 'StateFlow skips values, and that is on purpose'),
+        ('p', 'This surprises people in interviews and in production. In a small test, the numbers 1 to 20 were sent as fast as possible, starting from 0, to a slow collector that needed 50 ms for each value.'),
+        ('table', ['', 'What the collector received'],
+         [['`StateFlow`', '**4 values:** 0, 8, 18, 20'],
+          ['`SharedFlow`', '**All 20**, and the sender had to wait'],
+          ['`StateFlow`, same value set again', 'Nothing. Equal values are not sent twice']]),
+        ('p', 'The exact numbers in the middle change from run to run. The last one is always right, and for state that is what you want: a cart badge should show 20, not count up through old values.'),
+        ('p', 'For events it is a bug. If each value is "show this message" or "payment finished", a skipped one is lost. Use a `SharedFlow` or a `Channel` for those, or better, turn the event into part of the state.'),
+        ('note', 'trap', 'Changing a list in place', 'If you do `list.add(x)` and then set the same list on a `MutableStateFlow`, nothing happens, because the old and new value are equal. Always set a new list: `_items.update { it + x }`.'),
+
+        ('h', 'StateFlow, SharedFlow or LiveData?'),
+        ('table', ['', 'StateFlow', 'SharedFlow', 'LiveData'],
+         [['Has a value from the start', 'Yes, required', 'No', 'Optional'],
+          ['New observer gets', 'The latest value', 'Nothing, unless you set `replay`', 'The latest value'],
+          ['Skips values when slow', 'Yes', 'No, by default', 'Yes'],
+          ['Stops with the screen', 'With lifecycle helpers', 'With lifecycle helpers', 'By itself'],
+          ['Works outside Android', 'Yes', 'Yes', 'No'],
+          ['Use it for', 'Screen state', 'Events', 'Older View screens']]),
+
+        ('h', 'Watching the lifecycle is Observer too'),
+        ('p', 'An Activity can be observed like anything else. This keeps start and stop code out of the Activity and inside the class that needs it.'),
+        ('code', 'class LocationTracker(private val source: LocationSource) : DefaultLifecycleObserver {\n    override fun onStart(owner: LifecycleOwner) = source.start()\n    override fun onStop(owner: LifecycleOwner) = source.stop()\n}\n\n// In the Activity: lifecycle.addObserver(LocationTracker(source))', 'The tracker takes care of itself'),
+
+        ('h', 'When not to use it'),
+        ('list', [
+            '**You need one answer, once.** A `suspend` function is easier to read than a flow with a single value.',
+            '**Only one caller, always.** A simple callback or a return value is enough.',
+            '**A chain of observers updating each other.** When A changes B, B changes C and C changes A, nobody can follow it. Keep the data going one way: state down, events up.',
+        ]),
+        ('p', 'The other patterns you will meet are in [Design patterns in Android](/articles/design-patterns-android).'),
+    ],
+    'interview': {
+        'intro': 'Candidates report it in different forms: "implement the observer pattern" at [Mercedes-Benz](/mercedes-benz-android-interview-questions), "observer pattern vs ViewModel" at [Paytm](/paytm-android-interview-questions), and "Observer vs Observable in RxJava" at [Grab](/grab-android-interview-questions).',
+        'qa': [
+            ('Implement the observer pattern.', 'A listener interface, a collection of listeners, add, remove and notify. Use `CopyOnWriteArraySet`, so a listener can remove itself during a notification, and mention that callers must unsubscribe.'),
+            ('Is a ViewModel the observer pattern?', 'No. They work together. A ViewModel holds screen state and survives rotation. The state it exposes, as StateFlow or LiveData, is what the screen observes.'),
+            ('What is the difference between Observer and Observable in RxJava?', 'The Observable is the source that sends values. The Observer receives them through onNext, onError and onComplete. In coroutines, a Flow is the source and the collector is the observer.'),
+            ('Why might a StateFlow collector miss an update?', 'Because updates are conflated. A slow collector gets only the latest value, and setting an equal value sends nothing. Use SharedFlow or a Channel if every item matters.'),
+            ('How is Observer different from publish-subscribe?', 'In Observer the source knows its listeners directly. In publish-subscribe there is an event bus in the middle, and the two sides do not know each other. That is looser, and also harder to trace.'),
+            ('How do you avoid leaks with observers?', 'Subscribe and unsubscribe in matching lifecycle callbacks, or use tools that do it for you: collectAsStateWithLifecycle, repeatOnLifecycle, or LiveData with a LifecycleOwner.'),
+        ],
+        'links': [('/kotlin-flow-interview-questions', 'Kotlin Flow interview questions'), ('/machine-coding/event-bus', 'Machine coding: build an event bus'), ('/articles/design-patterns-android', 'All 10 patterns')],
+    },
+    'faq': [
+        ('Is LiveData the observer pattern?', 'Yes. LiveData keeps a list of observers and tells them about new values. It also watches the lifecycle, so it only updates screens that are visible and removes observers when the screen is destroyed.'),
+        ('Is Kotlin Flow the observer pattern?', 'StateFlow and SharedFlow are close to it: one source and many collectors. A plain flow is a little different, because it starts the work again for each collector.'),
+        ('Should I use StateFlow or LiveData in a new app?', 'StateFlow. It works in plain Kotlin, in tests and in multiplatform code. Keep LiveData where it already works and change it when you touch that screen.'),
+        ('What is the difference between Observer and a callback?', 'A callback usually answers one request, once. An observer stays subscribed and can be one of many.'),
+    ],
+    'sources': [
+        ('StateFlow and SharedFlow, Android Developers', 'https://developer.android.com/kotlin/flow/stateflow-and-sharedflow'),
+        ('StateFlow, kotlinx.coroutines API', 'https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/'),
+        ('Lifecycle, Android Developers', 'https://developer.android.com/topic/libraries/architecture/lifecycle'),
+        ('LiveData overview, Android Developers', 'https://developer.android.com/topic/libraries/architecture/livedata'),
+        ('CopyOnWriteArraySet, Android reference', 'https://developer.android.com/reference/java/util/concurrent/CopyOnWriteArraySet'),
+    ],
+}

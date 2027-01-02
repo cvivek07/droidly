@@ -294,3 +294,6 @@
   .ax-page .cr-table th,.ax-page .cr-table td{padding:10px}
   .ax-page .cr-table table{font-size:14px;line-height:20px}
 }
+/* code words in tables stay whole; a wide table scrolls sideways inside its own box */
+.ax-body .cr-table code{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+@media (max-width:600px){.ax-body .cr-table th,.ax-body .cr-table td{min-width:96px}}
