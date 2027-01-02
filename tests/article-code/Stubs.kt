@@ -43,6 +43,7 @@ class AuthInterceptor(s: Session) : Interceptor { override fun intercept(chain: 
 class OkHttpClient { class Builder {
     fun connectTimeout(n: Long, u: java.util.concurrent.TimeUnit) = this
     fun addInterceptor(i: Interceptor) = this
+    fun authenticator(a: Any) = this
     fun build() = OkHttpClient()
 } }
 
@@ -108,3 +109,5 @@ class CardApi { suspend fun charge(a: Int): PaymentResult = TODO() }
 fun startUpi(a: Int) {}
 fun startCard(a: Int) {}
 fun startWallet(a: Int) {}
+
+val ViewModel.viewModelScope: kotlinx.coroutines.CoroutineScope get() = kotlinx.coroutines.GlobalScope

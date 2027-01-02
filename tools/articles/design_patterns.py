@@ -73,6 +73,7 @@ ARTICLE = {
         ('code', 'class Checkout(\n    private val cart: CartStore,\n    private val payments: PaymentGateway,\n    private val orders: OrderApi,\n) {\n    suspend fun placeOrder(): OrderId {\n        val items = cart.items()\n        val receipt = payments.charge(items.sumOf { it.price })\n        val order = orders.create(items, receipt)\n        cart.clear()\n        return order\n    }\n}', 'The ViewModel calls one function'),
         ('p', 'If you have written a repository or a use case, you have written a facade.'),
         ('p', '**Watch out for** the facade that grows to forty methods. At that point it is no longer simple, so split it by feature.'),
+        ('p', 'The facade you will write most is a repository: [The Repository pattern in Android](/articles/repository-pattern-android).'),
 
         ('h', '7. Observer'),
         ('p', '**Objects subscribe, and get told when something changes.** Nobody has to keep asking. This is the pattern behind almost every modern Android screen.'),
@@ -101,6 +102,7 @@ ARTICLE = {
         ('code', 'class AuthInterceptor(private val session: Session) : Interceptor {\n    override fun intercept(chain: Interceptor.Chain): Response {\n        val request = chain.request().newBuilder()\n            .header("Authorization", "Bearer ${session.token}")\n            .build()\n        return chain.proceed(request)     // hand over to the next one\n    }\n}', 'One link in the chain'),
         ('p', 'Order matters. OkHttp calls interceptors in the order you add them, so a logger added before the auth interceptor will not show the header. Touch events work in a similar way: a view can handle the event or let its parent have it.'),
         ('p', '**Skip it when** there is one handler, or when the steps always run together. Then it is just a function.'),
+        ('p', 'More on this, with a safe token refresh: [OkHttp interceptors and Chain of Responsibility](/articles/okhttp-interceptors-chain-of-responsibility).'),
 
         ('h', 'What about Repository, MVVM and dependency injection?'),
         ('p', 'People list these as design patterns too, and in an interview that is fine. The difference is size. The ten above shape a few classes. Repository, MVVM and MVI shape a whole app, so they are usually called **architectural patterns**.'),
