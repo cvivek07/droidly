@@ -1,0 +1,91 @@
+"""Article: the Factory pattern. Every Kotlin block compiles: see tests/article-code/check.py."""
+
+ARTICLE = {
+    'slug': 'factory-pattern-kotlin-android',
+    'title': 'The Factory Pattern in Kotlin and Android: ViewModel Factories, WorkerFactory and Hilt',
+    'seo_title': 'Factory Pattern in Kotlin and Android, with ViewModels',
+    'desc': 'The Factory pattern in Kotlin with Android examples: why ViewModels and Workers need one, what Hilt generates for you, and when a constructor is enough.',
+    'summary': 'Why Android keeps asking you for a factory, how to write one in a few lines of Kotlin, and what Hilt is doing when you stop writing them.',
+    'category': 'Design patterns',
+    'level': 'SDE 1 and up',
+    'published': '2027-01-02',
+    'icon': 'box',
+    'tldr': [
+        'A **factory** is one place that decides **which** object to create and **how**. Callers just ask for it.',
+        'Android needs factories because the **system** creates your ViewModels, Workers and Fragments, and it does not know your constructor.',
+        'In Kotlin a factory is often just a **function**, such as `MutableStateFlow(0)` or `listOf()`.',
+        'With Hilt, `@HiltViewModel` generates the factory. For a value you only know at runtime, use **assisted injection**.',
+        'Skip it when there is one class and a simple constructor.',
+    ],
+    'body': [
+        ('h', 'The problem: creation code spreads'),
+        ('p', 'Creating an object starts as one line. Then the debug build needs a different version, one market needs another provider, and the same `if` appears in six files.'),
+        ('code', 'val tracker = if (BuildConfig.DEBUG) {\n    LogTracker()\n} else {\n    FirebaseTracker(FirebaseAnalytics.getInstance(context))\n}', 'Copied into every screen that tracks something'),
+        ('p', '**A factory moves that decision to one place.** Everyone else asks for a `Tracker` and does not care which one arrives.'),
+        ('code', 'interface Tracker {\n    fun track(event: String)\n}\n\nclass TrackerFactory(private val context: Context, private val debug: Boolean) {\n    fun create(): Tracker =\n        if (debug) LogTracker() else FirebaseTracker(FirebaseAnalytics.getInstance(context))\n}', 'One decision, one place'),
+
+        ('h', 'The three versions you will hear about'),
+        ('p', 'Books describe three forms. Interviewers sometimes ask for the difference, so here it is in short.'),
+        ('table', ['Name', 'What it means', 'Android example'],
+         [['**Simple factory**', 'A function or class that picks and creates one object', '`TrackerFactory` above'],
+          ['**Factory method**', 'A class leaves one creation step for its subclasses or callers to fill in', '`RecyclerView.Adapter.onCreateViewHolder`'],
+          ['**Abstract factory**', 'One interface that creates a whole set of objects that belong together', 'Fake and real data sources for one feature']]),
+        ('p', 'The first is the one you will write most. An abstract factory looks like this, and it is handy when several pieces must match:'),
+        ('code', 'interface CheckoutParts {\n    fun payments(): PaymentGateway\n    fun orders(): OrderApi\n}\n\nclass RealCheckout(private val http: HttpClient) : CheckoutParts {\n    override fun payments() = CardPayments(http)\n    override fun orders() = HttpOrders(http)\n}\n\nclass DemoCheckout : CheckoutParts {          // never mixes real and fake by accident\n    override fun payments() = FakePayments()\n    override fun orders() = FakeOrders()\n}', 'Abstract factory: a matching set'),
+
+        ('h', 'In Kotlin, a factory can be just a function'),
+        ('p', 'You use these all the time. `MutableStateFlow(0)` looks like a constructor, but `MutableStateFlow` is an interface. What you call is a function with the same name, and it returns a hidden class.'),
+        ('code', 'interface ImageCache {\n    fun get(key: String): ByteArray?\n}\n\n// Looks like a constructor, can return any implementation\nfun ImageCache(maxMb: Int): ImageCache =\n    if (maxMb > 0) MemoryCache(maxMb) else NoCache', 'The factory function style'),
+        ('p', 'A `companion object` works well when a name makes the call clearer, or when the constructor should stay private.'),
+        ('code', 'class Money private constructor(val paise: Long) {\n    companion object {\n        fun ofRupees(rupees: Long) = Money(rupees * 100)\n        fun ofPaise(paise: Long) = Money(paise)\n    }\n}\n\nval price = Money.ofRupees(499)      // no doubt about the unit', 'Named factory functions'),
+
+        ('h', 'Why ViewModels need a factory'),
+        ('p', 'You never write `CartViewModel(repository)` in a screen. If you did, rotation would give you a new one and the state would be lost. The system creates it, keeps it, and hands the same one back after rotation.'),
+        ('p', 'But the system cannot guess what to pass to your constructor. So you give it a factory, which is a recipe it can use when it needs a new one.'),
+        ('code', 'class ProfileViewModel(private val repository: UserRepository) : ViewModel() {\n\n    companion object {\n        val Factory: ViewModelProvider.Factory = viewModelFactory {\n            initializer {\n                val app = this[APPLICATION_KEY] as MyApplication\n                ProfileViewModel(app.userRepository)\n            }\n        }\n    }\n}\n\n@Composable\nfun ProfileScreen(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {\n    // ...\n}', 'Without Hilt, you write the recipe'),
+        ('note', 'trap', 'The crash without a factory', 'Add a constructor parameter, forget the factory, and the app crashes with "Cannot create an instance of class ProfileViewModel". A ViewModel needs no factory only if its constructor is empty or takes just a `SavedStateHandle`.'),
+
+        ('h', 'What Hilt does for you'),
+        ('p', 'Hilt writes that recipe at compile time. Add two annotations and the factory code disappears from your project.'),
+        ('code', '@HiltViewModel\nclass ProfileViewModel @Inject constructor(\n    private val repository: UserRepository,\n) : ViewModel()', 'The factory still exists, Hilt generates it'),
+        ('p', 'Hilt can only pass things it knows about when the app is built. Sometimes you also need a value that exists only at runtime, like the id of the user who was tapped. That is what **assisted injection** is for: you pass the id, Hilt passes the rest.'),
+        ('code', '@HiltViewModel(assistedFactory = UserViewModel.Factory::class)\nclass UserViewModel @AssistedInject constructor(\n    @Assisted val userId: String,               // you pass this\n    private val repository: UserRepository,     // Hilt passes this\n) : ViewModel() {\n\n    @AssistedFactory\n    interface Factory {\n        fun create(userId: String): UserViewModel\n    }\n}', 'Assisted injection is a factory with two sources'),
+        ('note', 'tip', 'Try SavedStateHandle first', 'If the id is a navigation argument, it is usually already in `SavedStateHandle`. Read it there and you do not need assisted injection at all. It also survives process death.'),
+
+        ('h', 'Workers have the same problem'),
+        ('p', 'WorkManager may create your worker hours later, in a new process. It knows the class name and nothing else. A `WorkerFactory` fills the gap.'),
+        ('code', 'class AppWorkerFactory(private val api: SyncApi) : WorkerFactory() {\n    override fun createWorker(\n        appContext: Context,\n        workerClassName: String,\n        workerParameters: WorkerParameters,\n    ): ListenableWorker? = when (workerClassName) {\n        SyncWorker::class.java.name -> SyncWorker(appContext, workerParameters, api)\n        else -> null      // let WorkManager create it the normal way\n    }\n}', 'Returning null means "not mine"'),
+        ('p', 'That `null` is a nice detail. Retrofit does the same with converter factories: it asks each one in turn until one says "I can handle this type". With Hilt, `@HiltWorker` and `HiltWorkerFactory` replace this class.'),
+
+        ('h', 'When not to use it'),
+        ('list', [
+            '**One class, simple constructor.** A factory that always returns the same thing is a constructor with extra steps.',
+            '**You already use Hilt.** A `@Provides` function is a factory. You do not need another class around it.',
+            '**A factory that keeps growing.** If `create()` has a `when` with fifteen cases, let each type register itself. [Strategy and State](/articles/strategy-state-pattern-android) shows how with a map.',
+        ]),
+        ('p', 'The other patterns you will meet are in [Design patterns in Android](/articles/design-patterns-android).'),
+    ],
+    'interview': {
+        'intro': 'Factory usually comes up through Android, not through theory: "Why does a ViewModel need a factory?" is a more common start than "explain the factory pattern".',
+        'qa': [
+            ('Why can you not create a ViewModel with its constructor?', 'You can, but it would not survive rotation. The system must create and keep it in a ViewModelStore. Since the system does not know your constructor, you give it a factory.'),
+            ('What does @HiltViewModel generate?', 'The code that creates the ViewModel with its dependencies and connects it to a ViewModelProvider.Factory. You get the same pattern without writing it.'),
+            ('How do you pass a runtime id to a Hilt ViewModel?', 'Read it from SavedStateHandle if it is a navigation argument. Otherwise use assisted injection, with @AssistedInject, @Assisted and an @AssistedFactory interface.'),
+            ('What is the difference between factory method and abstract factory?', 'A factory method creates one object and lets a subclass decide which. An abstract factory creates a group of objects that belong together, such as the real or the fake version of every data source.'),
+            ('What is the difference between Factory and dependency injection?', 'With a factory, the class asks for what it needs. With injection, it is given what it needs and does not ask. Hilt uses generated factories to do the giving.'),
+        ],
+        'links': [('/hilt-dagger-interview-questions', 'Hilt and Dagger interview questions'), ('/android-architecture-interview-questions', 'Architecture interview questions'), ('/articles/design-patterns-android', 'All 10 patterns')],
+    },
+    'faq': [
+        ('Do I need a ViewModel factory with Hilt?', 'No. @HiltViewModel generates it. You only write an assisted factory interface when the ViewModel needs a value that is known at runtime.'),
+        ('Is a Hilt @Provides function a factory?', 'Yes. It is a function that knows how to create one type. Hilt calls it when something needs that type.'),
+        ('What is the difference between Factory and Builder?', 'A factory chooses which object to create and returns it in one call. A builder sets up one known type step by step.'),
+        ('Why does MutableStateFlow(0) have a capital letter if it is a function?', 'Kotlin style allows a factory function to have the same name as the type it returns, so it reads like a constructor. It lets the library hide the real class.'),
+    ],
+    'sources': [
+        ('Create ViewModels with dependencies, Android Developers', 'https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-factories'),
+        ('Use Hilt with other Jetpack libraries, Android Developers', 'https://developer.android.com/training/dependency-injection/hilt-jetpack'),
+        ('WorkerFactory, Android reference', 'https://developer.android.com/reference/androidx/work/WorkerFactory'),
+        ('Coding conventions: factory functions, Kotlin docs', 'https://kotlinlang.org/docs/coding-conventions.html'),
+    ],
+}

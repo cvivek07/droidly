@@ -9,7 +9,7 @@ import datetime, html, importlib.util, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://droidly.io'
-ARTICLES = ['design_patterns', 'singleton_pattern', 'sd_questions', 'fix_anr', 'solid_principles', 'debugging_android_studio', 'baseline_profiles']
+ARTICLES = ['design_patterns', 'singleton_pattern', 'factory_pattern', 'builder_pattern', 'adapter_decorator', 'observer_pattern', 'strategy_state', 'sd_questions', 'fix_anr', 'solid_principles', 'debugging_android_studio', 'baseline_profiles']
 SKIP = {'shots'}   # helper modules in tools/articles, not articles            # newest first
 TODAY = datetime.date.today().isoformat()
 AUTHOR = {'name': 'Vivek Choudhary', 'role': 'Android engineer, founder of Droidly',

@@ -1,0 +1,100 @@
+"""Article: the Builder pattern. The NoSuchMethodError comes from a real run (app compiled against v1 of a library, run with v2).
+Every Kotlin block compiles: see tests/article-code/check.py."""
+
+ARTICLE = {
+    'slug': 'builder-pattern-kotlin-android',
+    'title': 'The Builder Pattern in Kotlin: How to Write One, and When You Do Not Need It',
+    'seo_title': 'Builder Pattern in Kotlin: How to Write It, When to Skip It',
+    'desc': 'Write the Builder pattern in Kotlin step by step, see why default arguments usually replace it, and the one case in SDKs where a builder saves you a crash.',
+    'summary': 'You use builders every day in Android, yet rarely need to write one in Kotlin. Here is how it works, what replaces it, and the SDK case where it still wins.',
+    'category': 'Design patterns',
+    'level': 'SDE 1 and up',
+    'published': '2027-01-02',
+    'icon': 'tool',
+    'tldr': [
+        'A **builder** collects options one by one and then creates the finished object with `build()`.',
+        'It solves the constructor with ten parameters, where nobody remembers what the third `true` means.',
+        'In Kotlin app code, **named and default arguments** do the same job with no extra class.',
+        'Write a real builder for **SDKs and for Java callers**. Adding a default argument to a public data class can crash apps that already use it.',
+        'Check the rules in `build()`, so a half-finished object can never exist.',
+    ],
+    'body': [
+        ('h', 'The problem: too many options'),
+        ('p', 'Say you write an image loader. At first a request needs only a URL. Then a width, a height, a fade, a retry count and a placeholder. In Java, and in Kotlin without names, the call ends up like this:'),
+        ('code', 'val request = imageRequest("https://example.com/a.jpg", 320, 0, true, false, 2)', 'What is the second boolean?'),
+        ('p', 'It compiles, nobody can read it, and swapping the two booleans by mistake gives no error at all.'),
+        ('p', '**A builder gives every option a name, keeps the optional ones optional, and creates the object only when it is complete.**'),
+
+        ('h', 'You already use it every day'),
+        ('code', 'val notification = NotificationCompat.Builder(context, "orders")\n    .setSmallIcon(R.drawable.ic_box)\n    .setContentTitle("Order shipped")\n    .setContentText("Arriving tomorrow")\n    .build()\n\nval retrofit = Retrofit.Builder()\n    .baseUrl("https://api.example.com/")\n    .client(client)\n    .build()', 'Two builders most apps have'),
+        ('p', 'Notice what goes where. The notification channel is required, so it sits in the builder\'s constructor and you cannot forget it. Everything else is optional and has its own function.'),
+
+        ('h', 'How to write one'),
+        ('p', 'This is the version to write in an interview. It has four parts, and each one is there for a reason.'),
+        ('code', 'class ImageRequest private constructor(\n    val url: String,\n    val width: Int,\n    val crossfade: Boolean,\n    val retries: Int,\n) {\n    class Builder(private val url: String) {          // required value first\n        private var width = 0\n        private var crossfade = true\n        private var retries = 2\n\n        fun width(px: Int) = apply { width = px }     // returns the builder\n        fun crossfade(on: Boolean) = apply { crossfade = on }\n        fun retries(count: Int) = apply { retries = count }\n\n        fun build(): ImageRequest {\n            require(url.isNotBlank()) { "url is empty" }\n            require(retries in 0..5) { "retries must be 0 to 5, was $retries" }\n            return ImageRequest(url, width, crossfade, retries)\n        }\n    }\n}\n\nval request = ImageRequest.Builder("https://example.com/a.jpg")\n    .width(320)\n    .retries(3)\n    .build()', 'A complete builder'),
+        ('table', ['Part', 'Why it is there'],
+         [['`private constructor`', 'The builder is the only way in, so the checks always run'],
+          ['Only `val` in the result', 'The finished object cannot change, so it is safe to share between threads'],
+          ['`apply { }`', 'Sets the value and returns the builder, which lets you chain calls'],
+          ['Checks in `build()`', 'Rules about several options together have one home']]),
+
+        ('h', 'The Kotlin way: you probably do not need it'),
+        ('p', 'Kotlin has named arguments and default values. Those two features solve the original problem without a builder.'),
+        ('code', 'data class ImageRequest(\n    val url: String,\n    val width: Int = 0,\n    val crossfade: Boolean = true,\n    val retries: Int = 2,\n) {\n    init {\n        require(url.isNotBlank()) { "url is empty" }\n        require(retries in 0..5) { "retries must be 0 to 5, was $retries" }\n    }\n}\n\nval request = ImageRequest(url = "https://example.com/a.jpg", width = 320, retries = 3)\n\n// Need a small change later? copy() does it\nval thumbnail = request.copy(width = 64)', 'Same result, one class'),
+        ('p', 'Every option has a name, the optional ones are optional, the checks always run, and `copy` is free. Inside an app, this is the right choice almost every time.'),
+
+        ('h', 'Where the builder still wins: SDKs'),
+        ('p', 'There is one place where the short version can hurt you. Imagine that `ImageRequest` lives in a library that other apps use. Version 2 adds one more option with a default value:'),
+        ('code', 'data class ImageOptions(\n    val url: String,\n    val width: Int = 0,\n    val crossfade: Boolean = true,   // new in version 2\n)', 'Looks like a harmless change'),
+        ('p', 'To see what happens, a small app was compiled against version 1 and then run with version 2, without recompiling it. That happens in real projects when another library was built against your older version.'),
+        ('code', 'builder:    works\ndata class: java.lang.NoSuchMethodError: ImageOptions.<init>(String, int)', 'The same app, with the new library', 'text'),
+        ('p', 'In bytecode, a default argument is not optional. The old constructor with two parameters is gone, so the app crashes. The `copy` function changes in the same way. That is why the Kotlin guidelines for library authors say to avoid data classes in a public API.'),
+        ('p', 'With a builder, version 2 only **adds** a function. Everything the old app calls is still there.'),
+        ('note', 'tip', 'The rule in one line', 'If the people calling your class are compiled together with it, use default arguments. If they are not, use a builder.'),
+
+        ('h', 'The third option: a small DSL'),
+        ('p', 'Kotlin also lets you pass a block that runs on the builder. You get readable code for callers and keep the safe builder underneath. `buildString` and `buildList` in the standard library work this way.'),
+        ('code', 'class ImageRequestBuilder(private val url: String) {\n    var width: Int = 0\n    var retries: Int = 2\n    fun build() = ImageRequest(url, width, retries)\n}\n\nfun imageRequest(url: String, block: ImageRequestBuilder.() -> Unit = {}): ImageRequest =\n    ImageRequestBuilder(url).apply(block).build()\n\nval request = imageRequest("https://example.com/a.jpg") {\n    width = 320\n    if (slowNetwork) retries = 5      // normal code works inside\n}', 'A builder with Kotlin manners'),
+
+        ('h', 'Which one should you use?'),
+        ('table', ['Situation', 'Use'],
+         [['A class inside your app', 'Default and named arguments'],
+          ['A public class in an SDK', 'Builder'],
+          ['Java code will call it', 'Builder, or `@JvmOverloads` for a few options'],
+          ['Nested setup, such as a screen or a menu', 'DSL'],
+          ['Options collected over several steps', 'Builder'],
+          ['Two or three parameters', 'A constructor, nothing more']]),
+
+        ('h', 'Common mistakes'),
+        ('list', [
+            '**Forgetting a required value.** Put it in the builder\'s constructor, so the compiler catches it, not your users.',
+            '**Sharing one builder.** A builder can change, so two places using the same one will affect each other. Create a new one each time.',
+            '**Forgetting `build()`.** Without it you only have a builder. With notifications, nothing shows and there is no error.',
+            '**A builder for two fields.** That is forty lines to replace one.',
+        ]),
+        ('p', 'The other patterns you will meet are in [Design patterns in Android](/articles/design-patterns-android).'),
+    ],
+    'interview': {
+        'intro': 'Candidates report being asked to implement it at [Mercedes-Benz](/mercedes-benz-android-interview-questions) and to explain it at [MakeMyTrip](/makemytrip-android-interview-questions). For a Kotlin role, the follow-up is nearly always: "Would you really write this in Kotlin?"',
+        'qa': [
+            ('Implement the builder pattern in Kotlin.', 'Private constructor, a nested Builder that takes the required values, one function per option that returns the builder with `apply`, and checks inside `build()`.'),
+            ('Do we still need builders in Kotlin?', 'Inside an app, rarely, because named and default arguments cover it. For a library or for Java callers, yes. Adding a default argument changes the constructor in bytecode and can break apps that are not recompiled.'),
+            ('What is the difference between Builder and Factory?', 'A factory decides which class to create and returns it in one call. A builder creates one known class, step by step, with many options.'),
+            ('What is the difference between Builder and apply?', '`apply` runs a block on an object that already exists, so the object must be changeable and can be used half-ready. A builder gives you a finished object that does not change.'),
+            ('Where does Android use builders?', 'NotificationCompat, AlertDialog, Retrofit, OkHttpClient, Room.databaseBuilder and WorkManager requests such as OneTimeWorkRequest.Builder.'),
+        ],
+        'links': [('/kotlin-interview-questions', 'Kotlin interview questions'), ('/android-architecture-interview-questions', 'Architecture interview questions'), ('/articles/design-patterns-android', 'All 10 patterns')],
+    },
+    'faq': [
+        ('Is a Kotlin data class a replacement for a builder?', 'In app code, yes: with default values and named arguments it does the same job. In a public library, avoid it, because adding a property later can break apps that already use your library.'),
+        ('What does apply do in a Kotlin builder?', 'It runs the block on the builder and returns the same builder, so each option is one line and calls can be chained.'),
+        ('Does @JvmOverloads replace a builder?', 'It creates overloads so Java can skip the last parameters. That helps with two or three options. It does not help when a Java caller wants to set only the last one.'),
+        ('What is a type-safe builder in Kotlin?', 'A function that takes a block with the builder as its receiver, like buildString or the HTML example in the Kotlin docs. It is the builder pattern with nicer syntax.'),
+    ],
+    'sources': [
+        ('Backward compatibility guidelines for library authors, Kotlin docs', 'https://kotlinlang.org/docs/api-guidelines-backward-compatibility.html'),
+        ('Type-safe builders, Kotlin docs', 'https://kotlinlang.org/docs/type-safe-builders.html'),
+        ('NotificationCompat.Builder, Android reference', 'https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder'),
+        ('OkHttpClient, OkHttp docs', 'https://square.github.io/okhttp/5.x/okhttp/okhttp3/-ok-http-client/index.html'),
+    ],
+}

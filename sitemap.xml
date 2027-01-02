@@ -513,11 +513,19 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
+    <loc>https://droidly.io/articles/adapter-decorator-pattern-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
     <loc>https://droidly.io/articles/android-system-design-questions-asked</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://droidly.io/articles/baseline-profiles</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/builder-pattern-kotlin-android</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
@@ -529,7 +537,15 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
+    <loc>https://droidly.io/articles/factory-pattern-kotlin-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
     <loc>https://droidly.io/articles/fix-anr-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/observer-pattern-kotlin-android</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
@@ -538,6 +554,10 @@
   </url>
   <url>
     <loc>https://droidly.io/articles/solid-principles-android</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://droidly.io/articles/strategy-state-pattern-android</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>

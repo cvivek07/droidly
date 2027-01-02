@@ -32,7 +32,7 @@ object Room {
 object PaymentClient { fun charge(amount: Int) {} }
 object Analytics { fun track(e: String) {} }
 interface Tracker { fun track(event: String) }
-class FirebaseAnalytics { fun logEvent(n: String, b: Bundle?) {} }
+class FirebaseAnalytics { companion object { fun getInstance(c: Context) = FirebaseAnalytics() }; fun logEvent(n: String, b: Bundle?) {} }
 
 class Session { val token = "t" }
 val session = Session()
@@ -52,7 +52,7 @@ class VendorLocationSdk { fun start(l: VendorListener) {}; fun stop(l: VendorLis
 
 data class Product(val id: String, val price: Int)
 class OrderId
-class Receipt
+class Receipt(val id: String = "")
 interface CartStore { suspend fun items(): List<Product>; suspend fun clear() }
 interface OrderApi { suspend fun create(items: List<Product>, r: Receipt): OrderId }
 
@@ -61,3 +61,50 @@ fun Text(s: String) {}
 class State<T>(val value: T)
 operator fun <T> State<T>.getValue(a: Any?, p: KProperty<*>): T = value
 fun <T> StateFlow<T>.collectAsStateWithLifecycle() = State(value)
+
+// ---- Observer, Builder, Factory, Adapter and Decorator, Strategy and State
+open class ComponentActivity : Context() { open fun onStart() {}; open fun onStop() {} }
+interface LifecycleOwner
+interface DefaultLifecycleObserver { fun onStart(owner: LifecycleOwner) {}; fun onStop(owner: LifecycleOwner) {} }
+val context = Context()
+val client = OkHttpClient()
+val slowNetwork = true
+object BuildConfig { const val DEBUG = true }
+object R { object drawable { const val ic_box = 1 } }
+class NotificationCompat { class Builder(c: Context, channel: String) {
+    fun setSmallIcon(i: Int) = this; fun setContentTitle(s: String) = this; fun setContentText(s: String) = this; fun build() = Any() } }
+class Retrofit { class Builder { fun baseUrl(s: String) = this; fun client(c: OkHttpClient) = this; fun build() = Retrofit() } }
+
+abstract class ViewModelProvider { interface Factory }
+class CreationExtras { operator fun get(k: Any): Any? = null }
+val APPLICATION_KEY = Any()
+class FactoryScope { fun <T> initializer(b: CreationExtras.() -> T) {} }
+fun viewModelFactory(b: FactoryScope.() -> Unit): ViewModelProvider.Factory = object : ViewModelProvider.Factory {}
+fun <T> viewModel(factory: ViewModelProvider.Factory): T = TODO()
+class UserRepository
+class MyApplication : Application() { val userRepository = UserRepository() }
+annotation class HiltViewModel(val assistedFactory: kotlin.reflect.KClass<*> = Any::class)
+@Target(AnnotationTarget.CONSTRUCTOR) annotation class AssistedInject
+@Target(AnnotationTarget.VALUE_PARAMETER) annotation class Assisted
+annotation class AssistedFactory
+annotation class Binds
+annotation class IntoSet
+
+open class ListenableWorker(c: Context, p: WorkerParameters)
+class WorkerParameters
+abstract class WorkerFactory { abstract fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters): ListenableWorker? }
+class SyncApi
+class SyncWorker(c: Context, p: WorkerParameters, api: SyncApi) : ListenableWorker(c, p)
+
+interface VendorPaymentCallback { fun onPaid(id: String); fun onFailed(reason: String) }
+class VendorCall { fun cancel() {} }
+class VendorPaymentSdk { fun pay(amount: Int, cb: VendorPaymentCallback) = VendorCall() }
+class PaymentException(m: String) : Exception(m)
+interface ProductApi { suspend fun load(id: String): Product }
+
+sealed interface PaymentResult { data object NotSupported : PaymentResult }
+class UpiSdk { suspend fun collect(a: Int): PaymentResult = TODO() }
+class CardApi { suspend fun charge(a: Int): PaymentResult = TODO() }
+fun startUpi(a: Int) {}
+fun startCard(a: Int) {}
+fun startWallet(a: Int) {}

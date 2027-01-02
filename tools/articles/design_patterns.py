@@ -45,6 +45,7 @@ ARTICLE = {
         ('code', 'interface Tracker { fun track(event: String) }\n\nclass LogTracker : Tracker {\n    override fun track(event: String) = println("event: $event")\n}\n\nclass FirebaseTracker(private val analytics: FirebaseAnalytics) : Tracker {\n    override fun track(event: String) = analytics.logEvent(event, null)\n}\n\nclass TrackerFactory(private val analytics: FirebaseAnalytics) {\n    fun create(debug: Boolean): Tracker =\n        if (debug) LogTracker() else FirebaseTracker(analytics)\n}', 'One place decides'),
         ('p', 'Android needs this for ViewModels. The system creates your ViewModel, not you, so when the constructor has dependencies you give it a factory that knows how. With `@HiltViewModel`, Hilt generates that factory for you.'),
         ('p', '**Skip it when** there is only one class to create. A factory that always returns the same type is a constructor with extra steps.'),
+        ('p', 'More on this, including WorkerFactory and assisted injection: [The Factory pattern in Kotlin and Android](/articles/factory-pattern-kotlin-android).'),
 
         ('h', '3. Builder'),
         ('p', '**Set options one by one, then build the finished object.** It suits objects with many optional settings that should not change afterwards.'),
@@ -52,6 +53,7 @@ ARTICLE = {
         ('p', 'In your own Kotlin code you rarely need to write one. Named and default arguments do the same job with no extra class.'),
         ('code', 'data class ImageRequest(\n    val url: String,\n    val width: Int? = null,\n    val crossfade: Boolean = true,\n    val retries: Int = 2,\n)\n\nval request = ImageRequest(url = "https://example.com/a.jpg", width = 320)', 'The Kotlin version of a builder'),
         ('p', '**Write a real builder when** Java code will call it, or when you publish a library and want to add options later without breaking apps that already use it.'),
+        ('p', 'More on this, including how a default argument can crash an app: [The Builder pattern in Kotlin](/articles/builder-pattern-kotlin-android).'),
 
         ('h', '4. Adapter'),
         ('p', '**Wrap one type so it looks like another.** Your app wants a `LocationSource`. The library gives you callbacks. An adapter sits in between, so the rest of the app never sees the library.'),
@@ -64,6 +66,7 @@ ARTICLE = {
         ('code', 'interface ProductRepository {\n    suspend fun product(id: String): Product\n    suspend fun search(text: String): List<Product>\n}\n\nclass CachedProducts(\n    private val real: ProductRepository,\n) : ProductRepository by real {          // search() is forwarded as it is\n\n    private val cache = ConcurrentHashMap<String, Product>()\n\n    override suspend fun product(id: String): Product =\n        cache[id] ?: real.product(id).also { cache[id] = it }\n}', 'Caching added without touching the real repository'),
         ('p', 'You can stack them: logging around caching around the network. Each one stays small and easy to test.'),
         ('p', '**Skip it when** the extra behaviour is needed everywhere and always. Then it simply belongs in the class.'),
+        ('p', 'More on both wrappers, and a trap in `by`: [Adapter and Decorator patterns in Android](/articles/adapter-decorator-pattern-android).'),
 
         ('h', '6. Facade'),
         ('p', '**Put one simple class in front of several complicated ones.** A screen should not know that checkout needs a cart, a payment SDK and an order API, and in which order.'),
@@ -76,6 +79,7 @@ ARTICLE = {
         ('code', 'class CartViewModel : ViewModel() {\n    private val _count = MutableStateFlow(0)\n    val count: StateFlow<Int> = _count.asStateFlow()\n\n    fun add() = _count.update { it + 1 }\n}\n\n@Composable\nfun CartBadge(vm: CartViewModel) {\n    val count by vm.count.collectAsStateWithLifecycle()\n    Text("$count")\n}', 'The ViewModel never mentions the UI'),
         ('p', 'The usual bug is forgetting to stop observing. Listeners you register by hand must be removed by hand. `collectAsStateWithLifecycle` in Compose and `repeatOnLifecycle` in Views stop collecting for you when the screen is not visible.'),
         ('p', '**Skip it when** you need a single answer once. A `suspend` function is easier to follow than a flow with one value.'),
+        ('p', 'More on this, including why StateFlow skips values: [The Observer pattern in Kotlin and Android](/articles/observer-pattern-kotlin-android).'),
 
         ('h', '8. Strategy'),
         ('p', '**Put each way of doing something behind the same interface, and choose one at runtime.** Payment methods, sorting rules and retry rules all fit.'),
@@ -89,6 +93,7 @@ ARTICLE = {
         ('code', 'sealed interface OrderState {\n    data object Placed : OrderState\n    data object Shipped : OrderState\n    data object Delivered : OrderState\n    data object Cancelled : OrderState\n}\n\nfun OrderState.cancel(): OrderState = when (this) {\n    OrderState.Placed -> OrderState.Cancelled\n    OrderState.Shipped, OrderState.Delivered -> error("Too late to cancel")\n    OrderState.Cancelled -> this\n}', 'Impossible states cannot be written'),
         ('p', 'Because the interface is sealed, adding a new state makes the compiler point at every `when` that needs an answer.'),
         ('p', '**State or Strategy?** They look alike in code. With Strategy, someone outside picks the behaviour. With State, the object moves from one state to the next by itself.'),
+        ('p', 'More on both, with payment methods and a full order flow: [Strategy and State patterns in Android](/articles/strategy-state-pattern-android).'),
         ('p', 'Practise it: [Order state machine](/machine-coding/order-state-machine).'),
 
         ('h', '10. Chain of Responsibility'),

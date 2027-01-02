@@ -7,13 +7,32 @@ CP = os.environ['KT_CP']
 IMPORTS = '''import stubs.*
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.*
 import kotlinx.coroutines.flow.*
 '''
 # types a block leaves to the text around it
 EXTRA = {
+    'Fixed: listeners can leave at any time': 'fun interface CartListener { fun onChanged(items: Int) }\n',
+    'Add and remove in matching callbacks': 'fun interface CartListener { fun onChanged(items: Int) }\nclass Cart { fun addListener(l: CartListener) {}; fun removeListener(l: CartListener) {} }\nval cart = Cart()\n',
+    'The tracker takes care of itself': 'class LocationSource { fun start() {}; fun stop() {} }\n',
+    'What is the second boolean?': 'fun imageRequest(u: String, w: Int, h: Int, a: Boolean, b: Boolean, r: Int) = Any()\n',
+    'A builder with Kotlin manners': 'class ImageRequest(url: String, width: Int, retries: Int)\n',
+    'Copied into every screen that tracks something': 'interface Tracker { fun track(event: String) }\nclass LogTracker : Tracker { override fun track(event: String) {} }\nclass FirebaseTracker(a: FirebaseAnalytics) : Tracker { override fun track(event: String) {} }\n',
+    'One decision, one place': 'class LogTracker : Tracker { override fun track(event: String) {} }\nclass FirebaseTracker(a: FirebaseAnalytics) : Tracker { override fun track(event: String) {} }\n',
+    'Abstract factory: a matching set': 'interface PaymentGateway\nclass HttpClient\nclass CardPayments(h: HttpClient) : PaymentGateway\nclass FakePayments : PaymentGateway\nclass HttpOrders(h: HttpClient) : OrderApi { override suspend fun create(items: List<Product>, r: Receipt) = OrderId() }\nclass FakeOrders : OrderApi { override suspend fun create(items: List<Product>, r: Receipt) = OrderId() }\n',
+    'The factory function style': 'class MemoryCache(mb: Int) : ImageCache { override fun get(key: String): ByteArray? = null }\nobject NoCache : ImageCache { override fun get(key: String): ByteArray? = null }\n',
+    'A one-time callback becomes a suspend function': 'interface PaymentGateway { suspend fun charge(amount: Int): Receipt }\n',
+    'Fixed: both paths use the cache': 'interface ProductRepository { suspend fun product(id: String): Product; suspend fun search(text: String): List<Product>; suspend fun products(ids: List<String>): List<Product> }\n',
+    'One line describes the whole stack': 'interface ProductRepository { suspend fun product(id: String): Product; suspend fun search(text: String): List<Product>; suspend fun products(ids: List<String>): List<Product> }\nclass CachedProducts(r: ProductRepository) : ProductRepository by r\nclass LoggedProducts(r: ProductRepository, log: (String) -> Unit) : ProductRepository by r\nclass NetworkProducts(a: ProductApi) : ProductRepository { override suspend fun product(id: String): Product = TODO(); override suspend fun search(text: String): List<Product> = TODO(); override suspend fun products(ids: List<String>): List<Product> = TODO() }\n',
+    'Hilt collects them into the Set': 'interface PaymentMethod\nclass Upi : PaymentMethod\nclass Card : PaymentMethod\n',
+    'All the rules on one screen': 'sealed interface OrderState { data object Placed : OrderState; data class Paid(val paymentId: String) : OrderState; data class Shipped(val trackingId: String) : OrderState; data object Delivered : OrderState; data class Cancelled(val reason: String) : OrderState }\n',
+    'Two quick taps cannot cancel twice': 'sealed interface OrderState { data object Placed : OrderState }\nclass OrderEvent\nfun OrderState.next(e: OrderEvent): OrderState? = null\n',
     'After: the constructor tells the truth': 'interface PaymentGateway { fun charge(amount: Int) }\n',
     'The ViewModel calls one function': 'interface PaymentGateway { suspend fun charge(amount: Int): Receipt }\n',
 }
